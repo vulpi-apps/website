@@ -1,4 +1,4 @@
-name: Deploy GitHub Pages
+name: Build, Verify, and Deploy GitHub Pages
 
 on:
   push:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Verify site HTML and local assets
+    name: Build Astro site & verify WCAG/links
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,57 +26,44 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Verify site files, links, and canonical metadata
-        run: |
-          python3 - <<'PY'
-          import html.parser
-          import pathlib
-          import re
-          import sys
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
 
-          root = pathlib.Path(".")
-          required = ["index.html", "es/index.html", "styles.css", ".nojekyll"]
-          for rel in required:
-              p = root / rel
-              if not p.exists():
-                  raise SystemExit(f"Missing required file: {rel}")
+      - name: Install dependencies
+        run: npm ci
 
-          class LinkParser(html.parser.HTMLParser):
-              def __init__(self):
-                  super().__init__()
-                  self.ids = set()
-                  self.refs = []
-              def handle_starttag(self, tag, attrs):
-                  d = dict(attrs)
-                  if "id" in d:
-                      self.ids.add(d["id"])
-                  for attr in ("href", "src"):
-                      if attr in d:
-                          self.refs.append(d[attr])
+      - name: Build static site
+        run: npm run build
 
-          for html_rel in ("index.html", "es/index.html"):
-              p = root / html_rel
-              text = p.read_text(encoding="utf-8")
-              if '<link rel="canonical" href="https://vulpi-apps.github.io/">' not in text:
-                  raise SystemExit(f"{html_rel}: missing canonical URL https://vulpi-apps.github.io/")
-              if "releases/tag/v0.13.0" not in text:
-                  raise SystemExit(f"{html_rel}: missing v0.13.0 release link")
-              parser = LinkParser()
-              parser.feed(text)
-              for ref in parser.refs:
-                  if ref.startswith(("http://", "https://", "mailto:")):
-                      continue
-                  if ref.startswith("#"):
-                      target_id = ref[1:]
-                      if target_id not in parser.ids:
-                          raise SystemExit(f"{html_rel}: broken anchor #{target_id}")
-                      continue
-                  target = (p.parent / ref).resolve()
-                  if not target.exists():
-                      raise SystemExit(f"{html_rel}: missing local target {ref} -> {target}")
+      - name: Verify links, assets, canonical, and release metadata
+        run: node scripts/verify-site.mjs dist
 
-          print("All website checks passed.")
-          PY
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify rendered pages in headless Chromium
+        run: node scripts/verify-browser.mjs dist --screenshot-dir "${{ runner.temp }}/screenshots"
+
+      - name: Upload verification screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: browser-screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore
+
+      - name: Setup Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+
+      - name: Upload artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: dist
 
   deploy:
     name: Deploy static site
@@ -87,16 +74,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Setup Pages
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
-        with:
-          path: .
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

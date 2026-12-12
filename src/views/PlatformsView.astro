@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG, type Locale } from '../data/site';
+import { MATURITY_SCALE, MATURITY_ROWS, PLATFORM_DETAILS } from '../data/maturity';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+---
+
+<BaseLayout
+	title={isEs ? 'Soporte de plataformas y madurez — Vulpi' : 'Platform Support & Maturity — Vulpi'}
+	description={isEs
+		? 'Tabla honesta de madurez (1–10) y soporte por plataforma para Linux WebKitGTK, macOS WKWebView, Windows WebView2 y diseño móvil.'
+		: 'Honest 1–10 maturity scale and platform support matrix across Linux WebKitGTK, macOS WKWebView, Windows WebView2, and mobile designs.'}
+	locale={locale}
+	currentSlug="platforms/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Espejo fiel de STATUS.md' : 'Mirrored from STATUS.md'}</p>
+			<h1>{isEs ? 'Soporte de plataformas y madurez' : 'Platform Support & Maturity'}</h1>
+			<p>
+				{isEs
+					? 'Vulpi reporta exactamente el nivel verificado en código y CI sin inflar etiquetas de comercialización.'
+					: 'Vulpi reports exact verified code and CI evidence without inflating marketing claims.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<h2>{isEs ? 'Escala de madurez (1–10)' : 'Maturity Scale (1–10)'}</h2>
+			<div class="grid-2" style="margin-bottom: 1.5rem;">
+				{
+					MATURITY_SCALE.map((item) => (
+						<div class="card" style="padding: 0.75rem 1rem; flex-direction: row; align-items: center;">
+							<span class="pill pill-info">{item.level}</span>
+							<strong>{isEs ? item.es : item.en}</strong>
+						</div>
+					))
+				}
+			</div>
+
+			<h2 id="maturity-matrix">{isEs ? 'Matriz completa de madurez' : 'Complete Maturity Matrix'}</h2>
+			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Matriz completa de madurez' : 'Complete maturity matrix'}>
+				<table>
+					<caption>{isEs ? 'Estado por subsistema según vulpi/STATUS.md' : 'Subsystem status per vulpi/STATUS.md'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Área' : 'Area'}</th>
+							<th scope="col">{isEs ? 'Nivel' : 'Level'}</th>
+							<th scope="col">{isEs ? 'Evidencia' : 'Evidence'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							MATURITY_ROWS.map((row) => (
+								<tr>
+									<th scope="row">{isEs ? row.areaEs : row.areaEn}</th>
+									<td>{isEs ? row.levelLabelEs : row.levelLabelEn}</td>
+									<td>{isEs ? row.evidenceEs : row.evidenceEn}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+
+			<h2 style="margin-top: 2.25rem;">{isEs ? 'Motores WebView por plataforma' : 'WebView Engines by Platform'}</h2>
+			<div class="grid-2">
+				{
+					PLATFORM_DETAILS.map((p) => (
+						<article class="card" id={`platform-${p.id}`}>
+							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+								<h3 style="margin:0;">{isEs ? p.nameEs : p.nameEn}</h3>
+								<span class={p.level >= 6 ? 'pill pill-ok' : 'pill pill-warn'}>
+									{isEs ? `Nivel ${p.level}` : `Level ${p.level}`}
+								</span>
+							</div>
+							<p><strong>{isEs ? 'Motor:' : 'Renderer:'}</strong> <code>{p.renderer}</code></p>
+							<p><strong>{isEs ? 'Estado:' : 'Status:'}</strong> {isEs ? p.statusEs : p.statusEn}</p>
+							<p>{isEs ? p.notesEs : p.notesEn}</p>
+						</article>
+					))
+				}
+			</div>
+
+			<p style="margin-top: 1.5rem;">
+				{isEs ? 'Fuente canónica:' : 'Canonical source:'}{' '}
+				<a href={SITE_CONFIG.statusUrl}>vulpi-apps/vulpi/STATUS.md</a>
+			</p>
+		</div>
+	</section>
+</BaseLayout>

@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
+import { MATURITY_ROWS } from '../data/maturity';
+import { REPOS } from '../data/repos';
+import { RECORDED_BENCHMARKS } from '../data/benchmarks';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+
+const title = isEs
+	? 'Vulpi — Tecnologías web. Potencia nativa. Hecho con V.'
+	: 'Vulpi — Web technologies. Native power. Built with V.';
+const description = isEs
+	? 'Vulpi es un marco multiplataforma de prelanzamiento escrito en V: interfaz web, lógica nativa en V, WebView del sistema, capacidades denegadas por defecto e IPC tipado.'
+	: 'Vulpi is a pre-release cross-platform application framework written in V: web UI, native V logic, OS system webview, deny-by-default capabilities, and typed IPC.';
+---
+
+<BaseLayout title={title} description={description} locale={locale} currentSlug="">
+	<section class="hero" aria-labelledby="hero-heading">
+		<div class="wrap hero-grid">
+			<div>
+				<p class="eyebrow">
+					{isEs ? 'Prelanzamiento · Licencia MIT · V 0.5.3' : 'Pre-release · MIT License · V 0.5.3'}
+				</p>
+				<h1 id="hero-heading">
+					{isEs ? 'Tecnologías web. Potencia nativa. Hecho con V.' : 'Web technologies. Native power. Built with V.'}
+				</h1>
+				<p class="lede">
+					{isEs
+						? 'Vulpi permite construir aplicaciones de escritorio con interfaz web estándar y lógica nativa en V, usando el WebView del sistema operativo (WebKitGTK, WKWebView, WebView2) sin núcleo Rust ni Go.'
+						: 'Build cross-platform desktop applications with standard web interfaces and native V backend logic — using the OS system webview (WebKitGTK, WKWebView, WebView2) with zero Rust or Go core.'}
+				</p>
+
+				<div class="callout" role="note">
+					<p>
+						<strong>{isEs ? 'Estado honesto (prelanzamiento):' : 'Honest status (pre-release):'}</strong>{' '}
+						{isEs
+							? 'No hay versión estable ni garantía de producción todavía. Linux WebKitGTK, macOS WKWebView y Windows WebView2 están verificados en plataforma (nivel 6); los módulos centrales, plugins, empaquetador y CLI están en pruebas unitarias (nivel 4). La fuente oficial de verdad es '
+							: 'Vulpi has no stable release or production warranty yet. Linux WebKitGTK, macOS WKWebView, and Windows WebView2 are platform-verified (level 6); core modules, plugins, bundler, and CLI are unit-tested (level 4). Canonical source of truth: '}
+						<a href={SITE_CONFIG.statusUrl}>STATUS.md</a>.
+					</p>
+				</div>
+
+				<div class="actions">
+					<a class="btn btn-primary" href={localizedHref(locale, 'getting-started/')}>
+						{isEs ? 'Empezar ahora' : 'Getting Started'}
+					</a>
+					<a class="btn btn-secondary" href={localizedHref(locale, 'platforms/')}>
+						{isEs ? 'Matriz de madurez (1–10)' : 'Maturity Matrix (1–10)'}
+					</a>
+					<a class="btn btn-secondary" href={SITE_CONFIG.latestReleaseUrl}>
+						{isEs ? 'Prelanzamiento ' : 'Release '}{SITE_CONFIG.latestTag}
+					</a>
+				</div>
+			</div>
+
+			<div class="hero-mascot-card">
+				<img
+					src="/brand/vulpi-mascot.svg"
+					alt={isEs
+						? 'Veasel, la mascota oficial de V, vistiendo un disfraz de zorro con capucha naranja y cola esponjosa'
+						: 'Veasel, the official V mascot, wearing an orange fox hoodie costume with pointy ears and fluffy tail'}
+					width="260"
+					height="260"
+				/>
+				<p class="mascot-caption">
+					{isEs
+						? 'Veasel con traje de zorro · Identidad configurable (ADR-0005)'
+						: 'Veasel in a fox costume · Configurable branding (ADR-0005)'}
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="pillars-heading">
+		<div class="wrap">
+			<h2 id="pillars-heading">{isEs ? 'Principios técnicos verificados' : 'Verified Technical Pillars'}</h2>
+			<div class="grid-3">
+				<article class="card">
+					<span class="pill pill-info">ADR-0002</span>
+					<h3>{isEs ? 'WebView del sistema por defecto' : 'OS WebView by Default'}</h3>
+					<p>
+						{isEs
+							? 'WebKitGTK 4.1 en Linux, WKWebView en macOS y WebView2 en Windows sin incrustar Chromium. CEF gestionado queda como opción futura explícita.'
+							: 'WebKitGTK 4.1 on Linux, WKWebView on macOS, and WebView2 on Windows with zero bundled Chromium. Managed CEF stays opt-in.'}
+					</p>
+				</article>
+				<article class="card">
+					<span class="pill pill-ok">ADR-0004</span>
+					<h3>{isEs ? 'Capacidades denegadas por defecto' : 'Deny-by-Default Capabilities'}</h3>
+					<p>
+						{isEs
+							? 'El código web solo invoca comandos declarados y otorgados explícitamente. Las rutas de fs/storage bloquean escapes por enlaces simbólicos.'
+							: 'Web views receive zero native permissions unless explicitly granted per window, command, and origin. Router fails closed on unknown commands.'}
+					</p>
+				</article>
+				<article class="card">
+					<span class="pill pill-reserved">R3 Boundary</span>
+					<h3>{isEs ? 'Núcleo en V puro y propiedad clara' : 'Pure V Core & Clear Boundaries'}</h3>
+					<p>
+						{isEs
+							? 'Módulos unificados bajo vulpi.* sin dependencias Rust ni Go. Las 14 capacidades nativas de @medvednikov (tray, menús, etc.) se respetan estrictamente.'
+							: 'Unified root vulpi.* modules with zero Rust or Go core. Strictly respects @medvednikov’s 14 reserved native capabilities and draft PRs.'}
+					</p>
+				</article>
+			</div>
+		</div>
+	</section>
+
+	<section class="section section-muted" aria-labelledby="quickstart-heading">
+		<div class="wrap">
+			<h2 id="quickstart-heading">{isEs ? 'Inicio rápido y herramientas' : 'Quick Start & Tooling'}</h2>
+			<div class="grid-2">
+				<div class="card">
+					<h3>{isEs ? '1. Crear proyecto con Create Vlang App' : '1. Scaffold with Create Vlang App'}</h3>
+					<pre><code>create-vlang-app my-app --template vulpi
+cd my-app
+v test .</code></pre>
+					<p>
+						{isEs
+							? 'Plantilla integrada en cva-templates (nivel 5). Consulta la guía de plantillas para la evolución hacia Create-Node-App y @vulpi-apps/cli.'
+							: 'Merged in cva-templates (level 5). See the Templates guide for Create-Vlang-App and Create-Node-App integration details.'}
+					</p>
+				</div>
+				<div class="card">
+					<h3>{isEs ? '2. Inspeccionar entorno con vulpi CLI' : '2. Inspect Toolchain with vulpi CLI'}</h3>
+					<pre><code>vulpi doctor
+vulpi doctor --json
+vulpi inspect . --json</code></pre>
+					<p>
+						{isEs
+							? 'Comandos de diagnóstico, compilación, inspección determinista y empaquetado (.deb en Linux con dpkg-deb) probados unitariamente (nivel 4).'
+							: 'Diagnostic, build, deterministic inspect, and bundle (--format deb on Linux) commands unit-tested at level 4.'}
+					</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="maturity-preview-heading">
+		<div class="wrap">
+			<h2 id="maturity-preview-heading">
+				{isEs ? 'Resumen de madurez (espejo de STATUS.md)' : 'Maturity Summary (Mirrored from STATUS.md)'}
+			</h2>
+			<p>
+				{isEs
+					? 'Escala de 1 (No iniciado) a 10 (Validado en producción). Ningún área reclama nivel 9 ni 10 todavía.'
+					: 'Scale runs from 1 (Not started) to 10 (Production validated). No subsystem claims level 9 or 10 today.'}
+			</p>
+			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla resumen de madurez' : 'Maturity summary table'}>
+				<table>
+					<caption>{isEs ? 'Madurez verificada por subsistema' : 'Verified maturity by subsystem'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Área' : 'Area'}</th>
+							<th scope="col">{isEs ? 'Nivel' : 'Level'}</th>
+							<th scope="col">{isEs ? 'Evidencia verificada' : 'Verified Evidence'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							MATURITY_ROWS.slice(0, 6).map((row) => (
+								<tr>
+									<th scope="row">{isEs ? row.areaEs : row.areaEn}</th>
+									<td>{isEs ? row.levelLabelEs : row.levelLabelEn}</td>
+									<td>{isEs ? row.evidenceEs : row.evidenceEn}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+			<p>
+				<a href={localizedHref(locale, 'platforms/')}>
+					{isEs ? 'Ver tabla completa de plataformas y madurez →' : 'View complete platform & maturity table →'}
+				</a>
+			</p>
+		</div>
+	</section>
+
+	<section class="section section-muted" aria-labelledby="bench-preview-heading">
+		<div class="wrap">
+			<h2 id="bench-preview-heading">
+				{isEs ? 'Mediciones registradas (sin cifras fabricadas)' : 'Recorded Baselines (Zero Fabricated Numbers)'}
+			</h2>
+			<div class="grid-3">
+				<article class="card">
+					<span class="pill pill-info">{RECORDED_BENCHMARKS.minimal.label}</span>
+					<h3>{RECORDED_BENCHMARKS.minimal.binarySizeMib}</h3>
+					<p>
+						{isEs
+							? `Binario V por defecto sin pantalla (${RECORDED_BENCHMARKS.minimal.binarySizeBytes.toLocaleString()} bytes).`
+							: `Default headless V binary (${RECORDED_BENCHMARKS.minimal.binarySizeBytes.toLocaleString()} bytes).`}
+					</p>
+				</article>
+				<article class="card">
+					<span class="pill pill-info">{isEs ? 'Inicio mediano (sin GUI)' : 'Median Startup (Headless)'}</span>
+					<h3>{RECORDED_BENCHMARKS.minimal.startupMedianMs} ms</h3>
+					<p>
+						{isEs
+							? `p95: ${RECORDED_BENCHMARKS.minimal.startupP95Ms} ms en ${RECORDED_BENCHMARKS.minimal.runs} ejecuciones. Pico RSS: ${RECORDED_BENCHMARKS.minimal.peakRssMib}.`
+							: `p95: ${RECORDED_BENCHMARKS.minimal.startupP95Ms} ms across ${RECORDED_BENCHMARKS.minimal.runs} runs. Peak RSS: ${RECORDED_BENCHMARKS.minimal.peakRssMib}.`}
+					</p>
+				</article>
+				<article class="card">
+					<span class="pill pill-info">{RECORDED_BENCHMARKS.ipc.label}</span>
+					<h3>{RECORDED_BENCHMARKS.ipc.overallOpsPerSec} ops/s</h3>
+					<p>
+						{isEs
+							? 'Piso de despacho IPC en proceso (no cruza WebView). Ver metodología completa.'
+							: 'In-process router dispatch floor (does not cross webview). See full methodology.'}
+					</p>
+				</article>
+			</div>
+			<p style="margin-top: 1rem;">
+				<a href={localizedHref(locale, 'benchmarks/')}>
+					{isEs ? 'Explorar metodología y resultados completos →' : 'Explore methodology and full results →'}
+				</a>
+			</p>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="repos-preview-heading">
+		<div class="wrap">
+			<h2 id="repos-preview-heading">{isEs ? 'Ecosistema vulpi-apps' : 'The vulpi-apps Ecosystem'}</h2>
+			<div class="grid-2">
+				{
+					REPOS.slice(0, 6).map((repo) => (
+						<article class="card">
+							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+								<h3 style="margin:0;"><a href={repo.url}>{repo.fullName}</a></h3>
+								<span class="pill pill-info">{repo.stack}</span>
+							</div>
+							<p>{isEs ? repo.roleEs : repo.roleEn}</p>
+						</article>
+					))
+				}
+			</div>
+			<p style="margin-top: 1rem;">
+				<a href={localizedHref(locale, 'ecosystem/')}>
+					{isEs ? 'Ver todos los repositorios e integraciones CVA/CNA →' : 'View all repositories & CVA/CNA integrations →'}
+				</a>
+			</p>
+		</div>
+	</section>
+</BaseLayout>

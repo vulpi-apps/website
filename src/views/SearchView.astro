@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { type Locale } from '../data/site';
+import { buildSearchIndex } from '../data/searchIndex';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+const docs = buildSearchIndex(locale);
+const categories = Array.from(new Set(docs.map((d) => d.category)));
+---
+
+<BaseLayout
+	title={isEs ? 'Buscar en Vulpi — Documentación' : 'Search Vulpi — Documentation'}
+	description={isEs
+		? 'Búsqueda instantánea en cliente por páginas, comandos CLI, plugins, ADRs y repositorios de Vulpi.'
+		: 'Instant client-side search across Vulpi pages, CLI commands, plugins, ADRs, examples, and repositories.'}
+	locale={locale}
+	currentSlug="search/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Búsqueda local' : 'Client-Side Search'}</p>
+			<h1>{isEs ? 'Buscar en el portal Vulpi' : 'Search Vulpi Documentation'}</h1>
+			<p>
+				{isEs
+					? 'Filtra al instante por comandos CLI, plugins centrales, capacidades reservadas, ADRs, ejemplos o repositorios.'
+					: 'Filter across CLI commands, core plugins, reserved capabilities, ADRs, examples, and repositories with zero tracking.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<form id="vulpi-search-form" role="search" aria-label={isEs ? 'Buscar documentación' : 'Search documentation'} style="margin-bottom:1rem;">
+				<label for="vulpi-search-input" style="display:block;font-weight:700;margin-bottom:0.45rem;">
+					{isEs ? 'Término de búsqueda' : 'Search query'}
+				</label>
+				<div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+					<input
+						id="vulpi-search-input"
+						type="search"
+						placeholder={isEs ? 'Ej. webview, ADR-0005, fs.read, bundle…' : 'e.g. webview, ADR-0005, fs.read, bundle…'}
+						autocomplete="off"
+						style="flex:1 1 280px;min-height:44px;padding:0.55rem 0.9rem;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg-surface);color:var(--ink-primary);font:inherit;"
+					/>
+					<button type="button" id="vulpi-search-clear" class="btn btn-secondary">
+						{isEs ? 'Limpiar' : 'Clear'}
+					</button>
+				</div>
+			</form>
+
+			<div role="group" aria-label={isEs ? 'Filtrar por categoría' : 'Filter by category'} style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:1.1rem;">
+				<button type="button" class="btn btn-primary search-cat-btn" data-cat="all" aria-pressed="true" style="min-height:36px;padding:0.3rem 0.75rem;font-size:0.84rem;">
+					{isEs ? 'Todo' : 'All'}
+				</button>
+				{
+					categories.map((cat) => (
+						<button type="button" class="btn btn-secondary search-cat-btn" data-cat={cat} aria-pressed="false" style="min-height:36px;padding:0.3rem 0.75rem;font-size:0.84rem;">
+							{cat}
+						</button>
+					))
+				}
+			</div>
+
+			<p id="vulpi-search-status" role="status" aria-live="polite" style="font-weight:600;color:var(--ink-primary);">
+				{isEs ? `Mostrando ${docs.length} entradas.` : `Showing ${docs.length} entries.`}
+			</p>
+
+			<div id="vulpi-search-results" class="grid-2">
+				{
+					docs.map((item) => (
+						<article class="card" data-search-item data-category={item.category} data-haystack={`${item.title} ${item.category} ${item.summary} ${item.keywords}`.toLowerCase()}>
+							<span class="pill pill-info">{item.category}</span>
+							<h2 style="font-size:1.12rem;margin:0;"><a href={item.url}>{item.title}</a></h2>
+							<p>{item.summary}</p>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<script define:vars={{ isEs, totalCount: docs.length }}>
+		const input = document.getElementById('vulpi-search-input');
+		const clearBtn = document.getElementById('vulpi-search-clear');
+		const statusEl = document.getElementById('vulpi-search-status');
+		const form = document.getElementById('vulpi-search-form');
+		const catButtons = Array.from(document.querySelectorAll('.search-cat-btn'));
+		const cards = Array.from(document.querySelectorAll('[data-search-item]'));
+		let activeCategory = 'all';
+
+		function applyFilter() {
+			const query = (input && input instanceof HTMLInputElement ? input.value : '').trim().toLowerCase();
+			let visible = 0;
+			for (const card of cards) {
+				const cat = card.getAttribute('data-category') || '';
+				const hay = card.getAttribute('data-haystack') || '';
+				const catMatch = activeCategory === 'all' || cat === activeCategory;
+				const qMatch = !query || hay.includes(query);
+				const show = catMatch && qMatch;
+				card.toggleAttribute('hidden', !show);
+				if (show) visible += 1;
+			}
+			if (statusEl) {
+				statusEl.textContent = isEs
+					? `Mostrando ${visible} de ${totalCount} entradas.`
+					: `Showing ${visible} of ${totalCount} entries.`;
+			}
+		}
+
+		if (form) {
+			form.addEventListener('submit', (e) => e.preventDefault());
+		}
+		if (input) {
+			input.addEventListener('input', applyFilter);
+		}
+		if (clearBtn && input instanceof HTMLInputElement) {
+			clearBtn.addEventListener('click', () => {
+				input.value = '';
+				activeCategory = 'all';
+				for (const b of catButtons) {
+					const isAll = b.getAttribute('data-cat') === 'all';
+					b.setAttribute('aria-pressed', String(isAll));
+					b.classList.toggle('btn-primary', isAll);
+					b.classList.toggle('btn-secondary', !isAll);
+				}
+				applyFilter();
+				input.focus();
+			});
+		}
+		for (const btn of catButtons) {
+			btn.addEventListener('click', () => {
+				activeCategory = btn.getAttribute('data-cat') || 'all';
+				for (const b of catButtons) {
+					const active = b === btn;
+					b.setAttribute('aria-pressed', String(active));
+					b.classList.toggle('btn-primary', active);
+					b.classList.toggle('btn-secondary', !active);
+				}
+				applyFilter();
+			});
+		}
+	</script>
+</BaseLayout>

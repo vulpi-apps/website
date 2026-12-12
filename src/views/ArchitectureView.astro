@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { type Locale } from '../data/site';
+import { ADRS } from '../data/adrs';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+---
+
+<BaseLayout
+	title={isEs ? 'Arquitectura y seguridad — Vulpi' : 'Architecture & Security — Vulpi'}
+	description={isEs
+		? 'Modelo de seguridad denegado por defecto, IPC tipado, DAG acíclico y registros de arquitectura ADR-0001 a ADR-0009.'
+		: 'Deny-by-default security model, typed IPC bridge, acyclic dependency DAG, and ADR-0001 through ADR-0009.'}
+	locale={locale}
+	currentSlug="architecture/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Diseño y decisiones (ADR)' : 'Design & Decisions (ADR)'}</p>
+			<h1>{isEs ? 'Arquitectura y modelo de seguridad' : 'Architecture & Security Model'}</h1>
+			<p>
+				{isEs
+					? 'Superficie nativa mínima en V puro, sin puertos localhost abiertos por defecto y con permisos verificados antes de ejecutar adaptadores.'
+					: 'Minimal pure-V native surface with deny-by-default permissions, typed command dispatch, and explicit failure modes.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<h2>{isEs ? 'DAG acíclico de módulos' : 'Acyclic Module Dependency DAG'}</h2>
+			<pre><code>platform, capabilities, ipc, window, updater, bundler   (leaves)
+   ├──▶ webview  (depends on: platform, capabilities, ipc)
+   ├──▶ runtime  (depends on: window, webview, ipc, capabilities)
+   ├──▶ plugins/{'{'}fs, storage, http, log, osinfo, i18n{'}'}
+   ├──▶ plugins/adapters  (capability-gated IPC bridge adapters)
+   └──▶ cmd/vulpi  (CLI: doctor, info, capabilities, build, dev, check, bundle, completion, inspect)</code></pre>
+
+			<h2>{isEs ? 'Modelo de seguridad' : 'Security Model'}</h2>
+			<div class="grid-2">
+				<article class="card">
+					<h3>{isEs ? '1. Capacidades denegadas por defecto' : '1. Deny-by-Default Capabilities'}</h3>
+					<p>
+						{isEs
+							? 'Una aplicación no recibe capacidades nativas salvo declaración y concesión explícita por ventana, comando y origen. Las denegaciones siempre prevalecen sobre permisos previos.'
+							: 'Applications receive zero native permissions unless explicitly granted per window, command, and origin. Explicit deny rules always override allow rules.'}
+					</p>
+				</article>
+				<article class="card">
+					<h3>{isEs ? '2. Puente IPC tipado (window.__vulpi__)' : '2. Typed IPC Bridge (window.__vulpi__)'}</h3>
+					<p>
+						{isEs
+							? 'Las llamadas invoke(), listen(), emit() y Channel viajan correlacionadas por ID hacia ipc.Router, que falla cerrado ante comandos desconocidos.'
+							: 'Frontend invoke(), listen(), emit(), and Channel calls correlate by request ID into ipc.Router, which fails closed on unknown commands.'}
+					</p>
+				</article>
+				<article class="card">
+					<h3>{isEs ? '3. Contención de rutas y límites HTTP' : '3. Path Containment & HTTP Bounds'}</h3>
+					<p>
+						{isEs
+							? 'fs y storage rechazan escapes mediante enlaces simbólicos fuera del directorio permitido; http aplica listas de hosts permitidos y límites de bytes.'
+							: 'fs and storage reject symlink escapes outside allowed roots; http enforces host allowlists and payload byte caps.'}
+					</p>
+				</article>
+				<article class="card">
+					<h3>{isEs ? '4. Actualizador firmado Ed25519 (ADR-0008)' : '4. Ed25519 Signed Updater (ADR-0008)'}</h3>
+					<p>
+						{isEs
+							? 'Valida firmas Ed25519 sobre manifiestos HTTPS antes de descargar, comprueba SHA-256, canal y protección anti-retroceso (nivel 4, custodia de claves externa).'
+							: 'Verifies Ed25519 signatures over HTTPS manifests prior to download, checks SHA-256 digests, enforces channel matching, and blocks downgrades (level 4).'}
+					</p>
+				</article>
+			</div>
+
+			<div class="callout" style="margin-top: 1.5rem;">
+				<p>
+					<strong>{isEs ? 'Transparencia de seguridad:' : 'Security honesty note:'}</strong>{' '}
+					{isEs
+						? 'Estos controles están probados a nivel unitario (nivel 4), pero aún no han completado una auditoría externa de nivel 7 ni validación en producción (nivel 10).'
+						: 'These mechanisms are unit-tested (level 4), but have not yet completed an independent external security audit (level 7) or production validation (level 10).'}
+				</p>
+			</div>
+
+			<h2 style="margin-top: 2.25rem;">{isEs ? 'Registros de Decisiones de Arquitectura (ADR-0001..0009)' : 'Architecture Decision Records (ADR-0001..0009)'}</h2>
+			<div class="grid-2">
+				{
+					ADRS.map((adr) => (
+						<article class="card" id={adr.id.toLowerCase()}>
+							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+								<span class="pill pill-info">{adr.id}</span>
+								<span class="pill pill-warn">{isEs ? adr.statusEs : adr.statusEn}</span>
+							</div>
+							<h3>{isEs ? adr.titleEs : adr.titleEn}</h3>
+							<p>{isEs ? adr.summaryEs : adr.summaryEn}</p>
+							<p><a href={adr.url}>{isEs ? 'Leer documento ADR →' : 'Read ADR source →'}</a></p>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+</BaseLayout>

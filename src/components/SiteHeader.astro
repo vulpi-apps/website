@@ -1,0 +1,81 @@
+---
+import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+	locale: Locale;
+	currentSlug: string;
+}
+
+const { locale, currentSlug } = Astro.props;
+const otherLocale: Locale = locale === 'en' ? 'es' : 'en';
+const switchHref = localizedHref(otherLocale, currentSlug);
+const homeHref = localizedHref(locale, '');
+---
+
+{
+	SITE_CONFIG.brandingNotice.showBanner && (
+		<div class="adr-banner" role="region" aria-label={locale === 'es' ? 'Aviso de marca ADR-0005' : 'ADR-0005 branding notice'}>
+			<div class="wrap">
+				<p>
+					<strong>{SITE_CONFIG.brandingNotice.adrRef}:</strong>
+					{locale === 'es' ? (
+						<span>
+							El dominio <code>{SITE_CONFIG.brandingNotice.thirdPartyDomain}</code> pertenece a un tercero no afiliado. El portal oficial vive en{' '}
+							<a href={SITE_CONFIG.canonicalOrigin}>{SITE_CONFIG.canonicalOrigin}</a> con identidad configurable hasta completar la revisión de marca.
+						</span>
+					) : (
+						<span>
+							<code>{SITE_CONFIG.brandingNotice.thirdPartyDomain}</code> is operated by an unrelated third party. The canonical Vulpi portal is hosted at{' '}
+							<a href={SITE_CONFIG.canonicalOrigin}>{SITE_CONFIG.canonicalOrigin}</a> with configurable branding until trademark clearance.
+						</span>
+					)}
+					<a href={SITE_CONFIG.brandingNotice.adrUrl}>
+						{locale === 'es' ? 'Leer ADR-0005' : 'Read ADR-0005'}
+					</a>
+				</p>
+			</div>
+		</div>
+	)
+}
+
+<header class="site-header">
+	<div class="wrap header-inner">
+		<a class="brand-link" href={homeHref} aria-label={locale === 'es' ? 'Vulpi, inicio' : 'Vulpi home'}>
+			<img src="/brand/vulpi-logo.svg" alt="" width="36" height="36" />
+			<span>{SITE_CONFIG.wordmark}</span>
+			<span class="brand-badge">{SITE_CONFIG.latestTag}</span>
+		</a>
+
+		<nav class="primary-nav" aria-label={locale === 'es' ? 'Navegación principal' : 'Primary navigation'}>
+			<ul>
+				{
+					SITE_CONFIG.navItems.map((item) => {
+						const href = localizedHref(locale, item.slug);
+						const isActive = item.slug === currentSlug;
+						return (
+							<li>
+								<a href={href} aria-current={isActive ? 'page' : undefined}>
+									{locale === 'es' ? item.labelEs : item.labelEn}
+								</a>
+							</li>
+						);
+					})
+				}
+			</ul>
+		</nav>
+
+		<div class="header-controls">
+			<a
+				class="lang-switch"
+				href={switchHref}
+				hreflang={otherLocale}
+				lang={otherLocale}
+				aria-label={locale === 'es' ? 'Switch to English' : 'Cambiar a Español'}
+			>
+				{locale === 'es' ? 'English' : 'Español'}
+			</a>
+			<ThemeToggle locale={locale} idPrefix="hdr-theme" />
+		</div>
+	</div>
+</header>

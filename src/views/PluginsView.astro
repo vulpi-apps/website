@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { type Locale } from '../data/site';
+import { CORE_PLUGINS, MEDVEDNIKOV_RESERVED_CAPABILITIES } from '../data/plugins';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+---
+
+<BaseLayout
+	title={isEs ? 'Catálogo de plugins y límites — Vulpi' : 'Plugin Catalog & Boundaries — Vulpi'}
+	description={isEs
+		? 'Plugins centrales de Vulpi (fs, storage, http, log, osinfo, i18n) y las 14 capacidades nativas reservadas exclusivamente para @medvednikov.'
+		: 'Vulpi core plugins (fs, storage, http, log, osinfo, i18n) and the 14 native capabilities reserved exclusively for @medvednikov.'}
+	locale={locale}
+	currentSlug="plugins/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Plugins y gobernanza R3' : 'Plugins & R3 Ownership'}</p>
+			<h1>{isEs ? 'Catálogo de plugins y capacidades reservadas' : 'Plugin Catalog & Reserved Capabilities'}</h1>
+			<p>
+				{isEs
+					? 'Separa los plugins centrales mantenidos por el equipo principal de las 14 capacidades nativas exclusivas de @medvednikov.'
+					: 'Clearly separates core ecosystem plugins from the 14 native OS capabilities owned exclusively by @medvednikov.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<h2>{isEs ? 'Plugins centrales y no reservados' : 'Core & Non-Reserved Plugins'}</h2>
+			<div class="grid-2">
+				{
+					CORE_PLUGINS.map((p) => (
+						<article class="card" id={`plugin-${p.id}`}>
+							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+								<h3 style="margin:0;"><code>{p.vModule}</code></h3>
+								<span class={p.status === 'implemented' ? 'pill pill-ok' : 'pill pill-info'}>
+									{p.status === 'implemented'
+										? isEs ? 'Implementado (Nivel 4)' : 'Implemented (Level 4)'
+										: isEs ? 'Planificado (No reservado)' : 'Planned (Non-reserved)'}
+								</span>
+							</div>
+							<p>{isEs ? p.descEs : p.descEn}</p>
+							<p style="font-size:0.86rem;">
+								<strong>TS:</strong> <code>{p.jsExport}</code> &middot;{' '}
+								<strong>{isEs ? 'Comandos:' : 'Commands:'}</strong> <code>{p.commands.join(', ')}</code>
+							</p>
+						</article>
+					))
+				}
+			</div>
+
+			<h2 id="reserved-capabilities" style="margin-top: 2.5rem;">
+				{isEs
+					? '14 Capacidades Nativas Reservadas (@medvednikov)'
+					: '14 Reserved Native Capabilities (@medvednikov)'}
+			</h2>
+			<div class="callout">
+				<p>
+					<strong>{isEs ? 'Regla estricta de no interferencia (OWNERSHIP_MATRIX.md):' : 'Strict non-interference rule (OWNERSHIP_MATRIX.md):'}</strong>{' '}
+					{isEs
+						? 'Estas 14 capacidades nativas y los PRs borrador vulpi#6 (bandeja) y vulpi#8 (menús) pertenecen exclusivamente a @medvednikov. El equipo central solo mantiene las costuras de interfaz y dobles de prueba en test.'
+						: 'These 14 native capabilities and draft PRs vulpi#6 (system tray) and vulpi#8 (native menus) belong exclusively to @medvednikov. Core maintainers preserve clean interface seams and test-only mocks without implementing competing production plugins.'}
+				</p>
+			</div>
+
+			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla de 14 capacidades reservadas' : '14 reserved native capabilities table'}>
+				<table>
+					<caption>{isEs ? 'Registro de propiedad exclusiva (@medvednikov)' : 'Exclusive ownership registry (@medvednikov)'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">#</th>
+							<th scope="col">{isEs ? 'Capacidad' : 'Capability'}</th>
+							<th scope="col">{isEs ? 'Artefacto / Seam' : 'Artifact / Seam'}</th>
+							<th scope="col">{isEs ? 'Estado' : 'Status'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							MEDVEDNIKOV_RESERVED_CAPABILITIES.map((cap) => (
+								<tr>
+									<td>{cap.num}</td>
+									<th scope="row">{isEs ? cap.nameEs : cap.nameEn}</th>
+									<td><code>{cap.artifact}</code></td>
+									<td>{isEs ? cap.statusEs : cap.statusEn}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</section>
+</BaseLayout>

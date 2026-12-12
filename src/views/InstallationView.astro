@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG, type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+---
+
+<BaseLayout
+	title={isEs ? 'Instalación — Vulpi' : 'Installation — Vulpi'}
+	description={isEs
+		? 'Requisitos del sistema, instalación del módulo V, CLI nativo vulpi y estado de paquetes npm.'
+		: 'System prerequisites, V module installation, native vulpi CLI tarballs, and npm package status.'}
+	locale={locale}
+	currentSlug="installation/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Instalación y dependencias' : 'Setup & Toolchains'}</p>
+			<h1>{isEs ? 'Instalación de Vulpi' : 'Installing Vulpi'}</h1>
+			<p>
+				{isEs
+					? 'Instala el módulo en V, obtén el binario CLI nativo y prepara las bibliotecas WebView de tu sistema operativo.'
+					: 'Install the V module, obtain the native vulpi CLI binary, and prepare your host OS webview libraries.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<h2>{isEs ? 'Módulo raíz en V' : 'Root V Module'}</h2>
+			<pre><code>v install --git https://github.com/vulpi-apps/vulpi</code></pre>
+			<p>
+				{isEs
+					? 'Desde v0.8.0, todos los módulos se importan directamente como vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities y vulpi.plugins.*.'
+					: 'Since v0.8.0, all modules live at the root v.mod and import cleanly as vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities, and vulpi.plugins.*.'}
+			</p>
+
+			<h2>{isEs ? 'Requisitos por sistema operativo' : 'Operating System Prerequisites'}</h2>
+			<div class="grid-3">
+				<article class="card">
+					<h3>Linux</h3>
+					<p>
+						{isEs
+							? 'Compilador C (gcc), pkg-config, GTK 3 y WebKitGTK 4.1 (observado: V 0.5.3, gtk+-3.0 3.24.52, webkit2gtk-4.1 2.54.4). Opcional: dpkg-deb para .deb.'
+							: 'C compiler (gcc), pkg-config, GTK 3, and WebKitGTK 4.1 (observed: V 0.5.3, gtk+-3.0 3.24.52, webkit2gtk-4.1 2.54.4). Optional: dpkg-deb for .deb.'}
+					</p>
+					<pre><code># Debian / Ubuntu
+sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config</code></pre>
+				</article>
+				<article class="card">
+					<h3>macOS</h3>
+					<p>
+						{isEs
+							? 'Xcode Command Line Tools (clang) y SDK de macOS (Cocoa + WebKit WKWebView). Verificado en corredores CI macos-15.'
+							: 'Xcode Command Line Tools (clang) and macOS SDK (Cocoa + WebKit WKWebView). Verified on macos-15 CI runners.'}
+					</p>
+					<pre><code>xcode-select --install</code></pre>
+				</article>
+				<article class="card">
+					<h3>Windows</h3>
+					<p>
+						{isEs
+							? 'Compilador C++17 (GCC/MinGW o MSVC), runtime WebView2 (Evergreen) y WebView2Loader.dll junto al ejecutable final.'
+							: 'C++17 toolchain (GCC/MinGW or MSVC), Microsoft Edge WebView2 runtime, and WebView2Loader.dll distributed beside the built executable.'}
+					</p>
+					<pre><code># Build CLI from source
+v -prod cmd/vulpi</code></pre>
+				</article>
+			</div>
+
+			<h2 style="margin-top: 2rem;">{isEs ? 'Binario CLI y paquetes npm' : 'CLI Binary & npm Packages'}</h2>
+			<div class="callout callout-v">
+				<p>
+					<strong>{isEs ? 'Tarballs actuales y npm:' : 'Current tarballs & npm:'}</strong>{' '}
+					{isEs
+						? `Los lanzamientos actuales (${SITE_CONFIG.latestTag}) publican un tarball CLI para Linux. Los paquetes @vulpi-apps/* en npm están en desarrollo y aún no se han publicado en npmjs.com (ver BLOCKERS.md).`
+						: `Current pre-releases (${SITE_CONFIG.latestTag}) ship a Linux CLI tarball. The @vulpi-apps/* npm packages are under active workspace evolution and are not yet published on npmjs.com (see BLOCKERS.md).`}
+				</p>
+			</div>
+			<p>
+				<a href={SITE_CONFIG.latestReleaseUrl}>
+					{isEs ? `Descargar artefactos de ${SITE_CONFIG.latestTag} en GitHub →` : `View ${SITE_CONFIG.latestTag} release artifacts on GitHub →`}
+				</a>
+			</p>
+		</div>
+	</section>
+</BaseLayout>

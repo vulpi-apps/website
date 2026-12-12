@@ -1,0 +1,21 @@
+{
+  "name": "vulpi-website",
+  "version": "0.13.0",
+  "private": true,
+  "type": "module",
+  "description": "Official bilingual (EN/ES) documentation portal, architecture hub, and ecosystem showcase for Vulpi",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:links": "node scripts/verify-site.mjs dist",
+    "check:browser": "node scripts/verify-browser.mjs dist"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.4.0",
+    "astro": "^5.7.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.52.0"
+  }
+}

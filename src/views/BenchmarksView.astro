@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { type Locale } from '../data/site';
+import { RECORDED_BENCHMARKS, COMPETITOR_BASELINES } from '../data/benchmarks';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+---
+
+<BaseLayout
+	title={isEs ? 'Benchmarks y metodología — Vulpi' : 'Benchmarks & Methodology — Vulpi'}
+	description={isEs
+		? 'Metodología reproducible de Vulpi, líneas base registradas (vulpi-minimal y vulpi-ipc) y política estricta de cero cifras fabricadas.'
+		: 'Reproducible Vulpi benchmark methodology, recorded headless & IPC baselines, and strict zero-fabricated-numbers policy.'}
+	locale={locale}
+	currentSlug="benchmarks/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Mediciones reproducibles' : 'Reproducible Measurements'}</p>
+			<h1>{isEs ? 'Benchmarks honestos y metodología' : 'Honest Benchmarks & Methodology'}</h1>
+			<p>
+				{isEs
+					? 'No se publican cifras comparativas de competidores hasta medir aplicaciones equivalentes en el mismo hardware con muestras completas.'
+					: 'No competitor figures are published in measured tables until equivalent applications run under identical methodology on the same recorded host.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<h2>{isEs ? 'Reglas metodológicas (vulpi-apps/benchmarks)' : 'Methodology Rules (vulpi-apps/benchmarks)'}</h2>
+			<div class="grid-2">
+				<article class="card">
+					<h3>{isEs ? '1. Solo aplicaciones equivalentes' : '1. Equivalent Apps Only'}</h3>
+					<p>
+						{isEs
+							? 'Las cifras actuales miden únicamente binarios sin pantalla (examples/minimal e ipc-bench). Representan un piso mínimo, no aplicaciones GUI completas.'
+							: 'Current measurements cover headless baselines (examples/minimal and ipc-bench) as a lower floor — not full GUI webview apps.'}
+					</p>
+				</article>
+				<article class="card">
+					<h3>{isEs ? '2. PSS del árbol de procesos' : '2. Process-Tree PSS for GUI Apps'}</h3>
+					<p>
+						{isEs
+							? 'Las aplicaciones WebView crean procesos hijo de renderizado y GPU; medir solo el proceso principal subestima la memoria. GUI benchmarks usarán /proc/<pid>/smaps_rollup.'
+							: 'WebView apps spawn renderer and GPU child processes. GUI comparisons will sum Pss across the full process tree rather than main-process RSS alone.'}
+					</p>
+				</article>
+				<article class="card">
+					<h3>{isEs ? '3. Resultados separados por sistema operativo' : '3. Per-OS Results, Never Merged'}</h3>
+					<p>
+						{isEs
+							? 'Linux WebKitGTK, macOS WKWebView y Windows WebView2 difieren en contabilidad y costo base; los resultados nunca se promedian entre sistemas.'
+							: 'Linux WebKitGTK, macOS WKWebView, and Windows WebView2 differ in system webview accounting; results are never averaged across OSes.'}
+					</p>
+				</article>
+				<article class="card">
+					<h3>{isEs ? '4. Muestras crudas y mediana / p95' : '4. Raw Samples, Median & p95'}</h3>
+					<p>
+						{isEs
+							? 'Cada archivo JSON en results/ guarda todas las muestras, SHA-256 del binario, metadatos del host y estadísticas median/p95.'
+							: 'Every JSON artifact in results/ preserves all individual samples, binary SHA-256, host metadata, median, and p95.'}
+					</p>
+				</article>
+			</div>
+
+			<h2 style="margin-top: 2.25rem;">{isEs ? 'Línea base 1: examples/minimal (sin pantalla)' : 'Baseline 1: examples/minimal (Headless)'}</h2>
+			<p>{isEs ? RECORDED_BENCHMARKS.minimal.scopeEs : RECORDED_BENCHMARKS.minimal.scopeEn}</p>
+			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Resultados de vulpi-minimal' : 'vulpi-minimal results'}>
+				<table>
+					<caption>{RECORDED_BENCHMARKS.minimal.host}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Métrica' : 'Metric'}</th>
+							<th scope="col">{isEs ? 'Valor medido' : 'Measured Value'}</th>
+							<th scope="col">{isEs ? 'Detalle' : 'Detail'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">{isEs ? 'Tamaño de binario' : 'Binary Size'}</th>
+							<td>{RECORDED_BENCHMARKS.minimal.binarySizeMib}</td>
+							<td>{RECORDED_BENCHMARKS.minimal.binarySizeBytes.toLocaleString()} bytes (SHA-256: <code>{RECORDED_BENCHMARKS.minimal.sha256Prefix}…</code>)</td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Inicio mediano' : 'Median Startup'}</th>
+							<td>{RECORDED_BENCHMARKS.minimal.startupMedianMs} ms</td>
+							<td>min {RECORDED_BENCHMARKS.minimal.startupMinMs} ms · p95 {RECORDED_BENCHMARKS.minimal.startupP95Ms} ms ({RECORDED_BENCHMARKS.minimal.runs} runs)</td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Pico RSS (proceso principal)' : 'Peak RSS (Main Process)'}</th>
+							<td>{RECORDED_BENCHMARKS.minimal.peakRssMib}</td>
+							<td>median {RECORDED_BENCHMARKS.minimal.medianRssKb} KB (wait4 ru_maxrss, not process-tree PSS)</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<h2 style="margin-top: 2.25rem;">{isEs ? 'Línea base 2: Despacho IPC en proceso' : 'Baseline 2: In-Process IPC Dispatch'}</h2>
+			<p>{isEs ? RECORDED_BENCHMARKS.ipc.scopeEs : RECORDED_BENCHMARKS.ipc.scopeEn}</p>
+			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Resultados de vulpi-ipc' : 'vulpi-ipc results'}>
+				<table>
+					<caption>{RECORDED_BENCHMARKS.ipc.host}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Escenario' : 'Scenario'}</th>
+							<th scope="col">{isEs ? 'Iteraciones' : 'Iterations'}</th>
+							<th scope="col">{isEs ? 'Tiempo' : 'Elapsed'}</th>
+							<th scope="col">{isEs ? 'Rendimiento' : 'Throughput'}</th>
+							<th scope="col">ns/op</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							RECORDED_BENCHMARKS.ipc.scenarios.map((s) => (
+								<tr>
+									<th scope="row"><code>{s.name}</code></th>
+									<td>{s.iterations.toLocaleString()}</td>
+									<td>{s.elapsedMs} ms</td>
+									<td>{s.opsPerSec} ops/s</td>
+									<td>{s.nsPerOp}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+
+			<h2 style="margin-top: 2.25rem;">{isEs ? 'Matriz de referencia competitiva (conformance)' : 'Competitive Reference Matrix (conformance)'}</h2>
+			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla de plataformas comparadas' : 'Competitive baselines table'}>
+				<table>
+					<caption>{isEs ? 'Versiones de referencia registradas en conformance/competitive-matrix.json' : 'Reference baselines tracked in conformance/competitive-matrix.json'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Marco' : 'Framework'}</th>
+							<th scope="col">{isEs ? 'Núcleo' : 'Core'}</th>
+							<th scope="col">{isEs ? 'Renderizador' : 'Renderer'}</th>
+							<th scope="col">{isEs ? 'Licencia' : 'License'}</th>
+							<th scope="col">{isEs ? 'Estado de medición' : 'Measurement Status'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							COMPETITOR_BASELINES.map((c) => (
+								<tr>
+									<th scope="row">{c.name} ({c.version})</th>
+									<td>{c.core}</td>
+									<td>{c.renderer}</td>
+									<td>{c.license}</td>
+									<td>{isEs ? c.measurementStatusEs : c.measurementStatusEn}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+
+			<p style="margin-top: 1rem;">
+				<a href="https://github.com/vulpi-apps/benchmarks">
+					{isEs ? 'Reproducir benchmarks en vulpi-apps/benchmarks →' : 'Reproduce benchmarks in vulpi-apps/benchmarks →'}
+				</a>
+			</p>
+		</div>
+	</section>
+</BaseLayout>

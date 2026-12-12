@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { type Locale } from '../data/site';
+import { EXAMPLES } from '../data/examples';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+---
+
+<BaseLayout
+	title={isEs ? 'Ejemplos — Vulpi' : 'Examples — Vulpi'}
+	description={isEs
+		? 'Aplicaciones de referencia de Vulpi: bridge-probe en vivo y ejemplos verificados sin pantalla en CI.'
+		: 'Vulpi reference applications: live GUI bridge-probe and headless CI-verified examples in vulpi-apps/examples.'}
+	locale={locale}
+	currentSlug="examples/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Aplicaciones de referencia' : 'Reference Applications'}</p>
+			<h1>{isEs ? 'Ejemplos verificados' : 'Verified Examples'}</h1>
+			<p>
+				{isEs
+					? 'Distingue claramente la sonda GUI en vivo (bridge-probe) de los ejemplos sin pantalla probados en CI (MockBackend y módulos reales).'
+					: 'Explicitly distinguishes the live GUI bridge-probe from headless CI-verified applications (MockBackend and real vulpi.* modules).'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<div class="grid-2">
+				{
+					EXAMPLES.map((ex) => (
+						<article class="card" id={`example-${ex.slug}`}>
+							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+								<h2 style="font-size:1.2rem;margin:0;"><a href={ex.url}>{ex.slug}</a></h2>
+								<span class="pill pill-info">{ex.repo}</span>
+							</div>
+							<p><strong>{isEs ? 'Modo:' : 'Mode:'}</strong> {isEs ? ex.modeEs : ex.modeEn}</p>
+							<p>{isEs ? ex.descEs : ex.descEn}</p>
+							<pre style="margin-bottom:0;"><code>{ex.testCmd}</code></pre>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+</BaseLayout>

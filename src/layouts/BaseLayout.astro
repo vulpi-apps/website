@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
+
+interface Props {
+	title: string;
+	description: string;
+	locale: Locale;
+	currentSlug: string;
+}
+
+const { title, description, locale, currentSlug } = Astro.props;
+const enUrl = new URL(localizedHref('en', currentSlug), SITE_CONFIG.canonicalOrigin).toString();
+const esUrl = new URL(localizedHref('es', currentSlug), SITE_CONFIG.canonicalOrigin).toString();
+const canonicalUrl = locale === 'es' ? esUrl : enUrl;
+const ogImage = new URL('/brand/vulpi-logo.png', SITE_CONFIG.canonicalOrigin).toString();
+---
+
+<!doctype html>
+<html lang={locale}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<script is:inline>
+			(function () {
+				var key = 'vulpi-theme';
+				var mode = 'system';
+				try {
+					var saved = localStorage.getItem(key);
+					if (saved === 'system' || saved === 'light' || saved === 'dark') {
+						mode = saved;
+					}
+				} catch (e) {}
+				var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+				var resolved = dark ? 'dark' : 'light';
+				var root = document.documentElement;
+				root.dataset.theme = resolved;
+				root.dataset.themeMode = mode;
+				root.style.colorScheme = resolved;
+				if (dark) root.classList.add('dark');
+			})();
+		</script>
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonicalUrl} />
+		<link rel="alternate" hreflang="en" href={enUrl} />
+		<link rel="alternate" hreflang="es" href={esUrl} />
+		<link rel="alternate" hreflang="x-default" href={enUrl} />
+
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" type="image/png" sizes="256x256" href="/brand/vulpi-icon.png" />
+		<link rel="apple-touch-icon" href="/brand/vulpi-icon.png" />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Vulpi" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:image" content={ogImage} />
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+			rel="stylesheet"
+		/>
+	</head>
+	<body>
+		<a class="skip-link" href="#main-content">
+			{locale === 'es' ? 'Saltar al contenido principal' : 'Skip to main content'}
+		</a>
+		<SiteHeader locale={locale} currentSlug={currentSlug} />
+		<main id="main-content">
+			<slot />
+		</main>
+		<SiteFooter locale={locale} />
+	</body>
+</html>

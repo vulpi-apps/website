@@ -1,0 +1,73 @@
+---
+import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+---
+
+<footer class="site-footer">
+	<div class="wrap">
+		<div class="footer-grid">
+			<div class="footer-col">
+				<h2>{isEs ? 'Primeros pasos' : 'Get Started'}</h2>
+				<ul>
+					<li><a href={localizedHref(locale, 'getting-started/')}>{isEs ? 'Guía de inicio' : 'Getting Started'}</a></li>
+					<li><a href={localizedHref(locale, 'installation/')}>{isEs ? 'Instalación' : 'Installation'}</a></li>
+					<li><a href={localizedHref(locale, 'templates/')}>{isEs ? 'Plantillas CVA y CNA' : 'CVA & CNA Templates'}</a></li>
+					<li><a href={localizedHref(locale, 'examples/')}>{isEs ? 'Ejemplos' : 'Examples'}</a></li>
+					<li><a href={localizedHref(locale, 'migrate/')}>{isEs ? 'Guías de migración' : 'Migration Guides'}</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h2>{isEs ? 'Plataforma y arquitectura' : 'Platform & Architecture'}</h2>
+				<ul>
+					<li><a href={localizedHref(locale, 'platforms/')}>{isEs ? 'Soporte y madurez' : 'Platform Support'}</a></li>
+					<li><a href={localizedHref(locale, 'architecture/')}>{isEs ? 'Arquitectura y ADRs' : 'Architecture & Security'}</a></li>
+					<li><a href={localizedHref(locale, 'plugins/')}>{isEs ? 'Catálogo de plugins' : 'Plugin Catalog'}</a></li>
+					<li><a href={localizedHref(locale, 'docs/')}>{isEs ? 'Documentación y CLI' : 'Docs & CLI Reference'}</a></li>
+					<li><a href={localizedHref(locale, 'benchmarks/')}>{isEs ? 'Benchmarks honestos' : 'Benchmarks'}</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h2>{isEs ? 'Ecosistema' : 'Ecosystem'}</h2>
+				<ul>
+					<li><a href={localizedHref(locale, 'ecosystem/')}>{isEs ? 'Directorio de repositorios' : 'Repository Directory'}</a></li>
+					<li><a href={localizedHref(locale, 'releases/')}>{isEs ? 'Notas de lanzamiento' : 'Release Notes'}</a></li>
+					<li><a href={localizedHref(locale, 'roadmap/')}>{isEs ? 'Hoja de ruta' : 'Roadmap'}</a></li>
+					<li><a href={localizedHref(locale, 'community/')}>{isEs ? 'Gobernanza y soporte' : 'Community & Governance'}</a></li>
+					<li><a href={localizedHref(locale, 'search/')}>{isEs ? 'Buscar en el portal' : 'Search Portal'}</a></li>
+				</ul>
+			</div>
+
+			<div class="footer-col">
+				<h2>{isEs ? 'Fuentes canónicas' : 'Canonical Sources'}</h2>
+				<ul>
+					<li><a href={SITE_CONFIG.coreRepoUrl}>vulpi-apps/vulpi</a></li>
+					<li><a href={SITE_CONFIG.statusUrl}>STATUS.md</a></li>
+					<li><a href={SITE_CONFIG.blockersUrl}>BLOCKERS.md</a></li>
+					<li><a href="https://github.com/vulpi-apps/.github/blob/main/OWNERSHIP_MATRIX.md">OWNERSHIP_MATRIX.md</a></li>
+					<li><a href={localizedHref(locale === 'en' ? 'es' : 'en', '')}>{locale === 'en' ? 'Español (/es/)' : 'English (/)'}</a></li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="footer-meta">
+			<p>
+				<strong>{SITE_CONFIG.wordmark}</strong> &middot; {isEs ? 'Licencia MIT' : 'MIT Licensed'} &middot;{' '}
+				{isEs ? 'Último prelanzamiento:' : 'Latest release:'}{' '}
+				<a href={SITE_CONFIG.latestReleaseUrl}>{SITE_CONFIG.latestTag}</a>{' '}
+				&mdash; {isEs ? 'alfa, no validado para producción.' : 'pre-release, not production-validated.'}
+			</p>
+			<p>
+				{isEs ? 'Alojado en' : 'Hosted on'} <a href={SITE_CONFIG.canonicalOrigin}>{SITE_CONFIG.canonicalOrigin}</a> &middot;{' '}
+				{isEs ? 'Mascota Veasel (vlang/v-mascot, CC BY-NC 4.0) y logotipo V (MIT).' : 'Veasel mascot (vlang/v-mascot, CC BY-NC 4.0) & V logo (MIT).'}
+			</p>
+		</div>
+	</div>
+</footer>

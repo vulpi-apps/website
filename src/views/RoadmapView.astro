@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG, type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+
+const milestones = [
+	{
+		id: 'M0',
+		status: 'completed',
+		titleEn: 'Ecosystem Convergence, Standards & Pages Root',
+		titleEs: 'Convergencia, estándares y raíz de GitHub Pages',
+		descEn: 'Merged Workflow R branches, published ENGINEERING_STANDARDS.md, OWNERSHIP_MATRIX.md, TAKEOVER_AUDIT.md, competitive-matrix.json, and resolved vulpi-apps.github.io 404.',
+		descEs: 'Fusión de ramas Workflow R, publicación de ENGINEERING_STANDARDS.md, OWNERSHIP_MATRIX.md, TAKEOVER_AUDIT.md, competitive-matrix.json y activación de vulpi-apps.github.io.',
+	},
+	{
+		id: 'M1',
+		status: 'active',
+		titleEn: 'Core V Runtime, Custom Protocol & IPC Security',
+		titleEs: 'Núcleo V, protocolo vulpi:// y seguridad IPC',
+		descEn: 'Unified WebviewBackend, multi-window refcounting, dispatch_main, Wayland/X11 parity, per-frame origin verification, vulpi:// custom protocol, Channel streaming, and V->TS schema codegen.',
+		descEs: 'WebviewBackend unificado, conteo de referencias multiventana, dispatch_main, paridad Wayland/X11, verificación de origen por frame, protocolo vulpi://, Channel y generación TS.',
+	},
+	{
+		id: 'M2',
+		status: 'planned',
+		titleEn: 'CLI Completion, Bundlers, Signed Updater & Non-Reserved Plugins',
+		titleEs: 'CLI completo, empaquetadores, actualizador firmado y plugins',
+		descEn: 'Plugin trust model, non-reserved plugins (localhost, oauth, power, connectivity, printing, process_info), AppImage/DMG/NSIS/MSI bundles, and HTTPS streaming updater.',
+		descEs: 'Modelo de confianza para plugins, plugins no reservados, paquetes AppImage/DMG/NSIS/MSI y actualizador HTTPS con firma Ed25519.',
+	},
+	{
+		id: 'M3',
+		status: 'planned',
+		titleEn: 'Cross-Platform CLI Releases & @vulpi-apps/* npm Distribution',
+		titleEs: 'Lanzamientos CLI multiplataforma y distribución npm @vulpi-apps/*',
+		descEn: 'Native binaries for Linux/macOS/Windows, @vulpi-apps/cli platform optionalDependencies with zero postinstall scripts, and OIDC provenance.',
+		descEs: 'Binarios nativos para Linux/macOS/Windows, paquetes @vulpi-apps/cli sin scripts postinstall y publicación con OIDC provenance.',
+	},
+	{
+		id: 'M4',
+		status: 'planned',
+		titleEn: 'Create-Vlang-App & Create-Node-App First-Class Templates',
+		titleEs: 'Plantillas de primer nivel en Create-Vlang-App y Create-Node-App',
+		descEn: 'Canonical app templates across Vanilla TS, React, Vue, Svelte, Solid, Preact, and Astro verified across Linux, macOS, and Windows CI.',
+		descEs: 'Plantillas canónicas para Vanilla TS, React, Vue, Svelte, Solid, Preact y Astro verificadas en CI Linux, macOS y Windows.',
+	},
+	{
+		id: 'M5',
+		status: 'active',
+		titleEn: 'Astro 5 Portal, E2E Benchmarks & Final Conformance',
+		titleEs: 'Portal Astro 5, benchmarks E2E y conformidad final',
+		descEn: 'Bilingual EN/ES Astro 5 documentation portal (WCAG 2.2 AA), process-tree PSS & real webview RTT benchmarks, and full cross-repo conformance.',
+		descEs: 'Portal bilingüe EN/ES en Astro 5 (WCAG 2.2 AA), benchmarks de PSS de árbol completo y RTT real en WebView, y conformidad multi-repositorio.',
+	},
+];
+---
+
+<BaseLayout
+	title={isEs ? 'Hoja de ruta — Vulpi' : 'Roadmap — Vulpi'}
+	description={isEs
+		? 'Hoja de ruta de hitos de ingeniería y bloqueadores externos documentados en BLOCKERS.md.'
+		: 'Vulpi engineering roadmap milestones and external blockers documented in BLOCKERS.md.'}
+	locale={locale}
+	currentSlug="roadmap/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Plan de ingeniería' : 'Engineering Roadmap'}</p>
+			<h1>{isEs ? 'Hoja de ruta' : 'Roadmap'}</h1>
+			<p>
+				{isEs
+					? 'Prioridades centradas en escritorio Linux, macOS y Windows; móvil y CEF permanecen acotados a contratos hasta contar con toolchains en CI.'
+					: 'Prioritizing Linux, macOS, and Windows desktop backends first, while keeping mobile and optional CEF scoped to contracts until CI toolchains support full verification.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<div class="grid-2">
+				{
+					milestones.map((m) => (
+						<article class="card">
+							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+								<span class="pill pill-info">{m.id}</span>
+								<span class={m.status === 'completed' ? 'pill pill-ok' : m.status === 'active' ? 'pill pill-warn' : 'pill pill-reserved'}>
+									{m.status === 'completed'
+										? isEs ? 'Completado' : 'Completed'
+										: m.status === 'active'
+											? isEs ? 'En progreso' : 'In Progress'
+											: isEs ? 'Planificado' : 'Planned'}
+								</span>
+							</div>
+							<h3>{isEs ? m.titleEs : m.titleEn}</h3>
+							<p>{isEs ? m.descEs : m.descEn}</p>
+						</article>
+					))
+				}
+			</div>
+
+			<div class="callout" style="margin-top: 2rem;">
+				<p>
+					<strong>{isEs ? 'Bloqueadores externos:' : 'External blockers:'}</strong>{' '}
+					{isEs
+						? 'El registro de marca / vulpi.dev (ADR-0005), la organización @vulpi-apps en npm, los certificados de firma y el hardware físico macOS/Windows se documentan transparentemente en '
+						: 'Trademark/vulpi.dev clearance (ADR-0005), @vulpi-apps npm organization setup, code-signing certificates, and physical macOS/Windows hardware are tracked transparently in '}
+					<a href={SITE_CONFIG.blockersUrl}>BLOCKERS.md</a>.
+				</p>
+			</div>
+		</div>
+	</section>
+</BaseLayout>
