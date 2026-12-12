@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import releases from '../data/releases.json';
+import { type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+---
+
+<BaseLayout
+	title={isEs ? 'Notas de lanzamiento — Vulpi' : 'Release Notes — Vulpi'}
+	description={isEs
+		? 'Historial de prelanzamientos de Vulpi desde v0.8.0 hasta v0.13.0.'
+		: 'Vulpi pre-release changelog history from v0.8.0 through v0.13.0.'}
+	locale={locale}
+	currentSlug="releases/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Historial de versiones' : 'Release History'}</p>
+			<h1>{isEs ? 'Notas de lanzamiento' : 'Release Notes'}</h1>
+			<p>
+				{isEs
+					? 'Todos los lanzamientos v0.1.0–v0.13.0 son prelanzamientos alfa (tarball CLI para Linux). Última etiqueta:'
+					: 'All v0.1.0–v0.13.0 tags are pre-release alpha builds (Linux CLI tarballs). Latest tag:'}{' '}
+				<a href={releases.latestUrl}>{releases.latest}</a>.
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<div style="display:grid;gap:1.1rem;">
+				{
+					releases.releases.map((rel) => (
+						<article class="card" id={rel.tag}>
+							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+								<h2 style="font-size:1.25rem;margin:0;">
+									<a href={rel.url}>{rel.tag}</a>
+								</h2>
+								<span class="pill pill-info">{rel.date}</span>
+							</div>
+							<p>{isEs ? rel.summaryEs : rel.summaryEn}</p>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+</BaseLayout>

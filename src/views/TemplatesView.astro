@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+---
+
+<BaseLayout
+	title={isEs ? 'Plantillas CVA y CNA — Vulpi' : 'Templates (CVA & CNA) — Vulpi'}
+	description={isEs
+		? 'Integración oficial de plantillas Vulpi en Create-Vlang-App y Create-Node-App sin motor separado.'
+		: 'Official Vulpi scaffolding integration inside Create-Vlang-App and Create-Node-App with zero separate CLI engine.'}
+	locale={locale}
+	currentSlug="templates/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Integración de plantillas' : 'Scaffolding Integration'}</p>
+			<h1>{isEs ? 'Catálogo de plantillas: CVA y CNA' : 'Template Catalog: CVA & CNA'}</h1>
+			<p>
+				{isEs
+					? 'Vulpi reutiliza Create-Vlang-App para desarrolladores V y Create-Node-App para aplicaciones React/Vue/Svelte/Solid/Astro.'
+					: 'Vulpi integrates directly into Create-Vlang-App for V developers and Create-Node-App for Vite/JS/TS frameworks.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<h2>{isEs ? 'Estructura canónica de proyecto' : 'Canonical Generated App Layout'}</h2>
+			<pre><code>my-vulpi-app/
+├── v.mod              # name: 'my_vulpi_app', dependencies: ['https://github.com/vulpi-apps/vulpi@v...']
+├── vulpi.config.json  # app id, window bounds, distDir/devUrl, deny-by-default grants
+├── package.json       # @vulpi-apps/cli, @vulpi-apps/api, @vulpi-apps/vite-plugin
+├── main.v             # build_app(backend runtime.Backend) + real vulpi.webview desktop host
+├── main_test.v        # headless unit tests using runtime.MockBackend + capability denial
+└── frontend/          # Web UI (Vanilla TS, React, Vue, Svelte, Solid, Preact, Astro)</code></pre>
+
+			<div class="grid-2" style="margin-top: 1.5rem;">
+				<article class="card">
+					<span class="pill pill-ok">Level 5 · Create-Vlang-App</span>
+					<h3>Create-Vlang-App (CVA)</h3>
+					<p>
+						{isEs
+							? 'Disponible vía `create-vlang-app my-app --template vulpi` en cva-templates (PRs #132, #134, #135). En actualización desde v0.8.0 hacia la última versión, Vite y addons de almacenamiento.'
+							: 'Available via `create-vlang-app my-app --template vulpi` in cva-templates (PRs #132, #134, #135). Upgrading from v0.8.0 to the latest release plus Vite and storage addons.'}
+					</p>
+					<a href="https://github.com/Create-Vlang-App/cva-templates">Create-Vlang-App/cva-templates →</a>
+				</article>
+				<article class="card">
+					<span class="pill pill-info">Roadmap · Create-Node-App</span>
+					<h3>Create-Node-App (CNA)</h3>
+					<p>
+						{isEs
+							? 'Categoría `desktop-applications`, plantilla `vulpi-vite-starter` y extensión componible `vulpi-desktop` (incompatible con `react-electron-vite`) para añadir escritorio nativo V a proyectos Vite/Astro.'
+							: 'Adds `desktop-applications` category, `vulpi-vite-starter`, and composable `vulpi-desktop` extension (mutually exclusive with `react-electron-vite`) for Vite and Astro starters.'}
+					</p>
+					<a href="https://github.com/Create-Node-App/cna-templates">Create-Node-App/cna-templates →</a>
+				</article>
+			</div>
+		</div>
+	</section>
+</BaseLayout>

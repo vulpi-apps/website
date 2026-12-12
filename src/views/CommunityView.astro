@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG, type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+---
+
+<BaseLayout
+	title={isEs ? 'Comunidad, gobernanza y solución de problemas — Vulpi' : 'Community, Governance & Troubleshooting — Vulpi'}
+	description={isEs
+		? 'Gobernanza de vulpi-apps, reglas de contribución, seguridad, límites de @medvednikov y solución de problemas comunes.'
+		: 'vulpi-apps governance, contributing rules, security policy, @medvednikov boundaries, and common troubleshooting steps.'}
+	locale={locale}
+	currentSlug="community/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Gobernanza y soporte' : 'Governance & Support'}</p>
+			<h1>{isEs ? 'Comunidad, contribución y diagnóstico' : 'Community, Governance & Troubleshooting'}</h1>
+			<p>
+				{isEs
+					? 'Políticas compartidas en vulpi-apps/.github, reporte responsable de seguridad y guía rápida ante errores frecuentes.'
+					: 'Shared policies in vulpi-apps/.github, responsible vulnerability disclosure, and quick diagnostics for common setup issues.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<h2>{isEs ? 'Documentos de gobernanza y contribución' : 'Governance & Contribution Policies'}</h2>
+			<div class="grid-3">
+				<article class="card">
+					<h3>OWNERSHIP_MATRIX.md</h3>
+					<p>
+						{isEs
+							? 'Define los límites de las 14 capacidades nativas de @medvednikov y la coordinación con vulpi#6 y vulpi#8.'
+							: 'Defines @medvednikov’s 14 reserved native capability boundaries and coordination rules around vulpi#6 and vulpi#8.'}
+					</p>
+					<a href="https://github.com/vulpi-apps/.github/blob/main/OWNERSHIP_MATRIX.md">GitHub →</a>
+				</article>
+				<article class="card">
+					<h3>ENGINEERING_STANDARDS.md</h3>
+					<p>
+						{isEs
+							? 'Estándares de módulos raíz v.mod, documentación pública (missing_public_docs=0), pruebas secuenciales y SHAs fijados en CI.'
+							: 'Standards for root v.mod layout, public doc coverage, sequential V test runners, and 40-char pinned CI actions.'}
+					</p>
+					<a href="https://github.com/vulpi-apps/.github/blob/main/ENGINEERING_STANDARDS.md">GitHub →</a>
+				</article>
+				<article class="card">
+					<h3>SECURITY.md &amp; CONTRIBUTING.md</h3>
+					<p>
+						{isEs
+							? 'Flujo de trabajo basado en ramas y PRs (nunca push directo a main) y divulgación privada de vulnerabilidades.'
+							: 'Branch-and-PR workflow (never push directly to main) and private vulnerability reporting guidelines.'}
+					</p>
+					<a href="https://github.com/vulpi-apps/.github/blob/main/SECURITY.md">GitHub →</a>
+				</article>
+			</div>
+
+			<h2 style="margin-top: 2.25rem;">{isEs ? 'Solución de problemas frecuentes' : 'Troubleshooting'}</h2>
+			<div class="grid-2">
+				<article class="card">
+					<h3>NoDisplayError (Linux)</h3>
+					<p>
+						{isEs
+							? 'Vulpi falla explícitamente si DISPLAY y WAYLAND_DISPLAY están vacíos. Usa xvfb-run para pruebas en vivo o MockBackend en pruebas unitarias.'
+							: 'Vulpi fails explicitly when DISPLAY and WAYLAND_DISPLAY are unset. Use xvfb-run for live GUI checks or MockBackend for unit tests.'}
+					</p>
+					<pre><code>xvfb-run -a v run examples/bridge-probe/</code></pre>
+				</article>
+				<article class="card">
+					<h3>WebView2Loader.dll (Windows)</h3>
+					<p>
+						{isEs
+							? 'En Windows, el ejecutable compilado requiere WebView2Loader.dll junto al binario final. Verifica tu entorno con vulpi doctor --json.'
+							: 'On Windows, compiled binaries require WebView2Loader.dll alongside the executable. Verify your toolchain with vulpi doctor --json.'}
+					</p>
+					<pre><code>vulpi doctor --json</code></pre>
+				</article>
+			</div>
+
+			<p style="margin-top: 1.5rem;">
+				{isEs ? 'Estado y bloqueadores externos:' : 'Status & external blockers:'}{' '}
+				<a href={SITE_CONFIG.statusUrl}>STATUS.md</a> &middot;{' '}
+				<a href={SITE_CONFIG.blockersUrl}>BLOCKERS.md</a>
+			</p>
+		</div>
+	</section>
+</BaseLayout>

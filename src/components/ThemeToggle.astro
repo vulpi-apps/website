@@ -1,0 +1,179 @@
+---
+import type { Locale } from '../data/site';
+
+interface Props {
+	locale?: Locale;
+	idPrefix?: string;
+}
+
+const { locale = 'en', idPrefix = 'theme' } = Astro.props;
+
+const labels =
+	locale === 'es'
+		? {
+				group: 'Tema de color',
+				system: 'Usar tema del sistema',
+				light: 'Usar tema claro',
+				dark: 'Usar tema oscuro',
+				sysText: 'Sistema',
+				lightText: 'Claro',
+				darkText: 'Oscuro',
+		  }
+		: {
+				group: 'Color theme',
+				system: 'Use system theme',
+				light: 'Use light theme',
+				dark: 'Use dark theme',
+				sysText: 'System',
+				lightText: 'Light',
+				darkText: 'Dark',
+		  };
+---
+
+<div class="theme-switcher" role="group" aria-label={labels.group} data-theme-switcher>
+	<button
+		type="button"
+		id={`${idPrefix}-system`}
+		class="theme-btn"
+		data-theme-choice="system"
+		aria-label={labels.system}
+		aria-pressed="false"
+		title={labels.system}
+	>
+		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<rect x="2" y="3" width="20" height="14" rx="2" />
+			<line x1="8" y1="21" x2="16" y2="21" />
+			<line x1="12" y1="17" x2="12" y2="21" />
+		</svg>
+		<span class="sr-only">{labels.sysText}</span>
+	</button>
+	<button
+		type="button"
+		id={`${idPrefix}-light`}
+		class="theme-btn"
+		data-theme-choice="light"
+		aria-label={labels.light}
+		aria-pressed="false"
+		title={labels.light}
+	>
+		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<circle cx="12" cy="12" r="4" />
+			<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+		</svg>
+		<span class="sr-only">{labels.lightText}</span>
+	</button>
+	<button
+		type="button"
+		id={`${idPrefix}-dark`}
+		class="theme-btn"
+		data-theme-choice="dark"
+		aria-label={labels.dark}
+		aria-pressed="false"
+		title={labels.dark}
+	>
+		<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+		</svg>
+		<span class="sr-only">{labels.darkText}</span>
+	</button>
+</div>
+
+<script>
+	const THEME_KEY = 'vulpi-theme';
+	const VALID_MODES = new Set(['system', 'light', 'dark']);
+	const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+	function getSavedMode(): string {
+		try {
+			const saved = localStorage.getItem(THEME_KEY);
+			if (saved && VALID_MODES.has(saved)) return saved;
+		} catch {
+			// Ignore restricted storage access
+		}
+		return 'system';
+	}
+
+	function resolveTheme(mode: string): 'light' | 'dark' {
+		if (mode === 'light' || mode === 'dark') return mode;
+		return mediaQuery.matches ? 'dark' : 'light';
+	}
+
+	function syncButtons(mode: string) {
+		document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]').forEach((btn) => {
+			const active = btn.dataset.themeChoice === mode;
+			btn.setAttribute('aria-pressed', String(active));
+			btn.classList.toggle('is-active', active);
+		});
+	}
+
+	function applyTheme(mode: string, persist: boolean) {
+		const normalized = VALID_MODES.has(mode) ? mode : 'system';
+		const resolved = resolveTheme(normalized);
+		const root = document.documentElement;
+		root.dataset.theme = resolved;
+		root.dataset.themeMode = normalized;
+		root.style.colorScheme = resolved;
+		root.classList.toggle('dark', resolved === 'dark');
+		if (persist) {
+			try {
+				localStorage.setItem(THEME_KEY, normalized);
+			} catch {
+				// Ignore storage write errors
+			}
+		}
+		syncButtons(normalized);
+	}
+
+	applyTheme(getSavedMode(), false);
+
+	document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]').forEach((btn) => {
+		if (btn.dataset.themeBound === '1') return;
+		btn.dataset.themeBound = '1';
+		btn.addEventListener('click', () => {
+			applyTheme(btn.dataset.themeChoice || 'system', true);
+		});
+	});
+
+	mediaQuery.addEventListener('change', () => {
+		if (getSavedMode() === 'system') {
+			applyTheme('system', false);
+		}
+	});
+</script>
+
+<style>
+	.theme-switcher {
+		display: inline-flex;
+		align-items: center;
+		padding: 3px;
+		gap: 2px;
+		border-radius: 999px;
+		background-color: var(--bg-muted);
+		border: 1px solid var(--border-strong);
+		flex-shrink: 0;
+	}
+
+	.theme-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 32px;
+		min-height: 32px;
+		padding: 0;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: var(--ink-secondary);
+		cursor: pointer;
+	}
+
+	.theme-btn:hover {
+		color: var(--ink-primary);
+	}
+
+	.theme-btn.is-active {
+		background-color: var(--bg-surface);
+		color: var(--accent-fox);
+		box-shadow: var(--shadow-sm);
+	}
+</style>

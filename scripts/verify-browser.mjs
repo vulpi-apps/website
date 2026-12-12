@@ -1,0 +1,305 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, '..');
+
+const MIME_TYPES = {
+	'.html': 'text/html; charset=utf-8',
+	'.js': 'application/javascript; charset=utf-8',
+	'.mjs': 'application/javascript; charset=utf-8',
+	'.css': 'text/css; charset=utf-8',
+	'.svg': 'image/svg+xml',
+	'.png': 'image/png',
+	'.jpg': 'image/jpeg',
+	'.ico': 'image/x-icon',
+	'.json': 'application/json; charset=utf-8',
+	'.xml': 'application/xml; charset=utf-8',
+	'.txt': 'text/plain; charset=utf-8',
+};
+
+const ROUTES = [
+	{ name: 'en-home', path: '/' },
+	{ name: 'en-getting-started', path: '/getting-started/' },
+	{ name: 'en-platforms', path: '/platforms/' },
+	{ name: 'en-architecture', path: '/architecture/' },
+	{ name: 'en-plugins', path: '/plugins/' },
+	{ name: 'en-benchmarks', path: '/benchmarks/' },
+	{ name: 'en-docs', path: '/docs/' },
+	{ name: 'en-search', path: '/search/' },
+	{ name: 'es-home', path: '/es/' },
+	{ name: 'es-getting-started', path: '/es/getting-started/' },
+	{ name: 'es-platforms', path: '/es/platforms/' },
+	{ name: 'es-architecture', path: '/es/architecture/' },
+	{ name: 'es-plugins', path: '/es/plugins/' },
+	{ name: 'es-benchmarks', path: '/es/benchmarks/' },
+	{ name: 'es-docs', path: '/es/docs/' },
+	{ name: 'es-search', path: '/es/search/' },
+];
+
+const THEMES = ['light', 'dark'];
+
+const VIEWPORTS = [
+	{ name: 'desktop', width: 1440, height: 900 },
+	{ name: 'mobile', width: 390, height: 844 },
+];
+
+function parseArgs(argv) {
+	let distDir = path.resolve(REPO_ROOT, 'dist');
+	let screenshotDir = path.join(os.tmpdir(), 'vulpi-website-screenshots');
+
+	for (let i = 0; i < argv.length; i += 1) {
+		const arg = argv[i];
+		if (arg === '--screenshot-dir' && argv[i + 1]) {
+			screenshotDir = path.resolve(argv[++i]);
+		} else if (!arg.startsWith('--')) {
+			distDir = path.resolve(REPO_ROOT, arg);
+		}
+	}
+	return { distDir, screenshotDir };
+}
+
+function resolveChromiumExecutable() {
+	if (
+		process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH &&
+		fs.existsSync(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH)
+	) {
+		return process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+	}
+	if (fs.existsSync('/usr/bin/chromium')) {
+		return '/usr/bin/chromium';
+	}
+	return chromium.executablePath();
+}
+
+function startStaticServer(distDir) {
+	return new Promise((resolve, reject) => {
+		const server = http.createServer((req, res) => {
+			const urlPath = (req.url || '/').split('?')[0];
+			let rel = decodeURIComponent(urlPath);
+			if (rel.startsWith('/')) rel = rel.slice(1);
+			let filePath = path.join(distDir, rel);
+
+			if (!filePath.startsWith(distDir)) {
+				res.writeHead(403);
+				res.end('Forbidden');
+				return;
+			}
+
+			if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+				filePath = path.join(filePath, 'index.html');
+			} else if (!fs.existsSync(filePath) && fs.existsSync(path.join(filePath, 'index.html'))) {
+				filePath = path.join(filePath, 'index.html');
+			}
+
+			if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+				res.writeHead(404);
+				res.end('Not Found');
+				return;
+			}
+
+			const ext = path.extname(filePath).toLowerCase();
+			res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+			fs.createReadStream(filePath).pipe(res);
+		});
+
+		server.on('error', reject);
+		server.listen(0, '127.0.0.1', () => {
+			const addr = server.address();
+			resolve({ server, baseUrl: `http://127.0.0.1:${addr.port}` });
+		});
+	});
+}
+
+async function main() {
+	const { distDir, screenshotDir } = parseArgs(process.argv.slice(2));
+	if (!fs.existsSync(distDir)) {
+		console.error(`dist directory not found: ${distDir}`);
+		process.exit(1);
+	}
+
+	fs.mkdirSync(screenshotDir, { recursive: true });
+	const executablePath = resolveChromiumExecutable();
+	const { server, baseUrl } = await startStaticServer(distDir);
+	const failures = [];
+
+	let browser;
+	try {
+		browser = await chromium.launch({
+			executablePath,
+			headless: true,
+			args: ['--no-sandbox', '--disable-dev-shm-usage'],
+		});
+
+		for (const theme of THEMES) {
+			for (const vp of VIEWPORTS) {
+				const context = await browser.newContext({
+					viewport: { width: vp.width, height: vp.height },
+					colorScheme: theme,
+					reducedMotion: 'reduce',
+				});
+				await context.addInitScript((chosenTheme) => {
+					try {
+						localStorage.setItem('vulpi-theme', chosenTheme);
+					} catch {}
+				}, theme);
+
+				const page = await context.newPage();
+
+				for (const route of ROUTES) {
+					const consoleErrors = [];
+					const pageErrors = [];
+					const failedRequests = [];
+
+					const onConsole = (msg) => {
+						if (msg.type() === 'error') consoleErrors.push(msg.text());
+					};
+					const onPageError = (err) => {
+						pageErrors.push(String(err));
+					};
+					const onResponse = (resp) => {
+						if (resp.url().startsWith(baseUrl) && resp.status() >= 400) {
+							failedRequests.push(`${resp.status()} ${resp.url()}`);
+						}
+					};
+
+					page.on('console', onConsole);
+					page.on('pageerror', onPageError);
+					page.on('response', onResponse);
+
+					await page.goto(`${baseUrl}${route.path}`, { waitUntil: 'load', timeout: 30_000 });
+					await page.waitForTimeout(150);
+
+					const metrics = await page.evaluate(() => {
+						const docEl = document.documentElement;
+						const imgs = Array.from(document.querySelectorAll('img'));
+						const brokenImgs = imgs
+							.filter((img) => {
+								const s = window.getComputedStyle(img);
+								return s.display !== 'none' && (!img.complete || img.naturalWidth === 0);
+							})
+							.map((img) => img.getAttribute('src'));
+
+						const missingAlts = imgs
+							.filter((img) => !img.hasAttribute('alt'))
+							.map((img) => img.getAttribute('src'));
+
+						const h1Count = document.querySelectorAll('h1').length;
+						const hasMain = Boolean(document.querySelector('main#main-content'));
+						const hasSkipLink = Boolean(document.querySelector('a.skip-link[href="#main-content"]'));
+
+						function parseRgb(str) {
+							const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+							if (!m) return null;
+							return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] ? Number(m[4]) : 1 };
+						}
+						function relLum(c) {
+							const toLin = (v) => {
+								const s = v / 255;
+								return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+							};
+							return 0.2126 * toLin(c.r) + 0.7152 * toLin(c.g) + 0.0722 * toLin(c.b);
+						}
+						function contrast(fg, bg) {
+							const l1 = relLum(fg);
+							const l2 = relLum(bg);
+							return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+						}
+
+						const bodyStyle = window.getComputedStyle(document.body);
+						const bg = parseRgb(bodyStyle.backgroundColor);
+						const fg = parseRgb(bodyStyle.color);
+						const bodyContrast = bg && fg ? contrast(fg, bg) : 0;
+
+						const primaryBtn = document.querySelector('.btn-primary');
+						let btnContrast = 99;
+						if (primaryBtn) {
+							const bs = window.getComputedStyle(primaryBtn);
+							const bbg = parseRgb(bs.backgroundColor);
+							const bfg = parseRgb(bs.color);
+							if (bbg && bfg) btnContrast = contrast(bfg, bbg);
+						}
+
+						const reducedMotionApplied = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+						return {
+							scrollWidth: docEl.scrollWidth,
+							innerWidth: window.innerWidth,
+							brokenImgs,
+							missingAlts,
+							h1Count,
+							hasMain,
+							hasSkipLink,
+							resolvedTheme: docEl.dataset.theme,
+							bodyContrast: Number(bodyContrast.toFixed(2)),
+							btnContrast: Number(btnContrast.toFixed(2)),
+							reducedMotionApplied,
+						};
+					});
+
+					if (vp.name === 'desktop' && (route.path === '/' || route.path === '/es/')) {
+						await page.screenshot({ path: path.join(screenshotDir, `${route.name}-${theme}.png`) });
+					}
+
+					// Keyboard navigation & interactive search check on desktop light
+					if (vp.name === 'desktop' && theme === 'light' && (route.path === '/' || route.path === '/es/')) {
+						await page.keyboard.press('Tab');
+						const firstFocusedClass = await page.evaluate(() => document.activeElement?.className || '');
+						if (!firstFocusedClass.includes('skip-link')) {
+							failures.push(`${route.path} first Tab focus should reach .skip-link (got "${firstFocusedClass}")`);
+						}
+					}
+
+					if (vp.name === 'desktop' && theme === 'light' && (route.path === '/search/' || route.path === '/es/search/')) {
+						await page.fill('#vulpi-search-input', 'ADR-0005');
+						const count = await page.locator('[data-search-item]:not([hidden])').count();
+						if (count === 0) {
+							failures.push(`${route.path} search for ADR-0005 returned 0 items`);
+						}
+						await page.click('#vulpi-search-clear');
+					}
+
+					page.off('console', onConsole);
+					page.off('pageerror', onPageError);
+					page.off('response', onResponse);
+
+					if (consoleErrors.length) failures.push(`${route.path} [${vp.name}/${theme}] console: ${consoleErrors.join('; ')}`);
+					if (pageErrors.length) failures.push(`${route.path} [${vp.name}/${theme}] pageerror: ${pageErrors.join('; ')}`);
+					if (failedRequests.length) failures.push(`${route.path} [${vp.name}/${theme}] HTTP>=400: ${failedRequests.join('; ')}`);
+					if (metrics.scrollWidth > metrics.innerWidth) failures.push(`${route.path} [${vp.name}/${theme}] overflow ${metrics.scrollWidth}>${metrics.innerWidth}`);
+					if (metrics.brokenImgs.length) failures.push(`${route.path} [${vp.name}/${theme}] broken imgs: ${metrics.brokenImgs.join(', ')}`);
+					if (metrics.missingAlts.length) failures.push(`${route.path} [${vp.name}/${theme}] missing alt: ${metrics.missingAlts.join(', ')}`);
+					if (metrics.h1Count !== 1) failures.push(`${route.path} [${vp.name}/${theme}] expected 1 h1, got ${metrics.h1Count}`);
+					if (!metrics.hasMain || !metrics.hasSkipLink) failures.push(`${route.path} [${vp.name}/${theme}] missing landmark/skip-link`);
+					if (metrics.resolvedTheme !== theme) failures.push(`${route.path} [${vp.name}/${theme}] theme mismatch: ${metrics.resolvedTheme}`);
+					if (metrics.bodyContrast < 4.5) failures.push(`${route.path} [${vp.name}/${theme}] body contrast ${metrics.bodyContrast} < 4.5`);
+					if (metrics.btnContrast < 4.5) failures.push(`${route.path} [${vp.name}/${theme}] primary button contrast ${metrics.btnContrast} < 4.5`);
+					if (!metrics.reducedMotionApplied) failures.push(`${route.path} [${vp.name}/${theme}] reduced-motion emulation inactive`);
+
+					console.log(`Checked ${route.path} [${vp.name}/${theme}] contrast=${metrics.bodyContrast}:1 overflow=${metrics.scrollWidth}/${metrics.innerWidth}`);
+				}
+
+				await context.close();
+			}
+		}
+	} finally {
+		if (browser) await browser.close();
+		server.close();
+	}
+
+	if (failures.length > 0) {
+		console.error(`\nBrowser verification FAILED (${failures.length} issue(s)):`);
+		for (const f of failures) console.error(`  - ${f}`);
+		process.exit(1);
+	}
+
+	console.log(`\nBrowser verification PASSED across ${ROUTES.length} routes x ${VIEWPORTS.length} viewports x ${THEMES.length} themes.`);
+}
+
+main();

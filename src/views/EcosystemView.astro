@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { type Locale } from '../data/site';
+import { REPOS, EXTERNAL_SCAFFOLDING } from '../data/repos';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+---
+
+<BaseLayout
+	title={isEs ? 'Ecosistema y repositorios — Vulpi' : 'Ecosystem & Repositories — Vulpi'}
+	description={isEs
+		? 'Mapa completo de los repositorios vulpi-apps e integraciones oficiales con Create-Vlang-App y Create-Node-App.'
+		: 'Complete directory of vulpi-apps repositories and official integrations with Create-Vlang-App and Create-Node-App.'}
+	locale={locale}
+	currentSlug="ecosystem/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">{isEs ? 'Mapa de repositorios' : 'Ecosystem Directory'}</p>
+			<h1>{isEs ? 'Ecosistema vulpi-apps' : 'The vulpi-apps Ecosystem'}</h1>
+			<p>
+				{isEs
+					? 'Cada repositorio mantiene límites claros de artefacto y ciclo de vida sin fragmentación artificial ni ciclos de dependencia.'
+					: 'Each repository owns a clean artifact and lifecycle boundary without artificial fragmentation or dependency cycles.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<h2>{isEs ? 'Repositorios de la organización' : 'Organization Repositories'}</h2>
+			<div class="grid-2">
+				{
+					REPOS.map((repo) => (
+						<article class="card" id={`repo-${repo.name.replace(/\./g, '-')}`}>
+							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+								<h3 style="margin:0;"><a href={repo.url}>{repo.fullName}</a></h3>
+								<span class="pill pill-info">{repo.stack}</span>
+							</div>
+							<p>{isEs ? repo.roleEs : repo.roleEn}</p>
+							<ul>
+								{(isEs ? repo.highlightsEs : repo.highlightsEn).map((h) => (
+									<li>{h}</li>
+								))}
+							</ul>
+						</article>
+					))
+				}
+			</div>
+
+			<h2 style="margin-top: 2.25rem;">{isEs ? 'Integraciones oficiales de plantillas' : 'Official Scaffolding Integrations'}</h2>
+			<div class="grid-2">
+				{
+					EXTERNAL_SCAFFOLDING.map((ext) => (
+						<article class="card">
+							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+								<h3 style="margin:0;"><a href={ext.url}>{ext.org}</a></h3>
+								<span class="pill pill-ok">{ext.repos.join(' · ')}</span>
+							</div>
+							<p>{isEs ? ext.roleEs : ext.roleEn}</p>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+</BaseLayout>

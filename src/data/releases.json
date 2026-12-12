@@ -1,0 +1,49 @@
+{
+  "latest": "v0.13.0",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.13.0",
+  "status": "pre-release",
+  "releases": [
+    {
+      "tag": "v0.13.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.13.0",
+      "date": "2026-12-12",
+      "summaryEn": "CLI adds bundle --format deb (real .deb under target/package/ via dpkg-deb, --json writes nothing), completion bash/zsh, and deterministic vulpi inspect (--json capability/backend summary). Native API plugins (14 capabilities) remain reserved for @medvednikov and are not in this release.",
+      "summaryEs": "El CLI agrega bundle --format deb (.deb real en target/package/ mediante dpkg-deb, --json no escribe archivos), completion bash/zsh y vulpi inspect determinista (resumen JSON de capacidades y backend). Los 14 plugins nativos reservados permanecen bajo propiedad exclusiva de @medvednikov."
+    },
+    {
+      "tag": "v0.12.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.12.0",
+      "date": "2026-12-12",
+      "summaryEn": "Bundler builds a real .deb on Linux with dpkg-deb (install/uninstall unverified), fs/storage plugins reject symlink escapes (resolved-path containment), and examples/notes persists via storage plugin (headless restart proof).",
+      "summaryEs": "El empaquetador genera un .deb real en Linux con dpkg-deb (instalación aún sin verificar), fs/storage rechazan escapes por enlaces simbólicos y examples/notes persiste estado mediante el plugin de almacenamiento."
+    },
+    {
+      "tag": "v0.11.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.11.0",
+      "date": "2026-12-12",
+      "summaryEn": "Signed updater Ed25519 verification (ADR-0008, RFC 8032 vectors, level 4), Mobile Android/iOS design (ADR-0009, level 2), and examples/notes flagship reference app (headless level 4).",
+      "summaryEs": "Verificación Ed25519 del actualizador firmado (ADR-0008, vectores RFC 8032, nivel 4), diseño móvil Android/iOS (ADR-0009, nivel 2) y la aplicación de referencia examples/notes."
+    },
+    {
+      "tag": "v0.10.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.10.0",
+      "date": "2026-12-12",
+      "summaryEn": "Bundler adds Windows bundle plan/materializer (optional WebView2 loader), macOS .app bundle plan/Info.plist/materializer, and Debian staging (control + layout); signed updater designed in ADR-0008.",
+      "summaryEs": "El empaquetador añade planes y materializadores para Windows (cargador WebView2 opcional), macOS .app/Info.plist y preparación Debian; diseño del actualizador firmado en ADR-0008."
+    },
+    {
+      "tag": "v0.9.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.9.0",
+      "date": "2026-12-11",
+      "summaryEn": "vulpi bundle CLI command (--json plan, materializes to target/bundle/) and examples/minimal driving real vulpi.runtime.",
+      "summaryEs": "Comando CLI vulpi bundle (plan con --json, materialización en target/bundle/) y examples/minimal usando vulpi.runtime real."
+    },
+    {
+      "tag": "v0.8.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.8.0",
+      "date": "2026-12-11",
+      "summaryEn": "Installable root-module layout (v install --git https://github.com/vulpi-apps/vulpi, imports vulpi.*) and bundler materializer.",
+      "summaryEs": "Estructura de módulo raíz instalable (v install --git https://github.com/vulpi-apps/vulpi, importaciones vulpi.*) y materializador de paquetes."
+    }
+  ]
+}
