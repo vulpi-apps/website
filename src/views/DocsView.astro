@@ -14,19 +14,19 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Documentación y CLI — Vulpi' : 'Documentation & CLI — Vulpi'}
 	description={isEs
-		? 'Referencia del CLI nativo vulpi, puente TypeScript window.__vulpi__, permisos y tutoriales básicos.'
-		: 'Native vulpi CLI reference, TypeScript window.__vulpi__ bridge tutorial, capability declarations, and runtime seams.'}
+		? 'Referencia del CLI nativo vulpi, SDK TypeScript @vulpi-apps/api, permisos y tutoriales básicos.'
+		: 'Native vulpi CLI reference, TypeScript @vulpi-apps/api bridge tutorial, capability declarations, and headless testing.'}
 	locale={locale}
 	currentSlug="docs/"
 >
 	<section class="page-hero">
 		<div class="wrap">
 			<p class="eyebrow">{isEs ? 'Guías técnicas' : 'Technical Documentation'}</p>
-			<h1>{isEs ? 'Documentación y tutoriales' : 'Documentation & Tutorials'}</h1>
+			<h1>{isEs ? 'Documentación y referencia CLI' : 'Documentation & CLI Reference'}</h1>
 			<p>
 				{isEs
-					? 'Uso del CLI nativo vulpi, separación entre backend nativo y pruebas MockBackend, y puente TypeScript tipado.'
-					: 'Working with the native vulpi CLI, separating runtime from headless MockBackend tests, and calling typed IPC from TypeScript.'}
+					? 'Uso del CLI nativo vulpi, separación entre backend nativo y pruebas MockBackend, y puente TypeScript tipado con @vulpi-apps/api.'
+					: 'Working with the native vulpi CLI, factoring apps for headless MockBackend tests, and calling typed IPC from @vulpi-apps/api.'}
 			</p>
 		</div>
 	</section>
@@ -56,7 +56,7 @@ const isEs = locale === 'es';
 				</table>
 			</div>
 
-			<h2 style="margin-top: 2rem;">{isEs ? 'Tutorial 1: Comando IPC en V con pruebas sin pantalla' : 'Tutorial 1: Typed V Command with Headless Testing'}</h2>
+			<h2 style="margin-top: 2.25rem;">{isEs ? 'Tutorial 1: Comando IPC en V con pruebas sin pantalla' : 'Tutorial 1: Typed V Command with Headless Testing'}</h2>
 			<p>
 				{isEs
 					? 'Separa la construcción de la aplicación en una función build_app(backend runtime.Backend) para probar capacidades y comandos sin abrir ventana gráfica:'
@@ -76,11 +76,15 @@ fn build_app(backend runtime.Backend) !runtime.App {'{'}
 	return app
 {'}'}</code></pre>
 
-			<h2>{isEs ? 'Tutorial 2: Llamadas desde el frontend con @vulpi-apps/sdk' : 'Tutorial 2: Calling IPC from Frontend with @vulpi-apps/sdk'}</h2>
-			<pre><code>import {'{'} invoke, listen, createChannel {'}'} from '@vulpi-apps/sdk';
-import {'{'} os {'}'} from '@vulpi-apps/sdk/os';
+			<h2>{isEs ? 'Tutorial 2: Llamadas desde el frontend con @vulpi-apps/api' : 'Tutorial 2: Calling IPC from Frontend with @vulpi-apps/api'}</h2>
+			<pre><code>import {'{'} app, getCurrentWindow, invoke, listen, createStreamChannel {'}'} from '@vulpi-apps/api';
+import {'{'} os {'}'} from '@vulpi-apps/plugin-os';
 
-const info = await os.info();
+const info = await app.info();
+const host = await os.info();
+const win = getCurrentWindow();
+await win.setTitle(`${'{'}info.name{'}'} — ${'{'}host.platform{'}'}`);
+
 const greeting = await invoke&lt;{'{'} message: string {'}'}&gt;('app.greet', {'{'}{'}'});
 const unlisten = await listen('runtime:ready', (payload) =&gt; console.log(payload));</code></pre>
 

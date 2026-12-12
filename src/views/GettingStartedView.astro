@@ -38,8 +38,8 @@ vulpi doctor --json
 vulpi info --json</code></pre>
 			<p>
 				{isEs
-					? 'vulpi doctor inspecciona el compilador V (referencia V 0.5.3), variables de pantalla (DISPLAY / WAYLAND_DISPLAY en Linux) y bibliotecas WebView nativas, reportando errores explícitos si falta algún requisito.'
-					: 'vulpi doctor inspects the V compiler (reference V 0.5.3), display variables (DISPLAY / WAYLAND_DISPLAY on Linux), and native WebView libraries, reporting clear errors when prerequisites are missing.'}
+					? 'vulpi doctor inspecciona el compilador V (referencia V 0.5.3), variables de pantalla (DISPLAY / WAYLAND_DISPLAY en Linux) y bibliotecas WebView nativas, reportando errores claros si falta algún requisito.'
+					: 'vulpi doctor inspects the V compiler (reference V 0.5.3), display variables (DISPLAY / WAYLAND_DISPLAY on Linux), and native WebView libraries, reporting clear diagnostics when prerequisites are missing.'}
 			</p>
 
 			<h2>{isEs ? '2. Crear un proyecto con Create-Vlang-App (CVA)' : '2. Scaffold with Create-Vlang-App (CVA)'}</h2>
@@ -49,20 +49,21 @@ v install
 v test .</code></pre>
 			<p>
 				{isEs
-					? 'La plantilla oficial en Create-Vlang-App/cva-templates está verificada a nivel 5 (actualmente fijada a v0.8.0 mientras se actualiza a la última versión y extensiones Vite/Storage).'
-					: 'The upstream template in Create-Vlang-App/cva-templates is integration-tested at level 5 (currently pinned to v0.8.0 while upgrading to the latest Vulpi release and Vite/storage addons).'}
+					? 'La plantilla oficial en Create-Vlang-App/cva-templates genera un proyecto V listo con pruebas unitarias sobre MockBackend y enlace al módulo vulpi.'
+					: 'The official template in Create-Vlang-App/cva-templates scaffolds a ready-to-test V project wired to vulpi.runtime and headless MockBackend unit tests.'}
 			</p>
 
 			<h2>{isEs ? '3. Flujo para desarrolladores JS/TS (Create-Node-App)' : '3. JS/TS Entry Point (Create-Node-App)'}</h2>
-			<pre><code># Canonical target scripts for frontend + native Vulpi host
-npm run dev      # vulpi dev
+			<pre><code>npx create-awesome-node-app my-app --template vulpi-vite-starter
+cd my-app
+npm run dev      # vulpi dev + Vite HMR
 npm run build    # vite build && vulpi build
-npm run check    # typecheck + vulpi check (v fmt -verify + v test)
+npm run check    # typecheck + vulpi check
 npm run bundle   # vulpi bundle</code></pre>
 			<p>
 				{isEs
-					? 'Vulpi no crea un motor de plantillas separado fuera de CVA y CNA: las aplicaciones JS/TS usan @vulpi-apps/cli y @vulpi-apps/sdk (en evolución hacia @vulpi-apps/api y @vulpi-apps/vite-plugin).'
-					: 'Vulpi intentionally avoids creating a standalone scaffolding engine outside CVA and CNA. JS/TS apps consume @vulpi-apps/cli and @vulpi-apps/sdk (evolving into @vulpi-apps/api and @vulpi-apps/vite-plugin).'}
+					? 'Las aplicaciones JS/TS consumen @vulpi-apps/cli, @vulpi-apps/api y @vulpi-apps/vite-plugin sobre React, Vue, Svelte, Solid, Preact o Astro.'
+					: 'JS/TS applications use @vulpi-apps/cli, @vulpi-apps/api, and @vulpi-apps/vite-plugin across React, Vue, Svelte, Solid, Preact, or Astro.'}
 			</p>
 
 			<h2>{isEs ? '4. Sonda en vivo desde el repositorio central' : '4. Run the Live Bridge Probe from Core'}</h2>
@@ -80,7 +81,7 @@ v run examples/bridge-probe/</code></pre>
 					{isEs ? 'Ver requisitos de instalación →' : 'Installation prerequisites →'}
 				</a>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'templates/')}>
-					{isEs ? 'Contrato de plantillas CVA y CNA' : 'CVA & CNA Template Contract'}
+					{isEs ? 'Plantillas CVA y CNA' : 'CVA & CNA Starters'}
 				</a>
 			</div>
 		</div>

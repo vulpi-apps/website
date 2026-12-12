@@ -1,7 +1,6 @@
 import { SITE_CONFIG, localizedHref, type Locale } from './site';
-import { ADRS } from './adrs';
 import { REPOS } from './repos';
-import { CORE_PLUGINS, MEDVEDNIKOV_RESERVED_CAPABILITIES } from './plugins';
+import { CORE_PLUGINS, DESKTOP_FEATURES } from './plugins';
 import { EXAMPLES, CLI_COMMANDS } from './examples';
 import { MATURITY_ROWS } from './maturity';
 
@@ -43,30 +42,20 @@ export function buildSearchIndex(locale: Locale): SearchDocument[] {
 	for (const plugin of CORE_PLUGINS) {
 		docs.push({
 			title: plugin.vModule,
-			category: locale === 'es' ? 'Plugin central' : 'Core Plugin',
+			category: locale === 'es' ? 'Plugin oficial' : 'Official Plugin',
 			summary: locale === 'es' ? plugin.descEs : plugin.descEn,
 			url: localizedHref(locale, 'plugins/') + `#plugin-${plugin.id}`,
 			keywords: `${plugin.id} ${plugin.vModule} ${plugin.jsExport} ${plugin.commands.join(' ')}`,
 		});
 	}
 
-	for (const cap of MEDVEDNIKOV_RESERVED_CAPABILITIES) {
+	for (const feat of DESKTOP_FEATURES) {
 		docs.push({
-			title: locale === 'es' ? cap.nameEs : cap.nameEn,
-			category: locale === 'es' ? 'Capacidad reservada (@medvednikov)' : 'Reserved (@medvednikov)',
-			summary: locale === 'es' ? cap.statusEs : cap.statusEn,
-			url: localizedHref(locale, 'plugins/') + '#reserved-capabilities',
-			keywords: `${cap.id} ${cap.nameEn} ${cap.nameEs} ${cap.artifact} medvednikov`,
-		});
-	}
-
-	for (const adr of ADRS) {
-		docs.push({
-			title: `${adr.id}: ${locale === 'es' ? adr.titleEs : adr.titleEn}`,
-			category: 'ADR',
-			summary: locale === 'es' ? adr.summaryEs : adr.summaryEn,
-			url: localizedHref(locale, 'architecture/') + `#${adr.id.toLowerCase()}`,
-			keywords: `${adr.id} ${adr.slug} ${adr.titleEn} ${adr.titleEs}`,
+			title: locale === 'es' ? feat.nameEs : feat.nameEn,
+			category: locale === 'es' ? 'Capacidad de escritorio' : 'Desktop Feature',
+			summary: locale === 'es' ? feat.descEs : feat.descEn,
+			url: localizedHref(locale, 'plugins/') + `#feature-${feat.id}`,
+			keywords: `${feat.id} ${feat.nameEn} ${feat.nameEs} ${feat.surface} desktop native`,
 		});
 	}
 

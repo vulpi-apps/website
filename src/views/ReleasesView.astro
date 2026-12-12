@@ -25,8 +25,8 @@ const isEs = locale === 'es';
 			<h1>{isEs ? 'Notas de lanzamiento' : 'Release Notes'}</h1>
 			<p>
 				{isEs
-					? 'Todos los lanzamientos v0.1.0–v0.13.0 son prelanzamientos alfa (tarball CLI para Linux). Última etiqueta:'
-					: 'All v0.1.0–v0.13.0 tags are pre-release alpha builds (Linux CLI tarballs). Latest tag:'}{' '}
+					? 'Todos los lanzamientos v0.1.0–v0.13.0 son prelanzamientos alfa. Última etiqueta:'
+					: 'All v0.1.0–v0.13.0 tags are pre-release alpha builds. Latest tag:'}{' '}
 				<a href={releases.latestUrl}>{releases.latest}</a>.
 			</p>
 		</div>
@@ -38,7 +38,7 @@ const isEs = locale === 'es';
 				{
 					releases.releases.map((rel) => (
 						<article class="card" id={rel.tag}>
-							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+							<div class="card-header-row">
 								<h2 style="font-size:1.25rem;margin:0;">
 									<a href={rel.url}>{rel.tag}</a>
 								</h2>

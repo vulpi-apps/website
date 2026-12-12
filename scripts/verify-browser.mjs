@@ -31,6 +31,7 @@ const ROUTES = [
 	{ name: 'en-architecture', path: '/architecture/' },
 	{ name: 'en-plugins', path: '/plugins/' },
 	{ name: 'en-benchmarks', path: '/benchmarks/' },
+	{ name: 'en-migrate', path: '/migrate/' },
 	{ name: 'en-docs', path: '/docs/' },
 	{ name: 'en-search', path: '/search/' },
 	{ name: 'es-home', path: '/es/' },
@@ -39,6 +40,7 @@ const ROUTES = [
 	{ name: 'es-architecture', path: '/es/architecture/' },
 	{ name: 'es-plugins', path: '/es/plugins/' },
 	{ name: 'es-benchmarks', path: '/es/benchmarks/' },
+	{ name: 'es-migrate', path: '/es/migrate/' },
 	{ name: 'es-docs', path: '/es/docs/' },
 	{ name: 'es-search', path: '/es/search/' },
 ];
@@ -217,13 +219,24 @@ async function main() {
 						const fg = parseRgb(bodyStyle.color);
 						const bodyContrast = bg && fg ? contrast(fg, bg) : 0;
 
-						const primaryBtn = document.querySelector('.btn-primary');
+						const primaryBtns = Array.from(document.querySelectorAll('.btn-primary'));
 						let btnContrast = 99;
-						if (primaryBtn) {
+						for (const primaryBtn of primaryBtns) {
 							const bs = window.getComputedStyle(primaryBtn);
 							const bbg = parseRgb(bs.backgroundColor);
 							const bfg = parseRgb(bs.color);
-							if (bbg && bfg) btnContrast = contrast(bfg, bbg);
+							if (bbg && bfg) {
+								btnContrast = Math.min(btnContrast, contrast(bfg, bbg));
+							}
+						}
+
+						const secondaryBtn = document.querySelector('.btn-secondary');
+						let secBtnContrast = 99;
+						if (secondaryBtn) {
+							const sbs = window.getComputedStyle(secondaryBtn);
+							const sbbg = parseRgb(sbs.backgroundColor);
+							const sbfg = parseRgb(sbs.color);
+							if (sbbg && sbfg) secBtnContrast = contrast(sbfg, sbbg);
 						}
 
 						const reducedMotionApplied = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -239,28 +252,69 @@ async function main() {
 							resolvedTheme: docEl.dataset.theme,
 							bodyContrast: Number(bodyContrast.toFixed(2)),
 							btnContrast: Number(btnContrast.toFixed(2)),
+							secBtnContrast: Number(secBtnContrast.toFixed(2)),
 							reducedMotionApplied,
 						};
 					});
 
-					if (vp.name === 'desktop' && (route.path === '/' || route.path === '/es/')) {
-						await page.screenshot({ path: path.join(screenshotDir, `${route.name}-${theme}.png`) });
+					// Capture QA screenshots for visual review
+					if (
+						(vp.name === 'desktop' && (route.path === '/' || route.path === '/es/' || route.path === '/docs/' || route.path === '/plugins/')) ||
+						(vp.name === 'mobile' && route.path === '/')
+					) {
+						await page.screenshot({
+							path: path.join(screenshotDir, `${route.name}-${vp.name}-${theme}.png`),
+						});
+					}
+					if (vp.name === 'desktop' && theme === 'light' && route.path === '/') {
+						await page.screenshot({
+							path: path.join(screenshotDir, 'en-home-full-desktop-light.png'),
+							fullPage: true,
+						});
 					}
 
-					// Keyboard navigation & interactive search check on desktop light
+					// Keyboard navigation & interactive controls on desktop light
 					if (vp.name === 'desktop' && theme === 'light' && (route.path === '/' || route.path === '/es/')) {
 						await page.keyboard.press('Tab');
 						const firstFocusedClass = await page.evaluate(() => document.activeElement?.className || '');
 						if (!firstFocusedClass.includes('skip-link')) {
 							failures.push(`${route.path} first Tab focus should reach .skip-link (got "${firstFocusedClass}")`);
 						}
+
+						// Interactive Quick Start tabs
+						await page.click('#qs-tab-cna');
+						const codeAfterClick = await page.textContent('#qs-code-display');
+						if (!codeAfterClick || !codeAfterClick.includes('vulpi-vite-starter')) {
+							failures.push(`${route.path} Quick Start tab switch to CNA failed`);
+						}
+
+						// Interactive V <-> TS Workbench tabs
+						await page.click('[data-wb-tab="channel"]');
+						const channelVisible = await page.locator('[data-wb-panel="channel"]').isVisible();
+						if (!channelVisible) {
+							failures.push(`${route.path} Workbench tab switch to channel failed`);
+						}
+					}
+
+					// Mobile drawer keyboard & toggle check
+					if (vp.name === 'mobile' && theme === 'light' && route.path === '/') {
+						await page.click('#mobile-menu-toggle');
+						const drawerVisible = await page.locator('#mobile-nav-drawer').isVisible();
+						if (!drawerVisible) {
+							failures.push(`${route.path} mobile menu drawer failed to open`);
+						}
+						await page.keyboard.press('Escape');
+						const drawerHiddenAfterEsc = await page.locator('#mobile-nav-drawer').isHidden();
+						if (!drawerHiddenAfterEsc) {
+							failures.push(`${route.path} mobile menu drawer did not close on Escape`);
+						}
 					}
 
 					if (vp.name === 'desktop' && theme === 'light' && (route.path === '/search/' || route.path === '/es/search/')) {
-						await page.fill('#vulpi-search-input', 'ADR-0005');
+						await page.fill('#vulpi-search-input', 'vulpi.plugins.fs');
 						const count = await page.locator('[data-search-item]:not([hidden])').count();
 						if (count === 0) {
-							failures.push(`${route.path} search for ADR-0005 returned 0 items`);
+							failures.push(`${route.path} search for vulpi.plugins.fs returned 0 items`);
 						}
 						await page.click('#vulpi-search-clear');
 					}
@@ -280,9 +334,10 @@ async function main() {
 					if (metrics.resolvedTheme !== theme) failures.push(`${route.path} [${vp.name}/${theme}] theme mismatch: ${metrics.resolvedTheme}`);
 					if (metrics.bodyContrast < 4.5) failures.push(`${route.path} [${vp.name}/${theme}] body contrast ${metrics.bodyContrast} < 4.5`);
 					if (metrics.btnContrast < 4.5) failures.push(`${route.path} [${vp.name}/${theme}] primary button contrast ${metrics.btnContrast} < 4.5`);
+					if (metrics.secBtnContrast < 4.5) failures.push(`${route.path} [${vp.name}/${theme}] secondary button contrast ${metrics.secBtnContrast} < 4.5`);
 					if (!metrics.reducedMotionApplied) failures.push(`${route.path} [${vp.name}/${theme}] reduced-motion emulation inactive`);
 
-					console.log(`Checked ${route.path} [${vp.name}/${theme}] contrast=${metrics.bodyContrast}:1 overflow=${metrics.scrollWidth}/${metrics.innerWidth}`);
+					console.log(`Checked ${route.path} [${vp.name}/${theme}] contrast=${metrics.bodyContrast}:1 btn=${metrics.btnContrast}:1 overflow=${metrics.scrollWidth}/${metrics.innerWidth}`);
 				}
 
 				await context.close();

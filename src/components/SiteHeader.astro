@@ -8,46 +8,22 @@ interface Props {
 }
 
 const { locale, currentSlug } = Astro.props;
+const isEs = locale === 'es';
 const otherLocale: Locale = locale === 'en' ? 'es' : 'en';
 const switchHref = localizedHref(otherLocale, currentSlug);
 const homeHref = localizedHref(locale, '');
+const searchHref = localizedHref(locale, 'search/');
 ---
-
-{
-	SITE_CONFIG.brandingNotice.showBanner && (
-		<div class="adr-banner" role="region" aria-label={locale === 'es' ? 'Aviso de marca ADR-0005' : 'ADR-0005 branding notice'}>
-			<div class="wrap">
-				<p>
-					<strong>{SITE_CONFIG.brandingNotice.adrRef}:</strong>
-					{locale === 'es' ? (
-						<span>
-							El dominio <code>{SITE_CONFIG.brandingNotice.thirdPartyDomain}</code> pertenece a un tercero no afiliado. El portal oficial vive en{' '}
-							<a href={SITE_CONFIG.canonicalOrigin}>{SITE_CONFIG.canonicalOrigin}</a> con identidad configurable hasta completar la revisión de marca.
-						</span>
-					) : (
-						<span>
-							<code>{SITE_CONFIG.brandingNotice.thirdPartyDomain}</code> is operated by an unrelated third party. The canonical Vulpi portal is hosted at{' '}
-							<a href={SITE_CONFIG.canonicalOrigin}>{SITE_CONFIG.canonicalOrigin}</a> with configurable branding until trademark clearance.
-						</span>
-					)}
-					<a href={SITE_CONFIG.brandingNotice.adrUrl}>
-						{locale === 'es' ? 'Leer ADR-0005' : 'Read ADR-0005'}
-					</a>
-				</p>
-			</div>
-		</div>
-	)
-}
 
 <header class="site-header">
 	<div class="wrap header-inner">
-		<a class="brand-link" href={homeHref} aria-label={locale === 'es' ? 'Vulpi, inicio' : 'Vulpi home'}>
-			<img src="/brand/vulpi-logo.svg" alt="" width="36" height="36" />
-			<span>{SITE_CONFIG.wordmark}</span>
+		<a class="brand-link" href={homeHref} aria-label={isEs ? 'Vulpi, inicio' : 'Vulpi home'}>
+			<img src="/brand/vulpi-logo.svg" alt="" width="34" height="34" />
+			<span class="brand-wordmark">{SITE_CONFIG.wordmark}</span>
 			<span class="brand-badge">{SITE_CONFIG.latestTag}</span>
 		</a>
 
-		<nav class="primary-nav" aria-label={locale === 'es' ? 'Navegación principal' : 'Primary navigation'}>
+		<nav class="primary-nav" aria-label={isEs ? 'Navegación principal' : 'Primary navigation'}>
 			<ul>
 				{
 					SITE_CONFIG.navItems.map((item) => {
@@ -56,7 +32,7 @@ const homeHref = localizedHref(locale, '');
 						return (
 							<li>
 								<a href={href} aria-current={isActive ? 'page' : undefined}>
-									{locale === 'es' ? item.labelEs : item.labelEn}
+									{isEs ? item.labelEs : item.labelEn}
 								</a>
 							</li>
 						);
@@ -67,15 +43,130 @@ const homeHref = localizedHref(locale, '');
 
 		<div class="header-controls">
 			<a
+				class="header-icon-btn"
+				href={searchHref}
+				aria-current={currentSlug === 'search/' ? 'page' : undefined}
+				aria-label={isEs ? 'Buscar en la documentación' : 'Search documentation'}
+				title={isEs ? 'Buscar' : 'Search'}
+			>
+				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="11" cy="11" r="8" />
+					<path d="m21 21-4.35-4.35" />
+				</svg>
+				<span class="search-btn-label">{isEs ? 'Buscar' : 'Search'}</span>
+			</a>
+
+			<a
 				class="lang-switch"
 				href={switchHref}
 				hreflang={otherLocale}
 				lang={otherLocale}
-				aria-label={locale === 'es' ? 'Switch to English' : 'Cambiar a Español'}
+				aria-label={isEs ? 'Switch to English' : 'Cambiar a Español'}
 			>
-				{locale === 'es' ? 'English' : 'Español'}
+				{isEs ? 'EN' : 'ES'}
 			</a>
+
 			<ThemeToggle locale={locale} idPrefix="hdr-theme" />
+
+			<button
+				type="button"
+				id="mobile-menu-toggle"
+				class="mobile-menu-btn"
+				aria-expanded="false"
+				aria-controls="mobile-nav-drawer"
+				aria-label={isEs ? 'Abrir menú de navegación' : 'Open navigation menu'}
+			>
+				<svg class="icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+					<line x1="4" y1="7" x2="20" y2="7" />
+					<line x1="4" y1="12" x2="20" y2="12" />
+					<line x1="4" y1="17" x2="20" y2="17" />
+				</svg>
+				<svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+					<line x1="6" y1="6" x2="18" y2="18" />
+					<line x1="6" y1="18" x2="18" y2="6" />
+				</svg>
+			</button>
 		</div>
 	</div>
+
+	<div id="mobile-nav-drawer" class="mobile-drawer" hidden>
+		<nav class="wrap mobile-drawer-nav" aria-label={isEs ? 'Navegación móvil' : 'Mobile navigation'}>
+			<ul>
+				{
+					SITE_CONFIG.navItems.map((item) => {
+						const href = localizedHref(locale, item.slug);
+						const isActive = item.slug === currentSlug;
+						return (
+							<li>
+								<a href={href} aria-current={isActive ? 'page' : undefined}>
+									{isEs ? item.labelEs : item.labelEn}
+								</a>
+							</li>
+						);
+					})
+				}
+				<li>
+					<a href={localizedHref(locale, 'platforms/')} aria-current={currentSlug === 'platforms/' ? 'page' : undefined}>
+						{isEs ? 'Plataformas' : 'Platforms'}
+					</a>
+				</li>
+				<li>
+					<a href={localizedHref(locale, 'architecture/')} aria-current={currentSlug === 'architecture/' ? 'page' : undefined}>
+						{isEs ? 'Arquitectura' : 'Architecture'}
+					</a>
+				</li>
+				<li>
+					<a href={localizedHref(locale, 'examples/')} aria-current={currentSlug === 'examples/' ? 'page' : undefined}>
+						{isEs ? 'Ejemplos' : 'Examples'}
+					</a>
+				</li>
+				<li>
+					<a href={searchHref} aria-current={currentSlug === 'search/' ? 'page' : undefined}>
+						{isEs ? 'Buscar' : 'Search'}
+					</a>
+				</li>
+			</ul>
+			<div class="mobile-drawer-footer">
+				<a class="btn btn-secondary" href={switchHref} hreflang={otherLocale} lang={otherLocale}>
+					{isEs ? 'Switch to English' : 'Cambiar a Español'}
+				</a>
+				<a class="btn btn-primary" href={SITE_CONFIG.coreRepoUrl}>GitHub</a>
+			</div>
+		</nav>
+	</div>
 </header>
+
+<script>
+	const toggle = document.getElementById('mobile-menu-toggle');
+	const drawer = document.getElementById('mobile-nav-drawer');
+
+	if (toggle && drawer) {
+		const closeDrawer = (restoreFocus = false) => {
+			drawer.setAttribute('hidden', '');
+			toggle.setAttribute('aria-expanded', 'false');
+			toggle.classList.remove('is-open');
+			if (restoreFocus) toggle.focus();
+		};
+
+		toggle.addEventListener('click', () => {
+			const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+			if (isOpen) {
+				closeDrawer(false);
+			} else {
+				drawer.removeAttribute('hidden');
+				toggle.setAttribute('aria-expanded', 'true');
+				toggle.classList.add('is-open');
+			}
+		});
+
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+				closeDrawer(true);
+			}
+		});
+
+		drawer.querySelectorAll('a').forEach((link) => {
+			link.addEventListener('click', () => closeDrawer(false));
+		});
+	}
+</script>
