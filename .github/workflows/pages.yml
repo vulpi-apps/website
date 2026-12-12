@@ -3,6 +3,8 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,21 +17,86 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    name: Verify site HTML and local assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify site files, links, and canonical metadata
+        run: |
+          python3 - <<'PY'
+          import html.parser
+          import pathlib
+          import re
+          import sys
+
+          root = pathlib.Path(".")
+          required = ["index.html", "es/index.html", "styles.css", ".nojekyll"]
+          for rel in required:
+              p = root / rel
+              if not p.exists():
+                  raise SystemExit(f"Missing required file: {rel}")
+
+          class LinkParser(html.parser.HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = set()
+                  self.refs = []
+              def handle_starttag(self, tag, attrs):
+                  d = dict(attrs)
+                  if "id" in d:
+                      self.ids.add(d["id"])
+                  for attr in ("href", "src"):
+                      if attr in d:
+                          self.refs.append(d[attr])
+
+          for html_rel in ("index.html", "es/index.html"):
+              p = root / html_rel
+              text = p.read_text(encoding="utf-8")
+              if '<link rel="canonical" href="https://vulpi-apps.github.io/">' not in text:
+                  raise SystemExit(f"{html_rel}: missing canonical URL https://vulpi-apps.github.io/")
+              if "releases/tag/v0.13.0" not in text:
+                  raise SystemExit(f"{html_rel}: missing v0.13.0 release link")
+              parser = LinkParser()
+              parser.feed(text)
+              for ref in parser.refs:
+                  if ref.startswith(("http://", "https://", "mailto:")):
+                      continue
+                  if ref.startswith("#"):
+                      target_id = ref[1:]
+                      if target_id not in parser.ids:
+                          raise SystemExit(f"{html_rel}: broken anchor #{target_id}")
+                      continue
+                  target = (p.parent / ref).resolve()
+                  if not target.exists():
+                      raise SystemExit(f"{html_rel}: missing local target {ref} -> {target}")
+
+          print("All website checks passed.")
+          PY
+
   deploy:
     name: Deploy static site
+    needs: verify
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: .
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
