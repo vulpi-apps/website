@@ -168,9 +168,21 @@ vulpi doctor --json</code></pre>
         <span>&mdash; TypeScript SDK (<code>@vulpi-apps/sdk</code>, pre-release
         and unpublished): typed <code>invoke</code>, <code>listen</code> and
         <code>emit</code> over the <code>window.__vulpi__</code> bridge, with a
-        mock bridge for browser tests. The core does not yet inject that
-        bridge, so calls fail explicitly with <code>bridge_unavailable</code>.
-        The npm scope name is unverified &mdash; do not publish under it yet.</span>
+        mock bridge for browser tests. Since v0.2.0 the core injects that
+        bridge on Linux; native dispatch is being wired, so calls still fail
+        explicitly until it lands. The npm scope name is unverified
+        &mdash; do not publish under it yet.</span>
+      </li>
+      <li>
+        <a href="https://github.com/vulpi-apps/examples">vulpi-apps/examples</a>
+        <span>&mdash; Reference applications: minimal, multi-window, markdown
+        editor, and IPC echo. Headless-verified with CI; they mirror the
+        current core contracts until an installable module layout ships.</span>
+      </li>
+      <li>
+        <a href="https://github.com/vulpi-apps/benchmarks">vulpi-apps/benchmarks</a>
+        <span>&mdash; Reproducible benchmark harness and recorded baselines.
+        No competitor figures are published until measured fairly.</span>
       </li>
       <li>
         <a href="https://github.com/vulpi-apps/website">vulpi-apps/website</a>
@@ -187,7 +199,9 @@ vulpi doctor --json</code></pre>
 <footer class="site-footer">
   <div class="wrap">
     <p><span class="wordmark wordmark-small">VULPI</span> &middot; MIT licensed
-    &middot; Pre-release &mdash; not released, not production-ready.</p>
+    &middot; Latest release
+    <a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.2.0">v0.2.0</a>
+    &mdash; alpha, not production-ready.</p>
     <p>Canonical maturity record:
     <a href="https://github.com/vulpi-apps/vulpi/blob/main/STATUS.md">STATUS.md</a>
     &middot; <a href="es/" hreflang="es" lang="es">Versión en español (resumen)</a></p>
