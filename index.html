@@ -66,7 +66,7 @@
       </thead>
       <tbody>
         <tr><th scope="row">capabilities / ipc / platform / window / runtime</th><td>4 &mdash; Unit tested</td><td><code>v</code> test per module (<code>bin/test</code>)</td></tr>
-        <tr><th scope="row">Linux WebKitGTK webview</th><td>4 &mdash; Unit tested</td><td>Tests plus headless no-display run; GUI not yet exercised on a live display</td></tr>
+        <tr><th scope="row">Linux WebKitGTK webview + bridge</th><td>6 &mdash; Platform verified</td><td>Live GUI probe: granted <code>os.info</code> returned real data, ungranted <code>fs.read</code> denied</td></tr>
         <tr><th scope="row">macOS / Windows webview</th><td>2 &mdash; Designed</td><td>Explicit <code>UnsupportedError</code></td></tr>
         <tr><th scope="row">CLI doctor / info / capabilities / build / dev / check</th><td>4 &mdash; Unit tested</td><td>Unit tests plus <code>doctor --json</code> run; shipped in v0.2.0 CLI tarball</td></tr>
         <tr><th scope="row">Create Vlang App template</th><td>5 &mdash; Integration tested</td><td>Template merged upstream; scaffold matrix checks pass</td></tr>
@@ -169,9 +169,10 @@ vulpi doctor --json</code></pre>
         <span>&mdash; TypeScript SDK (<code>@vulpi-apps/sdk</code>, pre-release
         and unpublished): typed <code>invoke</code>, <code>listen</code> and
         <code>emit</code> over the <code>window.__vulpi__</code> bridge, with a
-        mock bridge for browser tests. Since v0.2.0 the core injects that
-        bridge on Linux; native dispatch is being wired, so calls still fail
-        explicitly until it lands. The npm scope name is unverified
+        mock bridge for browser tests. Since v0.3.0 the Linux bridge is fully wired: messages are parsed,
+        capability-checked, dispatched to native handlers, and answered.
+        Live-verified with a GUI probe (granted call returned real OS data;
+        ungranted call was denied). The npm scope name is unverified
         &mdash; do not publish under it yet.</span>
       </li>
       <li>
@@ -201,7 +202,7 @@ vulpi doctor --json</code></pre>
   <div class="wrap">
     <p><span class="wordmark wordmark-small">VULPI</span> &middot; MIT licensed
     &middot; Latest release
-    <a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.2.0">v0.2.0</a>
+    <a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.3.0">v0.3.0</a>
     &mdash; alpha, not production-ready.</p>
     <p>Canonical maturity record:
     <a href="https://github.com/vulpi-apps/vulpi/blob/main/STATUS.md">STATUS.md</a>
