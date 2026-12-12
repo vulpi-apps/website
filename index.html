@@ -71,7 +71,7 @@
         <tr><th scope="row">Windows webview</th><td>6 &mdash; Platform verified</td><td>WebView2 backend implemented; windows-2022 CI compiles, links, and unit-tests it, and the manual runtime smoke live-verified bridge dispatch (granted <code>os.info</code> returned real data, <code>fs.read</code> denied). Apps must ship <code>WebView2Loader.dll</code> beside the exe</td></tr>
         <tr><th scope="row">CLI doctor / info / capabilities / build / dev / check</th><td>4 &mdash; Unit tested</td><td>Unit tests plus <code>doctor --json</code> run; shipped in release CLI tarballs</td></tr>
         <tr><th scope="row">Create Vlang App template</th><td>5 &mdash; Integration tested</td><td>Template merged upstream; scaffold matrix checks pass</td></tr>
-        <tr><th scope="row">JS SDK / plugins / bundler / updater</th><td>4 &mdash; Unit tested</td><td>SDK node tests; fs/log/osinfo plugin tests; updater HTTPS + SHA-256 + anti-rollback core (unsigned)</td></tr>
+        <tr><th scope="row">JS SDK / plugins / bundler / updater</th><td>4 &mdash; Unit tested</td><td>SDK node tests (36, incl. Channel); plugin tests; bundler Linux/Windows/macOS bundle materializers and Debian staging (layout only, no built .deb); updater HTTPS + SHA-256 + anti-rollback core (unsigned; Ed25519 signing designed in ADR 0008, not implemented)</td></tr>
       </tbody>
     </table>
     </div>
@@ -207,7 +207,7 @@ vulpi doctor --json</code></pre>
   <div class="wrap">
     <p><span class="wordmark wordmark-small">VULPI</span> &middot; MIT licensed
     &middot; Latest release
-    <a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.9.0">v0.9.0</a>
+    <a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.10.0">v0.10.0</a>
     &mdash; alpha, not production-ready.</p>
     <p>Canonical maturity record:
     <a href="https://github.com/vulpi-apps/vulpi/blob/main/STATUS.md">STATUS.md</a>
