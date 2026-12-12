@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vulpi — Web technologies. Native power. Built with V.</title>
-<meta name="description" content="Vulpi is a pre-release cross-platform app framework: web UI, native V logic, system webview, deny-by-default capabilities and typed IPC. Linux and Windows GUI-verified; macOS CI-verified.">
+<meta name="description" content="Vulpi is a pre-release cross-platform app framework: web UI, native V logic, system webview, deny-by-default capabilities and typed IPC. Linux, Windows and macOS GUI-verified on CI/local display.">
 <link rel="canonical" href="https://vulpi-apps.github.io/website/">
 <link rel="alternate" hreflang="es" href="es/">
 <link rel="alternate" hreflang="en" href="./">
@@ -67,7 +67,7 @@
       <tbody>
         <tr><th scope="row">capabilities / ipc / platform / window / runtime</th><td>4 &mdash; Unit tested</td><td><code>v</code> test per module (<code>bin/test</code>)</td></tr>
         <tr><th scope="row">Linux WebKitGTK webview + bridge</th><td>6 &mdash; Platform verified</td><td>Live GUI probe: granted <code>os.info</code> returned real data, ungranted <code>fs.read</code> denied</td></tr>
-        <tr><th scope="row">macOS webview</th><td>5 &mdash; Integration tested</td><td>WKWebView backend implemented; macos-15 CI compiles, links, and unit-tests it. Live GUI dispatch not yet verified</td></tr>
+        <tr><th scope="row">macOS webview</th><td>6 &mdash; Platform verified</td><td>WKWebView backend implemented; macos-15 CI compiles, links, and unit-tests it, and the manual darwin runtime smoke live-verified bridge dispatch (granted command returned real data, ungranted denied)</td></tr>
         <tr><th scope="row">Windows webview</th><td>6 &mdash; Platform verified</td><td>WebView2 backend implemented; windows-2022 CI compiles, links, and unit-tests it, and the manual runtime smoke live-verified bridge dispatch (granted <code>os.info</code> returned real data, <code>fs.read</code> denied). Apps must ship <code>WebView2Loader.dll</code> beside the exe</td></tr>
         <tr><th scope="row">CLI doctor / info / capabilities / build / dev / check</th><td>4 &mdash; Unit tested</td><td>Unit tests plus <code>doctor --json</code> run; shipped in release CLI tarballs</td></tr>
         <tr><th scope="row">Create Vlang App template</th><td>5 &mdash; Integration tested</td><td>Template merged upstream; scaffold matrix checks pass</td></tr>
@@ -125,7 +125,7 @@ vulpi doctor --json</code></pre>
       </thead>
       <tbody>
         <tr><th scope="row">Linux</th><td>WebKitGTK 4.1</td><td><strong>Platform verified</strong> &mdash; implemented and unit-tested, with live GUI bridge dispatch verified on a local display (level 6)</td></tr>
-        <tr><th scope="row">macOS</th><td>WKWebView</td><td><strong>Implemented, CI-verified</strong> &mdash; backend compiles, links, and passes unit tests on macos-15 CI (level 5); live GUI dispatch not yet verified</td></tr>
+        <tr><th scope="row">macOS</th><td>WKWebView</td><td><strong>Platform verified</strong> &mdash; backend compiles, links, and unit-tests on macos-15 CI, and live bridge dispatch was verified by the manual darwin runtime smoke (level 6); physical hardware not yet exercised</td></tr>
         <tr><th scope="row">Windows</th><td>WebView2</td><td><strong>Platform verified</strong> &mdash; backend compiles, links, and unit-tests on windows-2022 CI, and live bridge dispatch was verified by the manual runtime smoke (level 6); physical hardware not yet exercised</td></tr>
       </tbody>
     </table>
