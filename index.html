@@ -161,7 +161,9 @@ vulpi doctor --json</code></pre>
       <li>
         <a href="https://github.com/vulpi-apps/vulpi">vulpi-apps/vulpi</a>
         <span>&mdash; Core framework in V: capabilities, ipc, platform, window,
-        runtime, Linux WebKitGTK webview, and the <code>vulpi</code> CLI.
+        runtime, Linux WebKitGTK webview, plugins (fs, log, osinfo, storage,
+        i18n) behind capability-checked IPC adapters, and the
+        <code>vulpi</code> CLI.
         Source of truth for maturity (<code>STATUS.md</code>).</span>
       </li>
       <li>
@@ -169,7 +171,9 @@ vulpi doctor --json</code></pre>
         <span>&mdash; TypeScript SDK (<code>@vulpi-apps/sdk</code>, pre-release
         and unpublished): typed <code>invoke</code>, <code>listen</code> and
         <code>emit</code> over the <code>window.__vulpi__</code> bridge, with a
-        mock bridge for browser tests. Since v0.3.0 the Linux bridge is fully wired: messages are parsed,
+        mock bridge for browser tests, plus typed <code>fs</code>,
+        <code>log</code>, and <code>os</code> plugin clients (20 tests).
+        Since v0.3.0 the Linux bridge is fully wired: messages are parsed,
         capability-checked, dispatched to native handlers, and answered.
         Live-verified with a GUI probe (granted call returned real OS data;
         ungranted call was denied). The npm scope name is unverified
@@ -202,7 +206,7 @@ vulpi doctor --json</code></pre>
   <div class="wrap">
     <p><span class="wordmark wordmark-small">VULPI</span> &middot; MIT licensed
     &middot; Latest release
-    <a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.3.0">v0.3.0</a>
+    <a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.4.0">v0.4.0</a>
     &mdash; alpha, not production-ready.</p>
     <p>Canonical maturity record:
     <a href="https://github.com/vulpi-apps/vulpi/blob/main/STATUS.md">STATUS.md</a>
