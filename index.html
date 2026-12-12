@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vulpi — Web technologies. Native power. Built with V.</title>
-<meta name="description" content="Vulpi is a pre-release cross-platform app framework: web UI, native V logic, system webview, deny-by-default capabilities and typed IPC. Linux unit-tested; macOS and Windows explicitly unsupported yet.">
+<meta name="description" content="Vulpi is a pre-release cross-platform app framework: web UI, native V logic, system webview, deny-by-default capabilities and typed IPC. Linux GUI-verified; macOS CI-verified; Windows in progress.">
 <link rel="canonical" href="https://vulpi-apps.github.io/website/">
 <link rel="alternate" hreflang="es" href="es/">
 <link rel="alternate" hreflang="en" href="./">
@@ -67,7 +67,8 @@
       <tbody>
         <tr><th scope="row">capabilities / ipc / platform / window / runtime</th><td>4 &mdash; Unit tested</td><td><code>v</code> test per module (<code>bin/test</code>)</td></tr>
         <tr><th scope="row">Linux WebKitGTK webview + bridge</th><td>6 &mdash; Platform verified</td><td>Live GUI probe: granted <code>os.info</code> returned real data, ungranted <code>fs.read</code> denied</td></tr>
-        <tr><th scope="row">macOS / Windows webview</th><td>2 &mdash; Designed</td><td>Explicit <code>UnsupportedError</code></td></tr>
+        <tr><th scope="row">macOS webview</th><td>5 &mdash; Integration tested</td><td>WKWebView backend implemented; macos-15 CI compiles, links, and unit-tests it. Live GUI dispatch not yet verified</td></tr>
+        <tr><th scope="row">Windows webview</th><td>2 &mdash; Designed</td><td>WebView2 backend planned (ADR 0007); C++ shim spike passed on windows-2022 CI. Explicit <code>UnsupportedError</code> until it lands</td></tr>
         <tr><th scope="row">CLI doctor / info / capabilities / build / dev / check</th><td>4 &mdash; Unit tested</td><td>Unit tests plus <code>doctor --json</code> run; shipped in v0.2.0 CLI tarball</td></tr>
         <tr><th scope="row">Create Vlang App template</th><td>5 &mdash; Integration tested</td><td>Template merged upstream; scaffold matrix checks pass</td></tr>
         <tr><th scope="row">JS SDK / plugins / bundler / updater</th><td>4 &mdash; Unit tested</td><td>SDK node tests; fs/log/osinfo plugin tests; updater HTTPS + SHA-256 + anti-rollback core (unsigned)</td></tr>
@@ -124,15 +125,15 @@ vulpi doctor --json</code></pre>
       </thead>
       <tbody>
         <tr><th scope="row">Linux</th><td>WebKitGTK 4.1</td><td><strong>Verified for unit tests</strong> &mdash; implemented and unit-tested (level 4); GUI on a live display not yet exercised</td></tr>
-        <tr><th scope="row">macOS</th><td>WKWebView (planned)</td><td><strong>Unsupported &mdash; explicit</strong> &mdash; backend returns an explicit <code>UnsupportedError</code> (level 2, Designed)</td></tr>
-        <tr><th scope="row">Windows</th><td>WebView2 (planned)</td><td><strong>Unsupported &mdash; explicit</strong> &mdash; backend returns an explicit <code>UnsupportedError</code> (level 2, Designed)</td></tr>
+        <tr><th scope="row">macOS</th><td>WKWebView</td><td><strong>Implemented, CI-verified</strong> &mdash; backend compiles, links, and passes unit tests on macos-15 CI (level 5); live GUI dispatch not yet verified</td></tr>
+        <tr><th scope="row">Windows</th><td>WebView2 (planned)</td><td><strong>Unsupported &mdash; explicit</strong> &mdash; backend returns an explicit <code>UnsupportedError</code> (level 2, Designed); shim spike passed, backend in progress</td></tr>
       </tbody>
     </table>
     </div>
     <p>&ldquo;Unsupported &mdash; explicit&rdquo; means the code fails with a
-    clear unsupported error instead of pretending to work. macOS and Windows
-    hosts are currently unavailable locally, which is one reason those
-    backends have not progressed past design.</p>
+    clear unsupported error instead of pretending to work. There is no
+    macOS or Windows host locally, so those backends are exercised on
+    GitHub-hosted CI runners instead of physical hardware.</p>
   </section>
 
   <section id="security" aria-labelledby="security-heading">
@@ -206,7 +207,7 @@ vulpi doctor --json</code></pre>
   <div class="wrap">
     <p><span class="wordmark wordmark-small">VULPI</span> &middot; MIT licensed
     &middot; Latest release
-    <a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.6.0">v0.4.0</a>
+    <a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.6.0">v0.6.0</a>
     &mdash; alpha, not production-ready.</p>
     <p>Canonical maturity record:
     <a href="https://github.com/vulpi-apps/vulpi/blob/main/STATUS.md">STATUS.md</a>
