@@ -11,52 +11,52 @@ const isEs = locale === 'es';
 
 const milestones = [
 	{
-		id: 'M0',
+		phase: isEs ? 'Completado / Base' : 'Shipped Foundation',
 		status: 'completed',
-		titleEn: 'Ecosystem Convergence, Standards & Pages Root',
-		titleEs: 'Convergencia, estándares y raíz de GitHub Pages',
-		descEn: 'Merged Workflow R branches, published ENGINEERING_STANDARDS.md, OWNERSHIP_MATRIX.md, TAKEOVER_AUDIT.md, competitive-matrix.json, and resolved vulpi-apps.github.io 404.',
-		descEs: 'Fusión de ramas Workflow R, publicación de ENGINEERING_STANDARDS.md, OWNERSHIP_MATRIX.md, TAKEOVER_AUDIT.md, competitive-matrix.json y activación de vulpi-apps.github.io.',
+		titleEn: 'Desktop WebViews, Typed IPC & Capability Core',
+		titleEs: 'WebViews de escritorio, IPC tipado y motor de capacidades',
+		descEn: 'Platform-verified Linux WebKitGTK, macOS WKWebView, and Windows WebView2 backends, deny-by-default PermissionSet, Channel streaming, and root vulpi.* V modules.',
+		descEs: 'Backends verificados Linux WebKitGTK, macOS WKWebView y Windows WebView2, PermissionSet denegado por defecto, streaming con Channel y módulos vulpi.*.',
 	},
 	{
-		id: 'M1',
+		phase: isEs ? 'En progreso' : 'In Progress',
 		status: 'active',
-		titleEn: 'Core V Runtime, Custom Protocol & IPC Security',
-		titleEs: 'Núcleo V, protocolo vulpi:// y seguridad IPC',
-		descEn: 'Unified WebviewBackend, multi-window refcounting, dispatch_main, Wayland/X11 parity, per-frame origin verification, vulpi:// custom protocol, Channel streaming, and V->TS schema codegen.',
-		descEs: 'WebviewBackend unificado, conteo de referencias multiventana, dispatch_main, paridad Wayland/X11, verificación de origen por frame, protocolo vulpi://, Channel y generación TS.',
+		titleEn: 'Native Desktop APIs & Official Plugins',
+		titleEs: 'APIs nativas de escritorio y plugins oficiales',
+		descEn: 'Expanding desktop integration (system tray, native menus, dialogs, clipboard, notifications, global shortcuts, sidecars, SQLite, secure storage) alongside 12 scoped core plugins.',
+		descEs: 'Expansión de integración nativa (bandeja, menús, diálogos, portapapeles, notificaciones, atajos, sidecars, SQLite, almacenamiento seguro) junto a 12 plugins centrales.',
 	},
 	{
-		id: 'M2',
-		status: 'planned',
-		titleEn: 'CLI Completion, Bundlers, Signed Updater & Non-Reserved Plugins',
-		titleEs: 'CLI completo, empaquetadores, actualizador firmado y plugins',
-		descEn: 'Plugin trust model, non-reserved plugins (localhost, oauth, power, connectivity, printing, process_info), AppImage/DMG/NSIS/MSI bundles, and HTTPS streaming updater.',
-		descEs: 'Modelo de confianza para plugins, plugins no reservados, paquetes AppImage/DMG/NSIS/MSI y actualizador HTTPS con firma Ed25519.',
-	},
-	{
-		id: 'M3',
-		status: 'planned',
-		titleEn: 'Cross-Platform CLI Releases & @vulpi-apps/* npm Distribution',
-		titleEs: 'Lanzamientos CLI multiplataforma y distribución npm @vulpi-apps/*',
-		descEn: 'Native binaries for Linux/macOS/Windows, @vulpi-apps/cli platform optionalDependencies with zero postinstall scripts, and OIDC provenance.',
-		descEs: 'Binarios nativos para Linux/macOS/Windows, paquetes @vulpi-apps/cli sin scripts postinstall y publicación con OIDC provenance.',
-	},
-	{
-		id: 'M4',
-		status: 'planned',
-		titleEn: 'Create-Vlang-App & Create-Node-App First-Class Templates',
-		titleEs: 'Plantillas de primer nivel en Create-Vlang-App y Create-Node-App',
-		descEn: 'Canonical app templates across Vanilla TS, React, Vue, Svelte, Solid, Preact, and Astro verified across Linux, macOS, and Windows CI.',
-		descEs: 'Plantillas canónicas para Vanilla TS, React, Vue, Svelte, Solid, Preact y Astro verificadas en CI Linux, macOS y Windows.',
-	},
-	{
-		id: 'M5',
+		phase: isEs ? 'En progreso' : 'In Progress',
 		status: 'active',
-		titleEn: 'Astro 5 Portal, E2E Benchmarks & Final Conformance',
-		titleEs: 'Portal Astro 5, benchmarks E2E y conformidad final',
-		descEn: 'Bilingual EN/ES Astro 5 documentation portal (WCAG 2.2 AA), process-tree PSS & real webview RTT benchmarks, and full cross-repo conformance.',
-		descEs: 'Portal bilingüe EN/ES en Astro 5 (WCAG 2.2 AA), benchmarks de PSS de árbol completo y RTT real en WebView, y conformidad multi-repositorio.',
+		titleEn: 'Bundlers & Ed25519 Signed Updater',
+		titleEs: 'Empaquetadores y actualizador firmado Ed25519',
+		descEn: 'Native .deb, macOS .app/DMG, and Windows bundle materializers plus streaming HTTPS manifest verification with Ed25519 signatures and anti-rollback protection.',
+		descEs: 'Empaquetado nativo .deb, macOS .app/DMG y Windows junto a verificación HTTPS de manifiestos firmados con Ed25519 y protección anti-retroceso.',
+	},
+	{
+		phase: isEs ? 'En progreso' : 'In Progress',
+		status: 'active',
+		titleEn: 'Cross-Platform CLI & @vulpi-apps/* npm Packages',
+		titleEs: 'CLI multiplataforma y paquetes npm @vulpi-apps/*',
+		descEn: 'Native CLI binaries across Linux/macOS/Windows distributed via zero-postinstall @vulpi-apps/cli optionalDependencies alongside @vulpi-apps/api and @vulpi-apps/vite-plugin.',
+		descEs: 'Binarios nativos para Linux/macOS/Windows distribuidos sin scripts postinstall mediante @vulpi-apps/cli, @vulpi-apps/api y @vulpi-apps/vite-plugin.',
+	},
+	{
+		phase: isEs ? 'En progreso' : 'In Progress',
+		status: 'active',
+		titleEn: 'Create-Vlang-App & Create-Node-App Starters',
+		titleEs: 'Plantillas Create-Vlang-App y Create-Node-App',
+		descEn: 'First-class desktop starters for pure V, Vanilla TS, React, Vue, Svelte, Solid, Preact, and Astro verified in cross-platform CI.',
+		descEs: 'Plantillas iniciales para V puro, Vanilla TS, React, Vue, Svelte, Solid, Preact y Astro verificadas en CI multiplataforma.',
+	},
+	{
+		phase: isEs ? 'Planificado' : 'Planned',
+		status: 'planned',
+		titleEn: 'Full GUI Benchmarks, Mobile & Optional CEF',
+		titleEs: 'Benchmarks GUI completos, móvil y CEF opcional',
+		descEn: 'Same-host process-tree PSS and webview RTT comparisons, Android/iOS native webview backends, and opt-in managed Chromium/CEF renderer.',
+		descEs: 'Comparativas en mismo host de PSS de árbol de procesos y RTT WebView, backends móviles Android/iOS y renderizador opcional Chromium/CEF.',
 	},
 ];
 ---
@@ -64,19 +64,19 @@ const milestones = [
 <BaseLayout
 	title={isEs ? 'Hoja de ruta — Vulpi' : 'Roadmap — Vulpi'}
 	description={isEs
-		? 'Hoja de ruta de hitos de ingeniería y bloqueadores externos documentados en BLOCKERS.md.'
-		: 'Vulpi engineering roadmap milestones and external blockers documented in BLOCKERS.md.'}
+		? 'Hoja de ruta de Vulpi: escritorio nativo Linux/macOS/Windows, plugins, empaquetado, paquetes @vulpi-apps/*, plantillas CVA/CNA y móvil.'
+		: 'Vulpi product roadmap: Linux/macOS/Windows desktop backends, plugins, packaging, @vulpi-apps/* npm distribution, CVA/CNA starters, and mobile.'}
 	locale={locale}
 	currentSlug="roadmap/"
 >
 	<section class="page-hero">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Plan de ingeniería' : 'Engineering Roadmap'}</p>
+			<p class="eyebrow">{isEs ? 'Plan del producto' : 'Product Roadmap'}</p>
 			<h1>{isEs ? 'Hoja de ruta' : 'Roadmap'}</h1>
 			<p>
 				{isEs
-					? 'Prioridades centradas en escritorio Linux, macOS y Windows; móvil y CEF permanecen acotados a contratos hasta contar con toolchains en CI.'
-					: 'Prioritizing Linux, macOS, and Windows desktop backends first, while keeping mobile and optional CEF scoped to contracts until CI toolchains support full verification.'}
+					? 'Prioridades centradas en escritorio Linux, macOS y Windows; móvil y CEF opcional avanzan sobre contratos arquitectónicos.'
+					: 'Prioritizing Linux, macOS, and Windows desktop workflows first, while keeping mobile and optional CEF cleanly layered behind renderer capabilities.'}
 			</p>
 		</div>
 	</section>
@@ -87,14 +87,9 @@ const milestones = [
 				{
 					milestones.map((m) => (
 						<article class="card">
-							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-								<span class="pill pill-info">{m.id}</span>
-								<span class={m.status === 'completed' ? 'pill pill-ok' : m.status === 'active' ? 'pill pill-warn' : 'pill pill-reserved'}>
-									{m.status === 'completed'
-										? isEs ? 'Completado' : 'Completed'
-										: m.status === 'active'
-											? isEs ? 'En progreso' : 'In Progress'
-											: isEs ? 'Planificado' : 'Planned'}
+							<div class="card-header-row">
+								<span class={m.status === 'completed' ? 'pill pill-ok' : m.status === 'active' ? 'pill pill-warn' : 'pill pill-info'}>
+									{m.phase}
 								</span>
 							</div>
 							<h3>{isEs ? m.titleEs : m.titleEn}</h3>
@@ -104,15 +99,10 @@ const milestones = [
 				}
 			</div>
 
-			<div class="callout" style="margin-top: 2rem;">
-				<p>
-					<strong>{isEs ? 'Bloqueadores externos:' : 'External blockers:'}</strong>{' '}
-					{isEs
-						? 'El registro de marca / vulpi.dev (ADR-0005), la organización @vulpi-apps en npm, los certificados de firma y el hardware físico macOS/Windows se documentan transparentemente en '
-						: 'Trademark/vulpi.dev clearance (ADR-0005), @vulpi-apps npm organization setup, code-signing certificates, and physical macOS/Windows hardware are tracked transparently in '}
-					<a href={SITE_CONFIG.blockersUrl}>BLOCKERS.md</a>.
-				</p>
-			</div>
+			<p style="margin-top: 1.5rem;">
+				{isEs ? 'Consulta el estado detallado por subsistema en ' : 'See detailed per-subsystem maturity evidence in '}
+				<a href={SITE_CONFIG.statusUrl}>STATUS.md</a>.
+			</p>
 		</div>
 	</section>
 </BaseLayout>

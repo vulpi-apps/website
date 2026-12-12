@@ -16,8 +16,8 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 <BaseLayout
 	title={isEs ? 'Buscar en Vulpi — Documentación' : 'Search Vulpi — Documentation'}
 	description={isEs
-		? 'Búsqueda instantánea en cliente por páginas, comandos CLI, plugins, ADRs y repositorios de Vulpi.'
-		: 'Instant client-side search across Vulpi pages, CLI commands, plugins, ADRs, examples, and repositories.'}
+		? 'Búsqueda instantánea en cliente por páginas, comandos CLI, plugins, capacidades de escritorio y ejemplos de Vulpi.'
+		: 'Instant client-side search across Vulpi pages, CLI commands, plugins, desktop features, examples, and repositories.'}
 	locale={locale}
 	currentSlug="search/"
 >
@@ -27,8 +27,8 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 			<h1>{isEs ? 'Buscar en el portal Vulpi' : 'Search Vulpi Documentation'}</h1>
 			<p>
 				{isEs
-					? 'Filtra al instante por comandos CLI, plugins centrales, capacidades reservadas, ADRs, ejemplos o repositorios.'
-					: 'Filter across CLI commands, core plugins, reserved capabilities, ADRs, examples, and repositories with zero tracking.'}
+					? 'Filtra al instante por comandos CLI, plugins oficiales, capacidades de escritorio, ejemplos o repositorios.'
+					: 'Filter across CLI commands, official plugins, desktop capabilities, examples, and repositories with zero tracking.'}
 			</p>
 		</div>
 	</section>
@@ -43,7 +43,7 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 					<input
 						id="vulpi-search-input"
 						type="search"
-						placeholder={isEs ? 'Ej. webview, ADR-0005, fs.read, bundle…' : 'e.g. webview, ADR-0005, fs.read, bundle…'}
+						placeholder={isEs ? 'Ej. webview, fs.read, bundle, tray…' : 'e.g. webview, fs.read, bundle, tray…'}
 						autocomplete="off"
 						style="flex:1 1 280px;min-height:44px;padding:0.55rem 0.9rem;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg-surface);color:var(--ink-primary);font:inherit;"
 					/>

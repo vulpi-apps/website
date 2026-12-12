@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
-import { MATURITY_ROWS } from '../data/maturity';
-import { REPOS } from '../data/repos';
-import { RECORDED_BENCHMARKS } from '../data/benchmarks';
+import { RECORDED_BENCHMARKS, COMPETITOR_BASELINES } from '../data/benchmarks';
+import { PLATFORM_DETAILS } from '../data/maturity';
 
 interface Props {
 	locale: Locale;
@@ -13,11 +12,38 @@ const { locale } = Astro.props;
 const isEs = locale === 'es';
 
 const title = isEs
-	? 'Vulpi — Tecnologías web. Potencia nativa. Hecho con V.'
-	: 'Vulpi — Web technologies. Native power. Built with V.';
+	? 'Vulpi — Interfaces web. Potencia nativa en V.'
+	: 'Vulpi — Web interfaces. Native V power.';
 const description = isEs
-	? 'Vulpi es un marco multiplataforma de prelanzamiento escrito en V: interfaz web, lógica nativa en V, WebView del sistema, capacidades denegadas por defecto e IPC tipado.'
-	: 'Vulpi is a pre-release cross-platform application framework written in V: web UI, native V logic, OS system webview, deny-by-default capabilities, and typed IPC.';
+	? 'Marco multiplataforma de escritorio escrito en V: WebView nativo del sistema operativo (WebKitGTK, WKWebView, WebView2), IPC tipado V↔TS, capacidades denegadas por defecto, plugins, empaquetador y CLI.'
+	: 'Cross-platform desktop application framework built with V: OS-native webviews (WebKitGTK, WKWebView, WebView2), typed V↔TS IPC, deny-by-default capabilities, plugins, bundler, and native CLI.';
+
+const quickstartModes = [
+	{
+		id: 'cva',
+		label: 'Create Vlang App',
+		code: `create-vlang-app my-app --template vulpi\ncd my-app && v test .`,
+		caption: isEs
+			? 'Flujo nativo en V: genera app, pruebas MockBackend y puente IPC tipado.'
+			: 'V-native workflow: scaffolds desktop app, MockBackend tests, and typed IPC.',
+	},
+	{
+		id: 'cna',
+		label: 'Create Node App',
+		code: `npx create-awesome-node-app my-app --template vulpi-vite-starter\ncd my-app && npm run dev`,
+		caption: isEs
+			? 'Flujo JS/TS + Vite: compatible con React, Vue, Svelte, Solid, Preact y Astro.'
+			: 'JS/TS + Vite workflow: works with React, Vue, Svelte, Solid, Preact, and Astro.',
+	},
+	{
+		id: 'cli',
+		label: '@vulpi-apps/cli',
+		code: `npm i -D @vulpi-apps/cli @vulpi-apps/api\nnpx vulpi doctor && npx vulpi bundle`,
+		caption: isEs
+			? 'CLI nativo distribuido sin scripts postinstall (Linux, macOS y Windows).'
+			: 'Native V CLI distributed with zero postinstall scripts (Linux, macOS, Windows).',
+	},
+];
 ---
 
 <BaseLayout title={title} description={description} locale={locale} currentSlug="">
@@ -25,173 +51,358 @@ const description = isEs
 		<div class="wrap hero-grid">
 			<div>
 				<p class="eyebrow">
-					{isEs ? 'Prelanzamiento · Licencia MIT · V 0.5.3' : 'Pre-release · MIT License · V 0.5.3'}
+					{isEs ? 'Prelanzamiento · Licencia MIT · V 0.5.3+' : 'Pre-release · MIT License · V 0.5.3+'}
 				</p>
-				<h1 id="hero-heading">
-					{isEs ? 'Tecnologías web. Potencia nativa. Hecho con V.' : 'Web technologies. Native power. Built with V.'}
+				<h1 id="hero-heading" class="hero-headline">
+					{isEs ? 'Interfaces web.' : 'Web interfaces.'}{' '}
+					<span class="hero-headline-accent">{isEs ? 'Potencia nativa en V.' : 'Native V power.'}</span>
 				</h1>
 				<p class="lede">
 					{isEs
-						? 'Vulpi permite construir aplicaciones de escritorio con interfaz web estándar y lógica nativa en V, usando el WebView del sistema operativo (WebKitGTK, WKWebView, WebView2) sin núcleo Rust ni Go.'
-						: 'Build cross-platform desktop applications with standard web interfaces and native V backend logic — using the OS system webview (WebKitGTK, WKWebView, WebView2) with zero Rust or Go core.'}
+						? 'Construye aplicaciones de escritorio ligeras con tu stack web favorito y lógica nativa compilada en V, usando el WebView del sistema operativo (WebKitGTK, WKWebView, WebView2) sin Chromium, Rust ni Go.'
+						: 'Build lean cross-platform desktop apps with modern web UIs and compiled V logic — powered by OS-native webviews (WebKitGTK, WKWebView, WebView2) with zero bundled Chromium, Rust, or Go.'}
 				</p>
 
-				<div class="callout" role="note">
-					<p>
-						<strong>{isEs ? 'Estado honesto (prelanzamiento):' : 'Honest status (pre-release):'}</strong>{' '}
-						{isEs
-							? 'No hay versión estable ni garantía de producción todavía. Linux WebKitGTK, macOS WKWebView y Windows WebView2 están verificados en plataforma (nivel 6); los módulos centrales, plugins, empaquetador y CLI están en pruebas unitarias (nivel 4). La fuente oficial de verdad es '
-							: 'Vulpi has no stable release or production warranty yet. Linux WebKitGTK, macOS WKWebView, and Windows WebView2 are platform-verified (level 6); core modules, plugins, bundler, and CLI are unit-tested (level 4). Canonical source of truth: '}
-						<a href={SITE_CONFIG.statusUrl}>STATUS.md</a>.
-					</p>
+				<div class="qs-box" data-qs-root>
+					<div class="qs-bar">
+						<div class="qs-tabs" role="tablist" aria-label={isEs ? 'Opciones de inicio rápido' : 'Quick start options'}>
+							{
+								quickstartModes.map((m, idx) => (
+									<button
+										type="button"
+										role="tab"
+										class="qs-tab"
+										id={`qs-tab-${m.id}`}
+										aria-selected={idx === 0 ? 'true' : 'false'}
+										data-qs-tab={m.id}
+										data-qs-code={m.code}
+										data-qs-caption={m.caption}
+									>
+										{m.label}
+									</button>
+								))
+							}
+						</div>
+						<button
+							type="button"
+							class="qs-copy"
+							id="qs-copy-btn"
+							data-copy-label={isEs ? 'Copiar' : 'Copy'}
+							data-copied-label={isEs ? 'Copiado' : 'Copied'}
+						>
+							{isEs ? 'Copiar' : 'Copy'}
+						</button>
+					</div>
+					<pre class="qs-code"><code id="qs-code-display">{quickstartModes[0].code}</code></pre>
+					<p class="qs-caption" id="qs-caption-display">{quickstartModes[0].caption}</p>
+					<span class="sr-only" id="qs-copy-status" role="status" aria-live="polite"></span>
 				</div>
 
 				<div class="actions">
 					<a class="btn btn-primary" href={localizedHref(locale, 'getting-started/')}>
-						{isEs ? 'Empezar ahora' : 'Getting Started'}
-					</a>
-					<a class="btn btn-secondary" href={localizedHref(locale, 'platforms/')}>
-						{isEs ? 'Matriz de madurez (1–10)' : 'Maturity Matrix (1–10)'}
+						{isEs ? 'Empezar ahora' : 'Get Started'}
 					</a>
 					<a class="btn btn-secondary" href={SITE_CONFIG.latestReleaseUrl}>
-						{isEs ? 'Prelanzamiento ' : 'Release '}{SITE_CONFIG.latestTag}
+						{isEs ? 'Versión ' : 'Release '}{SITE_CONFIG.latestTag}
+					</a>
+					<a class="btn btn-secondary" href={localizedHref(locale, 'docs/')}>
+						{isEs ? 'Documentación' : 'Read the Docs'}
 					</a>
 				</div>
 			</div>
 
-			<div class="hero-mascot-card">
-				<img
-					src="/brand/vulpi-mascot.svg"
-					alt={isEs
-						? 'Veasel, la mascota oficial de V, vistiendo un disfraz de zorro con capucha naranja y cola esponjosa'
-						: 'Veasel, the official V mascot, wearing an orange fox hoodie costume with pointy ears and fluffy tail'}
-					width="260"
-					height="260"
-				/>
-				<p class="mascot-caption">
-					{isEs
-						? 'Veasel con traje de zorro · Identidad configurable (ADR-0005)'
-						: 'Veasel in a fox costume · Configurable branding (ADR-0005)'}
-				</p>
-			</div>
-		</div>
-	</section>
-
-	<section class="section" aria-labelledby="pillars-heading">
-		<div class="wrap">
-			<h2 id="pillars-heading">{isEs ? 'Principios técnicos verificados' : 'Verified Technical Pillars'}</h2>
-			<div class="grid-3">
-				<article class="card">
-					<span class="pill pill-info">ADR-0002</span>
-					<h3>{isEs ? 'WebView del sistema por defecto' : 'OS WebView by Default'}</h3>
-					<p>
-						{isEs
-							? 'WebKitGTK 4.1 en Linux, WKWebView en macOS y WebView2 en Windows sin incrustar Chromium. CEF gestionado queda como opción futura explícita.'
-							: 'WebKitGTK 4.1 on Linux, WKWebView on macOS, and WebView2 on Windows with zero bundled Chromium. Managed CEF stays opt-in.'}
-					</p>
-				</article>
-				<article class="card">
-					<span class="pill pill-ok">ADR-0004</span>
-					<h3>{isEs ? 'Capacidades denegadas por defecto' : 'Deny-by-Default Capabilities'}</h3>
-					<p>
-						{isEs
-							? 'El código web solo invoca comandos declarados y otorgados explícitamente. Las rutas de fs/storage bloquean escapes por enlaces simbólicos.'
-							: 'Web views receive zero native permissions unless explicitly granted per window, command, and origin. Router fails closed on unknown commands.'}
-					</p>
-				</article>
-				<article class="card">
-					<span class="pill pill-reserved">R3 Boundary</span>
-					<h3>{isEs ? 'Núcleo en V puro y propiedad clara' : 'Pure V Core & Clear Boundaries'}</h3>
-					<p>
-						{isEs
-							? 'Módulos unificados bajo vulpi.* sin dependencias Rust ni Go. Las 14 capacidades nativas de @medvednikov (tray, menús, etc.) se respetan estrictamente.'
-							: 'Unified root vulpi.* modules with zero Rust or Go core. Strictly respects @medvednikov’s 14 reserved native capabilities and draft PRs.'}
-					</p>
-				</article>
-			</div>
-		</div>
-	</section>
-
-	<section class="section section-muted" aria-labelledby="quickstart-heading">
-		<div class="wrap">
-			<h2 id="quickstart-heading">{isEs ? 'Inicio rápido y herramientas' : 'Quick Start & Tooling'}</h2>
-			<div class="grid-2">
-				<div class="card">
-					<h3>{isEs ? '1. Crear proyecto con Create Vlang App' : '1. Scaffold with Create Vlang App'}</h3>
-					<pre><code>create-vlang-app my-app --template vulpi
-cd my-app
-v test .</code></pre>
-					<p>
-						{isEs
-							? 'Plantilla integrada en cva-templates (nivel 5). Consulta la guía de plantillas para la evolución hacia Create-Node-App y @vulpi-apps/cli.'
-							: 'Merged in cva-templates (level 5). See the Templates guide for Create-Vlang-App and Create-Node-App integration details.'}
-					</p>
+			<aside class="window-stage" aria-label={isEs ? 'Vista previa de ventana nativa Vulpi' : 'Vulpi native window showcase'}>
+				<div class="window-chrome">
+					<div class="window-dots" aria-hidden="true">
+						<span class="window-dot window-dot-fox"></span>
+						<span class="window-dot window-dot-amber"></span>
+						<span class="window-dot window-dot-v"></span>
+					</div>
+					<span class="window-title">vulpi://app &middot; {SITE_CONFIG.latestTag}</span>
 				</div>
-				<div class="card">
-					<h3>{isEs ? '2. Inspeccionar entorno con vulpi CLI' : '2. Inspect Toolchain with vulpi CLI'}</h3>
-					<pre><code>vulpi doctor
-vulpi doctor --json
-vulpi inspect . --json</code></pre>
+				<div class="window-body">
+					<img
+						class="mascot-stage-img"
+						src="/brand/vulpi-mascot.svg"
+						alt={isEs
+							? 'Veasel, la mascota de V, con capucha y cola de zorro naranja sobre fondo limpio'
+							: 'Veasel, the V mascot, wearing an orange fox hoodie costume with pointy ears and fluffy tail'}
+						width="230"
+						height="230"
+					/>
+					<div class="os-target-row" aria-label={isEs ? 'Motores WebView nativos' : 'Native WebView engines'}>
+						<span class="os-chip">Linux &middot; WebKitGTK</span>
+						<span class="os-chip">macOS &middot; WKWebView</span>
+						<span class="os-chip">Windows &middot; WebView2</span>
+					</div>
+					<div class="window-metrics">
+						<div class="window-metric">
+							<strong>{RECORDED_BENCHMARKS.minimal.binarySizeMib}</strong>
+							<span>{isEs ? 'Binario base' : 'Base binary'}</span>
+						</div>
+						<div class="window-metric">
+							<strong>{RECORDED_BENCHMARKS.minimal.startupMedianMs} ms</strong>
+							<span>{isEs ? 'Inicio sin GUI' : 'Headless start'}</span>
+						</div>
+						<div class="window-metric">
+							<strong>7.16M/s</strong>
+							<span>{isEs ? 'Router IPC' : 'IPC dispatch'}</span>
+						</div>
+					</div>
+				</div>
+			</aside>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="workbench-heading">
+		<div class="wrap">
+			<div class="section-head-split">
+				<div class="section-head">
+					<p class="eyebrow eyebrow-v">{isEs ? 'Puente tipado V ↔ TypeScript' : 'Typed V ↔ TypeScript Bridge'}</p>
+					<h2 id="workbench-heading">
+						{isEs ? 'Un contrato claro entre tu UI web y V nativo' : 'One typed contract between your web UI and native V'}
+					</h2>
 					<p>
 						{isEs
-							? 'Comandos de diagnóstico, compilación, inspección determinista y empaquetado (.deb en Linux con dpkg-deb) probados unitariamente (nivel 4).'
-							: 'Diagnostic, build, deterministic inspect, and bundle (--format deb on Linux) commands unit-tested at level 4.'}
+							? 'Registra comandos y canales de streaming en V, protege cada llamada con permisos denegados por defecto y consúmelos desde @vulpi-apps/api.'
+							: 'Register commands and streaming channels in V, gate every route with deny-by-default capabilities, and call them cleanly from @vulpi-apps/api.'}
 					</p>
 				</div>
 			</div>
+
+			<div class="workbench-tabs" role="tablist" aria-label={isEs ? 'Ejemplos de código IPC' : 'IPC code examples'}>
+				<button type="button" role="tab" class="wb-tab" aria-selected="true" data-wb-tab="command">
+					{isEs ? 'Comando IPC tipado' : 'Typed IPC Command'}
+				</button>
+				<button type="button" role="tab" class="wb-tab" aria-selected="false" data-wb-tab="channel">
+					{isEs ? 'Streaming con Channel' : 'Streaming Channel'}
+				</button>
+				<button type="button" role="tab" class="wb-tab" aria-selected="false" data-wb-tab="security">
+					{isEs ? 'Seguridad por capacidades' : 'Deny-by-Default Security'}
+				</button>
+			</div>
+
+			<div class="workbench-grid" data-wb-panel="command">
+				<div class="code-pane">
+					<div class="code-pane-head">
+						<span>main.v</span>
+						<span class="code-pane-lang">V 0.5.3</span>
+					</div>
+					<pre><code>import vulpi.capabilities
+import vulpi.ipc
+import vulpi.runtime
+
+fn build_app(backend runtime.Backend) !runtime.App {'{'}
+	mut perms := capabilities.new_permission_set()
+	perms.grant_command('notes.save')
+	mut app := runtime.new_app(backend, perms)
+	app.router.register('notes.save', fn (req ipc.Request) !ipc.Response {'{'}
+		return ipc.ok(req.id, '{"{"}"saved":true{"}"}')
+	{'}'})!
+	return app
+{'}'}</code></pre>
+				</div>
+
+				<div class="code-pane">
+					<div class="code-pane-head">
+						<span>src/notes.ts</span>
+						<span class="code-pane-lang code-pane-lang-ts">@vulpi-apps/api</span>
+					</div>
+					<pre><code>import {'{'} app, getCurrentWindow, invoke {'}'} from '@vulpi-apps/api';
+
+const info = await app.info();
+const win = getCurrentWindow();
+await win.setTitle(`${'{'}info.name{'}'} — Notes`);
+
+const result = await invoke&lt;{'{'} saved: boolean {'}'}&gt;(
+  'notes.save',
+  {'{'} title: 'Architecture', body: 'Pure V core' {'}'},
+  {'{'} timeoutMs: 5000 {'}'}
+);</code></pre>
+				</div>
+			</div>
+
+			<div class="workbench-grid" data-wb-panel="channel" hidden>
+				<div class="code-pane">
+					<div class="code-pane-head">
+						<span>export_stream.v</span>
+						<span class="code-pane-lang">V 0.5.3</span>
+					</div>
+					<pre><code>import vulpi.ipc
+import vulpi.plugins.adapters
+
+fn stream_export(mut router ipc.Router) {'{'}
+	router.register_channel('export.rows', fn (mut ch ipc.Channel) ! {'{'}
+		for row in ['alpha', 'beta', 'gamma'] {'{'}
+			ch.send(row)!
+		{'}'}
+		ch.close()!
+	{'}'})
+{'}'}</code></pre>
+				</div>
+
+				<div class="code-pane">
+					<div class="code-pane-head">
+						<span>src/export.ts</span>
+						<span class="code-pane-lang code-pane-lang-ts">@vulpi-apps/api</span>
+					</div>
+					<pre><code>import {'{'} createStreamChannel, invokeBinary {'}'} from '@vulpi-apps/api';
+
+const ac = new AbortController();
+const stream = createStreamChannel&lt;string&gt;('export.rows', {'{'}
+  autoAck: true,
+  signal: ac.signal,
+{'}'});
+
+for await (const chunk of stream) {'{'}
+  renderRow(chunk);
+{'}'}
+
+await invokeBinary('upload.bin', new Uint8Array([1, 2, 3]));</code></pre>
+				</div>
+			</div>
+
+			<div class="workbench-grid" data-wb-panel="security" hidden>
+				<div class="code-pane">
+					<div class="code-pane-head">
+						<span>permissions.v</span>
+						<span class="code-pane-lang">V 0.5.3</span>
+					</div>
+					<pre><code>import vulpi.capabilities
+
+mut perms := capabilities.new_permission_set()
+perms.grant(capabilities.Capability{'{'}
+	window:  'main'
+	command: 'os.info'
+	scopes:  ['vulpi://app']
+{'}'})
+// Any ungranted command (e.g. fs.read) fails closed
+// Explicit deny rules always override allow rules</code></pre>
+				</div>
+
+				<div class="code-pane">
+					<div class="code-pane-head">
+						<span>tests/security.test.ts</span>
+						<span class="code-pane-lang code-pane-lang-ts">@vulpi-apps/test</span>
+					</div>
+					<pre><code>import {'{'} createMockBridge, assertCapabilityDenied {'}'} from '@vulpi-apps/test';
+import {'{'} fs {'}'} from '@vulpi-apps/plugin-fs';
+
+const bridge = createMockBridge({'{'} granted: ['os.info'] {'}'});
+await assertCapabilityDenied(() =&gt; fs.read('/etc/passwd'), {'{'}
+  command: 'fs.read',
+{'}'});</code></pre>
+				</div>
+			</div>
 		</div>
 	</section>
 
-	<section class="section" aria-labelledby="maturity-preview-heading">
+	<section class="section section-muted" aria-labelledby="capabilities-heading">
 		<div class="wrap">
-			<h2 id="maturity-preview-heading">
-				{isEs ? 'Resumen de madurez (espejo de STATUS.md)' : 'Maturity Summary (Mirrored from STATUS.md)'}
-			</h2>
-			<p>
-				{isEs
-					? 'Escala de 1 (No iniciado) a 10 (Validado en producción). Ningún área reclama nivel 9 ni 10 todavía.'
-					: 'Scale runs from 1 (Not started) to 10 (Production validated). No subsystem claims level 9 or 10 today.'}
-			</p>
-			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla resumen de madurez' : 'Maturity summary table'}>
-				<table>
-					<caption>{isEs ? 'Madurez verificada por subsistema' : 'Verified maturity by subsystem'}</caption>
-					<thead>
-						<tr>
-							<th scope="col">{isEs ? 'Área' : 'Area'}</th>
-							<th scope="col">{isEs ? 'Nivel' : 'Level'}</th>
-							<th scope="col">{isEs ? 'Evidencia verificada' : 'Verified Evidence'}</th>
-						</tr>
-					</thead>
-					<tbody>
-						{
-							MATURITY_ROWS.slice(0, 6).map((row) => (
-								<tr>
-									<th scope="row">{isEs ? row.areaEs : row.areaEn}</th>
-									<td>{isEs ? row.levelLabelEs : row.levelLabelEn}</td>
-									<td>{isEs ? row.evidenceEs : row.evidenceEn}</td>
-								</tr>
-							))
-						}
-					</tbody>
-				</table>
-			</div>
-			<p>
-				<a href={localizedHref(locale, 'platforms/')}>
-					{isEs ? 'Ver tabla completa de plataformas y madurez →' : 'View complete platform & maturity table →'}
+			<div class="section-head-split">
+				<div class="section-head">
+					<p class="eyebrow">{isEs ? 'Ecosistema completo de escritorio' : 'Complete Desktop Stack'}</p>
+					<h2 id="capabilities-heading">
+						{isEs ? 'Todo lo que necesita una app de escritorio nativa' : 'Everything native desktop apps expect'}
+					</h2>
+					<p>
+						{isEs
+							? 'Desde APIs de sistema operativo hasta plugins verificados, CLI nativo, empaquetado por plataforma y actualizaciones firmadas con Ed25519.'
+							: 'From OS integration and scoped plugins to a native CLI, cross-platform bundling, and Ed25519-verified updates.'}
+					</p>
+				</div>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'plugins/')}>
+					{isEs ? 'Explorar catálogo completo →' : 'Explore full catalog →'}
 				</a>
-			</p>
+			</div>
+
+			<div class="grid-3">
+				<article class="card">
+					<span class="pill pill-info">{isEs ? 'Renderizado nativo' : 'Native Rendering'}</span>
+					<h3>{isEs ? 'WebViews del sistema operativo' : 'OS-Native WebViews'}</h3>
+					<p>
+						{isEs
+							? 'WebKitGTK 4.1 en Linux, WKWebView en macOS y WebView2 en Windows sin empaquetar Chromium. CEF gestionado permanece como opción explícita.'
+							: 'WebKitGTK 4.1 on Linux, WKWebView on macOS, and WebView2 on Windows with zero bundled Chromium. Optional CEF stays opt-in.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-fox">{isEs ? '14 APIs de escritorio' : '14 Desktop APIs'}</span>
+					<h3>{isEs ? 'Integración profunda con el SO' : 'Deep Desktop Integration'}</h3>
+					<p>
+						{isEs
+							? 'Bandeja del sistema, menús nativos, diálogos, portapapeles, notificaciones, atajos globales, sidecars, SQLite, almacenamiento seguro, deep links, autostart, instancia única, estado de ventana y drag-and-drop.'
+							: 'System tray, native menus, dialogs, clipboard, notifications, global shortcuts, sidecars, SQLite, secure storage, deep links, autostart, single instance, window state, and drag-and-drop.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-ok">{isEs ? '12 Plugins oficiales' : '12 Core Plugins'}</span>
+					<h3>{isEs ? 'Plugins seguros y @vulpi-apps/*' : 'Scoped Plugins & @vulpi-apps/*'}</h3>
+					<p>
+						{isEs
+							? 'fs (contención anti-symlink), storage, http, log, osinfo, i18n, localhost, oauth, power, connectivity, printing y process_info junto al SDK TypeScript.'
+							: 'fs (anti-symlink path containment), storage, http, log, osinfo, i18n, localhost, oauth, power, connectivity, printing, and process_info with matching TypeScript clients.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-info">{isEs ? 'CLI nativo' : 'Native CLI'}</span>
+					<h3>{isEs ? 'vulpi CLI y @vulpi-apps/cli' : 'vulpi CLI & @vulpi-apps/cli'}</h3>
+					<p>
+						{isEs
+							? 'Diagnósticos (doctor), inspección determinista (inspect --json), compilación, desarrollo con Vite HMR, bash/zsh completion y lanzador npm sin postinstall.'
+							: 'Toolchain diagnostics (doctor), deterministic inspect --json, dev HMR coordination, bash/zsh completions, and zero-postinstall npm binary wrappers.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-warn">{isEs ? 'Empaquetado y entregas' : 'Packaging & Updates'}</span>
+					<h3>{isEs ? 'Empaquetador y actualizador Ed25519' : 'Bundler & Signed Updater'}</h3>
+					<p>
+						{isEs
+							? 'Generación de paquetes .app en macOS, estructuras Windows con WebView2Loader.dll, paquetes .deb nativos en Linux y verificación Ed25519 + SHA-256 anti-retroceso.'
+							: 'macOS .app bundles, Windows payloads with WebView2Loader.dll, Linux .deb packages, and Ed25519 manifest signature + SHA-256 + anti-rollback update verification.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-ok">{isEs ? 'Pruebas sin pantalla' : 'Headless Testing'}</span>
+					<h3>{isEs ? 'MockBackend & @vulpi-apps/test' : 'MockBackend & @vulpi-apps/test'}</h3>
+					<p>
+						{isEs
+							? 'Prueba reglas de capacidad, rutas IPC y lógica de negocio en CI sin display gráfico usando runtime.MockBackend en V y createMockBridge() en TypeScript.'
+							: 'Verify capability rules, IPC routing, and app logic in headless CI using runtime.MockBackend in V and createMockBridge() in TypeScript.'}
+					</p>
+				</article>
+			</div>
 		</div>
 	</section>
 
-	<section class="section section-muted" aria-labelledby="bench-preview-heading">
+	<section class="section" aria-labelledby="bench-heading">
 		<div class="wrap">
-			<h2 id="bench-preview-heading">
-				{isEs ? 'Mediciones registradas (sin cifras fabricadas)' : 'Recorded Baselines (Zero Fabricated Numbers)'}
-			</h2>
-			<div class="grid-3">
+			<div class="section-head-split">
+				<div class="section-head">
+					<p class="eyebrow eyebrow-v">{isEs ? 'Datos reales y comparativa' : 'Honest Numbers & Comparison'}</p>
+					<h2 id="bench-heading">
+						{isEs ? 'Cifras medidas sin números inventados' : 'Recorded baselines, zero fabricated claims'}
+					</h2>
+					<p>
+						{isEs
+							? 'Publicamos únicamente mediciones reproducibles con muestras crudas y ámbito explícito. Las comparativas E2E completas en WebView se ejecutan en el mismo host.'
+							: 'We publish reproducible measurements with explicit scope and raw samples. Equivalent same-host GUI webview comparisons run via vulpi-apps/benchmarks.'}
+					</p>
+				</div>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
+					{isEs ? 'Metodología completa →' : 'Full methodology →'}
+				</a>
+			</div>
+
+			<div class="grid-3" style="margin-bottom: 1.5rem;">
 				<article class="card">
 					<span class="pill pill-info">{RECORDED_BENCHMARKS.minimal.label}</span>
-					<h3>{RECORDED_BENCHMARKS.minimal.binarySizeMib}</h3>
+					<p class="stat-card-value">{RECORDED_BENCHMARKS.minimal.binarySizeMib}</p>
 					<p>
 						{isEs
 							? `Binario V por defecto sin pantalla (${RECORDED_BENCHMARKS.minimal.binarySizeBytes.toLocaleString()} bytes).`
@@ -200,52 +411,194 @@ vulpi inspect . --json</code></pre>
 				</article>
 				<article class="card">
 					<span class="pill pill-info">{isEs ? 'Inicio mediano (sin GUI)' : 'Median Startup (Headless)'}</span>
-					<h3>{RECORDED_BENCHMARKS.minimal.startupMedianMs} ms</h3>
+					<p class="stat-card-value">{RECORDED_BENCHMARKS.minimal.startupMedianMs} ms</p>
 					<p>
 						{isEs
-							? `p95: ${RECORDED_BENCHMARKS.minimal.startupP95Ms} ms en ${RECORDED_BENCHMARKS.minimal.runs} ejecuciones. Pico RSS: ${RECORDED_BENCHMARKS.minimal.peakRssMib}.`
+							? `p95: ${RECORDED_BENCHMARKS.minimal.startupP95Ms} ms en ${RECORDED_BENCHMARKS.minimal.runs} corridas. Pico RSS: ${RECORDED_BENCHMARKS.minimal.peakRssMib}.`
 							: `p95: ${RECORDED_BENCHMARKS.minimal.startupP95Ms} ms across ${RECORDED_BENCHMARKS.minimal.runs} runs. Peak RSS: ${RECORDED_BENCHMARKS.minimal.peakRssMib}.`}
 					</p>
 				</article>
 				<article class="card">
 					<span class="pill pill-info">{RECORDED_BENCHMARKS.ipc.label}</span>
-					<h3>{RECORDED_BENCHMARKS.ipc.overallOpsPerSec} ops/s</h3>
+					<p class="stat-card-value">{RECORDED_BENCHMARKS.ipc.overallOpsPerSec}</p>
 					<p>
 						{isEs
-							? 'Piso de despacho IPC en proceso (no cruza WebView). Ver metodología completa.'
-							: 'In-process router dispatch floor (does not cross webview). See full methodology.'}
+							? 'Despachos/seg en proceso (138.8 ns/op en ipc.Router). Piso de enrutamiento en V.'
+							: 'In-process dispatches/sec (138.8 ns/op in ipc.Router). Pure V routing floor.'}
 					</p>
 				</article>
 			</div>
-			<p style="margin-top: 1rem;">
-				<a href={localizedHref(locale, 'benchmarks/')}>
-					{isEs ? 'Explorar metodología y resultados completos →' : 'Explore methodology and full results →'}
-				</a>
-			</p>
+
+			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Comparativa de arquitecturas de escritorio' : 'Desktop framework architecture comparison'}>
+				<table>
+					<caption>{isEs ? 'Arquitectura comparada entre frameworks de escritorio' : 'Architectural comparison across desktop frameworks'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Marco' : 'Framework'}</th>
+							<th scope="col">{isEs ? 'Núcleo' : 'Core'}</th>
+							<th scope="col">{isEs ? 'Renderizador' : 'Renderer'}</th>
+							<th scope="col">{isEs ? 'Modelo de seguridad' : 'Security Model'}</th>
+							<th scope="col">{isEs ? 'Licencia' : 'License'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							COMPETITOR_BASELINES.map((c) => (
+								<tr>
+									<th scope="row">{c.name} <span style="font-weight:400;color:var(--ink-muted);">({c.version})</span></th>
+									<td>{c.core}</td>
+									<td>{c.renderer}</td>
+									<td>{isEs ? c.securityEs : c.securityEn}</td>
+									<td>{c.license}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
 		</div>
 	</section>
 
-	<section class="section" aria-labelledby="repos-preview-heading">
+	<section class="section section-muted" aria-labelledby="platforms-heading">
 		<div class="wrap">
-			<h2 id="repos-preview-heading">{isEs ? 'Ecosistema vulpi-apps' : 'The vulpi-apps Ecosystem'}</h2>
-			<div class="grid-2">
+			<div class="section-head-split">
+				<div class="section-head">
+					<p class="eyebrow">{isEs ? 'Estado honesto de plataforma' : 'Honest Platform Readiness'}</p>
+					<h2 id="platforms-heading">
+						{isEs ? 'Escritorio primero. Transparente en cada nivel.' : 'Desktop first. Transparent at every level.'}
+					</h2>
+					<p>
+						{isEs
+							? 'Vulpi está en prelanzamiento activo: Linux WebKitGTK, macOS WKWebView y Windows WebView2 están verificados en plataforma (nivel 6/10); núcleo, CLI, bundler y plugins están en pruebas unitarias (nivel 4/10).'
+							: 'Vulpi is in active pre-release: Linux WebKitGTK, macOS WKWebView, and Windows WebView2 are platform-verified (level 6/10); core modules, CLI, bundler, and plugins are unit-tested (level 4/10).'}
+					</p>
+				</div>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'platforms/')}>
+					{isEs ? 'Matriz completa (1–10) →' : 'Full maturity matrix (1–10) →'}
+				</a>
+			</div>
+
+			<div class="grid-3">
 				{
-					REPOS.slice(0, 6).map((repo) => (
+					PLATFORM_DETAILS.slice(0, 3).map((p) => (
 						<article class="card">
-							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-								<h3 style="margin:0;"><a href={repo.url}>{repo.fullName}</a></h3>
-								<span class="pill pill-info">{repo.stack}</span>
+							<div class="card-header-row">
+								<h3 style="margin:0;">{isEs ? p.nameEs : p.nameEn}</h3>
+								<span class="pill pill-ok">{isEs ? `Nivel ${p.level}/10` : `Level ${p.level}/10`}</span>
 							</div>
-							<p>{isEs ? repo.roleEs : repo.roleEn}</p>
+							<p><code>{p.renderer}</code></p>
+							<p>{isEs ? p.notesEs : p.notesEn}</p>
 						</article>
 					))
 				}
 			</div>
-			<p style="margin-top: 1rem;">
-				<a href={localizedHref(locale, 'ecosystem/')}>
-					{isEs ? 'Ver todos los repositorios e integraciones CVA/CNA →' : 'View all repositories & CVA/CNA integrations →'}
-				</a>
-			</p>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="next-heading">
+		<div class="wrap">
+			<div class="section-head">
+				<p class="eyebrow eyebrow-v">{isEs ? 'Siguientes pasos' : 'Where to Next'}</p>
+				<h2 id="next-heading">{isEs ? 'Empieza un proyecto o migra una app existente' : 'Start fresh or migrate an existing app'}</h2>
+			</div>
+			<div class="grid-4">
+				<article class="card">
+					<h3>{isEs ? 'Plantillas CVA y CNA' : 'CVA & CNA Starters'}</h3>
+					<p>{isEs ? 'Plantillas oficiales con React, Vue, Svelte, Solid, Astro o V puro.' : 'Official starters for pure V, React, Vue, Svelte, Solid, Preact, and Astro.'}</p>
+					<a href={localizedHref(locale, 'templates/')}>{isEs ? 'Ver plantillas →' : 'Browse starters →'}</a>
+				</article>
+				<article class="card">
+					<h3>{isEs ? 'Guías de migración' : 'Migration Guides'}</h3>
+					<p>{isEs ? 'Equivalencias prácticas desde Tauri, Electron, Wails y Neutralinojs.' : 'Practical concept mapping from Tauri, Electron, Wails, and Neutralinojs.'}</p>
+					<a href={localizedHref(locale, 'migrate/')}>{isEs ? 'Ver equivalencias →' : 'Compare concepts →'}</a>
+				</article>
+				<article class="card">
+					<h3>{isEs ? 'Ejemplos ejecutables' : 'Runnable Examples'}</h3>
+					<p>{isEs ? 'bridge-probe en vivo, notes con persistencia, multi-window e ipc-echo.' : 'Live bridge-probe, persistent notes app, multi-window, and ipc-echo.'}</p>
+					<a href={localizedHref(locale, 'examples/')}>{isEs ? 'Explorar ejemplos →' : 'Explore examples →'}</a>
+				</article>
+				<article class="card">
+					<h3>{isEs ? 'Instalación y requisitos' : 'Installation & Setup'}</h3>
+					<p>{isEs ? 'Dependencias GTK/WebKitGTK, Xcode, WebView2 y módulo V.' : 'GTK/WebKitGTK, Xcode, WebView2, and V root module prerequisites.'}</p>
+					<a href={localizedHref(locale, 'installation/')}>{isEs ? 'Instalar Vulpi →' : 'Install Vulpi →'}</a>
+				</article>
+			</div>
 		</div>
 	</section>
 </BaseLayout>
+
+<script>
+	// Quick Start tab switcher & copy button
+	const qsRoot = document.querySelector('[data-qs-root]');
+	if (qsRoot) {
+		const tabs = Array.from(qsRoot.querySelectorAll<HTMLButtonElement>('[data-qs-tab]'));
+		const codeEl = document.getElementById('qs-code-display');
+		const captionEl = document.getElementById('qs-caption-display');
+		const copyBtn = document.getElementById('qs-copy-btn') as HTMLButtonElement | null;
+		const statusEl = document.getElementById('qs-copy-status');
+
+		const activateTab = (tab: HTMLButtonElement) => {
+			tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+			if (codeEl) codeEl.textContent = tab.dataset.qsCode || '';
+			if (captionEl) captionEl.textContent = tab.dataset.qsCaption || '';
+		};
+
+		tabs.forEach((tab, idx) => {
+			tab.addEventListener('click', () => activateTab(tab));
+			tab.addEventListener('keydown', (e) => {
+				if (e.key === 'ArrowRight') {
+					const next = tabs[(idx + 1) % tabs.length];
+					activateTab(next);
+					next.focus();
+				} else if (e.key === 'ArrowLeft') {
+					const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+					activateTab(prev);
+					prev.focus();
+				}
+			});
+		});
+
+		if (copyBtn && codeEl) {
+			copyBtn.addEventListener('click', async () => {
+				const text = codeEl.textContent || '';
+				try {
+					await navigator.clipboard.writeText(text);
+				} catch {
+					// Fallback ignored if clipboard API restricted
+				}
+				const copiedLabel = copyBtn.dataset.copiedLabel || 'Copied';
+				const origLabel = copyBtn.dataset.copyLabel || 'Copy';
+				copyBtn.textContent = copiedLabel;
+				if (statusEl) statusEl.textContent = copiedLabel;
+				window.setTimeout(() => {
+					copyBtn.textContent = origLabel;
+				}, 1600);
+			});
+		}
+	}
+
+	// Workbench V <-> TS tabs
+	const wbTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-wb-tab]'));
+	const wbPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-wb-panel]'));
+	const activateWb = (tab: HTMLButtonElement) => {
+		const target = tab.dataset.wbTab;
+		wbTabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+		wbPanels.forEach((p) => {
+			p.toggleAttribute('hidden', p.dataset.wbPanel !== target);
+		});
+	};
+	wbTabs.forEach((tab, idx) => {
+		tab.addEventListener('click', () => activateWb(tab));
+		tab.addEventListener('keydown', (e) => {
+			if (e.key === 'ArrowRight') {
+				const next = wbTabs[(idx + 1) % wbTabs.length];
+				activateWb(next);
+				next.focus();
+			} else if (e.key === 'ArrowLeft') {
+				const prev = wbTabs[(idx - 1 + wbTabs.length) % wbTabs.length];
+				activateWb(prev);
+				prev.focus();
+			}
+		});
+	});
+</script>

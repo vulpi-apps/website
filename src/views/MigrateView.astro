@@ -24,8 +24,8 @@ const isEs = locale === 'es';
 			<h1>{isEs ? 'Migrar a Vulpi' : 'Migrating to Vulpi'}</h1>
 			<p>
 				{isEs
-					? 'Comparativa práctica de conceptos para equipos provenientes de Tauri, Electron, Wails o Neutralinojs (recordando que Vulpi está en prelanzamiento).'
-					: 'Practical concept mapping for teams coming from Tauri, Electron, Wails, or Neutralinojs (keeping in mind Vulpi is currently pre-release).'}
+					? 'Equivalencias prácticas de arquitectura, comandos IPC y empaquetado para equipos provenientes de Tauri, Electron, Wails o Neutralinojs.'
+					: 'Practical concept mapping across IPC, capabilities, and packaging for teams coming from Tauri, Electron, Wails, or Neutralinojs.'}
 			</p>
 		</div>
 	</section>
@@ -34,53 +34,64 @@ const isEs = locale === 'es';
 		<div class="wrap">
 			<div class="grid-2">
 				<article class="card">
+					<span class="pill pill-info">Rust → V</span>
 					<h2>{isEs ? 'Desde Tauri' : 'From Tauri'}</h2>
 					<p>
 						{isEs
-							? 'Ambos usan el WebView del sistema operativo y capacidades explícitas, pero Vulpi reemplaza Rust/Cargo/wry/tao por V puro y shims C/ObjC/C++ mínimos.'
-							: 'Both share OS system webviews and explicit capabilities, while Vulpi replaces Rust/Cargo/wry/tao with pure V modules and minimal C/ObjC/C++ shims.'}
+							? 'Ambos usan el WebView del sistema operativo y permisos explícitos, pero Vulpi reemplaza la cadena Rust/Cargo por módulos V puros de compilación rápida y shims C/ObjC/C++ mínimos.'
+							: 'Both share OS system webviews and explicit capabilities, while Vulpi replaces the Rust/Cargo toolchain with fast-compiling pure V modules and minimal C/ObjC/C++ shims.'}
 					</p>
 					<ul>
 						<li><code>#[tauri::command]</code> → <code>app.router.register(...)</code></li>
 						<li><code>tauri.conf.json</code> → <code>vulpi.config.json</code> + <code>capabilities.PermissionSet</code></li>
-						<li><code>@tauri-apps/api</code> → <code>@vulpi-apps/sdk</code> / <code>@vulpi-apps/api</code></li>
+						<li><code>@tauri-apps/api</code> → <code>@vulpi-apps/api</code></li>
+						<li><code>tauri dev / build</code> → <code>vulpi dev / build / bundle</code></li>
 					</ul>
 				</article>
+
 				<article class="card">
+					<span class="pill pill-fox">Chromium + Node → OS WebView + V</span>
 					<h2>{isEs ? 'Desde Electron' : 'From Electron'}</h2>
 					<p>
 						{isEs
-							? 'Vulpi elimina Chromium y Node.js empaquetados por defecto, moviendo la lógica privilegiada a V y aislando la vista web detrás de permisos denegados por defecto.'
+							? 'Vulpi elimina Chromium y Node.js empaquetados por defecto, moviendo la lógica privilegiada a V nativo detrás de capacidades denegadas por defecto.'
 							: 'Vulpi drops bundled Chromium and Node.js by default, moving privileged host logic into compiled V behind deny-by-default capability checks.'}
 					</p>
 					<ul>
 						<li><code>ipcMain.handle</code> → <code>ipc.Router</code></li>
 						<li><code>preload.js</code> → built-in <code>window.__vulpi__</code> bridge</li>
+						<li><code>ipcRenderer.invoke</code> → <code>@vulpi-apps/api</code> <code>invoke()</code> &amp; <code>createStreamChannel()</code></li>
 						<li><code>electron-builder</code> → <code>vulpi bundle</code> (.app, .deb, Windows bundle)</li>
 					</ul>
 				</article>
+
 				<article class="card">
+					<span class="pill pill-ok">Go → V</span>
 					<h2>{isEs ? 'Desde Wails' : 'From Wails'}</h2>
 					<p>
 						{isEs
-							? 'En lugar de enlazar métodos Go vía reflexión, Vulpi registra comandos tipados con control de capacidades explícito por ventana y comando.'
-							: 'Instead of Go reflection binding, Vulpi registers explicit typed commands gated per window and command via capabilities.PermissionSet.'}
+							? 'En lugar de enlazar métodos Go vía reflexión, Vulpi registra comandos tipados con control de capacidades explícito por ventana, comando y origen.'
+							: 'Instead of Go reflection binding, Vulpi registers explicit typed commands gated per window, command, and origin via capabilities.PermissionSet.'}
 					</p>
 					<ul>
 						<li><code>wails dev / build</code> → <code>vulpi dev / build</code></li>
-						<li><code>runtime.EventsEmit</code> → <code>window.__vulpi__.emit</code> / <code>listen()</code></li>
+						<li><code>runtime.EventsEmit</code> → <code>emit()</code> / <code>listen()</code></li>
+						<li><code>Go structs</code> → <code>ipc.Router</code> + generated TS types</li>
 					</ul>
 				</article>
+
 				<article class="card">
+					<span class="pill pill-warn">WebSocket Daemon → Compiled V</span>
 					<h2>{isEs ? 'Desde Neutralinojs' : 'From Neutralinojs'}</h2>
 					<p>
 						{isEs
-							? 'Vulpi permite escribir extensiones nativas compiladas directamente en el binario V junto a los plugins de sistema, sin depender únicamente de servidores WebSocket locales.'
+							? 'Vulpi permite escribir extensiones nativas compiladas directamente en el binario V junto a los plugins de sistema, sin depender únicamente de demonios WebSocket locales.'
 							: 'Vulpi lets you compile native extensions directly into the V binary with typed IPC instead of relying solely on a local WebSocket daemon.'}
 					</p>
 					<ul>
-						<li><code>Neutralino.os.execCommand</code> → {isEs ? 'Capacidad reservada #7 (@medvednikov)' : 'Reserved capability #7 (@medvednikov)'}</li>
 						<li><code>Neutralino.filesystem</code> → <code>vulpi.plugins.fs</code> + path containment</li>
+						<li><code>Neutralino.storage</code> → <code>vulpi.plugins.storage</code></li>
+						<li><code>Neutralino.os.execCommand</code> → <code>vulpi</code> scoped sidecars &amp; shell capabilities</li>
 					</ul>
 				</article>
 			</div>

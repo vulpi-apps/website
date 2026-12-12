@@ -13,8 +13,8 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Instalación — Vulpi' : 'Installation — Vulpi'}
 	description={isEs
-		? 'Requisitos del sistema, instalación del módulo V, CLI nativo vulpi y estado de paquetes npm.'
-		: 'System prerequisites, V module installation, native vulpi CLI tarballs, and npm package status.'}
+		? 'Requisitos del sistema, instalación del módulo V, CLI nativo vulpi y paquetes @vulpi-apps/*.'
+		: 'System prerequisites, V module installation, native vulpi CLI binaries, and @vulpi-apps/* packages.'}
 	locale={locale}
 	currentSlug="installation/"
 >
@@ -36,8 +36,8 @@ const isEs = locale === 'es';
 			<pre><code>v install --git https://github.com/vulpi-apps/vulpi</code></pre>
 			<p>
 				{isEs
-					? 'Desde v0.8.0, todos los módulos se importan directamente como vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities y vulpi.plugins.*.'
-					: 'Since v0.8.0, all modules live at the root v.mod and import cleanly as vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities, and vulpi.plugins.*.'}
+					? 'Todos los módulos se importan directamente como vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities y vulpi.plugins.*.'
+					: 'All modules live at the root v.mod and import cleanly as vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities, and vulpi.plugins.*.'}
 			</p>
 
 			<h2>{isEs ? 'Requisitos por sistema operativo' : 'Operating System Prerequisites'}</h2>
@@ -46,8 +46,8 @@ const isEs = locale === 'es';
 					<h3>Linux</h3>
 					<p>
 						{isEs
-							? 'Compilador C (gcc), pkg-config, GTK 3 y WebKitGTK 4.1 (observado: V 0.5.3, gtk+-3.0 3.24.52, webkit2gtk-4.1 2.54.4). Opcional: dpkg-deb para .deb.'
-							: 'C compiler (gcc), pkg-config, GTK 3, and WebKitGTK 4.1 (observed: V 0.5.3, gtk+-3.0 3.24.52, webkit2gtk-4.1 2.54.4). Optional: dpkg-deb for .deb.'}
+							? 'Compilador C (gcc), pkg-config, GTK 3 y WebKitGTK 4.1 (referencia: V 0.5.3, gtk+-3.0 3.24+, webkit2gtk-4.1). Opcional: dpkg-deb para .deb.'
+							: 'C compiler (gcc), pkg-config, GTK 3, and WebKitGTK 4.1 (reference: V 0.5.3, gtk+-3.0 3.24+, webkit2gtk-4.1). Optional: dpkg-deb for .deb.'}
 					</p>
 					<pre><code># Debian / Ubuntu
 sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config</code></pre>
@@ -56,7 +56,7 @@ sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config</code></pre>
 					<h3>macOS</h3>
 					<p>
 						{isEs
-							? 'Xcode Command Line Tools (clang) y SDK de macOS (Cocoa + WebKit WKWebView). Verificado en corredores CI macos-15.'
+							? 'Xcode Command Line Tools (clang) y SDK de macOS (Cocoa + WebKit WKWebView). Verificado en CI macos-15.'
 							: 'Xcode Command Line Tools (clang) and macOS SDK (Cocoa + WebKit WKWebView). Verified on macos-15 CI runners.'}
 					</p>
 					<pre><code>xcode-select --install</code></pre>
@@ -73,13 +73,13 @@ v -prod cmd/vulpi</code></pre>
 				</article>
 			</div>
 
-			<h2 style="margin-top: 2rem;">{isEs ? 'Binario CLI y paquetes npm' : 'CLI Binary & npm Packages'}</h2>
+			<h2 style="margin-top: 2rem;">{isEs ? 'Binario CLI y paquetes @vulpi-apps/*' : 'CLI Binary & @vulpi-apps/* Packages'}</h2>
 			<div class="callout callout-v">
 				<p>
-					<strong>{isEs ? 'Tarballs actuales y npm:' : 'Current tarballs & npm:'}</strong>{' '}
+					<strong>{isEs ? 'Lanzamientos actuales y paquetes JS:' : 'Current releases & JS packages:'}</strong>{' '}
 					{isEs
-						? `Los lanzamientos actuales (${SITE_CONFIG.latestTag}) publican un tarball CLI para Linux. Los paquetes @vulpi-apps/* en npm están en desarrollo y aún no se han publicado en npmjs.com (ver BLOCKERS.md).`
-						: `Current pre-releases (${SITE_CONFIG.latestTag}) ship a Linux CLI tarball. The @vulpi-apps/* npm packages are under active workspace evolution and are not yet published on npmjs.com (see BLOCKERS.md).`}
+						? `El prelanzamiento ${SITE_CONFIG.latestTag} incluye tarballs CLI nativos en GitHub Releases. Los paquetes @vulpi-apps/cli, @vulpi-apps/api, @vulpi-apps/vite-plugin y plugins oficiales están en el repositorio vulpi-apps/js.`
+						: `Pre-release ${SITE_CONFIG.latestTag} publishes native CLI tarballs on GitHub Releases. @vulpi-apps/cli, @vulpi-apps/api, @vulpi-apps/vite-plugin, and official plugins live in vulpi-apps/js.`}
 				</p>
 			</div>
 			<p>

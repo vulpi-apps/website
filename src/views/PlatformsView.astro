@@ -14,14 +14,14 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Soporte de plataformas y madurez — Vulpi' : 'Platform Support & Maturity — Vulpi'}
 	description={isEs
-		? 'Tabla honesta de madurez (1–10) y soporte por plataforma para Linux WebKitGTK, macOS WKWebView, Windows WebView2 y diseño móvil.'
-		: 'Honest 1–10 maturity scale and platform support matrix across Linux WebKitGTK, macOS WKWebView, Windows WebView2, and mobile designs.'}
+		? 'Tabla honesta de madurez (1–10) y soporte por plataforma para Linux WebKitGTK, macOS WKWebView, Windows WebView2 y hoja de ruta móvil.'
+		: 'Honest 1–10 maturity scale and platform support matrix across Linux WebKitGTK, macOS WKWebView, Windows WebView2, and mobile architecture.'}
 	locale={locale}
 	currentSlug="platforms/"
 >
 	<section class="page-hero">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Espejo fiel de STATUS.md' : 'Mirrored from STATUS.md'}</p>
+			<p class="eyebrow">{isEs ? 'Espejo verificado de STATUS.md' : 'Verified from STATUS.md'}</p>
 			<h1>{isEs ? 'Soporte de plataformas y madurez' : 'Platform Support & Maturity'}</h1>
 			<p>
 				{isEs
@@ -34,7 +34,7 @@ const isEs = locale === 'es';
 	<section class="section">
 		<div class="wrap">
 			<h2>{isEs ? 'Escala de madurez (1–10)' : 'Maturity Scale (1–10)'}</h2>
-			<div class="grid-2" style="margin-bottom: 1.5rem;">
+			<div class="grid-2" style="margin-bottom: 1.75rem;">
 				{
 					MATURITY_SCALE.map((item) => (
 						<div class="card" style="padding: 0.75rem 1rem; flex-direction: row; align-items: center;">
@@ -48,7 +48,7 @@ const isEs = locale === 'es';
 			<h2 id="maturity-matrix">{isEs ? 'Matriz completa de madurez' : 'Complete Maturity Matrix'}</h2>
 			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Matriz completa de madurez' : 'Complete maturity matrix'}>
 				<table>
-					<caption>{isEs ? 'Estado por subsistema según vulpi/STATUS.md' : 'Subsystem status per vulpi/STATUS.md'}</caption>
+					<caption>{isEs ? 'Estado por subsistema según STATUS.md' : 'Subsystem status per STATUS.md'}</caption>
 					<thead>
 						<tr>
 							<th scope="col">{isEs ? 'Área' : 'Area'}</th>
@@ -75,7 +75,7 @@ const isEs = locale === 'es';
 				{
 					PLATFORM_DETAILS.map((p) => (
 						<article class="card" id={`platform-${p.id}`}>
-							<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+							<div class="card-header-row">
 								<h3 style="margin:0;">{isEs ? p.nameEs : p.nameEn}</h3>
 								<span class={p.level >= 6 ? 'pill pill-ok' : 'pill pill-warn'}>
 									{isEs ? `Nivel ${p.level}` : `Level ${p.level}`}
@@ -90,7 +90,7 @@ const isEs = locale === 'es';
 			</div>
 
 			<p style="margin-top: 1.5rem;">
-				{isEs ? 'Fuente canónica:' : 'Canonical source:'}{' '}
+				{isEs ? 'Fuente oficial:' : 'Canonical source:'}{' '}
 				<a href={SITE_CONFIG.statusUrl}>vulpi-apps/vulpi/STATUS.md</a>
 			</p>
 		</div>
