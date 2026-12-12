@@ -68,14 +68,15 @@
         <tr><th scope="row">capabilities / ipc / platform / window / runtime</th><td>4 &mdash; Unit tested</td><td><code>v</code> test per module (<code>bin/test</code>)</td></tr>
         <tr><th scope="row">Linux WebKitGTK webview</th><td>4 &mdash; Unit tested</td><td>Tests plus headless no-display run; GUI not yet exercised on a live display</td></tr>
         <tr><th scope="row">macOS / Windows webview</th><td>2 &mdash; Designed</td><td>Explicit <code>UnsupportedError</code></td></tr>
-        <tr><th scope="row">CLI doctor / info / capabilities</th><td>4 &mdash; Unit tested</td><td>Unit tests plus <code>doctor --json</code> run</td></tr>
-        <tr><th scope="row">Create Vlang App template</th><td>1 &mdash; Not started</td><td>Listed as &ldquo;next&rdquo; in STATUS.md</td></tr>
-        <tr><th scope="row">JS SDK / plugins / bundler / updater</th><td>1 &mdash; Not started (core scale)</td><td>Backlog in <code>docs/COMPETITOR_MATRIX.csv</code></td></tr>
+        <tr><th scope="row">CLI doctor / info / capabilities / build / dev / check</th><td>4 &mdash; Unit tested</td><td>Unit tests plus <code>doctor --json</code> run; shipped in v0.2.0 CLI tarball</td></tr>
+        <tr><th scope="row">Create Vlang App template</th><td>5 &mdash; Integration tested</td><td>Template merged upstream; scaffold matrix checks pass</td></tr>
+        <tr><th scope="row">JS SDK / plugins / bundler / updater</th><td>4 &mdash; Unit tested</td><td>SDK node tests; fs/log/osinfo plugin tests; updater HTTPS + SHA-256 + anti-rollback core (unsigned)</td></tr>
       </tbody>
     </table>
     </div>
-    <p>Nothing in Vulpi is at level 9 (Released) or 10 (Production validated).
-    GUI live-display testing is still pending. See also
+    <p>Releases v0.1.0 and v0.2.0 ship a Linux CLI tarball only; no area is at
+    level 10 (Production validated). A Linux GUI window was live-verified once
+    on a local display; repeatable GUI CI is still pending. See also
     <a href="https://github.com/vulpi-apps/vulpi/blob/main/BLOCKERS.md">BLOCKERS.md</a>
     for external blockers, including that the <code>vulpi.dev</code> domain is
     taken by a third party and trademark clearance is still pending.</p>
