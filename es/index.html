@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vulpi — Resumen en español</title>
 <meta name="description" content="Resumen en español de Vulpi. La versión canónica y completa está en inglés.">
-<link rel="canonical" href="https://vulpi-apps.github.io/website/">
+<link rel="canonical" href="https://vulpi-apps.github.io/">
 <link rel="alternate" hreflang="en" href="../">
 <link rel="alternate" hreflang="es" href="./">
 <link rel="stylesheet" href="../styles.css">
@@ -33,25 +33,34 @@
     sistema, capacidades denegadas por defecto e IPC tipado.</p>
     <p class="notice" role="note"><strong>Estado honesto:</strong> Vulpi
     <strong>no se ha publicado</strong>. No hay versión estable ni garantía de
-    producción. En Linux está implementado y probado con pruebas unitarias
-    (nivel 4). Windows y macOS están verificados en plataforma (nivel 6);
-    aún no hay garantía de producción.</p>
+    producción. Las vistas web de Linux, Windows y macOS están verificadas en
+    plataforma (nivel 6), mientras que el CLI y los módulos centrales cuentan
+    con pruebas unitarias e integración (niveles 4 y 5); aún no hay garantía de
+    producción.</p>
     <p>Esta página es solo un resumen. La versión canónica y completa está en
     inglés:</p>
     <p class="actions">
       <a class="button" href="../" hreflang="en" lang="en">Read the full site in English (canonical)</a>
       <a class="button button-secondary" href="https://github.com/vulpi-apps/vulpi/blob/main/STATUS.md" hreflang="en" lang="en">STATUS.md</a>
     </p>
-    <p>Comandos de referencia (ver estado actual en la página en inglés):
-    <code>create-vlang-app --template vulpi</code> está planificado, todavía
-    no disponible; <code>vulpi doctor</code> sí está disponible en Linux.</p>
+    <p>Comandos y repositorios de referencia (ver detalle completo en inglés):
+    la plantilla <code>create-vlang-app --template vulpi</code> ya está
+    fusionada en <code>cva-templates</code> (nivel 5, fijada temporalmente a
+    <code>vulpi</code> v0.8.0 mientras se actualiza a la versión más reciente);
+    <code>vulpi doctor</code> está disponible (nivel 4). El ecosistema incluye
+    <code>vulpi</code>, <code>js</code> (42 pruebas, evolución hacia
+    <code>@vulpi-apps/*</code>), <code>examples</code> (con módulos reales y
+    <code>notes</code>), <code>benchmarks</code>, <code>conformance</code> y
+    <code>website</code>.</p>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="wrap">
     <p><span class="wordmark wordmark-small">VULPI</span> &middot; Licencia MIT
-    &middot; Prelanzamiento.</p>
+    &middot; Último prelanzamiento
+    <a href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.13.0">v0.13.0</a>
+    &mdash; alfa, no apto para producción.</p>
     <p><a href="../" hreflang="en" lang="en">Versión canónica en inglés</a></p>
   </div>
 </footer>
