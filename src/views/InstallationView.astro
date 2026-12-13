@@ -13,8 +13,8 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Instalación — Vulpi' : 'Installation — Vulpi'}
 	description={isEs
-		? 'Instala el CLI nativo de Vulpi (v0.15.0) vía Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action, @vulpi-apps/cli o módulo V.'
-		: 'Install the native Vulpi CLI (v0.15.0) via Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action, @vulpi-apps/cli, or the V root module.'}
+		? 'Instala el CLI nativo de Vulpi (v0.16.0) vía Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action, @vulpi-apps/cli o módulo V.'
+		: 'Install the native Vulpi CLI (v0.16.0) via Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action, @vulpi-apps/cli, or the V root module.'}
 	locale={locale}
 	currentSlug="installation/"
 >
@@ -24,8 +24,8 @@ const isEs = locale === 'es';
 			<h1>{isEs ? 'Instalación de Vulpi' : 'Installing Vulpi'}</h1>
 			<p>
 				{isEs
-					? 'Elige tu canal preferido: Homebrew, Arch Linux AUR (vulpi / vulpi-bin), archivos binarios v0.15.0, @vulpi-apps/cli en npm, GitHub Action o módulo raíz en V.'
-					: 'Choose your preferred channel: Homebrew, Arch Linux AUR (vulpi / vulpi-bin), v0.15.0 release archives, @vulpi-apps/cli, GitHub Action, or the root V module.'}
+					? 'Elige tu canal preferido: Homebrew, Arch Linux AUR (vulpi / vulpi-bin), archivos binarios v0.16.0, @vulpi-apps/cli en npm, GitHub Action o módulo raíz en V.'
+					: 'Choose your preferred channel: Homebrew, Arch Linux AUR (vulpi / vulpi-bin), v0.16.0 release archives, @vulpi-apps/cli, GitHub Action, or the root V module.'}
 			</p>
 		</div>
 	</section>
@@ -42,8 +42,8 @@ brew install vulpi
 vulpi info</code></pre>
 					<p>
 						{isEs
-							? 'Fórmula oficial con sumas SHA-256 sincronizadas a v0.15.0 para macOS (arm64 / Intel) y Linux (x86_64 / arm64).'
-							: 'Official Homebrew formula synced to v0.15.0 SHA-256 digests for macOS (arm64 / Intel) and Linux (x86_64 / arm64).'}
+							? 'Fórmula oficial con sumas SHA-256 sincronizadas a v0.16.0 para macOS (arm64 / Intel) y Linux (x86_64 / arm64).'
+							: 'Official Homebrew formula synced to v0.16.0 SHA-256 digests for macOS (arm64 / Intel) and Linux (x86_64 / arm64).'}
 					</p>
 				</article>
 
@@ -76,7 +76,7 @@ npx vulpi doctor</code></pre>
 					<h3><code>vulpi-apps/action@v1</code></h3>
 					<pre><code>- uses: vulpi-apps/action@v1
   with:
-    vulpi-version: v0.15.0
+    vulpi-version: v0.16.0
     mode: bundle
     bundle-formats: deb,appimage</code></pre>
 					<p>

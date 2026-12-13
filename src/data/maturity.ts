@@ -73,8 +73,8 @@ export const MATURITY_ROWS: MaturityRow[] = [
 		level: 4,
 		levelLabelEn: '4 — Unit tested',
 		levelLabelEs: '4 — Pruebas unitarias',
-		evidenceEn: '81 typed IPC CommandSpecs, streaming HTTP + SSRF guards, cross-platform installers + CycloneDX/SPDX SBOMs, and Ed25519 signed updates.',
-		evidenceEs: '81 CommandSpecs IPC tipados, HTTP en streaming con protección SSRF, instaladores multiplataforma + SBOMs y actualizador Ed25519.',
+		evidenceEn: '103 typed IPC CommandSpecs (incl. sidecar & DesktopHost menus/dialogs/notifications), streaming HTTP + SSRF guards, cross-platform installers + SBOMs, and Ed25519 signed updates.',
+		evidenceEs: '103 CommandSpecs IPC tipados (incl. sidecar y menús/diálogos/notificaciones DesktopHost), HTTP en streaming con protección SSRF, instaladores + SBOMs y actualizador Ed25519.',
 	},
 	{
 		areaEn: 'TypeScript SDK & Tooling (@vulpi-apps/*)',
@@ -91,8 +91,8 @@ export const MATURITY_ROWS: MaturityRow[] = [
 		level: 5,
 		levelLabelEn: '5 — Integration tested',
 		levelLabelEs: '5 — Pruebas de integración',
-		evidenceEn: 'v0.15.0 cross-platform binaries, Homebrew tap (vulpi-apps/tap), live AUR (vulpi & vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4, and Create-Node-App.',
-		evidenceEs: 'Binarios v0.15.0 multiplataforma, Homebrew tap (vulpi-apps/tap), AUR vivo (vulpi y vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4 y Create-Node-App.',
+		evidenceEn: 'v0.16.0 cross-platform binaries, Homebrew tap (vulpi-apps/tap), live AUR (vulpi & vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4, and Create-Node-App.',
+		evidenceEs: 'Binarios v0.16.0 multiplataforma, Homebrew tap (vulpi-apps/tap), AUR vivo (vulpi y vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4 y Create-Node-App.',
 	},
 	{
 		areaEn: 'Desktop System Tray',
