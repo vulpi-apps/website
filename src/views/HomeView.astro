@@ -38,11 +38,11 @@ const quickstartModes = [
 	},
 	{
 		id: 'cli',
-		label: 'Homebrew / AUR / VPM',
-		code: `brew install vulpi-apps/tap/vulpi   # macOS & Linux\nyay -S vulpi-bin                   # Arch Linux AUR`,
+		label: 'Homebrew / AUR / npm',
+		code: `brew install vulpi-apps/tap/vulpi   # macOS & Linux\nyay -S vulpi-bin                   # Arch Linux AUR\nnpx @vulpi-apps/cli doctor         # npm (@vulpi-apps/cli@0.14.3)`,
 		caption: isEs
-			? 'Canales activos hoy (además de binarios en GitHub Releases y vulpi-apps/action@v1). @vulpi-apps/cli espera su publicación inicial en npm.'
-			: 'Active channels today (plus GitHub Release binaries and vulpi-apps/action@v1). @vulpi-apps/cli is awaiting initial npm publish.',
+			? 'También disponible como @vulpi-apps/cli@0.14.3 en npm (sin postinstall), binarios en GitHub Releases y vulpi-apps/action@v1.'
+			: 'Also live on npm as @vulpi-apps/cli@0.14.3 (zero postinstall), plus GitHub Release binaries and vulpi-apps/action@v1.',
 	},
 ];
 ---
@@ -52,7 +52,7 @@ const quickstartModes = [
 		<div class="wrap hero-grid">
 			<div>
 				<p class="eyebrow">
-					{isEs ? 'Lanzamiento v0.16.0 · Licencia MIT · V 0.5.3+' : 'Release v0.16.0 · MIT License · V 0.5.3+'}
+					{isEs ? 'Lanzamiento v0.16.1 · Licencia MIT · V 0.5.3+' : 'Release v0.16.1 · MIT License · V 0.5.3+'}
 				</p>
 				<h1 id="hero-heading" class="hero-headline">
 					{isEs ? 'Interfaces web.' : 'Web interfaces.'}{' '}
@@ -408,8 +408,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					<h3>{isEs ? 'vulpi CLI, schema, check y migrate' : 'vulpi CLI, schema, check & migrate'}</h3>
 					<p>
 						{isEs
-							? 'Esquemas Draft 2020-12 en /schemas/v1/ para VS Code, Zed, JetBrains y Neovim, distribuidos vía Homebrew, AUR (vulpi-bin), GitHub Releases y vulpi-apps/action@v1 (@vulpi-apps/cli pendiente en npm).'
-							: 'Draft 2020-12 schemas at /schemas/v1/ for VS Code, Zed, JetBrains, and Neovim, distributed via Homebrew, AUR (vulpi-bin), GitHub Releases, and vulpi-apps/action@v1 (@vulpi-apps/cli awaiting npm publish).'}
+							? 'Esquemas Draft 2020-12 en /schemas/v1/ para VS Code, Zed, JetBrains y Neovim, distribuidos vía Homebrew, AUR (vulpi-bin), @vulpi-apps/cli en npm, GitHub Releases y vulpi-apps/action@v1.'
+							: 'Draft 2020-12 schemas at /schemas/v1/ for VS Code, Zed, JetBrains, and Neovim, distributed via Homebrew, AUR (vulpi-bin), @vulpi-apps/cli on npm, GitHub Releases, and vulpi-apps/action@v1.'}
 					</p>
 				</article>
 
@@ -569,7 +569,7 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 			<div class="grid-4">
 				<article class="card">
 					<h3>{isEs ? 'Instalación y canales' : 'Install & Channels'}</h3>
-					<p>{isEs ? 'Homebrew, Arch AUR (vulpi-bin), GitHub Releases v0.16.0, Action y estado de npm.' : 'Homebrew, live AUR (vulpi-bin), v0.16.0 tarballs, GitHub Action, and npm status.'}</p>
+					<p>{isEs ? 'Homebrew, Arch AUR (vulpi-bin), npm (@vulpi-apps/cli), GitHub Releases v0.16.1 y Action.' : 'Homebrew, live AUR (vulpi-bin), npm (@vulpi-apps/cli), v0.16.1 tarballs, and GitHub Action.'}</p>
 					<a href={localizedHref(locale, 'installation/')}>{isEs ? 'Instalar Vulpi →' : 'Install Vulpi →'}</a>
 				</article>
 				<article class="card">
