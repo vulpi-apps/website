@@ -1,3 +1,5 @@
+import { SITE_CONFIG } from './site';
+
 export interface RepoEntry {
 	name: string;
 	fullName: string;
@@ -74,8 +76,8 @@ export const REPOS: RepoEntry[] = [
 		roleEs: 'Tap oficial de Homebrew (`brew tap vulpi-apps/tap && brew install vulpi`) con binarios precompilados para macOS y Linux.',
 		stack: 'Homebrew Formula',
 		maturityLevel: 5,
-		highlightsEn: ['macOS arm64/x86_64 & Linux x86_64/arm64', 'Synced to v0.16.2 SHA-256 digests', 'Automated release formula updates'],
-		highlightsEs: ['macOS arm64/x86_64 y Linux x86_64/arm64', 'Sincronizado con sumas SHA-256 de v0.16.2', 'Actualización automatizada en lanzamientos'],
+		highlightsEn: ['macOS arm64/x86_64 & Linux x86_64/arm64', `Synced to ${SITE_CONFIG.latestTag} SHA-256 digests`, 'Automated release formula updates'],
+		highlightsEs: ['macOS arm64/x86_64 y Linux x86_64/arm64', `Sincronizado con sumas SHA-256 de ${SITE_CONFIG.latestTag}`, 'Actualización automatizada en lanzamientos'],
 	},
 	{
 		name: 'aur-package',

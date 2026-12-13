@@ -1,3 +1,5 @@
+import { SITE_CONFIG } from './site';
+
 export interface MaturityRow {
 	areaEn: string;
 	areaEs: string;
@@ -91,8 +93,8 @@ export const MATURITY_ROWS: MaturityRow[] = [
 		level: 5,
 		levelLabelEn: '5 — Integration tested',
 		levelLabelEs: '5 — Pruebas de integración',
-		evidenceEn: 'v0.16.2 cross-platform binaries, live @vulpi-apps/*@0.16.2 on npm, Homebrew tap (vulpi-apps/tap), live AUR (vulpi & vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4, and Create-Node-App.',
-		evidenceEs: 'Binarios v0.16.2 multiplataforma, @vulpi-apps/*@0.16.2 en npm, Homebrew tap (vulpi-apps/tap), AUR vivo (vulpi y vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4 y Create-Node-App.',
+		evidenceEn: `${SITE_CONFIG.latestTag} cross-platform binaries, live @vulpi-apps/*@${SITE_CONFIG.npmVersion} on npm, Homebrew tap (vulpi-apps/tap), live AUR (vulpi & vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4, and Create-Node-App.`,
+		evidenceEs: `Binarios ${SITE_CONFIG.latestTag} multiplataforma, @vulpi-apps/*@${SITE_CONFIG.npmVersion} en npm, Homebrew tap (vulpi-apps/tap), AUR vivo (vulpi y vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4 y Create-Node-App.`,
 	},
 	{
 		areaEn: 'Desktop System Tray',

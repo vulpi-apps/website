@@ -8,6 +8,48 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 const distDir = path.resolve(REPO_ROOT, process.argv[2] || 'dist');
+const RELEASES_JSON_PATH = path.join(REPO_ROOT, 'src', 'data', 'releases.json');
+
+function loadReleasesData(errors) {
+	if (!fs.existsSync(RELEASES_JSON_PATH)) {
+		errors.push('Missing src/data/releases.json');
+		return null;
+	}
+	try {
+		const data = JSON.parse(fs.readFileSync(RELEASES_JSON_PATH, 'utf8'));
+		if (!data.latest || !data.latestUrl || !Array.isArray(data.releases) || data.releases.length === 0) {
+			errors.push('src/data/releases.json: missing latest, latestUrl, or releases[]');
+			return null;
+		}
+		const expectedVersion = data.latest.replace(/^v/, '');
+		if (data.latestVersion !== expectedVersion) {
+			errors.push(`src/data/releases.json: latestVersion (${data.latestVersion}) != ${expectedVersion}`);
+		}
+		if (data.releases[0].tag !== data.latest) {
+			errors.push(`src/data/releases.json: releases[0].tag (${data.releases[0].tag}) != latest (${data.latest})`);
+		}
+		if (!data.npmVersion) {
+			errors.push('src/data/releases.json: missing npmVersion');
+		}
+		return data;
+	} catch (err) {
+		errors.push(`src/data/releases.json: invalid JSON (${err.message})`);
+		return null;
+	}
+}
+
+function collectSourceFiles(dir, results = []) {
+	const entries = fs.readdirSync(dir, { withFileTypes: true });
+	for (const entry of entries) {
+		const full = path.join(dir, entry.name);
+		if (entry.isDirectory()) {
+			collectSourceFiles(full, results);
+		} else if (entry.isFile() && (entry.name.endsWith('.ts') || entry.name.endsWith('.astro'))) {
+			results.push(full);
+		}
+	}
+	return results;
+}
 
 const REQUIRED_BRAND_ASSETS = [
 	'brand/vulpi-logo.svg',
@@ -169,15 +211,52 @@ function verify() {
 		}
 	}
 
-	// Verify canonical URL and latest release link on root index.html
+	const releasesData = loadReleasesData(errors);
+
+	// Verify canonical URL and latest release link derived from src/data/releases.json
 	const rootHtmlPath = path.join(distDir, 'index.html');
 	if (fs.existsSync(rootHtmlPath)) {
 		const rootHtml = fs.readFileSync(rootHtmlPath, 'utf8');
 		if (!rootHtml.includes('<link rel="canonical" href="https://vulpi-apps.github.io/">')) {
 			errors.push('index.html: missing <link rel="canonical" href="https://vulpi-apps.github.io/">');
 		}
-		if (!rootHtml.includes('href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.2"')) {
-			errors.push('index.html: missing v0.16.2 release link');
+		if (releasesData) {
+			if (!rootHtml.includes(`href="${releasesData.latestUrl}"`)) {
+				errors.push(`index.html: missing ${releasesData.latest} release link (${releasesData.latestUrl})`);
+			}
+			if (!rootHtml.includes(releasesData.latest)) {
+				errors.push(`index.html: missing latest tag ${releasesData.latest}`);
+			}
+		}
+	}
+
+	if (releasesData) {
+		for (const relPage of ['es/index.html', 'releases/index.html', 'es/releases/index.html']) {
+			const pagePath = path.join(distDir, relPage);
+			if (fs.existsSync(pagePath)) {
+				const html = fs.readFileSync(pagePath, 'utf8');
+				if (!html.includes(`href="${releasesData.latestUrl}"`) || !html.includes(releasesData.latest)) {
+					errors.push(`${relPage}: missing canonical latest release ${releasesData.latest} (${releasesData.latestUrl})`);
+				}
+			}
+		}
+		for (const instPage of ['installation/index.html', 'es/installation/index.html']) {
+			const pagePath = path.join(distDir, instPage);
+			if (fs.existsSync(pagePath)) {
+				const html = fs.readFileSync(pagePath, 'utf8');
+				if (!html.includes(releasesData.latest) || !html.includes(releasesData.npmVersion)) {
+					errors.push(`${instPage}: missing ${releasesData.latest} or npm ${releasesData.npmVersion}`);
+				}
+			}
+		}
+
+		// Ensure no .ts/.astro source file duplicates the current version literal instead of deriving from releases.json
+		for (const srcFile of collectSourceFiles(path.join(REPO_ROOT, 'src'))) {
+			const relSrc = path.relative(REPO_ROOT, srcFile);
+			const srcText = fs.readFileSync(srcFile, 'utf8');
+			if (srcText.includes(releasesData.latestVersion)) {
+				errors.push(`${relSrc}: hardcoded current version literal "${releasesData.latestVersion}" found; derive from src/data/releases.json`);
+			}
 		}
 	}
 

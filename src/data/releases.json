@@ -1,8 +1,27 @@
 {
-  "latest": "v0.16.2",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.2",
+  "latest": "v0.16.4",
+  "latestVersion": "0.16.4",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.4",
+  "latestDate": "2026-12-13",
+  "npmVersion": "0.16.4",
+  "jsLatestTag": "v0.16.4",
   "status": "pre-release",
+  "syncedAt": "2026-12-13T20:27:54Z",
   "releases": [
+    {
+      "tag": "v0.16.4",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.4",
+      "date": "2026-12-13",
+      "summaryEn": "Fixes CLI multi-file package compilation when entry points to <dir>/main.v (compiling sibling .v files while keeping BuildPlan.entry for asset codegen), adds writeTextFile/readTextFile and WebDriver async invoke/emit in @vulpi-apps/sdk and @vulpi-apps/automation, and publishes aligned @vulpi-apps/*@0.16.4 npm packages.",
+      "summaryEs": "Corrige la compilación CLI de paquetes multiarchivo cuando entry apunta a <dir>/main.v (compilando archivos .v hermanos y preservando BuildPlan.entry para generación de recursos), añade writeTextFile/readTextFile e invoke/emit asíncronos en WebDriver en @vulpi-apps/sdk y @vulpi-apps/automation, y publica paquetes @vulpi-apps/*@0.16.4 en npm."
+    },
+    {
+      "tag": "v0.16.3",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.3",
+      "date": "2026-12-13",
+      "summaryEn": "Fixes norm_profile release build flags (-prod, cross-OS size optimization, and post-build strip), allows optional submenu IDs and empty Services submenus, adds Landlock/Seccomp/Seatbelt confinement parity (max_data_bytes, deny_symlinks, owned_write_paths, append_create_paths, strict_seccomp), adds drag_drop_enabled to the v1 config schema, and ships aligned @vulpi-apps/*@0.16.3 npm packages.",
+      "summaryEs": "Corrige las banderas de compilación release con norm_profile (-prod, optimización de tamaño por SO y strip posterior), permite IDs opcionales en submenús y submenús Services vacíos, añade paridad de confinamiento Landlock/Seccomp/Seatbelt (max_data_bytes, deny_symlinks, owned_write_paths, append_create_paths, strict_seccomp), incorpora drag_drop_enabled al esquema v1 y alinea los paquetes @vulpi-apps/*@0.16.3 en npm."
+    },
     {
       "tag": "v0.16.2",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.2",
