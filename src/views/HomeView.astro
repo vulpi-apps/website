@@ -21,12 +21,12 @@ const description = isEs
 
 const quickstartModes = [
 	{
-		id: 'cva',
-		label: 'Create Vlang App',
-		code: `create-vlang-app my-app --template vulpi\ncd my-app && vulpi check .`,
+		id: 'npm',
+		label: 'npm (@vulpi-apps/cli)',
+		code: `npm install --save-dev @vulpi-apps/cli @vulpi-apps/api\nnpx vulpi doctor`,
 		caption: isEs
-			? 'Flujo nativo en V (create-vlang-app@0.2.4): genera app, pruebas MockBackend y validación con esquemas JSON.'
-			: 'V-native workflow (create-vlang-app@0.2.4): scaffolds desktop app, MockBackend tests, and JSON Schema checks.',
+			? 'En vivo en npm (0.14.3 con binarios v0.16.1): CLI nativo sin postinstall y SDK tipado @vulpi-apps/api para Linux, macOS y Windows.'
+			: 'Live on npm (0.14.3 with v0.16.1 binaries): zero-postinstall native CLI and typed @vulpi-apps/api SDK across Linux, macOS, and Windows.',
 	},
 	{
 		id: 'cna',
@@ -37,12 +37,20 @@ const quickstartModes = [
 			: 'JS/TS + Vite workflow: works with React, Vue, Svelte, Solid, Preact, and Astro.',
 	},
 	{
-		id: 'cli',
-		label: 'Homebrew / AUR / npm',
-		code: `brew install vulpi-apps/tap/vulpi   # macOS & Linux\nyay -S vulpi-bin                   # Arch Linux AUR\nnpx @vulpi-apps/cli doctor         # npm (@vulpi-apps/cli@0.14.3)`,
+		id: 'cva',
+		label: 'Create Vlang App',
+		code: `create-vlang-app my-app --template vulpi\ncd my-app && vulpi check .`,
 		caption: isEs
-			? 'También disponible como @vulpi-apps/cli@0.14.3 en npm (sin postinstall), binarios en GitHub Releases y vulpi-apps/action@v1.'
-			: 'Also live on npm as @vulpi-apps/cli@0.14.3 (zero postinstall), plus GitHub Release binaries and vulpi-apps/action@v1.',
+			? 'Flujo nativo en V (create-vlang-app@0.2.4): genera app, pruebas MockBackend y validación con esquemas JSON.'
+			: 'V-native workflow (create-vlang-app@0.2.4): scaffolds desktop app, MockBackend tests, and JSON Schema checks.',
+	},
+	{
+		id: 'cli',
+		label: 'Homebrew / AUR',
+		code: `brew install vulpi-apps/tap/vulpi   # macOS & Linux\nyay -S vulpi-bin                   # Arch Linux AUR`,
+		caption: isEs
+			? 'Canales nativos del sistema (además de binarios en GitHub Releases y vulpi-apps/action@v1).'
+			: 'System package channels (plus GitHub Release binaries and vulpi-apps/action@v1).',
 	},
 ];
 ---

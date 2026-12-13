@@ -33,9 +33,13 @@ const isEs = locale === 'es';
 	<section class="section">
 		<div class="wrap">
 			<h2>{isEs ? '1. Instala y verifica tu entorno con vulpi doctor' : '1. Install & Check Your Toolchain with vulpi doctor'}</h2>
-			<pre><code>brew install vulpi-apps/tap/vulpi   # or: yay -S vulpi-bin
-vulpi doctor
-vulpi info --json</code></pre>
+			<pre><code>npm install --save-dev @vulpi-apps/cli @vulpi-apps/api
+npx vulpi doctor
+npx vulpi info --json
+
+# {isEs ? 'O mediante gestor nativo:' : 'Or via native package manager:'}
+# brew install vulpi-apps/tap/vulpi   # macOS / Linux
+# yay -S vulpi-bin                   # Arch Linux AUR</code></pre>
 			<p>
 				{isEs
 					? 'vulpi doctor inspecciona el compilador V (referencia V 0.5.3), variables de pantalla (DISPLAY / WAYLAND_DISPLAY en Linux), bibliotecas WebView nativas y herramientas de empaquetado.'
