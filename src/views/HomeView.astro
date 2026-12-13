@@ -25,8 +25,8 @@ const quickstartModes = [
 		label: 'npm (@vulpi-apps/cli)',
 		code: `npm install --save-dev @vulpi-apps/cli @vulpi-apps/api\nnpx vulpi doctor`,
 		caption: isEs
-			? 'En vivo en npm (0.16.2 con binarios v0.16.2): CLI nativo sin postinstall y SDK tipado @vulpi-apps/api para Linux, macOS y Windows.'
-			: 'Live on npm (0.16.2 with v0.16.2 binaries): zero-postinstall native CLI and typed @vulpi-apps/api SDK across Linux, macOS, and Windows.',
+			? `En vivo en npm (${SITE_CONFIG.npmVersion} con binarios ${SITE_CONFIG.latestTag}): CLI nativo sin postinstall y SDK tipado @vulpi-apps/api para Linux, macOS y Windows.`
+			: `Live on npm (${SITE_CONFIG.npmVersion} with ${SITE_CONFIG.latestTag} binaries): zero-postinstall native CLI and typed @vulpi-apps/api SDK across Linux, macOS, and Windows.`,
 	},
 	{
 		id: 'cna',
@@ -60,7 +60,7 @@ const quickstartModes = [
 		<div class="wrap hero-grid">
 			<div>
 				<p class="eyebrow">
-					{isEs ? 'Lanzamiento v0.16.2 · Licencia MIT · V 0.5.3+' : 'Release v0.16.2 · MIT License · V 0.5.3+'}
+					{isEs ? `Lanzamiento ${SITE_CONFIG.latestTag} · Licencia MIT · V 0.5.3+` : `Release ${SITE_CONFIG.latestTag} · MIT License · V 0.5.3+`}
 				</p>
 				<h1 id="hero-heading" class="hero-headline">
 					{isEs ? 'Interfaces web.' : 'Web interfaces.'}{' '}
@@ -577,7 +577,7 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 			<div class="grid-4">
 				<article class="card">
 					<h3>{isEs ? 'Instalación y canales' : 'Install & Channels'}</h3>
-					<p>{isEs ? 'Homebrew, Arch AUR (vulpi-bin), npm (@vulpi-apps/cli), GitHub Releases v0.16.2 y Action.' : 'Homebrew, live AUR (vulpi-bin), npm (@vulpi-apps/cli), v0.16.2 tarballs, and GitHub Action.'}</p>
+					<p>{isEs ? `Homebrew, Arch AUR (vulpi-bin), npm (@vulpi-apps/cli), GitHub Releases ${SITE_CONFIG.latestTag} y Action.` : `Homebrew, live AUR (vulpi-bin), npm (@vulpi-apps/cli), ${SITE_CONFIG.latestTag} tarballs, and GitHub Action.`}</p>
 					<a href={localizedHref(locale, 'installation/')}>{isEs ? 'Instalar Vulpi →' : 'Install Vulpi →'}</a>
 				</article>
 				<article class="card">

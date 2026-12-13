@@ -11,7 +11,7 @@ const isEs = locale === 'es';
 
 const milestones = [
 	{
-		phase: isEs ? 'Disponible (v0.16.2)' : 'Shipped (v0.16.2)',
+		phase: isEs ? `Disponible (${SITE_CONFIG.latestTag})` : `Shipped (${SITE_CONFIG.latestTag})`,
 		status: 'completed',
 		titleEn: 'Desktop WebViews, Typed IPC, Sidecars, Menus & OS Confinement',
 		titleEs: 'WebViews, IPC tipado, sidecars, menús nativos y confinamiento',
@@ -19,7 +19,7 @@ const milestones = [
 		descEs: 'Backends verificados WebKitGTK, WKWebView y WebView2, GrantRegistry, streaming asset:// Range 206, BinaryStore, sidecars en streaming/interactivos, DesktopHost (menús, diálogos, notificaciones y DnD) y confinamiento del SO.',
 	},
 	{
-		phase: isEs ? 'Disponible (v0.16.2)' : 'Shipped (v0.16.2)',
+		phase: isEs ? `Disponible (${SITE_CONFIG.latestTag})` : `Shipped (${SITE_CONFIG.latestTag})`,
 		status: 'completed',
 		titleEn: 'CLI, Draft 2020-12 Schemas, Bundlers & Signed Updater',
 		titleEs: 'CLI, esquemas Draft 2020-12, empaquetadores y actualizador Ed25519',
@@ -64,8 +64,8 @@ const milestones = [
 <BaseLayout
 	title={isEs ? 'Hoja de ruta — Vulpi' : 'Roadmap — Vulpi'}
 	description={isEs
-		? 'Hoja de ruta de Vulpi: hitos lanzados en v0.16.2, paridad de escritorio en curso y planes de móvil y CEF opcional.'
-		: 'Vulpi product roadmap: capabilities shipped in v0.16.2, ongoing desktop parity work, and mobile/optional CEF milestones.'}
+		? `Hoja de ruta de Vulpi: hitos lanzados en ${SITE_CONFIG.latestTag}, paridad de escritorio en curso y planes de móvil y CEF opcional.`
+		: `Vulpi product roadmap: capabilities shipped in ${SITE_CONFIG.latestTag}, ongoing desktop parity work, and mobile/optional CEF milestones.`}
 	locale={locale}
 	currentSlug="roadmap/"
 >

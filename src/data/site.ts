@@ -1,4 +1,12 @@
+import releases from './releases.json';
+
 export type Locale = 'en' | 'es';
+
+const latestTag = releases.latest;
+const latestVersion = releases.latestVersion || latestTag.replace(/^v/, '');
+const npmVersion = releases.npmVersion || latestVersion;
+
+export const RELEASE_HISTORY = releases.releases;
 
 export const SITE_CONFIG = {
 	name: 'Vulpi',
@@ -10,8 +18,14 @@ export const SITE_CONFIG = {
 	statusUrl: 'https://github.com/vulpi-apps/vulpi/blob/main/STATUS.md',
 	contributingUrl: 'https://github.com/vulpi-apps/.github/blob/main/CONTRIBUTING.md',
 	securityUrl: 'https://github.com/vulpi-apps/.github/blob/main/SECURITY.md',
-	latestTag: 'v0.16.2',
-	latestReleaseUrl: 'https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.2',
+	latestTag,
+	latestVersion,
+	latestReleaseUrl: releases.latestUrl,
+	latestReleaseDate: releases.latestDate || releases.releases[0]?.date || '',
+	npmVersion,
+	jsLatestTag: releases.jsLatestTag || latestTag,
+	releaseStatus: releases.status,
+	oldestTrackedTag: releases.releases[releases.releases.length - 1]?.tag || 'v0.8.0',
 	brandingNote: {
 		thirdPartyDomain: 'vulpi.dev',
 	},

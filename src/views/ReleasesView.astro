@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import releases from '../data/releases.json';
-import { type Locale } from '../data/site';
+import { SITE_CONFIG, RELEASE_HISTORY, type Locale } from '../data/site';
 
 interface Props {
 	locale: Locale;
@@ -14,8 +13,8 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Notas de lanzamiento — Vulpi' : 'Release Notes — Vulpi'}
 	description={isEs
-		? 'Historial de prelanzamientos de Vulpi desde v0.8.0 hasta v0.16.2.'
-		: 'Vulpi pre-release changelog history from v0.8.0 through v0.16.2.'}
+		? `Historial de prelanzamientos de Vulpi desde ${SITE_CONFIG.oldestTrackedTag} hasta ${SITE_CONFIG.latestTag}.`
+		: `Vulpi pre-release changelog history from ${SITE_CONFIG.oldestTrackedTag} through ${SITE_CONFIG.latestTag}.`}
 	locale={locale}
 	currentSlug="releases/"
 >
@@ -25,9 +24,9 @@ const isEs = locale === 'es';
 			<h1>{isEs ? 'Notas de lanzamiento' : 'Release Notes'}</h1>
 			<p>
 				{isEs
-					? 'Todos los lanzamientos v0.1.0–v0.16.2 son prelanzamientos alfa. Última etiqueta:'
-					: 'All v0.1.0–v0.16.2 tags are pre-release builds. Latest tag:'}{' '}
-				<a href={releases.latestUrl}>{releases.latest}</a>.
+					? `Todos los lanzamientos v0.1.0–${SITE_CONFIG.latestTag} son prelanzamientos alfa. Última etiqueta:`
+					: `All v0.1.0–${SITE_CONFIG.latestTag} tags are pre-release builds. Latest tag:`}{' '}
+				<a href={SITE_CONFIG.latestReleaseUrl}>{SITE_CONFIG.latestTag}</a>.
 			</p>
 		</div>
 	</section>
@@ -36,7 +35,7 @@ const isEs = locale === 'es';
 		<div class="wrap">
 			<div style="display:grid;gap:1.1rem;">
 				{
-					releases.releases.map((rel) => (
+					RELEASE_HISTORY.map((rel) => (
 						<article class="card" id={rel.tag}>
 							<div class="card-header-row">
 								<h2 style="font-size:1.25rem;margin:0;">

@@ -1,6 +1,6 @@
 {
   "name": "vulpi-website",
-  "version": "0.16.2",
+  "version": "0.16.4",
   "private": true,
   "type": "module",
   "description": "Official bilingual (EN/ES) documentation portal, architecture hub, and ecosystem showcase for Vulpi",
@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "sync:releases": "node scripts/sync-releases.mjs",
     "check:links": "node scripts/verify-site.mjs dist",
     "check:browser": "node scripts/verify-browser.mjs dist"
   },
