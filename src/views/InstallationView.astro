@@ -13,8 +13,8 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Instalación — Vulpi' : 'Installation — Vulpi'}
 	description={isEs
-		? 'Instala el CLI nativo de Vulpi (v0.16.0) vía Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action, @vulpi-apps/cli o módulo V.'
-		: 'Install the native Vulpi CLI (v0.16.0) via Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action, @vulpi-apps/cli, or the V root module.'}
+		? 'Instala el CLI nativo de Vulpi (v0.16.0) vía Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action o módulo V (paquetes npm en prelanzamiento).'
+		: 'Install the native Vulpi CLI (v0.16.0) via Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action, or the V root module (npm packages awaiting initial publish).'}
 	locale={locale}
 	currentSlug="installation/"
 >
@@ -24,8 +24,8 @@ const isEs = locale === 'es';
 			<h1>{isEs ? 'Instalación de Vulpi' : 'Installing Vulpi'}</h1>
 			<p>
 				{isEs
-					? 'Elige tu canal preferido: Homebrew, Arch Linux AUR (vulpi / vulpi-bin), archivos binarios v0.16.0, @vulpi-apps/cli en npm, GitHub Action o módulo raíz en V.'
-					: 'Choose your preferred channel: Homebrew, Arch Linux AUR (vulpi / vulpi-bin), v0.16.0 release archives, @vulpi-apps/cli, GitHub Action, or the root V module.'}
+					? 'Elige tu canal activo hoy: Homebrew, Arch Linux AUR (vulpi / vulpi-bin), binarios v0.16.0 en GitHub Releases, GitHub Action o módulo raíz en V (los paquetes @vulpi-apps/* en npm esperan publicación inicial).'
+					: 'Choose your active channel today: Homebrew, Arch Linux AUR (vulpi / vulpi-bin), v0.16.0 release archives, GitHub Action, or the root V module (@vulpi-apps/* npm packages are awaiting initial publish).'}
 			</p>
 		</div>
 	</section>
@@ -60,14 +60,15 @@ yay -S vulpi       # source build via vlang</code></pre>
 				</article>
 
 				<article class="card">
-					<span class="pill pill-info">npm / JS Tooling</span>
-					<h3><code>@vulpi-apps/cli</code></h3>
-					<pre><code>npm i -D @vulpi-apps/cli @vulpi-apps/api
+					<span class="pill pill-warn">{isEs ? 'npm · Pendiente de publicación' : 'npm · Awaiting initial publish'}</span>
+					<h3><code>@vulpi-apps/cli</code> &amp; <code>@vulpi-apps/api</code></h3>
+					<pre><code># {isEs ? 'Prelanzamiento — aún sin publicar en npm (evita 404):' : 'Pre-release — awaiting initial npm publish (not live yet):'}
+npm i -D @vulpi-apps/cli @vulpi-apps/api
 npx vulpi doctor</code></pre>
 					<p>
 						{isEs
-							? 'Lanzador sin scripts postinstall con binarios opcionales por plataforma, reenvío de señales y compatibilidad con --ignore-scripts.'
-							: 'Zero-postinstall npm launcher with platform optionalDependencies, signal forwarding, and --ignore-scripts support.'}
+							? 'Aviso de prelanzamiento: @vulpi-apps/cli y @vulpi-apps/api están verificados en vulpi-apps/js, pero aún esperan su publicación inicial en npm. Instala vulpi hoy mediante GitHub Releases, Homebrew, Arch AUR (vulpi-bin) o VPM.'
+							: 'Pre-release notice: @vulpi-apps/cli and @vulpi-apps/api are verified in vulpi-apps/js but awaiting initial npm publish (npm install currently returns 404). Install vulpi now via GitHub Releases, Homebrew, Arch AUR (vulpi-bin), or VPM.'}
 					</p>
 				</article>
 

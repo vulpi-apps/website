@@ -14,8 +14,6 @@ export const SITE_CONFIG = {
 	latestReleaseUrl: 'https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.0',
 	brandingNote: {
 		thirdPartyDomain: 'vulpi.dev',
-		adrRef: 'ADR-0005',
-		adrUrl: 'https://github.com/vulpi-apps/vulpi/blob/main/docs/adr/0005-branding-gate.md',
 	},
 	navItems: [
 		{ slug: 'getting-started/', labelEn: 'Start', labelEs: 'Inicio rápido' },

@@ -42,12 +42,12 @@ export const PRODUCTION_SHOWCASE: ProductionShowcase[] = [
 		summaryEn: 'Reactive scientific, quantum error correction, post-quantum cryptography, and AI notebook studio built in pure V with native Vulpi desktop shell integration.',
 		summaryEs: 'Entorno reactivo de cuadernos científicos, corrección cuántica, criptografía post-cuántica e IA construido en V puro con integración nativa Vulpi.',
 		highlightsEn: [
-			'Native desktop notebook host via examples/desktop_studio',
+			'Native desktop notebook host via desktop/',
 			'Interactive WCAG 2.2 AA scientific, QEC, PQC & AI visualizers',
 			'Static portal export and desktop runtime sharing one V codebase',
 		],
 		highlightsEs: [
-			'Anfitrión de escritorio nativo mediante examples/desktop_studio',
+			'Anfitrión de escritorio nativo mediante desktop/',
 			'Visualizadores científicos, QEC, PQC e IA con accesibilidad WCAG 2.2 AA',
 			'Exportación estática y app de escritorio compartiendo una misma base en V',
 		],
