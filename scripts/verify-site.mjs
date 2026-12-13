@@ -176,8 +176,8 @@ function verify() {
 		if (!rootHtml.includes('<link rel="canonical" href="https://vulpi-apps.github.io/">')) {
 			errors.push('index.html: missing <link rel="canonical" href="https://vulpi-apps.github.io/">');
 		}
-		if (!rootHtml.includes('href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.1"')) {
-			errors.push('index.html: missing v0.16.1 release link');
+		if (!rootHtml.includes('href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.2"')) {
+			errors.push('index.html: missing v0.16.2 release link');
 		}
 	}
 

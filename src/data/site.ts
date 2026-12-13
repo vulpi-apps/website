@@ -10,8 +10,8 @@ export const SITE_CONFIG = {
 	statusUrl: 'https://github.com/vulpi-apps/vulpi/blob/main/STATUS.md',
 	contributingUrl: 'https://github.com/vulpi-apps/.github/blob/main/CONTRIBUTING.md',
 	securityUrl: 'https://github.com/vulpi-apps/.github/blob/main/SECURITY.md',
-	latestTag: 'v0.16.1',
-	latestReleaseUrl: 'https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.1',
+	latestTag: 'v0.16.2',
+	latestReleaseUrl: 'https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.2',
 	brandingNote: {
 		thirdPartyDomain: 'vulpi.dev',
 	},
