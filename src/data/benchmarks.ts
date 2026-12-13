@@ -131,7 +131,7 @@ export const COMPETITOR_BASELINES = [
 		securityEn: 'Deny-by-default per window, command & origin + OS confinement',
 		securityEs: 'Denegación por defecto por ventana, comando y origen + confinamiento SO',
 		license: 'MIT',
-		version: 'v0.16.0 (pre-release)',
+		version: 'v0.16.1 (pre-release)',
 		measurementStatusEn: 'v0.15.0 CLI, live WebKitGTK PSS, E2E RTT, BinaryStore & 1 GiB streaming verified',
 		measurementStatusEs: 'v0.15.0 CLI, PSS WebKitGTK vivo, RTT E2E, BinaryStore y streaming 1 GiB verificados',
 	},

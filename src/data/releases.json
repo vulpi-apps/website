@@ -1,8 +1,15 @@
 {
-  "latest": "v0.16.0",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.0",
+  "latest": "v0.16.1",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.1",
   "status": "pre-release",
   "releases": [
+    {
+      "tag": "v0.16.1",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.1",
+      "date": "2026-12-13",
+      "summaryEn": "Closes Gate 2 security, confinement, bridge escape, and schema findings — including secure_storage app_id isolation, file_drop override hardening, Windows CreateRestrictedToken/Job tree confinement, WebView2 null-subframe postMessage guard, macOS DarwinFilterCtx GC pinning & u64 rlimit fix, and v1 schema sync; backs the live @vulpi-apps/*@0.14.3 npm packages.",
+      "summaryEs": "Cierra hallazgos de seguridad, confinamiento, escape de puente y esquemas del Gate 2 — incluyendo aislamiento app_id en secure_storage, endurecimiento de file_drop, confinamiento Windows CreateRestrictedToken/Job, guarda WebView2 en postMessage, fijación GC DarwinFilterCtx y límite u64 en macOS, y sincronización de esquemas v1; respalda los paquetes npm @vulpi-apps/*@0.14.3 en vivo."
+    },
     {
       "tag": "v0.16.0",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.0",

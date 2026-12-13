@@ -14,8 +14,8 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Notas de lanzamiento — Vulpi' : 'Release Notes — Vulpi'}
 	description={isEs
-		? 'Historial de prelanzamientos de Vulpi desde v0.8.0 hasta v0.16.0.'
-		: 'Vulpi pre-release changelog history from v0.8.0 through v0.16.0.'}
+		? 'Historial de prelanzamientos de Vulpi desde v0.8.0 hasta v0.16.1.'
+		: 'Vulpi pre-release changelog history from v0.8.0 through v0.16.1.'}
 	locale={locale}
 	currentSlug="releases/"
 >
@@ -25,8 +25,8 @@ const isEs = locale === 'es';
 			<h1>{isEs ? 'Notas de lanzamiento' : 'Release Notes'}</h1>
 			<p>
 				{isEs
-					? 'Todos los lanzamientos v0.1.0–v0.16.0 son prelanzamientos alfa. Última etiqueta:'
-					: 'All v0.1.0–v0.16.0 tags are pre-release builds. Latest tag:'}{' '}
+					? 'Todos los lanzamientos v0.1.0–v0.16.1 son prelanzamientos alfa. Última etiqueta:'
+					: 'All v0.1.0–v0.16.1 tags are pre-release builds. Latest tag:'}{' '}
 				<a href={releases.latestUrl}>{releases.latest}</a>.
 			</p>
 		</div>

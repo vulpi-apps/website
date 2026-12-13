@@ -86,13 +86,13 @@ export const MATURITY_ROWS: MaturityRow[] = [
 		evidenceEs: 'Paquetes (@vulpi-apps/cli, api, vite-plugin, test, plugin-sdk, automation, plugins) probados con node --test y tarballs limpios.',
 	},
 	{
-		areaEn: 'Distribution (GitHub Releases, Homebrew, AUR, GitHub Action, CVA & CNA)',
-		areaEs: 'Distribución (GitHub Releases, Homebrew, AUR, GitHub Action, CVA y CNA)',
+		areaEn: 'Distribution (GitHub Releases, Homebrew, AUR, npm, GitHub Action, CVA & CNA)',
+		areaEs: 'Distribución (GitHub Releases, Homebrew, AUR, npm, GitHub Action, CVA y CNA)',
 		level: 5,
 		levelLabelEn: '5 — Integration tested',
 		levelLabelEs: '5 — Pruebas de integración',
-		evidenceEn: 'v0.16.0 cross-platform binaries, Homebrew tap (vulpi-apps/tap), live AUR (vulpi & vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4, and Create-Node-App.',
-		evidenceEs: 'Binarios v0.16.0 multiplataforma, Homebrew tap (vulpi-apps/tap), AUR vivo (vulpi y vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4 y Create-Node-App.',
+		evidenceEn: 'v0.16.1 cross-platform binaries, live @vulpi-apps/*@0.14.3 on npm, Homebrew tap (vulpi-apps/tap), live AUR (vulpi & vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4, and Create-Node-App.',
+		evidenceEs: 'Binarios v0.16.1 multiplataforma, @vulpi-apps/*@0.14.3 en npm, Homebrew tap (vulpi-apps/tap), AUR vivo (vulpi y vulpi-bin), vulpi-apps/action@v1, create-vlang-app@0.2.4 y Create-Node-App.',
 	},
 	{
 		areaEn: 'Desktop System Tray',
