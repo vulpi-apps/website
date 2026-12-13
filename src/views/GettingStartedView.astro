@@ -13,8 +13,8 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Primeros pasos — Vulpi' : 'Getting Started — Vulpi'}
 	description={isEs
-		? 'Cómo iniciar un proyecto Vulpi con Create-Vlang-App, Create-Node-App y el CLI nativo vulpi.'
-		: 'How to start a Vulpi application using Create-Vlang-App, Create-Node-App, and the native vulpi CLI.'}
+		? 'Cómo iniciar un proyecto Vulpi con Create-Vlang-App (0.2.4), Create-Node-App, el CLI nativo vulpi y esquemas JSON.'
+		: 'How to start a Vulpi application using Create-Vlang-App (0.2.4), Create-Node-App, the native vulpi CLI, and JSON Schemas.'}
 	locale={locale}
 	currentSlug="getting-started/"
 >
@@ -24,33 +24,33 @@ const isEs = locale === 'es';
 			<h1>{isEs ? 'Primeros pasos con Vulpi' : 'Getting Started with Vulpi'}</h1>
 			<p>
 				{isEs
-					? 'Empieza desde Create-Vlang-App, la integración con Create-Node-App o los ejemplos verificados del repositorio central.'
-					: 'Start with Create-Vlang-App, the Create-Node-App integration path, or the verified reference examples in the core repository.'}
+					? 'Empieza desde Create-Vlang-App, Create-Node-App, Homebrew/AUR o los ejemplos verificados del repositorio.'
+					: 'Start with Create-Vlang-App, Create-Node-App, Homebrew/AUR, or the verified reference applications.'}
 			</p>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<h2>{isEs ? '1. Verifica tu entorno con vulpi doctor' : '1. Check Your Toolchain with vulpi doctor'}</h2>
-			<pre><code>vulpi doctor
-vulpi doctor --json
+			<h2>{isEs ? '1. Instala y verifica tu entorno con vulpi doctor' : '1. Install & Check Your Toolchain with vulpi doctor'}</h2>
+			<pre><code>brew install vulpi-apps/tap/vulpi   # or: yay -S vulpi-bin
+vulpi doctor
 vulpi info --json</code></pre>
 			<p>
 				{isEs
-					? 'vulpi doctor inspecciona el compilador V (referencia V 0.5.3), variables de pantalla (DISPLAY / WAYLAND_DISPLAY en Linux) y bibliotecas WebView nativas, reportando errores claros si falta algún requisito.'
-					: 'vulpi doctor inspects the V compiler (reference V 0.5.3), display variables (DISPLAY / WAYLAND_DISPLAY on Linux), and native WebView libraries, reporting clear diagnostics when prerequisites are missing.'}
+					? 'vulpi doctor inspecciona el compilador V (referencia V 0.5.3), variables de pantalla (DISPLAY / WAYLAND_DISPLAY en Linux), bibliotecas WebView nativas y herramientas de empaquetado.'
+					: 'vulpi doctor inspects the V compiler (reference V 0.5.3), display variables (DISPLAY / WAYLAND_DISPLAY on Linux), native WebView libraries, and packaging tools.'}
 			</p>
 
-			<h2>{isEs ? '2. Crear un proyecto con Create-Vlang-App (CVA)' : '2. Scaffold with Create-Vlang-App (CVA)'}</h2>
+			<h2>{isEs ? '2. Crear un proyecto con Create-Vlang-App (0.2.4)' : '2. Scaffold with Create-Vlang-App (0.2.4)'}</h2>
 			<pre><code>create-vlang-app my-vulpi-app --template vulpi
 cd my-vulpi-app
 v install
-v test .</code></pre>
+vulpi check .</code></pre>
 			<p>
 				{isEs
-					? 'La plantilla oficial en Create-Vlang-App/cva-templates genera un proyecto V listo con pruebas unitarias sobre MockBackend y enlace al módulo vulpi.'
-					: 'The official template in Create-Vlang-App/cva-templates scaffolds a ready-to-test V project wired to vulpi.runtime and headless MockBackend unit tests.'}
+					? 'La plantilla oficial en Create-Vlang-App/cva-templates genera un proyecto V listo con pruebas MockBackend, configuración con "$schema" y enlace al módulo vulpi.'
+					: 'The official template in Create-Vlang-App/cva-templates scaffolds a ready-to-test V project wired to vulpi.runtime, schema-validated config, and headless MockBackend unit tests.'}
 			</p>
 
 			<h2>{isEs ? '3. Flujo para desarrolladores JS/TS (Create-Node-App)' : '3. JS/TS Entry Point (Create-Node-App)'}</h2>
@@ -78,10 +78,10 @@ v run examples/bridge-probe/</code></pre>
 
 			<div class="actions">
 				<a class="btn btn-primary" href={localizedHref(locale, 'installation/')}>
-					{isEs ? 'Ver requisitos de instalación →' : 'Installation prerequisites →'}
+					{isEs ? 'Canales de instalación →' : 'Installation channels →'}
 				</a>
-				<a class="btn btn-secondary" href={localizedHref(locale, 'templates/')}>
-					{isEs ? 'Plantillas CVA y CNA' : 'CVA & CNA Starters'}
+				<a class="btn btn-secondary" href={localizedHref(locale, 'schemas/')}>
+					{isEs ? 'Esquemas JSON e IDE' : 'JSON Schemas & IDE'}
 				</a>
 			</div>
 		</div>

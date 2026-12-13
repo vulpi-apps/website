@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE_CONFIG, type Locale } from '../data/site';
+import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
 	locale: Locale;
@@ -13,25 +13,80 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Instalación — Vulpi' : 'Installation — Vulpi'}
 	description={isEs
-		? 'Requisitos del sistema, instalación del módulo V, CLI nativo vulpi y paquetes @vulpi-apps/*.'
-		: 'System prerequisites, V module installation, native vulpi CLI binaries, and @vulpi-apps/* packages.'}
+		? 'Instala el CLI nativo de Vulpi (v0.15.0) vía Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action, @vulpi-apps/cli o módulo V.'
+		: 'Install the native Vulpi CLI (v0.15.0) via Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action, @vulpi-apps/cli, or the V root module.'}
 	locale={locale}
 	currentSlug="installation/"
 >
 	<section class="page-hero">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Instalación y dependencias' : 'Setup & Toolchains'}</p>
+			<p class="eyebrow">{isEs ? `Instalación y canales · ${SITE_CONFIG.latestTag}` : `Setup & Distribution · ${SITE_CONFIG.latestTag}`}</p>
 			<h1>{isEs ? 'Instalación de Vulpi' : 'Installing Vulpi'}</h1>
 			<p>
 				{isEs
-					? 'Instala el módulo en V, obtén el binario CLI nativo y prepara las bibliotecas WebView de tu sistema operativo.'
-					: 'Install the V module, obtain the native vulpi CLI binary, and prepare your host OS webview libraries.'}
+					? 'Elige tu canal preferido: Homebrew, Arch Linux AUR (vulpi / vulpi-bin), archivos binarios v0.15.0, @vulpi-apps/cli en npm, GitHub Action o módulo raíz en V.'
+					: 'Choose your preferred channel: Homebrew, Arch Linux AUR (vulpi / vulpi-bin), v0.15.0 release archives, @vulpi-apps/cli, GitHub Action, or the root V module.'}
 			</p>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
+			<h2>{isEs ? 'Canales de distribución del CLI' : 'CLI Distribution Channels'}</h2>
+			<div class="grid-2" style="margin-bottom: 2rem;">
+				<article class="card">
+					<span class="pill pill-ok">Homebrew (macOS &amp; Linux)</span>
+					<h3>vulpi-apps/homebrew-tap</h3>
+					<pre><code>brew tap vulpi-apps/tap
+brew install vulpi
+vulpi info</code></pre>
+					<p>
+						{isEs
+							? 'Fórmula oficial con sumas SHA-256 sincronizadas a v0.15.0 para macOS (arm64 / Intel) y Linux (x86_64 / arm64).'
+							: 'Official Homebrew formula synced to v0.15.0 SHA-256 digests for macOS (arm64 / Intel) and Linux (x86_64 / arm64).'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-ok">Arch Linux AUR (Live)</span>
+					<h3><code>vulpi-bin</code> &amp; <code>vulpi</code></h3>
+					<pre><code>yay -S vulpi-bin   # prebuilt binary (x86_64, aarch64)
+yay -S vulpi       # source build via vlang</code></pre>
+					<p>
+						{isEs
+							? 'Publicado directamente en aur.archlinux.org para instalación rápida sin compilador o compilación desde fuente.'
+							: 'Live on aur.archlinux.org for instant prebuilt binary installation or clean source builds.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-info">npm / JS Tooling</span>
+					<h3><code>@vulpi-apps/cli</code></h3>
+					<pre><code>npm i -D @vulpi-apps/cli @vulpi-apps/api
+npx vulpi doctor</code></pre>
+					<p>
+						{isEs
+							? 'Lanzador sin scripts postinstall con binarios opcionales por plataforma, reenvío de señales y compatibilidad con --ignore-scripts.'
+							: 'Zero-postinstall npm launcher with platform optionalDependencies, signal forwarding, and --ignore-scripts support.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-fox">GitHub Actions</span>
+					<h3><code>vulpi-apps/action@v1</code></h3>
+					<pre><code>- uses: vulpi-apps/action@v1
+  with:
+    vulpi-version: v0.15.0
+    mode: bundle
+    bundle-formats: deb,appimage</code></pre>
+					<p>
+						{isEs
+							? 'Verifica esquemas, compila binarios, empaqueta instaladores, genera SHA256SUMS y firma manifiestos Ed25519 en CI.'
+							: 'Validates schemas, builds binaries, packages installers, generates SHA256SUMS, and signs Ed25519 manifests in CI.'}
+					</p>
+				</article>
+			</div>
+
 			<h2>{isEs ? 'Módulo raíz en V' : 'Root V Module'}</h2>
 			<pre><code>v install --git https://github.com/vulpi-apps/vulpi</code></pre>
 			<p>
@@ -40,7 +95,7 @@ const isEs = locale === 'es';
 					: 'All modules live at the root v.mod and import cleanly as vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities, and vulpi.plugins.*.'}
 			</p>
 
-			<h2>{isEs ? 'Requisitos por sistema operativo' : 'Operating System Prerequisites'}</h2>
+			<h2>{isEs ? 'Requisitos nativos por sistema operativo' : 'Native OS Prerequisites'}</h2>
 			<div class="grid-3">
 				<article class="card">
 					<h3>Linux</h3>
@@ -49,8 +104,7 @@ const isEs = locale === 'es';
 							? 'Compilador C (gcc), pkg-config, GTK 3 y WebKitGTK 4.1 (referencia: V 0.5.3, gtk+-3.0 3.24+, webkit2gtk-4.1). Opcional: dpkg-deb para .deb.'
 							: 'C compiler (gcc), pkg-config, GTK 3, and WebKitGTK 4.1 (reference: V 0.5.3, gtk+-3.0 3.24+, webkit2gtk-4.1). Optional: dpkg-deb for .deb.'}
 					</p>
-					<pre><code># Debian / Ubuntu
-sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config</code></pre>
+					<pre><code>sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config</code></pre>
 				</article>
 				<article class="card">
 					<h3>macOS</h3>
@@ -68,25 +122,18 @@ sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config</code></pre>
 							? 'Compilador C++17 (GCC/MinGW o MSVC), runtime WebView2 (Evergreen) y WebView2Loader.dll junto al ejecutable final.'
 							: 'C++17 toolchain (GCC/MinGW or MSVC), Microsoft Edge WebView2 runtime, and WebView2Loader.dll distributed beside the built executable.'}
 					</p>
-					<pre><code># Build CLI from source
-v -prod cmd/vulpi</code></pre>
+					<pre><code>v -prod cmd/vulpi</code></pre>
 				</article>
 			</div>
 
-			<h2 style="margin-top: 2rem;">{isEs ? 'Binario CLI y paquetes @vulpi-apps/*' : 'CLI Binary & @vulpi-apps/* Packages'}</h2>
-			<div class="callout callout-v">
-				<p>
-					<strong>{isEs ? 'Lanzamientos actuales y paquetes JS:' : 'Current releases & JS packages:'}</strong>{' '}
-					{isEs
-						? `El prelanzamiento ${SITE_CONFIG.latestTag} incluye tarballs CLI nativos en GitHub Releases. Los paquetes @vulpi-apps/cli, @vulpi-apps/api, @vulpi-apps/vite-plugin y plugins oficiales están en el repositorio vulpi-apps/js.`
-						: `Pre-release ${SITE_CONFIG.latestTag} publishes native CLI tarballs on GitHub Releases. @vulpi-apps/cli, @vulpi-apps/api, @vulpi-apps/vite-plugin, and official plugins live in vulpi-apps/js.`}
-				</p>
-			</div>
-			<p>
-				<a href={SITE_CONFIG.latestReleaseUrl}>
-					{isEs ? `Descargar artefactos de ${SITE_CONFIG.latestTag} en GitHub →` : `View ${SITE_CONFIG.latestTag} release artifacts on GitHub →`}
+			<div class="actions">
+				<a class="btn btn-primary" href={SITE_CONFIG.latestReleaseUrl}>
+					{isEs ? `Descargar ${SITE_CONFIG.latestTag} en GitHub →` : `Download ${SITE_CONFIG.latestTag} on GitHub →`}
 				</a>
-			</p>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'schemas/')}>
+					{isEs ? 'Configurar esquemas JSON en tu IDE' : 'Set up IDE JSON Schemas'}
+				</a>
+			</div>
 		</div>
 	</section>
 </BaseLayout>

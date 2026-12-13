@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localizedHref, type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+
+const schemas = [
+	{
+		name: 'config',
+		filename: 'vulpi.config.schema.json',
+		v1Url: 'https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json',
+		latestUrl: 'https://vulpi-apps.github.io/schemas/vulpi.config.schema.json',
+		href: '/schemas/v1/vulpi.config.schema.json',
+		targetFile: 'vulpi.config.json',
+		descEn: 'Project configuration schema covering app identity, build profiles, asset embedding, window/webview options, deny-by-default capabilities, plugins, bundler/installer targets, updater, security policies, mobile, and CEF.',
+		descEs: 'Esquema de configuración del proyecto: identidad, perfiles de compilación, recursos embebidos, ventana/WebView, capacidades denegadas por defecto, plugins, empaquetado, actualizador, políticas de seguridad, móvil y CEF.',
+	},
+	{
+		name: 'capabilities',
+		filename: 'capabilities.schema.json',
+		v1Url: 'https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json',
+		latestUrl: 'https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json',
+		href: '/schemas/v1/capabilities.schema.json',
+		targetFile: 'vulpi.capabilities.json / capabilities/*.json',
+		descEn: 'Deny-by-default capability rules, per-window origin allowlists, filesystem path scopes, HTTP host allowlists, remote-content CSP policies, and dynamic grant definitions.',
+		descEs: 'Reglas de capacidades denegadas por defecto, orígenes por ventana, ámbitos de rutas de archivos, listas blancas HTTP, políticas CSP de contenido remoto y permisos dinámicos.',
+	},
+	{
+		name: 'updater',
+		filename: 'updater.schema.json',
+		v1Url: 'https://vulpi-apps.github.io/schemas/v1/updater.schema.json',
+		latestUrl: 'https://vulpi-apps.github.io/schemas/updater.schema.json',
+		href: '/schemas/v1/updater.schema.json',
+		targetFile: 'latest.json',
+		descEn: 'Signed update manifest format verified by vulpi.updater with SemVer version ordering, HTTPS artifact URLs, SHA-256 digests, release channels, key IDs, and Ed25519 signatures.',
+		descEs: 'Formato de manifiesto de actualización verificado por vulpi.updater con ordenamiento SemVer, URLs HTTPS, sumas SHA-256, canales, identificadores de clave y firmas Ed25519.',
+	},
+	{
+		name: 'resource-manifest',
+		filename: 'resource-manifest.schema.json',
+		v1Url: 'https://vulpi-apps.github.io/schemas/v1/resource-manifest.schema.json',
+		latestUrl: 'https://vulpi-apps.github.io/schemas/resource-manifest.schema.json',
+		href: '/schemas/v1/resource-manifest.schema.json',
+		targetFile: 'manifest.json',
+		descEn: 'SHA-256 and exact byte-size integrity manifest checked by vulpi bundle and vulpi package before staging bundled assets or sidecar binaries.',
+		descEs: 'Manifiesto de integridad SHA-256 y tamaño exacto en bytes verificado por vulpi bundle y vulpi package antes de empaquetar recursos o sidecars.',
+	},
+];
+---
+
+<BaseLayout
+	title={isEs ? 'Esquemas JSON Draft 2020-12 e IDE — Vulpi' : 'JSON Schemas (Draft 2020-12) & IDE Setup — Vulpi'}
+	description={isEs
+		? 'Esquemas JSON públicos Draft 2020-12 para vulpi.config.json, capabilities/*.json, updater y resource-manifest con autocompletado en VS Code, Zed, JetBrains y Neovim.'
+		: 'Public Draft 2020-12 JSON Schemas for vulpi.config.json, capabilities/*.json, updater, and resource-manifest with VS Code, Zed, JetBrains, and Neovim integration.'}
+	locale={locale}
+	currentSlug="schemas/"
+>
+	<section class="page-hero">
+		<div class="wrap">
+			<p class="eyebrow">JSON Schema Draft 2020-12</p>
+			<h1>{isEs ? 'Esquemas JSON públicos e integración IDE' : 'Public JSON Schemas & IDE Integration'}</h1>
+			<p>
+				{isEs
+					? 'Autocompletado, documentación al pasar el cursor y validación estática para tus manifiestos de configuración, capacidades, actualizaciones y recursos.'
+					: 'Autocomplete, hover documentation, and static validation for your Vulpi config, capability, updater, and resource manifests.'}
+			</p>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<h2>{isEs ? 'Esquemas publicados (/schemas/v1/)' : 'Hosted Schemas (/schemas/v1/)'}</h2>
+			<p>
+				{isEs
+					? 'Cada esquema está alojado estáticamente bajo /schemas/v1/ (inmutable) y /schemas/ (última versión) para referenciarlo directamente desde "$schema".'
+					: 'Each schema is statically hosted under both /schemas/v1/ (pinned) and /schemas/ (latest) for direct "$schema" referencing.'}
+			</p>
+
+			<div class="grid-2">
+				{
+					schemas.map((s) => (
+						<article class="card" id={`schema-${s.name}`}>
+							<div class="card-header-row">
+								<h3 style="margin:0;"><code>{s.filename}</code></h3>
+								<span class="pill pill-info">{s.targetFile}</span>
+							</div>
+							<p>{isEs ? s.descEs : s.descEn}</p>
+							<p style="font-size:0.84rem;word-break:break-all;">
+								<strong>$id:</strong> <a href={s.href}><code>{s.v1Url}</code></a>
+							</p>
+						</article>
+					))
+				}
+			</div>
+
+			<h2 style="margin-top: 2.5rem;">{isEs ? 'Uso directo con "$schema"' : 'Direct "$schema" Usage'}</h2>
+			<div class="grid-2">
+				<article class="card">
+					<h3><code>vulpi.config.json</code></h3>
+					<pre><code>{'{'}
+  "$schema": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json",
+  "app_id": "com.example.deskapp",
+  "name": "DeskApp",
+  "version": "0.1.0",
+  "entry": "main.v",
+  "dist_dir": "dist"
+{'}'}</code></pre>
+				</article>
+				<article class="card">
+					<h3><code>vulpi.capabilities.json</code></h3>
+					<pre><code>{'{'}
+  "$schema": "https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json",
+  "app_id": "com.example.deskapp",
+  "capabilities": {'{'}
+    "allow": [
+      {'{'} "window": "main", "command": "os.info", "origins": ["vulpi://app"] {'}'}
+    ],
+    "remote": {'{'} "allow_remote": false {'}'}
+  {'}'}
+{'}'}</code></pre>
+				</article>
+			</div>
+
+			<h2 style="margin-top: 2.5rem;">{isEs ? 'Configuración en editores (VS Code, Zed, JetBrains, Neovim)' : 'Editor Setup (VS Code, Zed, JetBrains, Neovim)'}</h2>
+			<div class="grid-2">
+				<article class="card">
+					<span class="pill pill-ok">VS Code</span>
+					<h3><code>.vscode/settings.json</code></h3>
+					<p>
+						{isEs
+							? 'Además de detectar "$schema" en línea, puedes asociar automáticamente todos los archivos de capacidades en tu repositorio:'
+							: 'Beyond inline "$schema" resolution, map all Vulpi manifests workspace-wide in .vscode/settings.json:'}
+					</p>
+					<pre><code>{'{'}
+  "json.schemas": [
+    {'{'}
+      "fileMatch": ["vulpi.config.json"],
+      "url": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json"
+    {'}'},
+    {'{'}
+      "fileMatch": ["vulpi.capabilities.json", "capabilities/*.json"],
+      "url": "https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json"
+    {'}'}
+  ]
+{'}'}</code></pre>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-info">Zed</span>
+					<h3><code>.zed/settings.json</code></h3>
+					<p>
+						{isEs
+							? 'Zed resuelve automáticamente la propiedad "$schema" vía vscode-json-languageservice o mediante configuración LSP:'
+							: 'Zed resolves inline "$schema" URIs automatically via its built-in JSON language server, or via workspace LSP settings:'}
+					</p>
+					<pre><code>{'{'}
+  "lsp": {'{'}
+    "json-language-server": {'{'}
+      "settings": {'{'}
+        "json": {'{'}
+          "schemas": [
+            {'{'}
+              "fileMatch": ["vulpi.config.json"],
+              "url": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json"
+            {'}'}
+          ]
+        {'}'}
+      {'}'}
+    {'}'}
+  {'}'}
+{'}'}</code></pre>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-warn">JetBrains IDEs</span>
+					<h3>{isEs ? 'Mapeos de esquema JSON' : 'JSON Schema Mappings'}</h3>
+					<p>
+						{isEs
+							? 'En Settings → Languages & Frameworks → Schemas and DTDs → JSON Schema Mappings, registra la URL del esquema con versión JSON Schema 2020-12 (o usa "$schema" en el archivo).'
+							: 'Open Settings → Languages & Frameworks → Schemas and DTDs → JSON Schema Mappings, paste the schema URL, and set schema version to JSON Schema 2020-12.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-fox">Neovim</span>
+					<h3><code>nvim-lspconfig</code> (<code>jsonls</code>)</h3>
+					<p>
+						{isEs
+							? 'Configura jsonls con los archivos de Vulpi para validación sin conexión o en línea:'
+							: 'Attach Vulpi schemas directly inside your jsonls LSP setup in Lua:'}
+					</p>
+					<pre><code>vim.lsp.config('jsonls', {'{'}
+  settings = {'{'}
+    json = {'{'}
+      schemas = {'{'}
+        {'{'} fileMatch = {'{'} 'vulpi.config.json' {'}'}, url = 'https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json' {'}'},
+        {'{'} fileMatch = {'{'} 'vulpi.capabilities.json', 'capabilities/*.json' {'}'}, url = 'https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json' {'}'},
+      {'}'},
+    {'}'},
+  {'}'},
+{'}'})</code></pre>
+				</article>
+			</div>
+
+			<h2 style="margin-top: 2.5rem;">{isEs ? 'Validación offline y migración desde el CLI' : 'Offline CLI Validation & Migration'}</h2>
+			<p>
+				{isEs
+					? 'El CLI nativo vulpi incluye los 4 esquemas compilados en el binario para validar y exportar sin conexión a internet:'
+					: 'The native vulpi CLI embeds all 4 Draft 2020-12 schemas directly in the binary for zero-network validation and export:'}
+			</p>
+			<pre><code>vulpi schema                         # {isEs ? 'Lista los 4 esquemas integrados y sus $id' : 'List embedded schemas and $id URIs'}
+vulpi schema config                  # {isEs ? 'Imprime vulpi.config.schema.json en stdout' : 'Print vulpi.config.schema.json to stdout'}
+vulpi schema --out ./schemas         # {isEs ? 'Exporta los 4 esquemas localmente para entornos sin red' : 'Export all 4 schemas locally for offline editing'}
+vulpi check . --json                 # {isEs ? 'Valida manifiestos JSON contra los esquemas, formato y pruebas' : 'Validate JSON manifests against schemas, formatting, and tests'}
+vulpi migrate --from electron --write # {isEs ? 'Genera vulpi.config.json y capacidades con "$schema"' : 'Generate typed vulpi.config.json and capabilities with "$schema"'}</code></pre>
+
+			<div class="actions">
+				<a class="btn btn-primary" href={localizedHref(locale, 'docs/')}>
+					{isEs ? 'Volver a Documentación y CLI →' : 'Back to Docs & CLI →'}
+				</a>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'migrate/')}>
+					{isEs ? 'Ver guías de migración' : 'View Migration Guides'}
+				</a>
+			</div>
+		</div>
+	</section>
+</BaseLayout>

@@ -1,8 +1,22 @@
 {
-  "latest": "v0.13.0",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.13.0",
+  "latest": "v0.15.0",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.15.0",
   "status": "pre-release",
   "releases": [
+    {
+      "tag": "v0.15.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.15.0",
+      "date": "2026-12-13",
+      "summaryEn": "Fixes Linux TCC libgc + WebKitGTK v run crashes, ships multi-window origin hardening, GrantRegistry, asset:// 206 Range streaming, multi-root fs + BinaryStore (vulpi://ipc-bin/), streaming HTTP with SSRF/DNS-rebinding protection, OS confinement, opener/idle/paths plugins, vulpi migrate & vulpi schema CLI commands, invokeBinary + ChannelFrame payloads across 81 commands, cross-platform CLI archives, SHA256SUMS, and CycloneDX 1.5 SBOMs.",
+      "summaryEs": "Corrige el fallo TCC libgc + WebKitGTK en Linux al ejecutar v run, añade endurecimiento multiventana por origen, GrantRegistry, streaming asset:// con Range 206, fs multiraíz + BinaryStore (vulpi://ipc-bin/), HTTP en streaming con protección SSRF/DNS, confinamiento del SO, plugins opener/idle/paths, comandos CLI vulpi migrate y vulpi schema, invokeBinary + ChannelFrame en 81 comandos, binarios multiplataforma, SHA256SUMS y SBOM CycloneDX 1.5."
+    },
+    {
+      "tag": "v0.14.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.14.0",
+      "date": "2026-12-12",
+      "summaryEn": "Cross-platform vulpi CLI release pipeline (Linux x86_64/arm64 glibc + musl, macOS arm64/x86_64, Windows x86_64), bundled licenses, SHA256SUMS, CycloneDX 1.5 SBOMs, build provenance attestations, expanded bundler/package targets, and hardened core runtime/IPC/protocol.",
+      "summaryEs": "Pipeline multiplataforma del CLI vulpi (Linux x86_64/arm64 glibc y musl, macOS arm64/x86_64, Windows x86_64), licencias, SHA256SUMS, SBOM CycloneDX 1.5, atestaciones de procedencia, empaquetado ampliado y núcleo runtime/IPC endurecido."
+    },
     {
       "tag": "v0.13.0",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.13.0",

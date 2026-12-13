@@ -1,7 +1,64 @@
+export interface ProductionShowcase {
+	id: string;
+	name: string;
+	org: string;
+	url: string;
+	badgeEn: string;
+	badgeEs: string;
+	summaryEn: string;
+	summaryEs: string;
+	highlightsEn: string[];
+	highlightsEs: string[];
+}
+
+export const PRODUCTION_SHOWCASE: ProductionShowcase[] = [
+	{
+		id: 'veasel',
+		name: 'Veasel',
+		org: 'veasel-labs/veasel',
+		url: 'https://github.com/veasel-labs/veasel',
+		badgeEn: 'Production Migration · v0.129.2-next.0',
+		badgeEs: 'Migración en producción · v0.129.2-next.0',
+		summaryEn: 'Open-source AI workspace and coding agent orchestrator migrated from Electron to native Vulpi, shipping lean cross-platform desktop installers without bundled Chromium.',
+		summaryEs: 'Espacio de trabajo AI y orquestador de código abierto migrado de Electron a Vulpi nativo, distribuyendo instaladores ligeros sin Chromium empaquetado.',
+		highlightsEn: [
+			'Ships native .AppImage, .deb, .dmg, and .exe desktop releases',
+			'546/546 desktop tests passing in CI',
+			'Multi-provider AI orchestration over native OS webviews & V backend',
+		],
+		highlightsEs: [
+			'Distribuye instaladores nativos .AppImage, .deb, .dmg y .exe',
+			'546/546 pruebas de escritorio pasando en CI',
+			'Orquestación AI multiprovedor sobre WebView del sistema y backend en V',
+		],
+	},
+	{
+		id: 'vlang-science-studio',
+		name: 'Vlang Science Studio',
+		org: 'vlang-science/studio',
+		url: 'https://github.com/vlang-science/studio',
+		badgeEn: 'Scientific Workbench · Pure V + Vulpi',
+		badgeEs: 'Laboratorio científico · V puro + Vulpi',
+		summaryEn: 'Reactive scientific, quantum error correction, post-quantum cryptography, and AI notebook studio built in pure V with native Vulpi desktop shell integration.',
+		summaryEs: 'Entorno reactivo de cuadernos científicos, corrección cuántica, criptografía post-cuántica e IA construido en V puro con integración nativa Vulpi.',
+		highlightsEn: [
+			'Native desktop notebook host via examples/desktop_studio',
+			'Interactive WCAG 2.2 AA scientific, QEC, PQC & AI visualizers',
+			'Static portal export and desktop runtime sharing one V codebase',
+		],
+		highlightsEs: [
+			'Anfitrión de escritorio nativo mediante examples/desktop_studio',
+			'Visualizadores científicos, QEC, PQC e IA con accesibilidad WCAG 2.2 AA',
+			'Exportación estática y app de escritorio compartiendo una misma base en V',
+		],
+	},
+];
+
 export interface ExampleApp {
 	slug: string;
 	repo: string;
 	url: string;
+	featured?: boolean;
 	modeEn: string;
 	modeEs: string;
 	descEn: string;
@@ -10,6 +67,50 @@ export interface ExampleApp {
 }
 
 export const EXAMPLES: ExampleApp[] = [
+	{
+		slug: 'multimedia-studio',
+		repo: 'vulpi-apps/examples',
+		url: 'https://github.com/vulpi-apps/examples/tree/main/multimedia-studio',
+		featured: true,
+		modeEn: 'Reference App · asset:// 206 Range + GrantRegistry',
+		modeEs: 'App de referencia · asset:// Range 206 + GrantRegistry',
+		descEn: 'Demonstrates high-throughput asset:// HTTP 206 Partial Content media streaming, GrantRegistry dynamic file grants, fs.export_file, and multi-monitor window controls.',
+		descEs: 'Demuestra streaming multimedia asset:// HTTP 206 Partial Content, permisos dinámicos GrantRegistry, fs.export_file y control de ventanas/monitores.',
+		testCmd: 'v test multimedia-studio/',
+	},
+	{
+		slug: 'ai-app-playground',
+		repo: 'vulpi-apps/examples',
+		url: 'https://github.com/vulpi-apps/examples/tree/main/ai-app-playground',
+		featured: true,
+		modeEn: 'Reference App · SchemeGate + Confinement',
+		modeEs: 'App de referencia · SchemeGate + Confinamiento',
+		descEn: 'Sandboxed AI workspace combining custom sandboxapp:// scheme routing with 503 → 200 SchemeGate readiness, isolated data roots, ContentRuleList, and OS confinement.',
+		descEs: 'Entorno AI aislado que combina esquema sandboxapp:// con compuerta 503 → 200 SchemeGate, raíces aisladas, ContentRuleList y confinamiento del SO.',
+		testCmd: 'v test ai-app-playground/',
+	},
+	{
+		slug: 'streaming-workbench',
+		repo: 'vulpi-apps/examples',
+		url: 'https://github.com/vulpi-apps/examples/tree/main/streaming-workbench',
+		featured: true,
+		modeEn: 'Reference App · SSE Channel + BinaryStore',
+		modeEs: 'App de referencia · Canal SSE + BinaryStore',
+		descEn: 'Showcases http.stream SSE over ipc.Channel, http.cancel, atomic 0600 http.download, zero-copy vulpi://ipc-bin/ transfers, and opener/idle plugins.',
+		descEs: 'Muestra http.stream SSE sobre ipc.Channel, http.cancel, http.download atómico 0600, transferencias binarias vulpi://ipc-bin/ y plugins opener/idle.',
+		testCmd: 'v test streaming-workbench/',
+	},
+	{
+		slug: 'desktop-notes-studio',
+		repo: 'vulpi-apps/examples',
+		url: 'https://github.com/vulpi-apps/examples/tree/main/desktop-notes-studio',
+		featured: true,
+		modeEn: 'Reference App · Full Desktop Shell',
+		modeEs: 'App de referencia · Escritorio completo',
+		descEn: 'Workspace notes application combining typed vulpi.config.json, ipc.Channel streaming, vulpi://ipc-bin/ attachments, native menus, tray, and folder dialogs.',
+		descEs: 'Aplicación de notas con vulpi.config.json tipado, streaming ipc.Channel, adjuntos vulpi://ipc-bin/, menús nativos, bandeja y diálogos de carpetas.',
+		testCmd: 'v test desktop-notes-studio/',
+	},
 	{
 		slug: 'bridge-probe',
 		repo: 'vulpi-apps/vulpi',
@@ -24,72 +125,80 @@ export const EXAMPLES: ExampleApp[] = [
 		slug: 'notes',
 		repo: 'vulpi-apps/examples',
 		url: 'https://github.com/vulpi-apps/examples/tree/main/notes',
-		modeEn: 'Headless real vulpi.runtime + storage plugin',
-		modeEs: 'Sin pantalla con vulpi.runtime real + plugin storage',
-		descEn: 'Flagship notes example importing real vulpi.runtime, vulpi.plugins.adapters, and vulpi.plugins.storage with simulated-restart persistence tests.',
-		descEs: 'Aplicación de referencia notes que importa vulpi.runtime, vulpi.plugins.adapters y vulpi.plugins.storage reales con prueba de persistencia entre reinicios.',
+		modeEn: 'Persistent storage + restart proof',
+		modeEs: 'Almacenamiento persistente + prueba de reinicio',
+		descEn: 'Notes example wired to vulpi.runtime, vulpi.plugins.adapters, and vulpi.plugins.storage with simulated-restart persistence tests.',
+		descEs: 'Aplicación de notas conectada a vulpi.runtime, vulpi.plugins.adapters y vulpi.plugins.storage reales con prueba de persistencia entre reinicios.',
 		testCmd: 'v test notes/',
-	},
-	{
-		slug: 'plugin-bridge',
-		repo: 'vulpi-apps/examples',
-		url: 'https://github.com/vulpi-apps/examples/tree/main/plugin-bridge',
-		modeEn: 'Headless real vulpi.plugins.adapters',
-		modeEs: 'Sin pantalla con vulpi.plugins.adapters real',
-		descEn: 'Exercises real vulpi.plugins.adapters commands over a real ipc.Router gated by deny-by-default PermissionSet checks.',
-		descEs: 'Ejercita comandos reales de vulpi.plugins.adapters sobre ipc.Router con control de permisos denegado por defecto.',
-		testCmd: 'v test plugin-bridge/',
 	},
 	{
 		slug: 'minimal',
 		repo: 'vulpi-apps/examples',
 		url: 'https://github.com/vulpi-apps/examples/tree/main/minimal',
-		modeEn: 'Headless lifecycle',
-		modeEs: 'Ciclo de vida sin pantalla',
-		descEn: 'Smallest lifecycle demonstration: init, window creation, webview load, show, run, and clean teardown.',
-		descEs: 'Demostración mínima del ciclo de vida: inicialización, ventana, carga, ejecución y cierre limpio.',
+		modeEn: 'Minimal WebviewBackend lifecycle',
+		modeEs: 'Ciclo de vida mínimo WebviewBackend',
+		descEn: 'Smallest runtime.WebviewBackend application serving vulpi://app/index.html with app.ping IPC and headless MockBackend unit tests.',
+		descEs: 'La aplicación más pequeña con runtime.WebviewBackend sirviendo vulpi://app/index.html, IPC app.ping y pruebas MockBackend.',
 		testCmd: 'v test minimal/',
 	},
 	{
 		slug: 'multi-window',
 		repo: 'vulpi-apps/examples',
 		url: 'https://github.com/vulpi-apps/examples/tree/main/multi-window',
-		modeEn: 'Headless multi-window state',
-		modeEs: 'Estado multiventana sin pantalla',
-		descEn: 'Demonstrates creating, tracking, and destroying multiple independent windows via MockBackend.',
-		descEs: 'Demuestra creación, seguimiento y destrucción de múltiples ventanas mediante MockBackend.',
+		modeEn: 'Multi-window state & refcounting',
+		modeEs: 'Estado multiventana y conteo de referencias',
+		descEn: 'Demonstrates creating Main and Inspector windows, emit_all broadcasts, window state tracking, and clean refcounted teardown.',
+		descEs: 'Demuestra ventanas Main e Inspector, difusión emit_all, seguimiento de estado y cierre limpio con conteo de referencias.',
 		testCmd: 'v test multi-window/',
 	},
 	{
 		slug: 'ipc-echo',
 		repo: 'vulpi-apps/examples',
 		url: 'https://github.com/vulpi-apps/examples/tree/main/ipc-echo',
-		modeEn: 'Headless IPC & capability denial',
-		modeEs: 'IPC y denegación de capacidades sin pantalla',
-		descEn: 'Focused router dispatch test verifying granted echo commands succeed and ungranted commands fail closed.',
-		descEs: 'Prueba enfocada en Router que verifica que los comandos permitidos responden y los no autorizados fallan cerrado.',
+		modeEn: 'Typed IPC & capability denial',
+		modeEs: 'IPC tipado y denegación de capacidades',
+		descEn: 'Focused ipc.Router + ipc.CommandSpec TypeScript binding generation test verifying granted commands succeed and ungranted commands fail closed.',
+		descEs: 'Prueba enfocada en ipc.Router y generación de enlaces TS que verifica respuestas autorizadas y rechazo cerrado de comandos sin permiso.',
 		testCmd: 'v test ipc-echo/',
 	},
 	{
 		slug: 'markdown-editor',
 		repo: 'vulpi-apps/examples',
 		url: 'https://github.com/vulpi-apps/examples/tree/main/markdown-editor',
-		modeEn: 'Pure V logic unit test',
-		modeEs: 'Prueba unitaria de lógica V pura',
-		descEn: 'Pure markdown-to-HTML subset converter illustrating testable native application logic independent of UI rendering.',
-		descEs: 'Conversor Markdown a HTML en V puro que ilustra lógica nativa comprobable independiente del renderizado.',
+		modeEn: 'Split-pane Markdown + gated IPC',
+		modeEs: 'Editor Markdown + IPC protegido',
+		descEn: 'Split-pane Markdown editor with XSS-safe native V converter and capability-gated markdown.render IPC.',
+		descEs: 'Editor Markdown en V con conversión segura contra XSS y comando IPC markdown.render protegido por capacidades.',
 		testCmd: 'v test markdown-editor/',
+	},
+	{
+		slug: 'plugin-bridge',
+		repo: 'vulpi-apps/examples',
+		url: 'https://github.com/vulpi-apps/examples/tree/main/plugin-bridge',
+		modeEn: 'Official plugin adapter integration',
+		modeEs: 'Integración de adaptadores de plugins',
+		descEn: 'Exercises vulpi.plugins.adapters (fs, storage, osinfo, i18n, http, log, process_info) over ipc.Router gated by deny-by-default PermissionSet checks.',
+		descEs: 'Ejercita vulpi.plugins.adapters (fs, storage, osinfo, i18n, http, log, process_info) sobre ipc.Router con permisos denegados por defecto.',
+		testCmd: 'v test plugin-bridge/',
 	},
 ];
 
 export const CLI_COMMANDS = [
-	{ cmd: 'vulpi doctor [--json]', descEn: 'Inspect V compiler, GTK/WebKitGTK (X11/Wayland), macOS, or Windows toolchain readiness.', descEs: 'Inspecciona compilador V, GTK/WebKitGTK (X11/Wayland), macOS o Windows.' },
-	{ cmd: 'vulpi info [--json]', descEn: 'Print host platform, renderer engine, and Vulpi CLI version metadata.', descEs: 'Muestra plataforma anfitriona, motor WebView y versión del CLI Vulpi.' },
-	{ cmd: 'vulpi capabilities [--json]', descEn: 'List core platform capability enums and supported platform matrix.', descEs: 'Lista capacidades centrales de plataforma y soporte por sistema operativo.' },
-	{ cmd: 'vulpi inspect [path] [--json]', descEn: 'Read-only deterministic inspection of project name, granted capabilities, bundle plan, and webview backend.', descEs: 'Inspección determinista de nombre de proyecto, capacidades otorgadas, plan de empaquetado y backend.' },
-	{ cmd: 'vulpi build [path]', descEn: 'Compile native V application binary for the host target.', descEs: 'Compila el binario nativo V para la plataforma anfitriona.' },
-	{ cmd: 'vulpi dev [path]', descEn: 'Run local development workflow for a Vulpi project.', descEs: 'Ejecuta el flujo de desarrollo local de un proyecto Vulpi.' },
-	{ cmd: 'vulpi check [path]', descEn: 'Run project formatting and headless test verification.', descEs: 'Ejecuta verificación de formato y pruebas sin pantalla del proyecto.' },
-	{ cmd: 'vulpi bundle [path] [--format bundle|deb] [--json]', descEn: 'Generate bundle plan (--json writes nothing) or materialize desktop bundles and Linux .deb packages.', descEs: 'Genera plan de paquete (--json no escribe) o materializa paquetes de escritorio y .deb en Linux.' },
-	{ cmd: 'vulpi completion <bash|zsh>', descEn: 'Emit deterministic shell completions directly from the CLI command registry.', descEs: 'Genera scripts deterministas de autocompletado bash o zsh.' },
+	{ cmd: 'vulpi doctor [--json]', descEn: 'Inspect V compiler, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm, and packaging tools.', descEs: 'Inspecciona compilador V, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm y herramientas de empaquetado.' },
+	{ cmd: 'vulpi info [--json]', descEn: 'Print host platform, renderer engine, and synced Vulpi CLI version metadata.', descEs: 'Muestra plataforma anfitriona, motor WebView y versión sincronizada del CLI Vulpi.' },
+	{ cmd: 'vulpi capabilities [--json]', descEn: 'Print the deny-by-default capability policy and platform capability keys.', descEs: 'Muestra la política de capacidades denegada por defecto y claves de plataforma.' },
+	{ cmd: 'vulpi init [name]', descEn: 'Delegate project scaffolding cleanly to create-vlang-app or create-node-app.', descEs: 'Delega la creación de proyectos a create-vlang-app o create-node-app.' },
+	{ cmd: 'vulpi build [path] [--profile dev|release] [--target ...]', descEn: 'Build frontend assets, embed dist/ into vulpi://app/, and compile native binary.', descEs: 'Compila el frontend, embebe dist/ en vulpi://app/ y compila el binario nativo.' },
+	{ cmd: 'vulpi dev [path] [--devtools]', descEn: 'Watch source files, coordinate .vulpi/dev-url Vite HMR, rebuild, and restart.', descEs: 'Observa archivos fuente, coordina HMR con .vulpi/dev-url, recompila y reinicia.' },
+	{ cmd: 'vulpi run / test [path]', descEn: 'Run the built desktop application or execute project unit and MockBackend tests.', descEs: 'Ejecuta la aplicación de escritorio o corre las pruebas unitarias y MockBackend.' },
+	{ cmd: 'vulpi check [path] [--json]', descEn: 'Validate vulpi.config.json & capabilities JSON Schemas, formatting, and project tests.', descEs: 'Valida esquemas JSON de vulpi.config.json y capacidades, formato y pruebas.' },
+	{ cmd: 'vulpi lint [path] [--json]', descEn: 'Run v fmt, v vet, public docs audit, and capability manifest checks.', descEs: 'Ejecuta v fmt, v vet, auditoría de documentación pública y validación de manifiestos.' },
+	{ cmd: 'vulpi bundle [path] [--format ...] [--json]', descEn: 'Generate bundle plans or build .deb, AppImage, RPM, .tar.gz, .app, .dmg, .pkg, NSIS, or MSI packages.', descEs: 'Genera planes de empaquetado o construye paquetes .deb, AppImage, RPM, .tar.gz, .app, .dmg, .pkg, NSIS o MSI.' },
+	{ cmd: 'vulpi package [path]', descEn: 'Build OS installers along with SHA256SUMS and CycloneDX/SPDX SBOMs.', descEs: 'Construye instaladores de sistema junto con SHA256SUMS y SBOMs CycloneDX/SPDX.' },
+	{ cmd: 'vulpi inspect [path] [--json]', descEn: 'Deterministic inspection of project metadata, granted capabilities, bundle plan, and backend.', descEs: 'Inspección determinista de metadatos, capacidades otorgadas, plan de paquete y backend.' },
+	{ cmd: 'vulpi schema [name] [--out <path>] [--json]', descEn: 'Print or export embedded Draft 2020-12 JSON Schemas (config, capabilities, updater, resource-manifest).', descEs: 'Imprime o exporta los esquemas JSON Draft 2020-12 integrados (config, capabilities, updater, resource-manifest).' },
+	{ cmd: 'vulpi migrate [path] [--from tauri|electron|wails|neutralino] [--write]', descEn: 'Analyze existing desktop projects and generate typed Vulpi configuration and capability manifests.', descEs: 'Analiza proyectos existentes y genera configuración Vulpi y manifiestos de capacidades tipados.' },
+	{ cmd: 'vulpi permissions / plugin / update', descEn: 'Manage capability manifests, official plugins, and Ed25519 updater keygen/sign/verify.', descEs: 'Gestiona manifiestos de permisos, plugins oficiales y firma/verificación Ed25519.' },
+	{ cmd: 'vulpi codegen / benchmark / clean', descEn: 'Generate TypeScript IPC bindings, run binary/startup metrics, or clean target/.vulpi artifacts.', descEs: 'Genera enlaces TypeScript IPC, mide métricas de binario/inicio o limpia target/.vulpi.' },
+	{ cmd: 'vulpi completion <bash|zsh|fish|pwsh>', descEn: 'Emit deterministic shell completions for Bash, Zsh, Fish, and PowerShell.', descEs: 'Genera autocompletado determinista para Bash, Zsh, Fish y PowerShell.' },
 ];

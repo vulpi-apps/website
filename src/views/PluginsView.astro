@@ -14,8 +14,8 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Plugins y capacidades de escritorio — Vulpi' : 'Plugins & Desktop Capabilities — Vulpi'}
 	description={isEs
-		? 'Catálogo oficial de plugins de Vulpi (fs, storage, http, log, osinfo, i18n, localhost, oauth, power, connectivity, printing, process_info) y capacidades nativas de escritorio.'
-		: 'Official Vulpi plugin catalog (fs, storage, http, log, osinfo, i18n, localhost, oauth, power, connectivity, printing, process_info) and native desktop capabilities.'}
+		? 'Catálogo oficial de plugins de Vulpi (fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info) y capacidades nativas.'
+		: 'Official Vulpi plugin catalog (fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info) and native desktop capabilities.'}
 	locale={locale}
 	currentSlug="plugins/"
 >
@@ -37,8 +37,8 @@ const isEs = locale === 'es';
 				<h2>{isEs ? 'Plugins oficiales' : 'Official Plugins'}</h2>
 				<p>
 					{isEs
-						? 'Cada plugin expone comandos declarativos en V y paquetes TypeScript independientes bajo @vulpi-apps/*.'
-						: 'Each plugin exposes capability-scoped V command handlers and matching TypeScript client packages under @vulpi-apps/*.'}
+						? 'Cada plugin expone comandos declarativos en V (81 CommandSpecs) y clientes TypeScript bajo @vulpi-apps/*.'
+						: 'Each plugin exposes capability-scoped V command handlers (81 CommandSpecs) and matching TypeScript clients under @vulpi-apps/*.'}
 				</p>
 			</div>
 
@@ -48,8 +48,8 @@ const isEs = locale === 'es';
 						<article class="card" id={`plugin-${p.id}`}>
 							<div class="card-header-row">
 								<h3 style="margin:0;"><code>{p.vModule}</code></h3>
-								<span class={p.status === 'implemented' ? 'pill pill-ok' : 'pill pill-info'}>
-									{p.status === 'implemented'
+								<span class={p.status === 'core' ? 'pill pill-ok' : 'pill pill-info'}>
+									{p.status === 'core'
 										? isEs ? 'Módulo central' : 'Core module'
 										: isEs ? 'Plugin oficial' : 'Official plugin'}
 								</span>

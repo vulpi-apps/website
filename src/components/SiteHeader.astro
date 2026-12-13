@@ -17,7 +17,7 @@ const searchHref = localizedHref(locale, 'search/');
 
 <header class="site-header">
 	<div class="wrap header-inner">
-		<a class="brand-link" href={homeHref} aria-label={isEs ? 'Vulpi, inicio' : 'Vulpi home'}>
+		<a class="brand-link" href={homeHref}>
 			<img src="/brand/vulpi-logo.svg" alt="" width="34" height="34" />
 			<span class="brand-wordmark">{SITE_CONFIG.wordmark}</span>
 			<span class="brand-badge">{SITE_CONFIG.latestTag}</span>
@@ -61,7 +61,7 @@ const searchHref = localizedHref(locale, 'search/');
 				href={switchHref}
 				hreflang={otherLocale}
 				lang={otherLocale}
-				aria-label={isEs ? 'Switch to English' : 'Cambiar a Español'}
+				aria-label={isEs ? 'EN — Switch to English' : 'ES — Cambiar a Español'}
 			>
 				{isEs ? 'EN' : 'ES'}
 			</a>
@@ -108,6 +108,11 @@ const searchHref = localizedHref(locale, 'search/');
 				<li>
 					<a href={localizedHref(locale, 'platforms/')} aria-current={currentSlug === 'platforms/' ? 'page' : undefined}>
 						{isEs ? 'Plataformas' : 'Platforms'}
+					</a>
+				</li>
+				<li>
+					<a href={localizedHref(locale, 'schemas/')} aria-current={currentSlug === 'schemas/' ? 'page' : undefined}>
+						{isEs ? 'Esquemas JSON' : 'JSON Schemas'}
 					</a>
 				</li>
 				<li>

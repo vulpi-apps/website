@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,19 +28,25 @@ const MIME_TYPES = {
 const ROUTES = [
 	{ name: 'en-home', path: '/' },
 	{ name: 'en-getting-started', path: '/getting-started/' },
+	{ name: 'en-installation', path: '/installation/' },
 	{ name: 'en-platforms', path: '/platforms/' },
 	{ name: 'en-architecture', path: '/architecture/' },
 	{ name: 'en-plugins', path: '/plugins/' },
 	{ name: 'en-benchmarks', path: '/benchmarks/' },
+	{ name: 'en-examples', path: '/examples/' },
+	{ name: 'en-schemas', path: '/schemas/' },
 	{ name: 'en-migrate', path: '/migrate/' },
 	{ name: 'en-docs', path: '/docs/' },
 	{ name: 'en-search', path: '/search/' },
 	{ name: 'es-home', path: '/es/' },
 	{ name: 'es-getting-started', path: '/es/getting-started/' },
+	{ name: 'es-installation', path: '/es/installation/' },
 	{ name: 'es-platforms', path: '/es/platforms/' },
 	{ name: 'es-architecture', path: '/es/architecture/' },
 	{ name: 'es-plugins', path: '/es/plugins/' },
 	{ name: 'es-benchmarks', path: '/es/benchmarks/' },
+	{ name: 'es-examples', path: '/es/examples/' },
+	{ name: 'es-schemas', path: '/es/schemas/' },
 	{ name: 'es-migrate', path: '/es/migrate/' },
 	{ name: 'es-docs', path: '/es/docs/' },
 	{ name: 'es-search', path: '/es/search/' },
@@ -138,6 +145,20 @@ async function main() {
 			headless: true,
 			args: ['--no-sandbox', '--disable-dev-shm-usage'],
 		});
+
+		// Verify static JSON Schema endpoints respond 200 over HTTP
+		for (const schemaPath of [
+			'/schemas/v1/vulpi.config.schema.json',
+			'/schemas/v1/capabilities.schema.json',
+			'/schemas/v1/updater.schema.json',
+			'/schemas/v1/resource-manifest.schema.json',
+			'/schemas/vulpi.config.schema.json',
+		]) {
+			const resp = await fetch(`${baseUrl}${schemaPath}`);
+			if (!resp.ok) {
+				failures.push(`HTTP ${resp.status} fetching ${schemaPath}`);
+			}
+		}
 
 		for (const theme of THEMES) {
 			for (const vp of VIEWPORTS) {
@@ -257,9 +278,38 @@ async function main() {
 						};
 					});
 
+					// Run @axe-core/playwright WCAG 2.2 AA audit on key routes
+					if (
+						route.path === '/' ||
+						route.path === '/es/' ||
+						route.path === '/schemas/' ||
+						route.path === '/es/schemas/' ||
+						route.path === '/benchmarks/' ||
+						route.path === '/examples/'
+					) {
+						const axeResults = await new AxeBuilder({ page })
+							.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+							.analyze();
+						const severe = axeResults.violations.filter(
+							(v) => v.impact === 'critical' || v.impact === 'serious',
+						);
+						if (severe.length > 0) {
+							failures.push(
+								`${route.path} [${vp.name}/${theme}] axe violations: ${severe
+									.map((v) => `${v.id}(${v.impact}:${v.nodes.length})`)
+									.join(', ')}`,
+							);
+						}
+					}
+
 					// Capture QA screenshots for visual review
 					if (
-						(vp.name === 'desktop' && (route.path === '/' || route.path === '/es/' || route.path === '/docs/' || route.path === '/plugins/')) ||
+						(vp.name === 'desktop' &&
+							(route.path === '/' ||
+								route.path === '/es/' ||
+								route.path === '/schemas/' ||
+								route.path === '/benchmarks/' ||
+								route.path === '/examples/')) ||
 						(vp.name === 'mobile' && route.path === '/')
 					) {
 						await page.screenshot({
@@ -281,14 +331,12 @@ async function main() {
 							failures.push(`${route.path} first Tab focus should reach .skip-link (got "${firstFocusedClass}")`);
 						}
 
-						// Interactive Quick Start tabs
 						await page.click('#qs-tab-cna');
 						const codeAfterClick = await page.textContent('#qs-code-display');
 						if (!codeAfterClick || !codeAfterClick.includes('vulpi-vite-starter')) {
 							failures.push(`${route.path} Quick Start tab switch to CNA failed`);
 						}
 
-						// Interactive V <-> TS Workbench tabs
 						await page.click('[data-wb-tab="channel"]');
 						const channelVisible = await page.locator('[data-wb-panel="channel"]').isVisible();
 						if (!channelVisible) {
@@ -311,10 +359,10 @@ async function main() {
 					}
 
 					if (vp.name === 'desktop' && theme === 'light' && (route.path === '/search/' || route.path === '/es/search/')) {
-						await page.fill('#vulpi-search-input', 'vulpi.plugins.fs');
+						await page.fill('#vulpi-search-input', 'vulpi.config.schema.json');
 						const count = await page.locator('[data-search-item]:not([hidden])').count();
 						if (count === 0) {
-							failures.push(`${route.path} search for vulpi.plugins.fs returned 0 items`);
+							failures.push(`${route.path} search for vulpi.config.schema.json returned 0 items`);
 						}
 						await page.click('#vulpi-search-clear');
 					}
@@ -354,7 +402,7 @@ async function main() {
 		process.exit(1);
 	}
 
-	console.log(`\nBrowser verification PASSED across ${ROUTES.length} routes x ${VIEWPORTS.length} viewports x ${THEMES.length} themes.`);
+	console.log(`\nBrowser + axe-core verification PASSED across ${ROUTES.length} routes x ${VIEWPORTS.length} viewports x ${THEMES.length} themes.`);
 }
 
 main();
