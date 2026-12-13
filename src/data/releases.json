@@ -1,8 +1,15 @@
 {
-  "latest": "v0.15.0",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.15.0",
+  "latest": "v0.16.0",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.0",
   "status": "pre-release",
   "releases": [
+    {
+      "tag": "v0.16.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.0",
+      "date": "2026-12-13",
+      "summaryEn": "Adds streaming, interactive, and OS-confined sidecar execution; main-webview file drag-and-drop; native menus, dialogs, and notifications wired via DesktopHost across 103 typed IPC CommandSpecs; embedded Draft 2020-12 JSON Schemas with vulpi schema and vulpi check validation; UI-thread marshaling for async_workers; and Alpine musl brotli static linking fixes.",
+      "summaryEs": "Añade ejecución de sidecars interactiva, en streaming y confinada por el SO; arrastrar y soltar en el WebView principal; menús, diálogos y notificaciones nativas conectados vía DesktopHost en 103 CommandSpecs IPC tipados; esquemas JSON Draft 2020-12 integrados con validación en vulpi schema y vulpi check; marshaling al hilo UI para async_workers; y corrección de enlace estático brotli en Alpine musl."
+    },
     {
       "tag": "v0.15.0",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.15.0",

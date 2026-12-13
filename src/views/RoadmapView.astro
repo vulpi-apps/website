@@ -11,15 +11,15 @@ const isEs = locale === 'es';
 
 const milestones = [
 	{
-		phase: isEs ? 'Disponible (v0.15.0)' : 'Shipped (v0.15.0)',
+		phase: isEs ? 'Disponible (v0.16.0)' : 'Shipped (v0.16.0)',
 		status: 'completed',
-		titleEn: 'Desktop WebViews, Typed IPC, Streaming & OS Confinement',
-		titleEs: 'WebViews de escritorio, IPC tipado, streaming y confinamiento',
-		descEn: 'Platform-verified Linux WebKitGTK, macOS WKWebView, and Windows WebView2 backends, GrantRegistry, asset:// 206 Range streaming, BinaryStore, streaming HTTP + SSRF guards, and OS confinement.',
-		descEs: 'Backends verificados WebKitGTK, WKWebView y WebView2, GrantRegistry, streaming asset:// Range 206, BinaryStore, HTTP en streaming + protección SSRF y confinamiento del SO.',
+		titleEn: 'Desktop WebViews, Typed IPC, Sidecars, Menus & OS Confinement',
+		titleEs: 'WebViews, IPC tipado, sidecars, menús nativos y confinamiento',
+		descEn: 'Platform-verified Linux WebKitGTK, macOS WKWebView, and Windows WebView2 backends, GrantRegistry, asset:// 206 Range streaming, BinaryStore, streaming/interactive sidecars, DesktopHost menus/dialogs/notifications/DnD, and OS confinement.',
+		descEs: 'Backends verificados WebKitGTK, WKWebView y WebView2, GrantRegistry, streaming asset:// Range 206, BinaryStore, sidecars en streaming/interactivos, DesktopHost (menús, diálogos, notificaciones y DnD) y confinamiento del SO.',
 	},
 	{
-		phase: isEs ? 'Disponible (v0.15.0)' : 'Shipped (v0.15.0)',
+		phase: isEs ? 'Disponible (v0.16.0)' : 'Shipped (v0.16.0)',
 		status: 'completed',
 		titleEn: 'CLI, Draft 2020-12 Schemas, Bundlers & Signed Updater',
 		titleEs: 'CLI, esquemas Draft 2020-12, empaquetadores y actualizador Ed25519',
@@ -64,8 +64,8 @@ const milestones = [
 <BaseLayout
 	title={isEs ? 'Hoja de ruta — Vulpi' : 'Roadmap — Vulpi'}
 	description={isEs
-		? 'Hoja de ruta de Vulpi: hitos lanzados en v0.15.0, paridad de escritorio en curso y planes de móvil y CEF opcional.'
-		: 'Vulpi product roadmap: capabilities shipped in v0.15.0, ongoing desktop parity work, and mobile/optional CEF milestones.'}
+		? 'Hoja de ruta de Vulpi: hitos lanzados en v0.16.0, paridad de escritorio en curso y planes de móvil y CEF opcional.'
+		: 'Vulpi product roadmap: capabilities shipped in v0.16.0, ongoing desktop parity work, and mobile/optional CEF milestones.'}
 	locale={locale}
 	currentSlug="roadmap/"
 >

@@ -19,8 +19,8 @@ export const REPOS: RepoEntry[] = [
 		roleEs: 'Marco central en V, backends WebView, motor de capacidades, IPC tipado, plugins, empaquetador, actualizador firmado, esquemas JSON y CLI nativo.',
 		stack: 'V 0.5.3 · C / ObjC / C++17',
 		maturityLevel: 6,
-		highlightsEn: ['Root v.mod layout (vulpi.*)', 'Linux WebKitGTK, macOS WKWebView, Windows WebView2', 'Draft 2020-12 JSON Schemas + 81 typed CommandSpecs'],
-		highlightsEs: ['Módulo raíz v.mod (vulpi.*)', 'Linux WebKitGTK, macOS WKWebView, Windows WebView2', 'Esquemas JSON Draft 2020-12 + 81 CommandSpecs tipados'],
+		highlightsEn: ['Root v.mod layout (vulpi.*)', 'Linux WebKitGTK, macOS WKWebView, Windows WebView2', 'Draft 2020-12 JSON Schemas + 103 typed CommandSpecs'],
+		highlightsEs: ['Módulo raíz v.mod (vulpi.*)', 'Linux WebKitGTK, macOS WKWebView, Windows WebView2', 'Esquemas JSON Draft 2020-12 + 103 CommandSpecs tipados'],
 	},
 	{
 		name: 'js',
@@ -74,8 +74,8 @@ export const REPOS: RepoEntry[] = [
 		roleEs: 'Tap oficial de Homebrew (`brew tap vulpi-apps/tap && brew install vulpi`) con binarios precompilados para macOS y Linux.',
 		stack: 'Homebrew Formula',
 		maturityLevel: 5,
-		highlightsEn: ['macOS arm64/x86_64 & Linux x86_64/arm64', 'Synced to v0.15.0 SHA-256 digests', 'Automated release formula updates'],
-		highlightsEs: ['macOS arm64/x86_64 y Linux x86_64/arm64', 'Sincronizado con sumas SHA-256 de v0.15.0', 'Actualización automatizada en lanzamientos'],
+		highlightsEn: ['macOS arm64/x86_64 & Linux x86_64/arm64', 'Synced to v0.16.0 SHA-256 digests', 'Automated release formula updates'],
+		highlightsEs: ['macOS arm64/x86_64 y Linux x86_64/arm64', 'Sincronizado con sumas SHA-256 de v0.16.0', 'Actualización automatizada en lanzamientos'],
 	},
 	{
 		name: 'aur-package',
