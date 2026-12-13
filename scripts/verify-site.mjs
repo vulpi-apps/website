@@ -21,6 +21,18 @@ const REQUIRED_BRAND_ASSETS = [
 	'.nojekyll',
 ];
 
+const SCHEMA_FILES = [
+	'vulpi.config.schema.json',
+	'capabilities.schema.json',
+	'updater.schema.json',
+	'resource-manifest.schema.json',
+];
+
+const REQUIRED_SCHEMAS = [
+	...SCHEMA_FILES.map((f) => `schemas/v1/${f}`),
+	...SCHEMA_FILES.map((f) => `schemas/${f}`),
+];
+
 const SLUGS = [
 	'',
 	'getting-started/',
@@ -29,6 +41,7 @@ const SLUGS = [
 	'architecture/',
 	'ecosystem/',
 	'docs/',
+	'schemas/',
 	'examples/',
 	'plugins/',
 	'templates/',
@@ -133,12 +146,26 @@ function verify() {
 		process.exit(1);
 	}
 
-	for (const rel of [...REQUIRED_BRAND_ASSETS, ...REQUIRED_ROUTES]) {
+	for (const rel of [...REQUIRED_BRAND_ASSETS, ...REQUIRED_SCHEMAS, ...REQUIRED_ROUTES]) {
 		const full = path.join(distDir, rel);
 		if (!fs.existsSync(full)) {
 			errors.push(`Missing required artifact: ${rel}`);
 		} else if (rel !== '.nojekyll' && fs.statSync(full).size === 0) {
 			errors.push(`Required artifact is empty: ${rel}`);
+		}
+	}
+
+	for (const rel of REQUIRED_SCHEMAS) {
+		const full = path.join(distDir, rel);
+		if (fs.existsSync(full)) {
+			try {
+				const parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+				if (!String(parsed.$schema || '').includes('2020-12')) {
+					errors.push(`${rel}: missing Draft 2020-12 $schema`);
+				}
+			} catch (err) {
+				errors.push(`${rel}: invalid JSON (${err.message})`);
+			}
 		}
 	}
 
@@ -149,8 +176,8 @@ function verify() {
 		if (!rootHtml.includes('<link rel="canonical" href="https://vulpi-apps.github.io/">')) {
 			errors.push('index.html: missing <link rel="canonical" href="https://vulpi-apps.github.io/">');
 		}
-		if (!rootHtml.includes('href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.13.0"')) {
-			errors.push('index.html: missing v0.13.0 release link');
+		if (!rootHtml.includes('href="https://github.com/vulpi-apps/vulpi/releases/tag/v0.15.0"')) {
+			errors.push('index.html: missing v0.15.0 release link');
 		}
 	}
 
@@ -232,7 +259,7 @@ function verify() {
 	}
 
 	console.log(
-		`Verification PASSED: ${htmlFiles.length} HTML files checked, ${checkedRefs} internal references verified, 0 errors.`,
+		`Verification PASSED: ${htmlFiles.length} HTML files checked, ${REQUIRED_SCHEMAS.length} schemas verified, ${checkedRefs} internal references verified, 0 errors.`,
 	);
 }
 

@@ -11,52 +11,52 @@ const isEs = locale === 'es';
 
 const milestones = [
 	{
-		phase: isEs ? 'Completado / Base' : 'Shipped Foundation',
+		phase: isEs ? 'Disponible (v0.15.0)' : 'Shipped (v0.15.0)',
 		status: 'completed',
-		titleEn: 'Desktop WebViews, Typed IPC & Capability Core',
-		titleEs: 'WebViews de escritorio, IPC tipado y motor de capacidades',
-		descEn: 'Platform-verified Linux WebKitGTK, macOS WKWebView, and Windows WebView2 backends, deny-by-default PermissionSet, Channel streaming, and root vulpi.* V modules.',
-		descEs: 'Backends verificados Linux WebKitGTK, macOS WKWebView y Windows WebView2, PermissionSet denegado por defecto, streaming con Channel y módulos vulpi.*.',
+		titleEn: 'Desktop WebViews, Typed IPC, Streaming & OS Confinement',
+		titleEs: 'WebViews de escritorio, IPC tipado, streaming y confinamiento',
+		descEn: 'Platform-verified Linux WebKitGTK, macOS WKWebView, and Windows WebView2 backends, GrantRegistry, asset:// 206 Range streaming, BinaryStore, streaming HTTP + SSRF guards, and OS confinement.',
+		descEs: 'Backends verificados WebKitGTK, WKWebView y WebView2, GrantRegistry, streaming asset:// Range 206, BinaryStore, HTTP en streaming + protección SSRF y confinamiento del SO.',
+	},
+	{
+		phase: isEs ? 'Disponible (v0.15.0)' : 'Shipped (v0.15.0)',
+		status: 'completed',
+		titleEn: 'CLI, Draft 2020-12 Schemas, Bundlers & Signed Updater',
+		titleEs: 'CLI, esquemas Draft 2020-12, empaquetadores y actualizador Ed25519',
+		descEn: 'Native CLI (check, schema, migrate, bundle, package), .deb/AppImage/RPM/.app/.dmg/.pkg/NSIS/MSI packaging with SBOMs, Homebrew, live AUR, GitHub Action, and Ed25519 signed updates.',
+		descEs: 'CLI nativo (check, schema, migrate, bundle, package), paquetes .deb/AppImage/RPM/.app/.dmg/.pkg/NSIS/MSI con SBOMs, Homebrew, AUR vivo, GitHub Action y actualizador Ed25519.',
+	},
+	{
+		phase: isEs ? 'Disponible' : 'Shipped',
+		status: 'completed',
+		titleEn: 'Create-Vlang-App & Create-Node-App Starters + @vulpi-apps/*',
+		titleEs: 'Plantillas Create-Vlang-App y Create-Node-App + @vulpi-apps/*',
+		descEn: 'First-class desktop starters across pure V (create-vlang-app@0.2.4) and JS/TS Vite frameworks (React, Vue, Svelte, Solid, Preact, Astro) with zero-postinstall @vulpi-apps/cli.',
+		descEs: 'Plantillas oficiales para V puro (create-vlang-app@0.2.4) y frameworks Vite JS/TS (React, Vue, Svelte, Solid, Preact, Astro) con @vulpi-apps/cli sin postinstall.',
 	},
 	{
 		phase: isEs ? 'En progreso' : 'In Progress',
 		status: 'active',
-		titleEn: 'Native Desktop APIs & Official Plugins',
-		titleEs: 'APIs nativas de escritorio y plugins oficiales',
-		descEn: 'Expanding desktop integration (system tray, native menus, dialogs, clipboard, notifications, global shortcuts, sidecars, SQLite, secure storage) alongside 12 scoped core plugins.',
-		descEs: 'Expansión de integración nativa (bandeja, menús, diálogos, portapapeles, notificaciones, atajos, sidecars, SQLite, almacenamiento seguro) junto a 12 plugins centrales.',
+		titleEn: 'Full Cross-Platform Desktop API Parity & Physical Hardware QA',
+		titleEs: 'Paridad completa de APIs de escritorio y validación física',
+		descEn: 'Completing live desktop GUI verification for system tray, native menus, dialogs, notifications, and physical macOS/Windows hardware validation.',
+		descEs: 'Completar verificación gráfica en vivo de bandeja del sistema, menús nativos, diálogos, notificaciones y pruebas en hardware físico macOS y Windows.',
 	},
 	{
 		phase: isEs ? 'En progreso' : 'In Progress',
 		status: 'active',
-		titleEn: 'Bundlers & Ed25519 Signed Updater',
-		titleEs: 'Empaquetadores y actualizador firmado Ed25519',
-		descEn: 'Native .deb, macOS .app/DMG, and Windows bundle materializers plus streaming HTTPS manifest verification with Ed25519 signatures and anti-rollback protection.',
-		descEs: 'Empaquetado nativo .deb, macOS .app/DMG y Windows junto a verificación HTTPS de manifiestos firmados con Ed25519 y protección anti-retroceso.',
-	},
-	{
-		phase: isEs ? 'En progreso' : 'In Progress',
-		status: 'active',
-		titleEn: 'Cross-Platform CLI & @vulpi-apps/* npm Packages',
-		titleEs: 'CLI multiplataforma y paquetes npm @vulpi-apps/*',
-		descEn: 'Native CLI binaries across Linux/macOS/Windows distributed via zero-postinstall @vulpi-apps/cli optionalDependencies alongside @vulpi-apps/api and @vulpi-apps/vite-plugin.',
-		descEs: 'Binarios nativos para Linux/macOS/Windows distribuidos sin scripts postinstall mediante @vulpi-apps/cli, @vulpi-apps/api y @vulpi-apps/vite-plugin.',
-	},
-	{
-		phase: isEs ? 'En progreso' : 'In Progress',
-		status: 'active',
-		titleEn: 'Create-Vlang-App & Create-Node-App Starters',
-		titleEs: 'Plantillas Create-Vlang-App y Create-Node-App',
-		descEn: 'First-class desktop starters for pure V, Vanilla TS, React, Vue, Svelte, Solid, Preact, and Astro verified in cross-platform CI.',
-		descEs: 'Plantillas iniciales para V puro, Vanilla TS, React, Vue, Svelte, Solid, Preact y Astro verificadas en CI multiplataforma.',
+		titleEn: 'Same-Host Multi-Framework Benchmark Suite',
+		titleEs: 'Suite comparativa multi-framework en mismo host',
+		descEn: 'Running equivalent minimal and studio apps for Tauri, Electron, Wails, and Neutralinojs side-by-side against Vulpi on identical hardware.',
+		descEs: 'Ejecutar aplicaciones equivalentes de Tauri, Electron, Wails y Neutralinojs lado a lado contra Vulpi sobre hardware idéntico.',
 	},
 	{
 		phase: isEs ? 'Planificado' : 'Planned',
 		status: 'planned',
-		titleEn: 'Full GUI Benchmarks, Mobile & Optional CEF',
-		titleEs: 'Benchmarks GUI completos, móvil y CEF opcional',
-		descEn: 'Same-host process-tree PSS and webview RTT comparisons, Android/iOS native webview backends, and opt-in managed Chromium/CEF renderer.',
-		descEs: 'Comparativas en mismo host de PSS de árbol de procesos y RTT WebView, backends móviles Android/iOS y renderizador opcional Chromium/CEF.',
+		titleEn: 'Mobile Backends (Android & iOS) and Optional Managed CEF',
+		titleEs: 'Backends móviles (Android e iOS) y CEF gestionado opcional',
+		descEn: 'Implementing Android WebView (JNI) and iOS WKWebView (UIKit) runtime backends plus opt-in Chromium/CEF behind explicit RendererKind capability discovery.',
+		descEs: 'Implementar backends Android WebView (JNI) e iOS WKWebView (UIKit) junto al renderizador opcional Chromium/CEF detrás de descubrimiento explícito.',
 	},
 ];
 ---
@@ -64,8 +64,8 @@ const milestones = [
 <BaseLayout
 	title={isEs ? 'Hoja de ruta — Vulpi' : 'Roadmap — Vulpi'}
 	description={isEs
-		? 'Hoja de ruta de Vulpi: escritorio nativo Linux/macOS/Windows, plugins, empaquetado, paquetes @vulpi-apps/*, plantillas CVA/CNA y móvil.'
-		: 'Vulpi product roadmap: Linux/macOS/Windows desktop backends, plugins, packaging, @vulpi-apps/* npm distribution, CVA/CNA starters, and mobile.'}
+		? 'Hoja de ruta de Vulpi: hitos lanzados en v0.15.0, paridad de escritorio en curso y planes de móvil y CEF opcional.'
+		: 'Vulpi product roadmap: capabilities shipped in v0.15.0, ongoing desktop parity work, and mobile/optional CEF milestones.'}
 	locale={locale}
 	currentSlug="roadmap/"
 >

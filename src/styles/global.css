@@ -14,6 +14,7 @@
 
 	--accent-fox: #c03d0d;
 	--accent-fox-hover: #9d3008;
+	--accent-fox-text: #932c06;
 	--accent-fox-soft: rgba(192, 61, 13, 0.1);
 	--accent-fox-ink: #ffffff;
 
@@ -63,6 +64,7 @@
 
 	--accent-fox: #ff8754;
 	--accent-fox-hover: #ffa37a;
+	--accent-fox-text: #ff9c70;
 	--accent-fox-soft: rgba(255, 135, 84, 0.15);
 	--accent-fox-ink: #0b1017;
 
@@ -219,6 +221,7 @@ pre {
 	padding: 1rem 1.2rem;
 	border-radius: var(--radius-md);
 	overflow-x: auto;
+	max-width: 100%;
 	border: 1px solid var(--border-hairline);
 	line-height: 1.58;
 	font-size: 0.86rem;
@@ -278,7 +281,7 @@ pre code {
 	padding: 0.16rem 0.52rem;
 	border-radius: 999px;
 	background: var(--accent-fox-soft);
-	color: var(--accent-fox);
+	color: var(--accent-fox-text);
 	letter-spacing: 0.01em;
 }
 
@@ -312,7 +315,7 @@ pre code {
 .primary-nav a:hover,
 .primary-nav a[aria-current='page'] {
 	background: var(--accent-fox-soft);
-	color: var(--accent-fox);
+	color: var(--accent-fox-text);
 }
 
 .header-controls {
@@ -492,7 +495,7 @@ pre code {
 	padding: 0.26rem 0.75rem;
 	border-radius: 999px;
 	background: var(--accent-fox-soft);
-	color: var(--accent-fox);
+	color: var(--accent-fox-text);
 	font-family: var(--font-mono);
 	font-size: 0.78rem;
 	font-weight: 600;
@@ -890,22 +893,34 @@ a.btn-secondary:hover {
 }
 
 /* Cards & Grids */
-.grid-2 {
+.grid-2,
+.grid-3,
+.grid-4 {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 1.15rem;
+}
+
+.grid-2 {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .grid-3 {
-	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 1.15rem;
 }
 
 .grid-4 {
-	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 1rem;
+}
+
+.grid-2 > *,
+.grid-3 > *,
+.grid-4 > *,
+.hero-grid > *,
+.workbench-grid > *,
+.footer-top > *,
+.footer-grid > * {
+	min-width: 0;
 }
 
 @media (max-width: 960px) {
@@ -934,6 +949,8 @@ a.btn-secondary:hover {
 	display: flex;
 	flex-direction: column;
 	gap: 0.55rem;
+	min-width: 0;
+	max-width: 100%;
 }
 
 .card p:last-child {
@@ -987,7 +1004,7 @@ a.btn-secondary:hover {
 
 .pill-fox {
 	background: var(--accent-fox-soft);
-	color: var(--accent-fox);
+	color: var(--accent-fox-text);
 }
 
 /* Tables */

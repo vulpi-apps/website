@@ -1,6 +1,6 @@
 {
   "name": "vulpi-website",
-  "version": "0.13.0",
+  "version": "0.15.0",
   "private": true,
   "type": "module",
   "description": "Official bilingual (EN/ES) documentation portal, architecture hub, and ecosystem showcase for Vulpi",
@@ -16,6 +16,7 @@
     "astro": "^5.7.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "playwright": "^1.52.0"
   }
 }

@@ -10,8 +10,8 @@ export const SITE_CONFIG = {
 	statusUrl: 'https://github.com/vulpi-apps/vulpi/blob/main/STATUS.md',
 	contributingUrl: 'https://github.com/vulpi-apps/.github/blob/main/CONTRIBUTING.md',
 	securityUrl: 'https://github.com/vulpi-apps/.github/blob/main/SECURITY.md',
-	latestTag: 'v0.13.0',
-	latestReleaseUrl: 'https://github.com/vulpi-apps/vulpi/releases/tag/v0.13.0',
+	latestTag: 'v0.15.0',
+	latestReleaseUrl: 'https://github.com/vulpi-apps/vulpi/releases/tag/v0.15.0',
 	brandingNote: {
 		thirdPartyDomain: 'vulpi.dev',
 		adrRef: 'ADR-0005',
@@ -22,6 +22,7 @@ export const SITE_CONFIG = {
 		{ slug: 'docs/', labelEn: 'Docs', labelEs: 'Docs' },
 		{ slug: 'plugins/', labelEn: 'Plugins', labelEs: 'Plugins' },
 		{ slug: 'benchmarks/', labelEn: 'Benchmarks', labelEs: 'Benchmarks' },
+		{ slug: 'examples/', labelEn: 'Showcase', labelEs: 'Casos' },
 		{ slug: 'migrate/', labelEn: 'Migrate', labelEs: 'Migrar' },
 	],
 	allRoutes: [
@@ -32,7 +33,8 @@ export const SITE_CONFIG = {
 		{ slug: 'architecture/', titleEn: 'Architecture & Security', titleEs: 'Arquitectura y seguridad' },
 		{ slug: 'ecosystem/', titleEn: 'Ecosystem & Repos', titleEs: 'Ecosistema y repositorios' },
 		{ slug: 'docs/', titleEn: 'Documentation & CLI', titleEs: 'Documentación y CLI' },
-		{ slug: 'examples/', titleEn: 'Examples', titleEs: 'Ejemplos' },
+		{ slug: 'schemas/', titleEn: 'JSON Schemas & IDE Setup', titleEs: 'Esquemas JSON e IDE' },
+		{ slug: 'examples/', titleEn: 'Showcase & Reference Apps', titleEs: 'Casos y apps de referencia' },
 		{ slug: 'plugins/', titleEn: 'Plugins & Capabilities', titleEs: 'Plugins y capacidades' },
 		{ slug: 'templates/', titleEn: 'Templates (CVA & CNA)', titleEs: 'Plantillas (CVA y CNA)' },
 		{ slug: 'benchmarks/', titleEn: 'Benchmarks', titleEs: 'Benchmarks' },

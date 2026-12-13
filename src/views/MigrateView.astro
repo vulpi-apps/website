@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { type Locale } from '../data/site';
+import { localizedHref, type Locale } from '../data/site';
 
 interface Props {
 	locale: Locale;
@@ -13,8 +13,8 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Guías de migración — Vulpi' : 'Migration Guides — Vulpi'}
 	description={isEs
-		? 'Cómo migrar arquitecturas desde Tauri, Electron, Wails o Neutralinojs hacia Vulpi.'
-		: 'Architectural migration notes for teams moving from Tauri, Electron, Wails, or Neutralinojs to Vulpi.'}
+		? 'Cómo migrar arquitecturas desde Electron, Tauri, Wails o Neutralinojs hacia Vulpi usando vulpi migrate.'
+		: 'Architectural migration notes and automated vulpi migrate CLI workflow for teams moving from Electron, Tauri, Wails, or Neutralinojs to Vulpi.'}
 	locale={locale}
 	currentSlug="migrate/"
 >
@@ -24,15 +24,43 @@ const isEs = locale === 'es';
 			<h1>{isEs ? 'Migrar a Vulpi' : 'Migrating to Vulpi'}</h1>
 			<p>
 				{isEs
-					? 'Equivalencias prácticas de arquitectura, comandos IPC y empaquetado para equipos provenientes de Tauri, Electron, Wails o Neutralinojs.'
-					: 'Practical concept mapping across IPC, capabilities, and packaging for teams coming from Tauri, Electron, Wails, or Neutralinojs.'}
+					? 'Equivalencias prácticas de arquitectura, comandos IPC, esquemas JSON y el comando `vulpi migrate` para equipos provenientes de Electron, Tauri, Wails o Neutralinojs.'
+					: 'Practical concept mapping across IPC, capabilities, JSON Schemas, and the `vulpi migrate` CLI for teams coming from Electron, Tauri, Wails, or Neutralinojs.'}
 			</p>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<div class="grid-2">
+			<div class="callout">
+				<p>
+					<strong>{isEs ? 'Migración asistida por CLI (`vulpi migrate`):' : 'CLI-assisted migration (`vulpi migrate`):'}</strong>{' '}
+					{isEs
+						? 'Analiza automáticamente configuraciones existentes y genera `vulpi.config.json` y `vulpi.capabilities.json` con referencias "$schema" listas para tu IDE.'
+						: 'Analyze an existing desktop project and generate schema-validated `vulpi.config.json` and `vulpi.capabilities.json` manifests automatically:'}
+				</p>
+				<pre style="margin-top:0.75rem;margin-bottom:0;"><code>vulpi migrate . --from electron --json
+vulpi migrate . --from tauri --write
+vulpi check .</code></pre>
+			</div>
+
+			<div class="grid-2" style="margin-top: 1.5rem;">
+				<article class="card">
+					<span class="pill pill-fox">Chromium + Node → OS WebView + V</span>
+					<h2>{isEs ? 'Desde Electron' : 'From Electron'}</h2>
+					<p>
+						{isEs
+							? 'Vulpi elimina Chromium y Node.js empaquetados por defecto, moviendo la lógica privilegiada a V nativo detrás de capacidades denegadas por defecto.'
+							: 'Vulpi drops bundled Chromium and Node.js by default, moving privileged host logic into compiled V behind deny-by-default capability checks.'}
+					</p>
+					<ul>
+						<li><code>ipcMain.handle</code> → <code>ipc.Router</code></li>
+						<li><code>preload.js</code> → built-in <code>window.__vulpi__</code> bridge</li>
+						<li><code>ipcRenderer.invoke</code> → <code>@vulpi-apps/api</code> <code>invoke()</code> &amp; <code>createStreamChannel()</code></li>
+						<li><code>electron-builder</code> → <code>vulpi bundle</code> / <code>vulpi package</code> (.deb, AppImage, .dmg, NSIS, MSI)</li>
+					</ul>
+				</article>
+
 				<article class="card">
 					<span class="pill pill-info">Rust → V</span>
 					<h2>{isEs ? 'Desde Tauri' : 'From Tauri'}</h2>
@@ -50,22 +78,6 @@ const isEs = locale === 'es';
 				</article>
 
 				<article class="card">
-					<span class="pill pill-fox">Chromium + Node → OS WebView + V</span>
-					<h2>{isEs ? 'Desde Electron' : 'From Electron'}</h2>
-					<p>
-						{isEs
-							? 'Vulpi elimina Chromium y Node.js empaquetados por defecto, moviendo la lógica privilegiada a V nativo detrás de capacidades denegadas por defecto.'
-							: 'Vulpi drops bundled Chromium and Node.js by default, moving privileged host logic into compiled V behind deny-by-default capability checks.'}
-					</p>
-					<ul>
-						<li><code>ipcMain.handle</code> → <code>ipc.Router</code></li>
-						<li><code>preload.js</code> → built-in <code>window.__vulpi__</code> bridge</li>
-						<li><code>ipcRenderer.invoke</code> → <code>@vulpi-apps/api</code> <code>invoke()</code> &amp; <code>createStreamChannel()</code></li>
-						<li><code>electron-builder</code> → <code>vulpi bundle</code> (.app, .deb, Windows bundle)</li>
-					</ul>
-				</article>
-
-				<article class="card">
 					<span class="pill pill-ok">Go → V</span>
 					<h2>{isEs ? 'Desde Wails' : 'From Wails'}</h2>
 					<p>
@@ -76,7 +88,7 @@ const isEs = locale === 'es';
 					<ul>
 						<li><code>wails dev / build</code> → <code>vulpi dev / build</code></li>
 						<li><code>runtime.EventsEmit</code> → <code>emit()</code> / <code>listen()</code></li>
-						<li><code>Go structs</code> → <code>ipc.Router</code> + generated TS types</li>
+						<li><code>Go structs</code> → <code>ipc.Router</code> + generated TS types (<code>vulpi codegen</code>)</li>
 					</ul>
 				</article>
 
@@ -94,6 +106,15 @@ const isEs = locale === 'es';
 						<li><code>Neutralino.os.execCommand</code> → <code>vulpi</code> scoped sidecars &amp; shell capabilities</li>
 					</ul>
 				</article>
+			</div>
+
+			<div class="actions">
+				<a class="btn btn-primary" href={localizedHref(locale, 'examples/')}>
+					{isEs ? 'Ver migración real: Veasel →' : 'See a live migration: Veasel →'}
+				</a>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'schemas/')}>
+					{isEs ? 'Esquemas JSON e IDE' : 'JSON Schemas & IDE'}
+				</a>
 			</div>
 		</div>
 	</section>
