@@ -1,8 +1,15 @@
 {
-  "latest": "v0.16.1",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.1",
+  "latest": "v0.16.2",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.2",
   "status": "pre-release",
   "releases": [
+    {
+      "tag": "v0.16.2",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.2",
+      "date": "2026-12-13",
+      "summaryEn": "Roots the Linux WebKitGTK patched webkit.messageHandlers.vulpi bridge wrapper against JSC garbage collection, documents live npm installation, and ships aligned @vulpi-apps/*@0.16.2 npm packages via OIDC Trusted Publishing with provenance.",
+      "summaryEs": "Ancla el envoltorio puente webkit.messageHandlers.vulpi en Linux WebKitGTK frente al recolector de basura de JSC, documenta la instalación en vivo desde npm y alinea los paquetes @vulpi-apps/*@0.16.2 en npm mediante OIDC Trusted Publishing con procedencia."
+    },
     {
       "tag": "v0.16.1",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.1",
