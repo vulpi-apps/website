@@ -1,6 +1,11 @@
 import { SITE_CONFIG } from '../site';
 import { CLI_COMMANDS } from '../examples';
+import { HEAD_TO_HEAD_METRICS } from '../benchmarks';
+import { DEZ_BLOG_STATS } from '../blog';
 import type { DocPageSpec } from '../docsTypes';
+
+const vulpiMinimalFw = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'vulpi')!;
+const vulpiMinimalMib = (vulpiMinimalFw.binarySizeBytes / (1024 * 1024)).toFixed(2);
 
 export const OVERVIEW_DOC: DocPageSpec = {
 	slug: '',
@@ -33,8 +38,8 @@ export const OVERVIEW_DOC: DocPageSpec = {
 					cols: 3,
 					items: [
 						{
-							pillEn: '0.81 MiB binary',
-							pillEs: 'Binario 0.81 MiB',
+							pillEn: `${vulpiMinimalMib} MiB binary`,
+							pillEs: `Binario ${vulpiMinimalMib} MiB`,
 							pillTone: 'fox',
 							titleEn: 'OS-Native WebViews',
 							titleEs: 'WebViews nativos del SO',
@@ -196,8 +201,8 @@ vulpi test .`,
 							pillTone: 'warn',
 							titleEn: 'Migrating from Tauri, Electron & Wails',
 							titleEs: 'Migración desde Tauri, Electron y Wails',
-							bodyEn: 'Concrete API mappings plus verified Dez migration metrics: 38.92 MiB vs 6.65 GiB build cache and 6.01 MiB vs 16.74 MiB binary.',
-							bodyEs: 'Equivalencias concretas de API y métricas verificadas en Dez: 38.92 MiB vs 6.65 GiB de caché y 6.01 MiB vs 16.74 MiB de binario.',
+							bodyEn: `Concrete API mappings plus verified Dez migration metrics: ${DEZ_BLOG_STATS.combinedCacheVulpi} vs ${DEZ_BLOG_STATS.combinedCacheTauri} build cache and ${DEZ_BLOG_STATS.binaryVulpi} vs ${DEZ_BLOG_STATS.binaryTauri} binary.`,
+							bodyEs: `Equivalencias concretas de API y métricas verificadas en Dez: ${DEZ_BLOG_STATS.combinedCacheVulpi} vs ${DEZ_BLOG_STATS.combinedCacheTauri} de caché y ${DEZ_BLOG_STATS.binaryVulpi} vs ${DEZ_BLOG_STATS.binaryTauri} de binario.`,
 							slug: 'docs/migration/',
 						},
 					],
@@ -401,10 +406,10 @@ vulpi build . --profile release`,
 				{
 					type: 'callout',
 					tone: 'ok',
-					titleEn: '0.81 MiB stripped minimal binary',
-					titleEs: 'Binario mínimo de 0.81 MiB sin símbolos',
-					bodyEn: 'With dead-section stripping (-Wl,--gc-sections) and decoupled vulpi.plugins.hosts, examples/minimal compiles to 847,896 bytes (0.81 MiB) on Linux x86_64 — while retaining 100% of capability, IPC, and confinement checks.',
-					bodyEs: 'Con eliminación de secciones muertas (-Wl,--gc-sections) y vulpi.plugins.hosts desacoplado, examples/minimal compila a 847,896 bytes (0.81 MiB) en Linux x86_64 manteniendo el 100% de los controles de seguridad.',
+					titleEn: `${vulpiMinimalMib} MiB stripped minimal binary (<1 MiB)`,
+					titleEs: `Binario mínimo de ${vulpiMinimalMib} MiB sin símbolos (<1 MiB)`,
+					bodyEn: `With dead-section stripping (-Wl,--gc-sections) and decoupled vulpi.plugins.hosts, examples/minimal compiles to ${vulpiMinimalFw.binarySizeBytes.toLocaleString()} bytes (${vulpiMinimalMib} MiB) on Linux x86_64 — while retaining 100% of capability, IPC, and confinement checks.`,
+					bodyEs: `Con eliminación de secciones muertas (-Wl,--gc-sections) y vulpi.plugins.hosts desacoplado, examples/minimal compila a ${vulpiMinimalFw.binarySizeBytes.toLocaleString()} bytes (${vulpiMinimalMib} MiB) en Linux x86_64 manteniendo el 100% de los controles de seguridad.`,
 				},
 			],
 		},
