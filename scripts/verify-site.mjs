@@ -228,6 +228,17 @@ function verify() {
 				errors.push(`index.html: missing latest tag ${releasesData.latest}`);
 			}
 		}
+		if (!rootHtml.includes('btn-github-hero') || !rootHtml.includes('href="https://github.com/vulpi-apps/vulpi"')) {
+			errors.push('index.html: missing prominent hero GitHub CTA link to https://github.com/vulpi-apps/vulpi');
+		}
+	}
+
+	const esHomePath = path.join(distDir, 'es', 'index.html');
+	if (fs.existsSync(esHomePath)) {
+		const esHtml = fs.readFileSync(esHomePath, 'utf8');
+		if (!esHtml.includes('btn-github-hero') || !esHtml.includes('href="https://github.com/vulpi-apps/vulpi"')) {
+			errors.push('es/index.html: missing prominent hero GitHub CTA link to https://github.com/vulpi-apps/vulpi');
+		}
 	}
 
 	if (releasesData) {

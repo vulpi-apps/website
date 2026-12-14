@@ -1,13 +1,20 @@
 {
-  "latest": "v0.16.6",
-  "latestVersion": "0.16.6",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.6",
+  "latest": "v0.16.7",
+  "latestVersion": "0.16.7",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.7",
   "latestDate": "2026-12-14",
-  "npmVersion": "0.16.6",
-  "jsLatestTag": "v0.16.6",
+  "npmVersion": "0.16.7",
+  "jsLatestTag": "v0.16.7",
   "status": "pre-release",
-  "syncedAt": "2026-12-14T03:39:52Z",
+  "syncedAt": "2026-12-14T05:47:11Z",
   "releases": [
+    {
+      "tag": "v0.16.7",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.7",
+      "date": "2026-12-14",
+      "summaryEn": "Fixes Linux WebKitGTK settings hardening (dlopen fallback & LinkPreconnect/WebRTC disable), inner_size geometry with GtkMenuBar, GtkMenuBar accelerator replacement UAF, macOS Seatbelt /bin/bash POSIX variant when /bin/sh is allowed, window.close DispatchQueue deadlock, and publishes aligned @vulpi-apps/*@0.16.7 npm packages.",
+      "summaryEs": "Corrige el endurecimiento de WebKitGTK en Linux (dlopen de respaldo y desactivación de LinkPreconnect/WebRTC), la geometría inner_size con GtkMenuBar, el use-after-free al reemplazar aceleradores de menú, la variante /bin/bash en Seatbelt macOS cuando se permite /bin/sh, el deadlock de DispatchQueue en window.close y publica @vulpi-apps/*@0.16.7 en npm."
+    },
     {
       "tag": "v0.16.6",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.6",

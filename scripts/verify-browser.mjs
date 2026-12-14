@@ -251,13 +251,38 @@ async function main() {
 							}
 						}
 
-						const secondaryBtn = document.querySelector('.btn-secondary');
-						let secBtnContrast = 99;
-						if (secondaryBtn) {
+						const secBtnContrast = (() => {
+							const secondaryBtn = document.querySelector('.btn-secondary');
+							if (!secondaryBtn) return 99;
 							const sbs = window.getComputedStyle(secondaryBtn);
 							const sbbg = parseRgb(sbs.backgroundColor);
 							const sbfg = parseRgb(sbs.color);
-							if (sbbg && sbfg) secBtnContrast = contrast(sbfg, sbbg);
+							return sbbg && sbfg ? contrast(sbfg, sbbg) : 99;
+						})();
+
+						const githubHeroEl = document.querySelector('.btn-github-hero');
+						let githubHeroContrast = 99;
+						let githubHeroHref = '';
+						let githubHeroVisible = false;
+						if (githubHeroEl) {
+							const gs = window.getComputedStyle(githubHeroEl);
+							const gbg = parseRgb(gs.backgroundColor);
+							const gfg = parseRgb(gs.color);
+							if (gbg && gfg) githubHeroContrast = contrast(gfg, gbg);
+							githubHeroHref = githubHeroEl.getAttribute('href') || '';
+							const rect = githubHeroEl.getBoundingClientRect();
+							githubHeroVisible = gs.display !== 'none' && rect.width > 120 && rect.height >= 44;
+						}
+
+						const headerGithubEl = document.querySelector('.header-github-btn');
+						let headerGithubContrast = 99;
+						let headerGithubHref = '';
+						if (headerGithubEl) {
+							const hs = window.getComputedStyle(headerGithubEl);
+							const hbg = parseRgb(hs.backgroundColor);
+							const hfg = parseRgb(hs.color);
+							if (hbg && hfg) headerGithubContrast = contrast(hfg, hbg);
+							headerGithubHref = headerGithubEl.getAttribute('href') || '';
 						}
 
 						const reducedMotionApplied = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -274,6 +299,11 @@ async function main() {
 							bodyContrast: Number(bodyContrast.toFixed(2)),
 							btnContrast: Number(btnContrast.toFixed(2)),
 							secBtnContrast: Number(secBtnContrast.toFixed(2)),
+							githubHeroContrast: Number(githubHeroContrast.toFixed(2)),
+							githubHeroHref,
+							githubHeroVisible,
+							headerGithubContrast: Number(headerGithubContrast.toFixed(2)),
+							headerGithubHref,
 							reducedMotionApplied,
 						};
 					});
@@ -385,6 +415,16 @@ async function main() {
 					if (metrics.bodyContrast < 4.5) failures.push(`${route.path} [${vp.name}/${theme}] body contrast ${metrics.bodyContrast} < 4.5`);
 					if (metrics.btnContrast < 4.5) failures.push(`${route.path} [${vp.name}/${theme}] primary button contrast ${metrics.btnContrast} < 4.5`);
 					if (metrics.secBtnContrast < 4.5) failures.push(`${route.path} [${vp.name}/${theme}] secondary button contrast ${metrics.secBtnContrast} < 4.5`);
+					if (metrics.headerGithubHref !== 'https://github.com/vulpi-apps/vulpi') failures.push(`${route.path} [${vp.name}/${theme}] header GitHub link mismatch: ${metrics.headerGithubHref}`);
+					if (metrics.headerGithubContrast < 4.5) failures.push(`${route.path} [${vp.name}/${theme}] header GitHub contrast ${metrics.headerGithubContrast} < 4.5`);
+					if (route.path === '/' || route.path === '/es/') {
+						if (!metrics.githubHeroVisible || metrics.githubHeroHref !== 'https://github.com/vulpi-apps/vulpi') {
+							failures.push(`${route.path} [${vp.name}/${theme}] hero GitHub CTA missing/hidden (${metrics.githubHeroHref})`);
+						}
+						if (metrics.githubHeroContrast < 4.5) {
+							failures.push(`${route.path} [${vp.name}/${theme}] hero GitHub CTA contrast ${metrics.githubHeroContrast} < 4.5`);
+						}
+					}
 					if (!metrics.reducedMotionApplied) failures.push(`${route.path} [${vp.name}/${theme}] reduced-motion emulation inactive`);
 
 					console.log(`Checked ${route.path} [${vp.name}/${theme}] contrast=${metrics.bodyContrast}:1 btn=${metrics.btnContrast}:1 overflow=${metrics.scrollWidth}/${metrics.innerWidth}`);
