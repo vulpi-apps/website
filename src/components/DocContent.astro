@@ -1,0 +1,230 @@
+---
+import { localizedHref, type Locale } from '../data/site';
+import type { DocSection } from '../data/docsTypes';
+
+interface Props {
+	locale: Locale;
+	sections: DocSection[];
+}
+
+const { locale, sections } = Astro.props;
+const isEs = locale === 'es';
+
+function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }> {
+	const parts = text.split(/(`[^`]+`)/g);
+	return parts
+		.filter((part) => part.length > 0)
+		.map((part) => {
+			if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
+				return { text: part.slice(1, -1), isCode: true };
+			}
+			return { text: part, isCode: false };
+		});
+}
+---
+
+<div class="docs-sections">
+	{
+		sections.map((sec) => {
+			const heading = isEs ? sec.headingEs : sec.headingEn;
+			return (
+				<section class="docs-section" aria-labelledby={sec.id}>
+					<h2 id={sec.id} class="docs-h2">
+						<span>{heading}</span>
+						<a
+							class="docs-anchor"
+							href={`#${sec.id}`}
+							aria-label={isEs ? `Enlace a ${heading}` : `Permalink to ${heading}`}
+						>
+							#
+						</a>
+					</h2>
+
+					{sec.blocks.map((block) => {
+						if (block.type === 'p') {
+							const text = isEs ? block.es : block.en;
+							return (
+								<p>
+									{splitInlineCode(text).map((seg) =>
+										seg.isCode ? <code>{seg.text}</code> : seg.text,
+									)}
+								</p>
+							);
+						}
+
+						if (block.type === 'callout') {
+							const toneClass =
+								block.tone === 'v'
+									? 'callout-v'
+									: block.tone === 'ok'
+										? 'callout-ok'
+										: block.tone === 'warn'
+											? 'callout-warn'
+											: 'callout-fox';
+							const title = isEs ? block.titleEs : block.titleEn;
+							const body = isEs ? block.bodyEs : block.bodyEn;
+							const linkLabel = isEs ? block.linkLabelEs : block.linkLabelEn;
+							return (
+								<div class={`callout ${toneClass}`}>
+									<p>
+										<strong>{title}:</strong>{' '}
+										{splitInlineCode(body).map((seg) =>
+											seg.isCode ? <code>{seg.text}</code> : seg.text,
+										)}
+										{block.linkHref && linkLabel && (
+											<>
+												{' '}
+												<a
+													href={
+														block.external
+															? block.linkHref
+															: localizedHref(locale, block.linkHref)
+													}
+													rel={block.external ? 'noopener noreferrer' : undefined}
+												>
+													{linkLabel}
+												</a>
+											</>
+										)}
+									</p>
+								</div>
+							);
+						}
+
+						if (block.type === 'code') {
+							return (
+								<div class="docs-code-block">
+									<div class="docs-code-header">
+										<span class="docs-code-meta">
+											<span class="docs-code-lang">{block.lang}</span>
+											{block.filename && <span class="docs-code-file">{block.filename}</span>}
+										</span>
+										<button
+											type="button"
+											class="docs-copy-btn"
+											data-copy-code
+											data-label-copy={isEs ? 'Copiar' : 'Copy'}
+											data-label-copied={isEs ? 'Copiado' : 'Copied!'}
+										>
+											{isEs ? 'Copiar' : 'Copy'}
+										</button>
+									</div>
+									<pre tabindex="0"><code>{block.code}</code></pre>
+								</div>
+							);
+						}
+
+						if (block.type === 'list') {
+							return (
+								<ul class="docs-list">
+									{block.items.map((item) => {
+										const lead = isEs ? item.leadEs : item.leadEn;
+										const text = isEs ? item.textEs : item.textEn;
+										return (
+											<li>
+												{item.code && (
+													<>
+														<code>{item.code}</code>{' — '}
+													</>
+												)}
+												{lead && (
+													<>
+														<strong>{lead}</strong>{' '}
+													</>
+												)}
+												{splitInlineCode(text).map((seg) =>
+													seg.isCode ? <code>{seg.text}</code> : seg.text,
+												)}
+											</li>
+										);
+									})}
+								</ul>
+							);
+						}
+
+						if (block.type === 'table') {
+							const caption = isEs ? block.captionEs : block.captionEn;
+							const headers = isEs ? block.headersEs : block.headersEn;
+							return (
+								<div class="table-scroll" tabindex="0" role="region" aria-label={caption}>
+									<table>
+										<caption>{caption}</caption>
+										<thead>
+											<tr>
+												{headers.map((h) => (
+													<th scope="col">{h}</th>
+												))}
+											</tr>
+										</thead>
+										<tbody>
+											{block.rows.map((row) => (
+												<tr>
+													{row.cells.map((cell, ci) => {
+														const label = isEs && cell.es ? cell.es : cell.en;
+														const inner = cell.pill ? (
+															<span class={`pill pill-${cell.pill}`}>{label}</span>
+														) : cell.href ? (
+															<a
+																href={cell.href}
+																rel={cell.external ? 'noopener noreferrer' : undefined}
+															>
+																{cell.code ? <code>{label}</code> : label}
+															</a>
+														) : cell.code ? (
+															<code>{label}</code>
+														) : (
+															label
+														);
+														return ci === 0 ? <th scope="row">{inner}</th> : <td>{inner}</td>;
+													})}
+												</tr>
+											))}
+										</tbody>
+									</table>
+								</div>
+							);
+						}
+
+						if (block.type === 'cards') {
+							const gridClass = block.cols === 3 ? 'docs-cards-3' : 'docs-cards-2';
+							return (
+								<div class={`docs-cards ${gridClass}`}>
+									{block.items.map((card) => {
+										const pill = isEs ? card.pillEs : card.pillEn;
+										const title = isEs ? card.titleEs : card.titleEn;
+										const body = isEs ? card.bodyEs : card.bodyEn;
+										const href = card.slug
+											? localizedHref(locale, card.slug)
+											: card.externalHref;
+										return (
+											<div class="docs-card">
+												{pill && (
+													<span class={`pill pill-${card.pillTone || 'info'}`}>{pill}</span>
+												)}
+												<h3>
+													{href ? (
+														<a
+															href={href}
+															rel={card.externalHref ? 'noopener noreferrer' : undefined}
+														>
+															{title}
+														</a>
+													) : (
+														title
+													)}
+												</h3>
+												<p>{body}</p>
+											</div>
+										);
+									})}
+								</div>
+							);
+						}
+
+						return null;
+					})}
+				</section>
+			);
+		})
+	}
+</div>

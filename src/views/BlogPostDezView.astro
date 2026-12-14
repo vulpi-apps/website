@@ -1,0 +1,272 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
+import { BLOG_POSTS, DEZ_BLOG_STATS } from '../data/blog';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+const post = BLOG_POSTS[0];
+const s = DEZ_BLOG_STATS;
+---
+
+<BaseLayout
+	title={`${isEs ? post.titleEs : post.titleEn} — Vulpi`}
+	description={isEs ? post.summaryEs : post.summaryEn}
+	locale={locale}
+	currentSlug="blog/migrating-dez-from-tauri-to-vulpi/"
+>
+	<section class="page-hero">
+		<div class="wrap blog-hero-wrap">
+			<nav class="docs-breadcrumb" aria-label={isEs ? 'Ruta del artículo' : 'Article breadcrumb'}>
+				<ol>
+					<li><a href={localizedHref(locale, 'blog/')}>{isEs ? 'Blog' : 'Blog'}</a></li>
+					<li aria-current="page"><span>{isEs ? 'Caso de Estudio Dez' : 'Dez Case Study'}</span></li>
+				</ol>
+			</nav>
+			<div class="blog-card-meta">
+				<span class="pill pill-fox">{isEs ? post.categoryEs : post.categoryEn}</span>
+				<time datetime={post.date}>{post.date}</time>
+				<span aria-hidden="true">·</span>
+				<span>{isEs ? post.readTimeEs : post.readTimeEn}</span>
+				<span aria-hidden="true">·</span>
+				<code>{s.vulpiVersion}</code>
+			</div>
+			<h1>{isEs ? post.titleEs : post.titleEn}</h1>
+			<p class="lede">{isEs ? post.summaryEs : post.summaryEn}</p>
+		</div>
+	</section>
+
+	<article class="section">
+		<div class="wrap blog-article">
+			<div class="blog-kpi-strip" role="region" aria-label={isEs ? 'Métricas clave de la migración Dez' : 'Key Dez migration metrics'}>
+				<div class="blog-kpi">
+					<span class="pill pill-fox">{s.combinedCacheRatio} {isEs ? 'menor' : 'smaller'}</span>
+					<strong>{s.combinedCacheVulpi}</strong>
+					<p>{isEs ? `Caché dev+release vs ${s.combinedCacheTauri} en Tauri v2` : `Dev+release cache vs ${s.combinedCacheTauri} in Tauri v2`}</p>
+				</div>
+				<div class="blog-kpi">
+					<span class="pill pill-ok">{s.binaryRatio} {isEs ? 'menor' : 'smaller'}</span>
+					<strong>{s.binaryVulpi}</strong>
+					<p>{isEs ? `Binario sin símbolos vs ${s.binaryTauri} en Tauri v2` : `Stripped binary vs ${s.binaryTauri} in Tauri v2`}</p>
+				</div>
+				<div class="blog-kpi">
+					<span class="pill pill-info">{s.cleanBuildRatio} {isEs ? 'más rápida' : 'faster'}</span>
+					<strong>{s.cleanBuildVulpi}</strong>
+					<p>{isEs ? `Compilación limpia vs ${s.cleanBuildTauri} en Tauri v2` : `Clean release build vs ${s.cleanBuildTauri} in Tauri v2`}</p>
+				</div>
+				<div class="blog-kpi">
+					<span class="pill pill-ok">6 / 6 E2E</span>
+					<strong>{s.ipcVulpi}</strong>
+					<p>{isEs ? `IPC E2E WebDriver vs ${s.ipcTauri} · Arranque ${s.startupVulpi}` : `WebDriver E2E IPC vs ${s.ipcTauri} · Startup ${s.startupVulpi}`}</p>
+				</div>
+			</div>
+
+			<div class="callout callout-v">
+				<p>
+					<strong>{isEs ? 'Atribución y licencia:' : 'Attribution & License:'}</strong>{' '}
+					{isEs
+						? 'Dez es un proyecto open-source creado originalmente en '
+						: 'Dez is an open-source project originally created at '}
+					<a href="https://github.com/taoeffect/dez" rel="noopener noreferrer">taoeffect/dez</a>
+					{isEs
+						? '. Nuestro fork de prueba de concepto en '
+						: '. Our proof-of-concept port at '}
+					<a href="https://github.com/vulpi-apps/dez" rel="noopener noreferrer">vulpi-apps/dez</a>
+					{isEs
+						? ' preserva íntegramente la licencia AGPL-3.0 y la atribución completa a los autores originales de taoeffect/dez.'
+						: ' strictly preserves the AGPL-3.0 license and full attribution to the original taoeffect/dez authors.'}
+				</p>
+			</div>
+
+			<h2 id="why-dez">{isEs ? '1. Por qué elegimos Dez como primera prueba real de Vulpi' : '1. Why We Chose Dez as Vulpi’s First Real-World POC'}</h2>
+			<p>
+				{isEs
+					? 'Los ejemplos "Hola Mundo" esconden los problemas más difíciles de un framework de escritorio. Queríamos someter a Vulpi a una aplicación de producción exigente: Dez, un estudio multimedia AI de texto plano que combina procesamiento intensivo de medios, sidecars embebidos (deno, ffmpeg, ffprobe, skia-canvas), protocolos personalizados, marcos de aplicaciones incrustados (app-frames), notificaciones nativas, gestión multiventana y una suite E2E dividida en 6 shards.'
+					: '“Hello World” benchmarks hide the hardest parts of a desktop framework. We wanted to stress-test Vulpi against a demanding production codebase: Dez, a plain-text AI multimedia studio combining heavy media processing, bundled sidecars (deno, ffmpeg, ffprobe, skia-canvas), custom protocols, embedded app frames, native notifications, multi-window management, and a 6-shard E2E test suite.'}
+			</p>
+			<p>
+				{isEs
+					? 'Además, el repositorio original de Dez ilustraba un dolor muy real en equipos Rust/Tauri: un directorio de desarrollo local que superaba los ~53 GB entre artefactos incrementales, perfiles debug/release y dependencias compiladas. Portar Dez de forma íntegra nos permitió medir si un backend nativo en V podía igualar la seguridad y capacidades de Tauri v2 mientras reducía drásticamente el peso en disco y los tiempos de compilación.'
+					: 'Dez also highlighted a painful real-world Rust/Tauri developer ergonomics issue: a local developer checkout that can balloon past ~53 GB across incremental artifacts, debug/release profiles, and compiled crate caches. Porting Dez end-to-end let us test whether a native V backend could match Tauri v2’s security and capability surface while dramatically shrinking disk footprint and build times.'}
+			</p>
+
+			<h2 id="porting-and-hardening">{isEs ? '2. Cómo portar src-tauri/ a src-vulpi/ mejoró al propio Vulpi' : '2. How Porting src-tauri/ to src-vulpi/ Battle-Hardened Vulpi Itself'}</h2>
+			<p>
+				{isEs
+					? 'Traducir el 100% de src-tauri/ a src-vulpi/ (vulpi-apps/dez #1–#4) y ejecutar los 6/6 shards E2E reales (WebKitWebDriver, apimart-media, js-eval-sandbox y 60/60 pruebas de app-frames) expuso casos borde reales que ningún test sintético habría detectado. Cada hallazgo se convirtió en una mejora directa en vulpi-apps/vulpi:'
+					: 'Translating 100% of src-tauri/ to src-vulpi/ (vulpi-apps/dez #1–#4) and driving all 6/6 live E2E shards (WebKitWebDriver, apimart-media, js-eval-sandbox, and 60/60 app-frames checks) uncovered real-world edge cases that synthetic tests missed. Every single one landed back into vulpi-apps/vulpi:'}
+			</p>
+			<ul class="docs-list">
+				<li>
+					<strong>{isEs ? 'Automatización nativa WebKitWebDriver:' : 'Native WebKitWebDriver automation:'}</strong>{' '}
+					{isEs
+						? 'Conectamos sesiones de automatización WebKitGTK 4.1 (is-controlled-by-automation y WebKitAutomationSession) junto con invoke/emit asíncronos en @vulpi-apps/automation.'
+						: 'Wired Linux WebKitGTK 4.1 automation sessions (is-controlled-by-automation + WebKitAutomationSession) paired with async invoke/emit in @vulpi-apps/automation.'}
+				</li>
+				<li>
+					<strong>{isEs ? 'Sidecars confinados por ejecución (SidecarRunOptions):' : 'Per-run confined sidecars (SidecarRunOptions):'}</strong>{' '}
+					{isEs
+						? 'Añadimos confinement_override, env_override y close_stdin_on_spawn con paridad Landlock+Seccomp-BPF / Seatbelt / Win32 Job Objects, además de corregir el vaciado de búfer en límites exactos de read_sidecar_pipe (#69).'
+						: 'Added confinement_override, env_override, and close_stdin_on_spawn with Landlock+Seccomp-BPF / Seatbelt / Win32 Job Objects parity, plus fixed exact-boundary buffer clearing in read_sidecar_pipe (#69).'}
+				</li>
+				<li>
+					<strong>{isEs ? 'Filtro de navegación por marco (navigation_filter):' : 'Per-frame host navigation_filter:'}</strong>{' '}
+					{isEs
+						? 'Reforzamos el aislamiento de app-frames y subframes en Linux, macOS y Windows, desactivando LinkPreconnect, WebRTC y DNS prefetch en WebKitGTK.'
+						: 'Enforced app-frame and subframe isolation across Linux, macOS, and Windows policy handlers while disabling LinkPreconnect, WebRTC, and DNS prefetch in WebKitGTK.'}
+				</li>
+				<li>
+					<strong>{isEs ? 'Estabilidad nativa y correcciones críticas:' : 'Native stability & memory safety fixes:'}</strong>{' '}
+					{isEs
+						? 'Eliminamos un use-after-free de GtkAccelGroup al actualizar aceleradores de menú, un deadlock de DispatchQueue en window.close y el cuelgue del recolector JSC al anclar webkit.messageHandlers.vulpi.'
+						: 'Eliminated a GtkAccelGroup use-after-free on accelerator updates, a DispatchQueue self-deadlock on window.close, and a JSC GC hang by rooting webkit.messageHandlers.vulpi.'}
+				</li>
+				<li>
+					<strong>{isEs ? 'Endurecimiento adversarial (#63 y js#24) + optimizaciones de huella:' : 'Adversarial security hardening (#63 & js#24) + footprint wins:'}</strong>{' '}
+					{isEs
+						? 'Remediación completa de los hallazgos C-1 y H-1..H-5 en vulpi#63 y M-6 en js#24, junto con eliminación de secciones muertas (-Wl,--gc-sections), vulpi.plugins.hosts desacoplado y las optimizaciones de @medvednikov que redujeron memoria PSS (~29.7% en pruebas dedicadas) y el binario mínimo por debajo de 1 MiB.'
+						: 'Remediated C-1 and H-1..H-5 in vulpi#63 and M-6 in js#24, combined with dead-section stripping (-Wl,--gc-sections), decoupled vulpi.plugins.hosts, and @medvednikov’s optimizations cutting PSS memory (~29.7% in dedicated runs) and pushing the minimal binary under 1 MiB.'}
+				</li>
+			</ul>
+
+			<h2 id="benchmarks">{isEs ? '3. Resultados reproducibles en el mismo runner CI' : '3. Reproducible Same-Host CI Benchmark Results'}</h2>
+			<p>
+				{isEs
+					? `Todas las cifras siguientes se derivan automáticamente de src/data/benchmarks.ts (GitHub Actions run ${s.runId} en ${s.hostEs}), ejecutando Dez baseline-tauri-v0.61.0 (${s.tauriCommit}) y Dez Vulpi (${s.vulpiCommit}) secuencialmente en el mismo runner. Ambos workspaces comparten exactamente ${s.sharedSidecars} de sidecars y recursos idénticos.`
+					: `Every figure below is derived automatically from src/data/benchmarks.ts (GitHub Actions run ${s.runId} on ${s.hostEn}), running Dez baseline-tauri-v0.61.0 (${s.tauriCommit}) and Dez Vulpi (${s.vulpiCommit}) sequentially on the exact same runner. Both workspaces share ${s.sharedSidecars} of identical bundled sidecars and assets.`}
+			</p>
+
+			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla comparativa Dez Tauri v2 vs Vulpi' : 'Dez Tauri v2 vs Vulpi benchmark comparison table'}>
+				<table>
+					<caption>
+						{isEs
+							? `Dez: Tauri v2 (${s.tauriRef}) vs Vulpi (${s.vulpiVersion}) — CI run ${s.runId}`
+							: `Dez: Tauri v2 (${s.tauriRef}) vs Vulpi (${s.vulpiVersion}) — CI run ${s.runId}`}
+					</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Métrica' : 'Metric'}</th>
+							<th scope="col">Dez (Tauri v2)</th>
+							<th scope="col">Dez (Vulpi)</th>
+							<th scope="col">{isEs ? 'Diferencia' : 'Delta'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">{isEs ? 'Caché backend (release limpio)' : 'Backend build cache (clean release)'}</th>
+							<td><code>{s.cleanCacheTauri}</code></td>
+							<td><code>{s.cleanCacheVulpi}</code></td>
+							<td><span class="pill pill-fox">{s.cleanCacheRatio} {isEs ? 'menor' : 'smaller'}</span></td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Caché backend (dev + release)' : 'Backend build cache (dev + release)'}</th>
+							<td><code>{s.combinedCacheTauri}</code></td>
+							<td><code>{s.combinedCacheVulpi}</code></td>
+							<td><span class="pill pill-fox">{s.combinedCacheRatio} {isEs ? 'menor' : 'smaller'}</span></td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Workspace completo (release limpio)' : 'Full workspace (clean release)'}</th>
+							<td><code>{s.cleanWorkspaceTauri}</code></td>
+							<td><code>{s.cleanWorkspaceVulpi}</code></td>
+							<td><span class="pill pill-ok">{s.cleanWorkspaceRatio} {isEs ? 'menor' : 'smaller'}</span></td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Workspace completo (dev + release)' : 'Full workspace (dev + release)'}</th>
+							<td><code>{s.combinedWorkspaceTauri}</code></td>
+							<td><code>{s.combinedWorkspaceVulpi}</code></td>
+							<td><span class="pill pill-ok">{s.combinedWorkspaceRatio} {isEs ? 'menor' : 'smaller'}</span></td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Binario nativo sin símbolos' : 'Stripped native binary'}</th>
+							<td><code>{s.binaryTauri}</code></td>
+							<td><code>{s.binaryVulpi}</code></td>
+							<td><span class="pill pill-ok">{s.binaryRatio} {isEs ? 'menor' : 'smaller'}</span></td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Compilación limpia (release)' : 'Clean release build time'}</th>
+							<td><code>{s.cleanBuildTauri}</code></td>
+							<td><code>{s.cleanBuildVulpi}</code></td>
+							<td><span class="pill pill-info">{s.cleanBuildRatio} {isEs ? 'más rápida' : 'faster'}</span></td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Recompilación incremental' : 'Incremental rebuild time'}</th>
+							<td><code>{s.incrBuildTauri}</code></td>
+							<td><code>{s.incrBuildVulpi}</code></td>
+							<td><span class="pill pill-info">{s.incrBuildRatio} {isEs ? 'más rápida' : 'faster'}</span></td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Memoria GUI viva (árbol PSS)' : 'Live GUI memory (process-tree PSS)'}</th>
+							<td><code>{s.pssTauri}</code></td>
+							<td><code>{s.pssVulpi}</code></td>
+							<td><span class="pill pill-info">{isEs ? 'Paridad WebKitGTK' : 'WebKitGTK parity'}</span></td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Arranque hasta ventana visible' : 'Startup to visible window'}</th>
+							<td><code>{s.startupTauri}</code></td>
+							<td><code>{s.startupVulpi}</code></td>
+							<td><span class="pill pill-ok">{isEs ? 'Más rápido' : 'Faster'}</span></td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'IPC E2E WebDriver' : 'WebDriver E2E IPC throughput'}</th>
+							<td><code>{s.ipcTauri}</code></td>
+							<td><code>{s.ipcVulpi}</code></td>
+							<td><span class="pill pill-ok">{isEs ? 'Mayor rendimiento' : 'Higher throughput'}</span></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<h2 id="lessons-security">{isEs ? '4. Lecciones aprendidas y postura de seguridad' : '4. Honest Lessons Learned & Security Posture'}</h2>
+			<p>
+				{isEs
+					? 'La memoria en tiempo de ejecución en Linux está dominada por el árbol compartido de WebKitGTK 4.1 (host + WebKitWebProcess + WebKitNetworkProcess), por lo que Vulpi y Tauri v2 empatan alrededor de ~394–397 MiB PSS en Dez. Donde Vulpi brilla sin compromisos es en el tamaño del binario, la velocidad de compilación y el espacio en disco del desarrollador — sin desactivar ni una sola barrera de seguridad.'
+					: 'Runtime memory on Linux is dominated by the shared WebKitGTK 4.1 process tree (host + WebKitWebProcess + WebKitNetworkProcess), so Vulpi and Tauri v2 land at near-parity (~394–397 MiB PSS in Dez). Where Vulpi pulls far ahead is binary size, build speed, and developer disk footprint — without disabling a single security boundary.'}
+			</p>
+			<p>
+				{isEs
+					? 'Cada control (capacidades denegadas por defecto, tokens de puente sellados, contención de symlinks, Landlock+Seccomp-BPF / Seatbelt, CodeQL, OpenSSF Scorecard y procedencia SLSA v1) corre en CI tanto en debug como en -prod. Al mismo tiempo, somos transparentes: Vulpi todavía no ha pasado por una auditoría externa pagada.'
+					: 'Every boundary (deny-by-default capabilities, sealed bridge tokens, symlink containment, Landlock+Seccomp-BPF / Seatbelt, CodeQL, OpenSSF Scorecard, and SLSA v1 provenance) runs in CI in both default and -prod builds. At the same time, we stay candid: Vulpi has not yet undergone a paid third-party firm audit.'}{' '}
+				<a href={localizedHref(locale, 'docs/security/')}>
+					{isEs ? 'Inspecciona nuestra Postura de Seguridad y Auditoría completa →' : 'Inspect our full Security Model & Audit Posture →'}
+				</a>
+			</p>
+
+			<h2 id="reproduce">{isEs ? '5. Cómo reproducir cada número' : '5. How to Reproduce Every Number'}</h2>
+			<p>
+				{isEs
+					? 'Todos los scripts, manifiestos y resultados JSON están publicados abiertamente para verificación independiente:'
+					: 'Every benchmark script, manifest, and raw JSON artifact is published openly for independent verification:'}
+			</p>
+			<ul class="docs-list">
+				<li>
+					<a href="https://github.com/vulpi-apps/benchmarks" rel="noopener noreferrer">vulpi-apps/benchmarks</a> —{' '}
+					{isEs ? 'Scripts reproducibles 5-way y comparativa Dez.' : 'Reproducible 5-way and Dez comparison harness.'}
+				</li>
+				<li>
+					<a href={s.runUrl} rel="noopener noreferrer">GitHub Actions Run #{s.runId}</a> —{' '}
+					{isEs ? 'Ejecución CI verbatim de dez_comparison.json.' : 'Verbatim CI run producing dez_comparison.json.'}
+				</li>
+				<li>
+					<a href="https://github.com/vulpi-apps/dez/releases/tag/baseline-tauri-v0.61.0" rel="noopener noreferrer">vulpi-apps/dez ({s.tauriRef})</a> —{' '}
+					{isEs ? 'Etiqueta de línea base Tauri v2 comparada contra main (src-vulpi/).' : 'Frozen Tauri v2 baseline tag compared against main (src-vulpi/).'}
+				</li>
+			</ul>
+
+			<div class="actions" style="margin-top: 2rem;">
+				<a class="btn btn-primary" href={localizedHref(locale, 'docs/')}>
+					{isEs ? 'Explorar el Centro de Documentación →' : 'Explore the Documentation Hub →'}
+				</a>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'docs/migration/')}>
+					{isEs ? 'Guía de migración paso a paso' : 'Step-by-step Migration Guide'}
+				</a>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'blog/')}>
+					{isEs ? '← Volver al Blog' : '← Back to Blog'}
+				</a>
+			</div>
+		</div>
+	</article>
+</BaseLayout>

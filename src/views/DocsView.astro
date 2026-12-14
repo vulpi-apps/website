@@ -1,114 +1,17 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { localizedHref, type Locale } from '../data/site';
-import { CLI_COMMANDS } from '../data/examples';
+import DocsLayout from '../layouts/DocsLayout.astro';
+import DocContent from '../components/DocContent.astro';
+import { getDocPageBySlug } from '../data/docsNav';
+import type { Locale } from '../data/site';
 
 interface Props {
 	locale: Locale;
 }
 
 const { locale } = Astro.props;
-const isEs = locale === 'es';
+const doc = getDocPageBySlug('');
 ---
 
-<BaseLayout
-	title={isEs ? 'Documentación y CLI — Vulpi' : 'Documentation & CLI — Vulpi'}
-	description={isEs
-		? 'Referencia del CLI nativo vulpi, SDK TypeScript @vulpi-apps/api, esquemas JSON Draft 2020-12, permisos y tutoriales.'
-		: 'Native vulpi CLI reference, TypeScript @vulpi-apps/api bridge tutorial, Draft 2020-12 JSON Schemas, capability declarations, and headless testing.'}
-	locale={locale}
-	currentSlug="docs/"
->
-	<section class="page-hero">
-		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Guías técnicas' : 'Technical Documentation'}</p>
-			<h1>{isEs ? 'Documentación y referencia CLI' : 'Documentation & CLI Reference'}</h1>
-			<p>
-				{isEs
-					? 'Uso del CLI nativo vulpi, validación de esquemas JSON, pruebas sin pantalla MockBackend y puente TypeScript tipado con @vulpi-apps/api.'
-					: 'Working with the native vulpi CLI, JSON Schema validation, headless MockBackend tests, and calling typed IPC from @vulpi-apps/api.'}
-			</p>
-		</div>
-	</section>
-
-	<section class="section">
-		<div class="wrap">
-			<div class="callout callout-v">
-				<p>
-					<strong>{isEs ? 'Nuevo en v0.15.0 — Esquemas JSON Draft 2020-12:' : 'New in v0.15.0 — Draft 2020-12 JSON Schemas:'}</strong>{' '}
-					{isEs
-						? 'Alojamos los esquemas oficiales en /schemas/v1/ para autocompletado y validación en VS Code, Zed, JetBrains, Neovim y `vulpi check`.'
-						: 'Official schemas are hosted at /schemas/v1/ for instant autocomplete and validation in VS Code, Zed, JetBrains, Neovim, and `vulpi check`.'}{' '}
-					<a href={localizedHref(locale, 'schemas/')}>{isEs ? 'Abrir guía de esquemas →' : 'Open JSON Schemas guide →'}</a>
-				</p>
-			</div>
-
-			<h2 id="cli-reference">{isEs ? 'Referencia del CLI nativo vulpi' : 'Native vulpi CLI Reference'}</h2>
-			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla de comandos CLI' : 'CLI command reference table'}>
-				<table>
-					<caption>{isEs ? 'Subcomandos implementados en cmd/vulpi/cli.v' : 'Subcommands implemented in cmd/vulpi/cli.v'}</caption>
-					<thead>
-						<tr>
-							<th scope="col">{isEs ? 'Comando' : 'Command'}</th>
-							<th scope="col">{isEs ? 'Descripción' : 'Description'}</th>
-						</tr>
-					</thead>
-					<tbody>
-						{
-							CLI_COMMANDS.map((item) => (
-								<tr>
-									<th scope="row"><code>{item.cmd}</code></th>
-									<td>{isEs ? item.descEs : item.descEn}</td>
-								</tr>
-							))
-						}
-					</tbody>
-				</table>
-			</div>
-
-			<h2 style="margin-top: 2.25rem;">{isEs ? 'Tutorial 1: Comando IPC en V con pruebas sin pantalla' : 'Tutorial 1: Typed V Command with Headless Testing'}</h2>
-			<p>
-				{isEs
-					? 'Separa la construcción de la aplicación en una función build_app(backend runtime.Backend) para probar capacidades y comandos sin abrir ventana gráfica:'
-					: 'Factor application wiring into build_app(backend runtime.Backend) so capability checks and IPC routes run headlessly under MockBackend:'}
-			</p>
-			<pre><code>import vulpi.capabilities
-import vulpi.ipc
-import vulpi.runtime
-
-fn build_app(backend runtime.Backend) !runtime.App {'{'}
-	mut perms := capabilities.new_permission_set()
-	perms.grant_command('app.greet')
-	mut app := runtime.new_app(backend, perms)
-	app.router.register('app.greet', fn (req ipc.Request) !ipc.Response {'{'}
-		return ipc.ok(req.id, '{"{"}"message":"Hello from V"{"}"}')
-	{'}'})!
-	return app
-{'}'}</code></pre>
-
-			<h2>{isEs ? 'Tutorial 2: Llamadas desde el frontend con @vulpi-apps/api' : 'Tutorial 2: Calling IPC from Frontend with @vulpi-apps/api'}</h2>
-			<pre><code>import {'{'} app, getCurrentWindow, invoke, invokeBinary, listen, createStreamChannel {'}'} from '@vulpi-apps/api';
-import {'{'} os {'}'} from '@vulpi-apps/plugin-os';
-
-const info = await app.info();
-const host = await os.info();
-const win = getCurrentWindow();
-await win.setTitle(`${'{'}info.name{'}'} — ${'{'}host.platform{'}'}`);
-
-const greeting = await invoke&lt;{'{'} message: string {'}'}&gt;('app.greet', {'{'}{'}'});
-const unlisten = await listen('runtime:ready', (payload) =&gt; console.log(payload));</code></pre>
-
-			<div class="actions">
-				<a class="btn btn-primary" href={localizedHref(locale, 'schemas/')}>
-					{isEs ? 'Ver esquemas JSON e IDE →' : 'JSON Schemas & IDE Setup →'}
-				</a>
-				<a class="btn btn-secondary" href={localizedHref(locale, 'plugins/')}>
-					{isEs ? 'Catálogo de plugins' : 'Browse Plugin Catalog'}
-				</a>
-				<a class="btn btn-secondary" href={localizedHref(locale, 'examples/')}>
-					{isEs ? 'Casos y ejemplos' : 'Showcase & Examples'}
-				</a>
-			</div>
-		</div>
-	</section>
-</BaseLayout>
+<DocsLayout locale={locale} doc={doc}>
+	<DocContent locale={locale} sections={doc.sections} />
+</DocsLayout>

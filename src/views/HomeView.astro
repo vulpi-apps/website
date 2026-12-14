@@ -11,6 +11,7 @@ import {
 } from '../data/benchmarks';
 import { PLATFORM_DETAILS } from '../data/maturity';
 import { PRODUCTION_SHOWCASE, EXAMPLES } from '../data/examples';
+import { DEZ_BLOG_STATS } from '../data/blog';
 
 interface Props {
 	locale: Locale;
@@ -340,6 +341,18 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 				<a class="btn btn-secondary" href={localizedHref(locale, 'examples/')}>
 					{isEs ? 'Ver todos los casos →' : 'View full showcase →'}
 				</a>
+			</div>
+
+			<div class="callout callout-fox" style="margin-bottom: 1.5rem;">
+				<p>
+					<strong>{isEs ? 'Nuevo en el Blog de Ingeniería — Caso de Estudio Dez:' : 'New on the Engineering Blog — Dez Case Study:'}</strong>{' '}
+					{isEs
+						? `Migrar Dez de Tauri v2 a Vulpi redujo el caché dev+release de ${DEZ_BLOG_STATS.combinedCacheTauri} a ${DEZ_BLOG_STATS.combinedCacheVulpi} (${DEZ_BLOG_STATS.combinedCacheRatio}), achicó el binario a ${DEZ_BLOG_STATS.binaryVulpi} y pasó 6/6 shards E2E en WebKitWebDriver.`
+						: `Migrating Dez from Tauri v2 to Vulpi cut dev+release build caches from ${DEZ_BLOG_STATS.combinedCacheTauri} to ${DEZ_BLOG_STATS.combinedCacheVulpi} (${DEZ_BLOG_STATS.combinedCacheRatio}), shrank the stripped binary to ${DEZ_BLOG_STATS.binaryVulpi}, and passed 6/6 WebKitWebDriver E2E shards.`}{' '}
+					<a href={localizedHref(locale, 'blog/migrating-dez-from-tauri-to-vulpi/')}>
+						{isEs ? 'Leer el caso de estudio completo →' : 'Read the full engineering case study →'}
+					</a>
+				</p>
 			</div>
 
 			<div class="grid-2" style="margin-bottom: 1.5rem;">
