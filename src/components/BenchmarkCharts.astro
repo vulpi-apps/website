@@ -2,7 +2,6 @@
 import {
 	HEAD_TO_HEAD_METRICS,
 	DEZ_COMPARISON_METRICS,
-	DEZ_COMPARISON_STATUS,
 	RECORDED_BENCHMARKS,
 	type HeadToHeadFramework,
 } from '../data/benchmarks';
@@ -18,6 +17,9 @@ const isEs = locale === 'es';
 const isFull = mode === 'full';
 
 const toMib = (bytes: number) => bytes / (1024 * 1024);
+const toGib = (bytes: number) => bytes / (1024 * 1024 * 1024);
+const formatBytesMibOrGib = (bytes: number) =>
+	bytes >= 1024 * 1024 * 1024 ? `${toGib(bytes).toFixed(2)} GiB` : `${toMib(bytes).toFixed(2)} MiB`;
 const kibToMib = (kib: number) => kib / 1024;
 const pct = (val: number, max: number) => {
 	if (!Number.isFinite(val) || val <= 0 || max <= 0) return 0;
@@ -50,10 +52,14 @@ const maxIpcP95 = Math.max(...ipcMeasured.map((f) => f.e2eIpcRttP95Us ?? f.e2eIp
 const maxSpeedup = Math.max(...RECORDED_BENCHMARKS.binaryAndStreaming.payloads.map((p) => p.speedupNum));
 
 const dez = DEZ_COMPARISON_METRICS;
+const dezMaxTargetBytes = Math.max(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes);
+const dezMaxWorkspaceBytes = Math.max(dez.tauri.devAndReleaseWorkspaceBytes, dez.vulpi.devAndReleaseWorkspaceBytes);
+const dezMaxBuildS = Math.max(dez.tauri.cleanBuildS, dez.vulpi.cleanBuildS);
+const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeBytes);
 ---
 
 <div class="bench-charts-stack">
-	<!-- CHART 1: DISK USAGE (REQUIRED) -->
+	<!-- CHART 1: DISK USAGE (5-WAY + DEZ REAL APP) -->
 	<figure class="chart-card" id="chart-disk" aria-labelledby="chart-disk-title">
 		<div class="chart-head">
 			<div>
@@ -119,8 +125,8 @@ const dez = DEZ_COMPARISON_METRICS;
 
 		<figcaption class="chart-caption">
 			{isEs
-				? `Fuente: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #49188808391 en Ubuntu 24.04). Vulpi ocupa 11.93 MiB totales frente a 982.44 MiB en Tauri (82.34×), 279.88 MiB en Electron (23.46×), 127.13 MiB en Wails (10.65×) y 42.81 MiB en Neutralinojs (3.59×).`
-				: `Source: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #49188808391 on Ubuntu 24.04). Vulpi uses 11.93 MiB total vs 982.44 MiB for Tauri (82.34×), 279.88 MiB for Electron (23.46×), 127.13 MiB for Wails (10.65×), and 42.81 MiB for Neutralinojs (3.59×).`}
+				? `Fuente: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #${HEAD_TO_HEAD_METRICS.runId} en Ubuntu 24.04). Vulpi ocupa 1.48 MiB totales frente a 982.43 MiB en Tauri (665.94×), 279.88 MiB en Electron (189.72×), 127.13 MiB en Wails (86.17×) y 42.81 MiB en Neutralinojs (29.02×).`
+				: `Source: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #${HEAD_TO_HEAD_METRICS.runId} on Ubuntu 24.04). Vulpi uses 1.48 MiB total vs 982.43 MiB for Tauri (665.94×), 279.88 MiB for Electron (189.72×), 127.13 MiB for Wails (86.17×), and 42.81 MiB for Neutralinojs (29.02×).`}
 		</figcaption>
 
 		{
@@ -157,64 +163,229 @@ const dez = DEZ_COMPARISON_METRICS;
 			)
 		}
 
-		{
-			dez ? (
-				<div class="dez-panel">
+		<!-- DEZ REAL-APP COMPARISON PANEL -->
+		<div class="dez-panel" id="chart-dez">
+			<div class="chart-head">
+				<div>
+					<span class="pill pill-ok">
+						{isEs ? `App real en producción · Dez (${dez.vulpiVersion})` : `Real-World Production App · Dez (${dez.vulpiVersion})`}
+					</span>
 					<h4>
 						{isEs
-							? `Comparativa en app real Dez: Vulpi (${dez.vulpi.versionOrRef}) vs Tauri v2 (${dez.tauri.versionOrRef})`
-							: `Real-App Dez Comparison: Vulpi (${dez.vulpi.versionOrRef}) vs Tauri v2 (${dez.tauri.versionOrRef})`}
+							? `Dez: Vulpi (${dez.vulpi.commit}) vs Tauri v2 (${dez.tauri.ref} @ ${dez.tauri.commit})`
+							: `Dez: Vulpi (${dez.vulpi.commit}) vs Tauri v2 (${dez.tauri.ref} @ ${dez.tauri.commit})`}
 					</h4>
-					<ul class="chart-bars" aria-label={isEs ? 'Uso de disco en Dez: Vulpi vs Tauri' : 'Dez disk usage: Vulpi vs Tauri'}>
+				</div>
+				<a class="chart-meta" href={dez.runUrl}>
+					{isEs ? `Run CI #${dez.runId}` : `CI Run #${dez.runId}`}
+				</a>
+			</div>
+
+			<div class="grid-2 chart-subgrid">
+				<div class="chart-subpanel">
+					<h5>{isEs ? 'A. Caché de compilación (dev + release combinado)' : 'A. Compiler Target Cache (Dev + Release Combined)'}</h5>
+					<ul class="chart-bars" aria-label={isEs ? 'Caché de compilación en Dez' : 'Dez compiler target cache bars'}>
 						<li class="chart-row is-vulpi">
 							<div class="chart-row-head">
-								<span class="chart-row-name"><strong>Dez · Vulpi</strong> ({dez.vulpi.versionOrRef})</span>
-								<span class="chart-row-val"><strong>{toMib(dez.vulpi.devAndReleaseWorkspaceBytes).toFixed(2)} MiB</strong></span>
+								<span class="chart-row-name"><strong>Dez · Vulpi</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.vulpi.cleanReleaseBuildCacheBytes)})</span></span>
+								<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.vulpi.combinedBuildCacheBytes)}</strong> <span class="chart-ratio is-vulpi">(1.00×)</span></span>
 							</div>
 							<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
 								<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
-								<rect
-									class="chart-bar-fill fill-fox"
-									x="0"
-									y="0"
-									width={pct(dez.vulpi.devAndReleaseWorkspaceBytes, Math.max(dez.vulpi.devAndReleaseWorkspaceBytes, dez.tauri.devAndReleaseWorkspaceBytes))}
-									height="10"
-									rx="5"
-								/>
+								<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.combinedBuildCacheBytes, dezMaxTargetBytes)} height="10" rx="5" />
 							</svg>
 						</li>
 						<li class="chart-row">
 							<div class="chart-row-head">
-								<span class="chart-row-name"><strong>Dez · Tauri v2</strong> ({dez.tauri.versionOrRef})</span>
-								<span class="chart-row-val">
-									<strong>{toMib(dez.tauri.devAndReleaseWorkspaceBytes).toFixed(2)} MiB</strong>{' '}
-									<span class="chart-ratio">({(dez.tauri.devAndReleaseWorkspaceBytes / dez.vulpi.devAndReleaseWorkspaceBytes).toFixed(2)}×)</span>
-								</span>
+								<span class="chart-row-name"><strong>Dez · Tauri v2</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.tauri.cleanReleaseBuildCacheBytes)})</span></span>
+								<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.tauri.combinedBuildCacheBytes)}</strong> <span class="chart-ratio">({(dez.tauri.combinedBuildCacheBytes / dez.vulpi.combinedBuildCacheBytes).toFixed(2)}×)</span></span>
 							</div>
 							<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
 								<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
-								<rect
-									class="chart-bar-fill fill-v"
-									x="0"
-									y="0"
-									width={pct(dez.tauri.devAndReleaseWorkspaceBytes, Math.max(dez.vulpi.devAndReleaseWorkspaceBytes, dez.tauri.devAndReleaseWorkspaceBytes))}
-									height="10"
-									rx="5"
-								/>
+								<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.combinedBuildCacheBytes, dezMaxTargetBytes)} height="10" rx="5" />
 							</svg>
 						</li>
 					</ul>
 				</div>
-			) : (
-				<div class="callout callout-v dez-pending-box" role="note">
-					<p>
-						<strong>{isEs ? 'Comparativa real Dez (Vulpi vs Tauri v2):' : 'Real-App Dez Comparison (Vulpi vs Tauri v2):'}</strong>{' '}
-						{isEs ? DEZ_COMPARISON_STATUS.noteEs : DEZ_COMPARISON_STATUS.noteEn}{' '}
-						(<code>{DEZ_COMPARISON_STATUS.sourceArtifact}</code> · baseline <code>{DEZ_COMPARISON_STATUS.tauriBaselineRef}</code>)
-					</p>
+
+				<div class="chart-subpanel">
+					<h5>{isEs ? 'B. Espacio total del proyecto (incl. 302.53 MiB de sidecars y node_modules)' : 'B. Full Dev+Release Workspace (incl. 302.53 MiB shared sidecars & node_modules)'}</h5>
+					<ul class="chart-bars" aria-label={isEs ? 'Workspace completo en Dez' : 'Dez full workspace disk bars'}>
+						<li class="chart-row is-vulpi">
+							<div class="chart-row-head">
+								<span class="chart-row-name"><strong>Dez · Vulpi</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.vulpi.cleanReleaseDevWorkspaceBytes)})</span></span>
+								<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.vulpi.devAndReleaseWorkspaceBytes)}</strong> <span class="chart-ratio is-vulpi">(1.00×)</span></span>
+							</div>
+							<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+								<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+								<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.devAndReleaseWorkspaceBytes, dezMaxWorkspaceBytes)} height="10" rx="5" />
+							</svg>
+						</li>
+						<li class="chart-row">
+							<div class="chart-row-head">
+								<span class="chart-row-name"><strong>Dez · Tauri v2</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.tauri.cleanReleaseDevWorkspaceBytes)})</span></span>
+								<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.tauri.devAndReleaseWorkspaceBytes)}</strong> <span class="chart-ratio">({(dez.tauri.devAndReleaseWorkspaceBytes / dez.vulpi.devAndReleaseWorkspaceBytes).toFixed(2)}×)</span></span>
+							</div>
+							<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+								<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+								<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.devAndReleaseWorkspaceBytes, dezMaxWorkspaceBytes)} height="10" rx="5" />
+							</svg>
+						</li>
+					</ul>
 				</div>
-			)
-		}
+			</div>
+
+			{
+				isFull && (
+					<>
+						<div class="grid-2 chart-subgrid" style="margin-top: 0.4rem;">
+							<div class="chart-subpanel">
+								<h5>{isEs ? 'C. Binario nativo sin símbolos (MiB)' : 'C. Stripped Native Binary (MiB)'}</h5>
+								<ul class="chart-bars" aria-label={isEs ? 'Tamaño del binario nativo de Dez' : 'Dez native binary size'}>
+									<li class="chart-row is-vulpi">
+										<div class="chart-row-head">
+											<span class="chart-row-name"><strong>Dez · Vulpi</strong></span>
+											<span class="chart-row-val"><strong>{toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB</strong> <span class="chart-ratio is-vulpi">(1.00×)</span></span>
+										</div>
+										<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+											<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+											<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.binarySizeBytes, dezMaxBinBytes)} height="10" rx="5" />
+										</svg>
+									</li>
+									<li class="chart-row">
+										<div class="chart-row-head">
+											<span class="chart-row-name"><strong>Dez · Tauri v2</strong></span>
+											<span class="chart-row-val"><strong>{toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB</strong> <span class="chart-ratio">({(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×)</span></span>
+										</div>
+										<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+											<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+											<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.binarySizeBytes, dezMaxBinBytes)} height="10" rx="5" />
+										</svg>
+									</li>
+								</ul>
+							</div>
+
+							<div class="chart-subpanel">
+								<h5>{isEs ? 'D. Compilación limpia e incremental en Dez (s)' : 'D. Dez Clean & Incremental Build Time (s)'}</h5>
+								<ul class="chart-bars" aria-label={isEs ? 'Tiempos de compilación de Dez' : 'Dez build times'}>
+									<li class="chart-row is-vulpi">
+										<div class="chart-row-head">
+											<span class="chart-row-name"><strong>Dez · Vulpi</strong></span>
+											<span class="chart-row-val"><strong>{dez.vulpi.cleanBuildS.toFixed(2)} s</strong> <span class="chart-row-sub">/ {dez.vulpi.incrementalRebuildS.toFixed(2)} s incr.</span></span>
+										</div>
+										<div class="dual-bars" aria-hidden="true">
+											<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
+												<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
+												<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.cleanBuildS, dezMaxBuildS)} height="8" rx="4" />
+											</svg>
+											<svg class="chart-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
+												<rect class="chart-bar-track" x="0" y="0" width="100" height="6" rx="3" />
+												<rect class="chart-bar-fill fill-v-muted" x="0" y="0" width={pct(dez.vulpi.incrementalRebuildS, dezMaxBuildS)} height="6" rx="3" />
+											</svg>
+										</div>
+									</li>
+									<li class="chart-row">
+										<div class="chart-row-head">
+											<span class="chart-row-name"><strong>Dez · Tauri v2</strong></span>
+											<span class="chart-row-val"><strong>{dez.tauri.cleanBuildS.toFixed(2)} s</strong> <span class="chart-row-sub">/ {dez.tauri.incrementalRebuildS.toFixed(2)} s incr.</span></span>
+										</div>
+										<div class="dual-bars" aria-hidden="true">
+											<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
+												<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
+												<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.cleanBuildS, dezMaxBuildS)} height="8" rx="4" />
+											</svg>
+											<svg class="chart-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
+												<rect class="chart-bar-track" x="0" y="0" width="100" height="6" rx="3" />
+												<rect class="chart-bar-fill fill-v-muted" x="0" y="0" width={pct(dez.tauri.incrementalRebuildS, dezMaxBuildS)} height="6" rx="3" />
+											</svg>
+										</div>
+									</li>
+								</ul>
+							</div>
+						</div>
+
+						<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla comparativa completa de Dez' : 'Complete Dez comparison table'}>
+							<table>
+								<caption>{isEs ? 'Comparativa integral de Dez: Tauri v2 (baseline-tauri-v0.61.0) vs Vulpi' : 'Complete Dez real-app comparison: Tauri v2 (baseline-tauri-v0.61.0) vs Vulpi'}</caption>
+								<thead>
+									<tr>
+										<th scope="col">{isEs ? 'Métrica' : 'Metric'}</th>
+										<th scope="col">Dez · Vulpi ({dez.vulpi.commit})</th>
+										<th scope="col">Dez · Tauri v2 ({dez.tauri.commit})</th>
+										<th scope="col">{isEs ? 'Diferencia' : 'Comparison'}</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<th scope="row">{isEs ? 'Caché de compilación (limpio release)' : 'Clean release build cache (target)'}</th>
+										<td>{formatBytesMibOrGib(dez.vulpi.cleanReleaseBuildCacheBytes)}</td>
+										<td>{formatBytesMibOrGib(dez.tauri.cleanReleaseBuildCacheBytes)}</td>
+										<td><strong>{(dez.tauri.cleanReleaseBuildCacheBytes / dez.vulpi.cleanReleaseBuildCacheBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
+									</tr>
+									<tr>
+										<th scope="row">{isEs ? 'Caché combinado (dev + release)' : 'Combined dev + release cache'}</th>
+										<td>{formatBytesMibOrGib(dez.vulpi.combinedBuildCacheBytes)}</td>
+										<td>{formatBytesMibOrGib(dez.tauri.combinedBuildCacheBytes)}</td>
+										<td><strong>{(dez.tauri.combinedBuildCacheBytes / dez.vulpi.combinedBuildCacheBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
+									</tr>
+									<tr>
+										<th scope="row">{isEs ? 'Workspace combinado (incl. sidecars y node_modules)' : 'Combined workspace (incl. sidecars & node_modules)'}</th>
+										<td>{formatBytesMibOrGib(dez.vulpi.devAndReleaseWorkspaceBytes)}</td>
+										<td>{formatBytesMibOrGib(dez.tauri.devAndReleaseWorkspaceBytes)}</td>
+										<td><strong>{(dez.tauri.devAndReleaseWorkspaceBytes / dez.vulpi.devAndReleaseWorkspaceBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
+									</tr>
+									<tr>
+										<th scope="row">{isEs ? 'Binario nativo sin símbolos' : 'Stripped native binary'}</th>
+										<td>{toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB ({dez.vulpi.binarySizeBytes.toLocaleString()} B)</td>
+										<td>{toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB ({dez.tauri.binarySizeBytes.toLocaleString()} B)</td>
+										<td><strong>{(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
+									</tr>
+									<tr>
+										<th scope="row">{isEs ? 'Compilación limpia / incremental / debug' : 'Clean / incremental / debug build'}</th>
+										<td>{dez.vulpi.cleanBuildS.toFixed(2)} s / {dez.vulpi.incrementalRebuildS.toFixed(2)} s / {dez.vulpi.debugBuildS.toFixed(2)} s</td>
+										<td>{dez.tauri.cleanBuildS.toFixed(2)} s / {dez.tauri.incrementalRebuildS.toFixed(2)} s / {dez.tauri.debugBuildS.toFixed(2)} s</td>
+										<td><strong>{(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}× {isEs ? 'más rápido en limpio' : 'faster clean'}</strong></td>
+									</tr>
+									<tr>
+										<th scope="row">{isEs ? 'Arranque hasta ventana visible (WebDriver)' : 'Startup to visible window (WebDriver)'}</th>
+										<td>{dez.vulpi.startupToVisibleMs.toFixed(1)} ms</td>
+										<td>{dez.tauri.startupToVisibleMs.toFixed(1)} ms</td>
+										<td>{((1 - dez.vulpi.startupToVisibleMs / dez.tauri.startupToVisibleMs) * 100).toFixed(1)}% {isEs ? 'más rápido' : 'faster'}</td>
+									</tr>
+									<tr>
+										<th scope="row">{isEs ? 'Memoria árbol WebKitGTK (PSS / RSS)' : 'Live WebKitGTK tree memory (PSS / RSS)'}</th>
+										<td>{kibToMib(dez.vulpi.liveWebviewTreePssKib).toFixed(2)} MiB / {kibToMib(dez.vulpi.liveWebviewTreeRssKib).toFixed(2)} MiB ({dez.vulpi.processCount} procs)</td>
+										<td>{kibToMib(dez.tauri.liveWebviewTreePssKib).toFixed(2)} MiB / {kibToMib(dez.tauri.liveWebviewTreeRssKib).toFixed(2)} MiB ({dez.tauri.processCount} procs)</td>
+										<td>{isEs ? 'Paridad WebKitGTK' : 'WebKitGTK parity'}</td>
+									</tr>
+									<tr>
+										<th scope="row">{isEs ? 'IPC E2E WebDriver (get_app_dir, 200 llamadas)' : 'WebDriver E2E IPC (get_app_dir, 200 calls)'}</th>
+										<td>{dez.vulpi.e2eIpcOpsPerSec?.toLocaleString()} ops/s</td>
+										<td>{dez.tauri.e2eIpcOpsPerSec?.toLocaleString()} ops/s</td>
+										<td>{(((dez.vulpi.e2eIpcOpsPerSec ?? 0) / (dez.tauri.e2eIpcOpsPerSec ?? 1))).toFixed(2)}× {isEs ? 'mayor rendimiento' : 'throughput'}</td>
+									</tr>
+									<tr>
+										<th scope="row">{isEs ? 'Paquete .deb (nota metodológica abajo)' : '.deb package (see scope note below)'}</th>
+										<td>{toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB</td>
+										<td>{toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB</td>
+										<td>{isEs ? 'Tauri incluye 302.53 MiB de recursos en .deb' : 'Tauri bundles 302.53 MiB resources in .deb'}</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+						<div class="callout callout-v dez-pending-box" role="note">
+							<p>
+								<strong>{isEs ? 'Nota metodológica transparente sobre Dez:' : 'Transparent Dez Methodology Note:'}</strong>{' '}
+								{isEs
+									? 'Ambas compilaciones incluyen exactamente 302.53 MiB (317,229,378 B) de sidecars, fuentes y librerías compartidos (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). El paquete .deb de Tauri (156.79 MiB) empaqueta esos recursos comprimidos dentro del .deb, mientras que vulpi package --format deb (2.06 MiB) empaqueta actualmente el binario nativo y metadatos; por eso destacamos la comparativa directa del binario nativo sin símbolos (6.01 MiB vs 16.74 MiB, 2.79×).'
+									: 'Both builds contain the exact same 302.53 MiB (317,229,378 B) of shared sidecars, fonts, and libraries (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). Tauri’s .deb (156.79 MiB) compresses those shared resources inside the .deb, whereas vulpi package --format deb (2.06 MiB) currently packages only the native binary and desktop metadata — so we headline the apples-to-apples stripped native binary comparison (6.01 MiB vs 16.74 MiB, 2.79×).'}
+							</p>
+						</div>
+					</>
+				)
+			}
+		</div>
 	</figure>
 
 	{
@@ -291,8 +462,8 @@ const dez = DEZ_COMPARISON_METRICS;
 
 					<figcaption class="chart-caption">
 						{isEs
-							? 'En Ubuntu 24.04 Xvfb, WebKitGTK 4.1 define la línea base de PSS en Vulpi (285.65 MiB), Tauri (281.26 MiB) y Neutralino (275.50 MiB) con 3 procesos cada uno; Electron reparte 259.50 MiB PSS / 566.34 MiB RSS entre 6 procesos de Chromium.'
-							: 'On Ubuntu 24.04 Xvfb, WebKitGTK 4.1 sets the shared PSS baseline across Vulpi (285.65 MiB), Tauri (281.26 MiB), and Neutralino (275.50 MiB) at 3 processes each; Electron spans 6 Chromium processes at 259.50 MiB PSS / 566.34 MiB RSS.'}
+							? 'En Ubuntu 24.04 Xvfb, WebKitGTK 4.1 fija la línea base de PSS en Vulpi (287.48 MiB), Tauri (284.47 MiB) y Neutralino (275.51 MiB) con 3 procesos cada uno (y en Dez: 394.38 MiB Vulpi vs 396.65 MiB Tauri); Electron reparte 257.89 MiB PSS / 564.07 MiB RSS entre 6 procesos de Chromium.'
+							: 'On Ubuntu 24.04 Xvfb, WebKitGTK 4.1 sets the shared PSS baseline across Vulpi (287.48 MiB), Tauri (284.47 MiB), and Neutralino (275.51 MiB) at 3 processes each (and in Dez: 394.38 MiB Vulpi vs 396.65 MiB Tauri); Electron spans 6 Chromium processes at 257.89 MiB PSS / 564.07 MiB RSS.'}
 					</figcaption>
 
 					<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla de memoria por árbol de procesos' : 'Process-tree memory table'}>
@@ -364,7 +535,7 @@ const dez = DEZ_COMPARISON_METRICS;
 											<span class="chart-row-val">
 												<strong>{clean.toFixed(2)} s</strong>{' '}
 												<span class="chart-row-sub">
-													· {incr !== null ? `${incr.toFixed(2)} s ${isEs ? 'incr.' : 'incr.'}` : (isEs ? 'incr. N/A' : 'incr. N/A')}
+													· {incr !== null ? `${incr.toFixed(2)} s ${isEs ? 'incr.' : 'incr.'}` : 'incr. N/A'}
 												</span>
 											</span>
 										</div>
@@ -404,8 +575,8 @@ const dez = DEZ_COMPARISON_METRICS;
 
 					<figcaption class="chart-caption">
 						{isEs
-							? 'Vulpi compila en 57.19 s en limpio (2.40× más rápido que Tauri con 137.30 s) y 24.38 s incremental (1.88× más rápido que Tauri con 45.82 s). Electron (5.00 s) y Neutralinojs (0.45 s) descargan binarios precompilados sin compilar código nativo.'
-							: 'Vulpi completes a clean release build in 57.19 s (2.40× faster than Tauri’s 137.30 s) and an incremental rebuild in 24.38 s (1.88× faster than Tauri’s 45.82 s). Electron (5.00 s) and Neutralinojs (0.45 s) fetch prebuilt runtimes without compiling native code.'}
+							? 'Vulpi compila examples/minimal en 16.61 s en limpio (8.71× más rápido que Tauri con 144.74 s) y 13.80 s incremental (3.38× más rápido que Tauri con 46.65 s). En Dez completo, Vulpi compila en 85.74 s frente a 293.53 s de Tauri (3.42×). Electron (4.41 s) y Neutralinojs (0.45 s) descargan binarios precompilados.'
+							: 'Vulpi completes a clean examples/minimal release build in 16.61 s (8.71× faster than Tauri’s 144.74 s) and incremental rebuild in 13.80 s (3.38× faster than Tauri’s 46.65 s). On full Dez, Vulpi builds in 85.74 s vs Tauri’s 293.53 s (3.42×). Electron (4.41 s) and Neutralinojs (0.45 s) fetch prebuilt runtimes.'}
 					</figcaption>
 				</figure>
 
@@ -463,8 +634,8 @@ const dez = DEZ_COMPARISON_METRICS;
 							</ul>
 							<p class="chart-subnote">
 								{isEs
-									? `Binario sin símbolos: Vulpi 2.38 MiB vs Tauri 3.43 MiB, Neutralinojs 2.77 MiB (21.42 MiB dist), Wails 8.12 MiB y Electron 187.16 MiB (274.43 MiB dist). (Escala máx: ${toMib(maxBinBytes).toFixed(0)} / ${toMib(maxDistBytes).toFixed(0)} MiB)`
-									: `Stripped binary: Vulpi 2.38 MiB vs Tauri 3.43 MiB, Neutralinojs 2.77 MiB (21.42 MiB dist), Wails 8.12 MiB, and Electron 187.16 MiB (274.43 MiB dist).`}
+									? `Binario sin símbolos: Vulpi 0.81 MiB vs Tauri 3.43 MiB (4.24×), Neutralinojs 2.77 MiB (21.42 MiB dist), Wails 8.12 MiB (10.04×) y Electron 187.16 MiB (274.43 MiB dist). (Escala máx: ${toMib(maxBinBytes).toFixed(0)} / ${toMib(maxDistBytes).toFixed(0)} MiB)`
+									: `Stripped binary: Vulpi 0.81 MiB vs Tauri 3.43 MiB (4.24×), Neutralinojs 2.77 MiB (21.42 MiB dist), Wails 8.12 MiB (10.04×), and Electron 187.16 MiB (274.43 MiB dist).`}
 							</p>
 						</div>
 
@@ -563,8 +734,8 @@ const dez = DEZ_COMPARISON_METRICS;
 
 					<figcaption class="chart-caption">
 						{isEs
-							? 'En IPC E2E real sobre WebKitGTK 4.1 (5,000 llamadas en CI), Vulpi logra 215.2 µs p50 (4,475.3 ops/s) frente a 342.5 µs p50 (2,873.7 ops/s) de Tauri (1.59× menor latencia). Electron (1,000 llamadas ipcRenderer.invoke) registra 200.0 µs p50 / 300.0 µs p95.'
-							: 'On live WebKitGTK 4.1 E2E IPC (5,000 CI calls), Vulpi achieves 215.2 µs p50 (4,475.3 ops/s) vs Tauri’s 342.5 µs p50 (2,873.7 ops/s) — 1.59× lower latency. Electron (1,000 ipcRenderer.invoke calls) records 200.0 µs p50 / 300.0 µs p95.'}
+							? 'En IPC E2E real sobre WebKitGTK 4.1 (5,000 llamadas en CI), Vulpi logra 225.9 µs p50 (4,285.0 ops/s) frente a 349.9 µs p50 (2,811.6 ops/s) de Tauri (1.52× mayor rendimiento). Electron (1,000 llamadas ipcRenderer.invoke) registra 200.0 µs p50 / 300.0 µs p95.'
+							: 'On live WebKitGTK 4.1 E2E IPC (5,000 CI calls), Vulpi achieves 225.9 µs p50 (4,285.0 ops/s) vs Tauri’s 349.9 µs p50 (2,811.6 ops/s) — 1.52× higher throughput. Electron (1,000 ipcRenderer.invoke calls) records 200.0 µs p50 / 300.0 µs p95.'}
 					</figcaption>
 				</figure>
 			</>

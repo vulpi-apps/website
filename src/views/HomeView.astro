@@ -455,6 +455,20 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					</p>
 				</article>
 			</div>
+
+			<div class="callout callout-v" style="margin-top: 1.5rem;">
+				<div class="card-header-row">
+					<span class="pill pill-ok">{isEs ? `Seguridad verificada en CI · ${SITE_CONFIG.latestTag}` : `CI-Verified Security Posture · ${SITE_CONFIG.latestTag}`}</span>
+					<a href={localizedHref(locale, 'architecture/') + '#security-posture'}>
+						{isEs ? 'Leer postura de seguridad y auditoría →' : 'Read Security & Audit Posture →'}
+					</a>
+				</div>
+				<p style="margin-top: 0.45rem;">
+					{isEs
+						? 'El tamaño reducido de Vulpi proviene de usar el WebView del sistema operativo y compilar V nativo — nunca de desactivar controles. Capacidades denegadas por defecto, filtros por frame, Landlock/Seccomp/Seatbelt, CodeQL, OpenSSF Scorecard, Secret Scanning y SLSA v1 corren en CI (sin auditoría externa de firma pagada aún; revisión independiente bienvenida).'
+						: 'Vulpi’s footprint wins come from OS-native WebViews and compiled V — never from skipping security checks. Deny-by-default capabilities, per-frame navigation_filter, Landlock/Seccomp/Seatbelt, CodeQL, OpenSSF Scorecard, Secret Scanning, and SLSA v1 provenance run in CI (no paid third-party audit yet; independent review welcome).'}
+				</p>
+			</div>
 		</div>
 	</section>
 
@@ -464,16 +478,16 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 				<div class="section-head">
 					<p class="eyebrow eyebrow-v">
 						{isEs
-							? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} verificados · CI 5-way`
-							: `Verified ${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks · 5-Way CI`}
+							? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} verificados · CI 5-way y Dez`
+							: `Verified ${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks · 5-Way & Dez CI`}
 					</p>
 					<h2 id="bench-heading">
-						{isEs ? 'Cifras reales frente a Tauri, Wails, Electron y Neutralinojs' : 'Measured head-to-head against Tauri, Wails, Electron & Neutralinojs'}
+						{isEs ? 'Cifras reales frente a Tauri, Wails, Electron y Neutralinojs (más Dez en producción)' : 'Measured head-to-head vs Tauri, Wails, Electron & Neutralinojs (plus real-app Dez)'}
 					</h2>
 					<p>
 						{isEs
-							? 'Mediciones secuenciales en el mismo runner Ubuntu 24.04 y en Ryzen 9 5900X: disco en desarrollo, binario sin símbolos, memoria PSS real, tiempos de compilación, IPC E2E, BinaryStore y streaming 206 Range de 1.0 GiB.'
-							: 'Sequential same-host measurements on Ubuntu 24.04 CI and Ryzen 9 5900X: dev workspace disk, stripped binaries, live process-tree PSS, build times, E2E WebView IPC, BinaryStore, and 1.0 GiB 206 Range streaming.'}
+							? 'Mediciones secuenciales en Ubuntu 24.04 CI y Ryzen 9 5900X: 0.81 MiB binario mínimo, 1.48 MiB disco dev (665.94× menor que Tauri), 38.92 MiB vs 6.65 GiB caché en Dez (175.07×), memoria PSS, tiempos de compilación, IPC E2E, BinaryStore y streaming 1.0 GiB.'
+							: 'Sequential same-host runs on Ubuntu 24.04 CI and Ryzen 9 5900X: 0.81 MiB stripped minimal binary, 1.48 MiB dev disk (665.94× smaller than Tauri), 38.92 MiB vs 6.65 GiB Dez dev+release cache (175.07×), live PSS, build speed, E2E IPC, BinaryStore, and 1.0 GiB streaming.'}
 					</p>
 				</div>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
