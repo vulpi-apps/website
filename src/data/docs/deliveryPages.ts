@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from '../site';
+import { DEZ_BLOG_STATS } from '../blog';
 import type { DocPageSpec } from '../docsTypes';
 
 export const BUNDLING_DOC: DocPageSpec = {
@@ -323,8 +324,8 @@ vulpi check .`,
 			blocks: [
 				{
 					type: 'p',
-					en: 'Dez is a full production desktop app with 37 IPC commands, bundled sidecars (deno, ffmpeg, ffprobe), OS confinement, and custom protocols. Measured sequentially on the exact same GitHub Actions `ubuntu-24.04` runner (run `49262315401`):',
-					es: 'Dez es una aplicación de escritorio real con 37 comandos IPC, sidecars embebidos (deno, ffmpeg, ffprobe), confinamiento del SO y protocolos personalizados. Medida secuencialmente en el mismo runner de GitHub Actions `ubuntu-24.04` (run `49262315401`):',
+					en: `Dez is a full production desktop app with 37 IPC commands, bundled sidecars (deno, ffmpeg, ffprobe), OS confinement, and custom protocols. Measured sequentially on the exact same GitHub Actions \`ubuntu-24.04\` runner (run \`${DEZ_BLOG_STATS.runId}\`):`,
+					es: `Dez es una aplicación de escritorio real con 37 comandos IPC, sidecars embebidos (deno, ffmpeg, ffprobe), confinamiento del SO y protocolos personalizados. Medida secuencialmente en el mismo runner de GitHub Actions \`ubuntu-24.04\` (run \`${DEZ_BLOG_STATS.runId}\`):`,
 				},
 				{
 					type: 'table',
@@ -333,12 +334,12 @@ vulpi check .`,
 					headersEn: ['Metric', 'Dez (Tauri v2)', 'Dez (Vulpi)', 'Improvement'],
 					headersEs: ['Métrica', 'Dez (Tauri v2)', 'Dez (Vulpi)', 'Mejora'],
 					rows: [
-						{ cells: [{ en: 'Combined dev + release build cache', es: 'Caché combinado dev + release' }, { en: '6.65 GiB', code: true }, { en: '38.92 MiB', code: true }, { en: '175.07× smaller', es: '175.07× menor', pill: 'fox' }] },
-						{ cells: [{ en: 'Clean release build cache', es: 'Caché release limpio' }, { en: '2.04 GiB', code: true }, { en: '17.93 MiB', code: true }, { en: '116.60× smaller', es: '116.60× menor', pill: 'fox' }] },
-						{ cells: [{ en: 'Stripped native binary', es: 'Binario nativo sin símbolos' }, { en: '16.74 MiB', code: true }, { en: '6.01 MiB', code: true }, { en: '2.79× smaller', es: '2.79× menor', pill: 'ok' }] },
-						{ cells: [{ en: 'Clean release build time', es: 'Tiempo de compilación release' }, { en: '293.53 s', code: true }, { en: '85.74 s', code: true }, { en: '3.42× faster', es: '3.42× más rápido', pill: 'ok' }] },
-						{ cells: [{ en: 'Startup to visible window', es: 'Arranque hasta ventana visible' }, { en: '817.3 ms', code: true }, { en: '743.3 ms', code: true }, { en: '9.1% faster', es: '9.1% más rápido', pill: 'info' }] },
-						{ cells: [{ en: 'WebDriver E2E IPC throughput', es: 'Rendimiento IPC E2E WebDriver' }, { en: '1,612.9 ops/s', code: true }, { en: '1,694.9 ops/s', code: true }, { en: '+5.1% faster', es: '+5.1% más rápido', pill: 'info' }] },
+						{ cells: [{ en: 'Combined dev + release build cache', es: 'Caché combinado dev + release' }, { en: DEZ_BLOG_STATS.combinedCacheTauri, code: true }, { en: DEZ_BLOG_STATS.combinedCacheVulpi, code: true }, { en: `${DEZ_BLOG_STATS.combinedCacheRatio} smaller`, es: `${DEZ_BLOG_STATS.combinedCacheRatio} menor`, pill: 'fox' }] },
+						{ cells: [{ en: 'Clean release build cache', es: 'Caché release limpio' }, { en: DEZ_BLOG_STATS.cleanCacheTauri, code: true }, { en: DEZ_BLOG_STATS.cleanCacheVulpi, code: true }, { en: `${DEZ_BLOG_STATS.cleanCacheRatio} smaller`, es: `${DEZ_BLOG_STATS.cleanCacheRatio} menor`, pill: 'fox' }] },
+						{ cells: [{ en: 'Stripped native binary', es: 'Binario nativo sin símbolos' }, { en: DEZ_BLOG_STATS.binaryTauri, code: true }, { en: DEZ_BLOG_STATS.binaryVulpi, code: true }, { en: `${DEZ_BLOG_STATS.binaryRatio} smaller`, es: `${DEZ_BLOG_STATS.binaryRatio} menor`, pill: 'ok' }] },
+						{ cells: [{ en: 'Clean release build time', es: 'Tiempo de compilación release' }, { en: DEZ_BLOG_STATS.cleanBuildTauri, code: true }, { en: DEZ_BLOG_STATS.cleanBuildVulpi, code: true }, { en: `${DEZ_BLOG_STATS.cleanBuildRatio} faster`, es: `${DEZ_BLOG_STATS.cleanBuildRatio} más rápido`, pill: 'ok' }] },
+						{ cells: [{ en: 'Startup to visible window', es: 'Arranque hasta ventana visible' }, { en: DEZ_BLOG_STATS.startupTauri, code: true }, { en: DEZ_BLOG_STATS.startupVulpi, code: true }, { en: '11.8% faster', es: '11.8% más rápido', pill: 'info' }] },
+						{ cells: [{ en: 'WebDriver E2E IPC throughput', es: 'Rendimiento IPC E2E WebDriver' }, { en: DEZ_BLOG_STATS.ipcTauri, code: true }, { en: DEZ_BLOG_STATS.ipcVulpi, code: true }, { en: '+41.8% faster', es: '+41.8% más rápido', pill: 'info' }] },
 					],
 				},
 			],

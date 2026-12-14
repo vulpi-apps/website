@@ -1,13 +1,20 @@
 {
-  "latest": "v0.16.9",
-  "latestVersion": "0.16.9",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.9",
+  "latest": "v0.16.10",
+  "latestVersion": "0.16.10",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.10",
   "latestDate": "2026-12-14",
-  "npmVersion": "0.16.9",
-  "jsLatestTag": "v0.16.9",
+  "npmVersion": "0.16.10",
+  "jsLatestTag": "v0.16.10",
   "status": "pre-release",
-  "syncedAt": "2026-12-14T09:31:15Z",
+  "syncedAt": "2026-12-14T19:43:01Z",
   "releases": [
+    {
+      "tag": "v0.16.10",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.10",
+      "date": "2026-12-14",
+      "summaryEn": "Lands 52 performance optimizations across CLI release builds (-O1 on Linux, ThinLTO on macOS), synchronous native IPC replies across WebKitGTK/WKWebView/WebView2 (pushing live CI E2E IPC to 7,845.9 ops/s — fastest of all 5 frameworks), accelerated HTTP 206 Range streaming and single-lookup IPC/capabilities dispatch; adds opt-in CustomSchemeOptions.allow_raw_uri (#124); and ships cozy Hero Banner READMEs across GitHub and all 32 @vulpi-apps/*@0.16.10 npm packages.",
+      "summaryEs": "Incorpora 52 optimizaciones de rendimiento en compilación release (-O1 en Linux, ThinLTO en macOS), respuestas IPC nativas síncronas en WebKitGTK/WKWebView/WebView2 (llevando el IPC E2E en CI a 7,845.9 ops/s — el más rápido de los 5 frameworks), streaming HTTP 206 Range acelerado y despacho IPC/capacidades en búsqueda única; añade CustomSchemeOptions.allow_raw_uri (#124); y publica READMEs con banner renovado en GitHub y en los 32 paquetes npm @vulpi-apps/*@0.16.10."
+    },
     {
       "tag": "v0.16.9",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.9",

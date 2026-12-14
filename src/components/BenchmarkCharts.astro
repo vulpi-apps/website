@@ -28,6 +28,10 @@ const pct = (val: number, max: number) => {
 
 const frameworks = HEAD_TO_HEAD_METRICS.frameworks;
 const vulpi = frameworks.find((f) => f.id === 'vulpi')!;
+const tauriFw = frameworks.find((f) => f.id === 'tauri')!;
+const wailsFw = frameworks.find((f) => f.id === 'wails')!;
+const electronFw = frameworks.find((f) => f.id === 'electron')!;
+const neuFw = frameworks.find((f) => f.id === 'neutralinojs')!;
 
 // 1. Disk usage (sorted smallest -> largest dev workspace)
 const diskSorted = [...frameworks].sort((a, b) => a.devWorkspaceBytes - b.devWorkspaceBytes);
@@ -125,8 +129,8 @@ const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeB
 
 		<figcaption class="chart-caption">
 			{isEs
-				? `Fuente: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #${HEAD_TO_HEAD_METRICS.runId} en Ubuntu 24.04). Vulpi ocupa 1.48 MiB totales frente a 982.43 MiB en Tauri (665.94×), 279.88 MiB en Electron (189.72×), 127.13 MiB en Wails (86.17×) y 42.81 MiB en Neutralinojs (29.02×).`
-				: `Source: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #${HEAD_TO_HEAD_METRICS.runId} on Ubuntu 24.04). Vulpi uses 1.48 MiB total vs 982.43 MiB for Tauri (665.94×), 279.88 MiB for Electron (189.72×), 127.13 MiB for Wails (86.17×), and 42.81 MiB for Neutralinojs (29.02×).`}
+				? `Fuente: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #${HEAD_TO_HEAD_METRICS.runId} en Ubuntu 24.04). Vulpi ocupa ${toMib(vulpi.devWorkspaceBytes).toFixed(2)} MiB totales frente a ${toMib(tauriFw.devWorkspaceBytes).toFixed(2)} MiB en Tauri (${(tauriFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(electronFw.devWorkspaceBytes).toFixed(2)} MiB en Electron (${(electronFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(wailsFw.devWorkspaceBytes).toFixed(2)} MiB en Wails (${(wailsFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×) y ${toMib(neuFw.devWorkspaceBytes).toFixed(2)} MiB en Neutralinojs (${(neuFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×).`
+				: `Source: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #${HEAD_TO_HEAD_METRICS.runId} on Ubuntu 24.04). Vulpi uses ${toMib(vulpi.devWorkspaceBytes).toFixed(2)} MiB total vs ${toMib(tauriFw.devWorkspaceBytes).toFixed(2)} MiB for Tauri (${(tauriFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(electronFw.devWorkspaceBytes).toFixed(2)} MiB for Electron (${(electronFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(wailsFw.devWorkspaceBytes).toFixed(2)} MiB for Wails (${(wailsFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), and ${toMib(neuFw.devWorkspaceBytes).toFixed(2)} MiB for Neutralinojs (${(neuFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×).`}
 		</figcaption>
 
 		{
@@ -378,8 +382,8 @@ const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeB
 							<p>
 								<strong>{isEs ? 'Nota metodológica transparente sobre Dez:' : 'Transparent Dez Methodology Note:'}</strong>{' '}
 								{isEs
-									? 'Ambas compilaciones incluyen exactamente 302.53 MiB (317,229,378 B) de sidecars, fuentes y librerías compartidos (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). El paquete .deb de Tauri (156.79 MiB) empaqueta esos recursos comprimidos dentro del .deb, mientras que vulpi package --format deb (2.06 MiB) empaqueta actualmente el binario nativo y metadatos; por eso destacamos la comparativa directa del binario nativo sin símbolos (6.01 MiB vs 16.74 MiB, 2.79×).'
-									: 'Both builds contain the exact same 302.53 MiB (317,229,378 B) of shared sidecars, fonts, and libraries (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). Tauri’s .deb (156.79 MiB) compresses those shared resources inside the .deb, whereas vulpi package --format deb (2.06 MiB) currently packages only the native binary and desktop metadata — so we headline the apples-to-apples stripped native binary comparison (6.01 MiB vs 16.74 MiB, 2.79×).'}
+									? `Ambas compilaciones incluyen exactamente ${toMib(dez.vulpi.sharedSidecarsAndResourcesBytes).toFixed(2)} MiB (${dez.vulpi.sharedSidecarsAndResourcesBytes.toLocaleString()} B) de sidecars, fuentes y librerías compartidos (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). El paquete .deb de Tauri (${toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB) empaqueta esos recursos comprimidos dentro del .deb, mientras que vulpi package --format deb (${toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB) empaqueta actualmente el binario nativo y metadatos; por eso destacamos la comparativa directa del binario nativo sin símbolos (${toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB vs ${toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB, ${(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×).`
+									: `Both builds contain the exact same ${toMib(dez.vulpi.sharedSidecarsAndResourcesBytes).toFixed(2)} MiB (${dez.vulpi.sharedSidecarsAndResourcesBytes.toLocaleString()} B) of shared sidecars, fonts, and libraries (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). Tauri’s .deb (${toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB) compresses those shared resources inside the .deb, whereas vulpi package --format deb (${toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB) currently packages only the native binary and desktop metadata — so we headline the apples-to-apples stripped native binary comparison (${toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB vs ${toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB, ${(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×).`}
 							</p>
 						</div>
 					</>
@@ -462,8 +466,8 @@ const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeB
 
 					<figcaption class="chart-caption">
 						{isEs
-							? 'En Ubuntu 24.04 Xvfb, WebKitGTK 4.1 fija la línea base de PSS en Vulpi (287.48 MiB), Tauri (284.47 MiB) y Neutralino (275.51 MiB) con 3 procesos cada uno (y en Dez: 394.38 MiB Vulpi vs 396.65 MiB Tauri); Electron reparte 257.89 MiB PSS / 564.07 MiB RSS entre 6 procesos de Chromium.'
-							: 'On Ubuntu 24.04 Xvfb, WebKitGTK 4.1 sets the shared PSS baseline across Vulpi (287.48 MiB), Tauri (284.47 MiB), and Neutralino (275.51 MiB) at 3 processes each (and in Dez: 394.38 MiB Vulpi vs 396.65 MiB Tauri); Electron spans 6 Chromium processes at 257.89 MiB PSS / 564.07 MiB RSS.'}
+							? `En Ubuntu 24.04 Xvfb, WebKitGTK 4.1 fija la línea base de PSS en Vulpi (${kibToMib(vulpi.liveWebviewTreePssKib).toFixed(2)} MiB), Tauri (${kibToMib(tauriFw.liveWebviewTreePssKib).toFixed(2)} MiB) y Neutralino (${kibToMib(neuFw.liveWebviewTreePssKib).toFixed(2)} MiB) con 3 procesos cada uno (y en Dez: ${kibToMib(dez.vulpi.liveWebviewTreePssKib).toFixed(2)} MiB Vulpi vs ${kibToMib(dez.tauri.liveWebviewTreePssKib).toFixed(2)} MiB Tauri); Electron reparte ${kibToMib(electronFw.liveWebviewTreePssKib).toFixed(2)} MiB PSS / ${kibToMib(electronFw.liveWebviewTreeRssKib).toFixed(2)} MiB RSS entre ${electronFw.processCount} procesos de Chromium.`
+							: `On Ubuntu 24.04 Xvfb, WebKitGTK 4.1 sets the shared PSS baseline across Vulpi (${kibToMib(vulpi.liveWebviewTreePssKib).toFixed(2)} MiB), Tauri (${kibToMib(tauriFw.liveWebviewTreePssKib).toFixed(2)} MiB), and Neutralino (${kibToMib(neuFw.liveWebviewTreePssKib).toFixed(2)} MiB) at 3 processes each (and in Dez: ${kibToMib(dez.vulpi.liveWebviewTreePssKib).toFixed(2)} MiB Vulpi vs ${kibToMib(dez.tauri.liveWebviewTreePssKib).toFixed(2)} MiB Tauri); Electron spans ${electronFw.processCount} Chromium processes at ${kibToMib(electronFw.liveWebviewTreePssKib).toFixed(2)} MiB PSS / ${kibToMib(electronFw.liveWebviewTreeRssKib).toFixed(2)} MiB RSS.`}
 					</figcaption>
 
 					<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla de memoria por árbol de procesos' : 'Process-tree memory table'}>
@@ -575,8 +579,8 @@ const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeB
 
 					<figcaption class="chart-caption">
 						{isEs
-							? 'Vulpi compila examples/minimal en 16.61 s en limpio (8.71× más rápido que Tauri con 144.74 s) y 13.80 s incremental (3.38× más rápido que Tauri con 46.65 s). En Dez completo, Vulpi compila en 85.74 s frente a 293.53 s de Tauri (3.42×). Electron (4.41 s) y Neutralinojs (0.45 s) descargan binarios precompilados.'
-							: 'Vulpi completes a clean examples/minimal release build in 16.61 s (8.71× faster than Tauri’s 144.74 s) and incremental rebuild in 13.80 s (3.38× faster than Tauri’s 46.65 s). On full Dez, Vulpi builds in 85.74 s vs Tauri’s 293.53 s (3.42×). Electron (4.41 s) and Neutralinojs (0.45 s) fetch prebuilt runtimes.'}
+							? `Con v -prod self en CI, Vulpi compila examples/minimal en ${(vulpi.cleanBuildS ?? 0).toFixed(2)} s en limpio (${((tauriFw.cleanBuildS ?? 0) / (vulpi.cleanBuildS ?? 1)).toFixed(2)}× más rápido que Tauri con ${(tauriFw.cleanBuildS ?? 0).toFixed(2)} s) y ${(vulpi.incrementalRebuildS ?? 0).toFixed(2)} s incremental (${((tauriFw.incrementalRebuildS ?? 0) / (vulpi.incrementalRebuildS ?? 1)).toFixed(2)}× más rápido que Tauri con ${(tauriFw.incrementalRebuildS ?? 0).toFixed(2)} s). En Dez completo, Vulpi compila en ${dez.vulpi.cleanBuildS.toFixed(2)} s frente a ${dez.tauri.cleanBuildS.toFixed(2)} s de Tauri (${(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}×). Electron (${(electronFw.cleanBuildS ?? 0).toFixed(2)} s) y Neutralinojs (${(neuFw.cleanBuildS ?? 0).toFixed(2)} s) descargan binarios precompilados.`
+							: `With production-built V (v -prod self), Vulpi completes a clean examples/minimal release build in ${(vulpi.cleanBuildS ?? 0).toFixed(2)} s (${((tauriFw.cleanBuildS ?? 0) / (vulpi.cleanBuildS ?? 1)).toFixed(2)}× faster than Tauri’s ${(tauriFw.cleanBuildS ?? 0).toFixed(2)} s) and incremental rebuild in ${(vulpi.incrementalRebuildS ?? 0).toFixed(2)} s (${((tauriFw.incrementalRebuildS ?? 0) / (vulpi.incrementalRebuildS ?? 1)).toFixed(2)}× faster than Tauri’s ${(tauriFw.incrementalRebuildS ?? 0).toFixed(2)} s). On full Dez, Vulpi builds in ${dez.vulpi.cleanBuildS.toFixed(2)} s vs Tauri’s ${dez.tauri.cleanBuildS.toFixed(2)} s (${(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}×). Electron (${(electronFw.cleanBuildS ?? 0).toFixed(2)} s) and Neutralinojs (${(neuFw.cleanBuildS ?? 0).toFixed(2)} s) fetch prebuilt runtimes.`}
 					</figcaption>
 				</figure>
 
@@ -634,8 +638,8 @@ const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeB
 							</ul>
 							<p class="chart-subnote">
 								{isEs
-									? `Binario sin símbolos: Vulpi 0.81 MiB vs Tauri 3.43 MiB (4.24×), Neutralinojs 2.77 MiB (21.42 MiB dist), Wails 8.12 MiB (10.04×) y Electron 187.16 MiB (274.43 MiB dist). (Escala máx: ${toMib(maxBinBytes).toFixed(0)} / ${toMib(maxDistBytes).toFixed(0)} MiB)`
-									: `Stripped binary: Vulpi 0.81 MiB vs Tauri 3.43 MiB (4.24×), Neutralinojs 2.77 MiB (21.42 MiB dist), Wails 8.12 MiB (10.04×), and Electron 187.16 MiB (274.43 MiB dist).`}
+									? `Binario sin símbolos: Vulpi ${toMib(vulpi.binarySizeBytes).toFixed(2)} MiB vs Tauri ${toMib(tauriFw.binarySizeBytes).toFixed(2)} MiB (${(tauriFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×), Neutralinojs ${toMib(neuFw.binarySizeBytes).toFixed(2)} MiB (${toMib(neuFw.distributionSizeBytes).toFixed(2)} MiB dist), Wails ${toMib(wailsFw.binarySizeBytes).toFixed(2)} MiB (${(wailsFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×) y Electron ${toMib(electronFw.binarySizeBytes).toFixed(2)} MiB (${toMib(electronFw.distributionSizeBytes).toFixed(2)} MiB dist). (Escala máx: ${toMib(maxBinBytes).toFixed(0)} / ${toMib(maxDistBytes).toFixed(0)} MiB)`
+									: `Stripped binary: Vulpi ${toMib(vulpi.binarySizeBytes).toFixed(2)} MiB vs Tauri ${toMib(tauriFw.binarySizeBytes).toFixed(2)} MiB (${(tauriFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×), Neutralinojs ${toMib(neuFw.binarySizeBytes).toFixed(2)} MiB (${toMib(neuFw.distributionSizeBytes).toFixed(2)} MiB dist), Wails ${toMib(wailsFw.binarySizeBytes).toFixed(2)} MiB (${(wailsFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×), and Electron ${toMib(electronFw.binarySizeBytes).toFixed(2)} MiB (${toMib(electronFw.distributionSizeBytes).toFixed(2)} MiB dist).`}
 							</p>
 						</div>
 
@@ -734,8 +738,8 @@ const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeB
 
 					<figcaption class="chart-caption">
 						{isEs
-							? 'En IPC E2E real sobre WebKitGTK 4.1 (5,000 llamadas en CI), Vulpi logra 225.9 µs p50 (4,285.0 ops/s) frente a 349.9 µs p50 (2,811.6 ops/s) de Tauri (1.52× mayor rendimiento). Electron (1,000 llamadas ipcRenderer.invoke) registra 200.0 µs p50 / 300.0 µs p95.'
-							: 'On live WebKitGTK 4.1 E2E IPC (5,000 CI calls), Vulpi achieves 225.9 µs p50 (4,285.0 ops/s) vs Tauri’s 349.9 µs p50 (2,811.6 ops/s) — 1.52× higher throughput. Electron (1,000 ipcRenderer.invoke calls) records 200.0 µs p50 / 300.0 µs p95.'}
+							? `En IPC E2E real sobre WebKitGTK 4.1 (5,000 llamadas en CI), Vulpi logra ${(vulpi.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(vulpi.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s — el más rápido de los 5 frameworks) frente a ${(tauriFw.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(tauriFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s) de Tauri (${((vulpi.e2eIpcOpsPerSec ?? 0) / (tauriFw.e2eIpcOpsPerSec ?? 1)).toFixed(2)}× mayor rendimiento) y ${(electronFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s en Electron.`
+							: `On live WebKitGTK 4.1 E2E IPC (5,000 CI calls), Vulpi achieves ${(vulpi.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(vulpi.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s — fastest of all 5 frameworks) vs Tauri’s ${(tauriFw.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(tauriFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s, ${((vulpi.e2eIpcOpsPerSec ?? 0) / (tauriFw.e2eIpcOpsPerSec ?? 1)).toFixed(2)}× throughput) and Electron’s ${(electronFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s.`}
 					</figcaption>
 				</figure>
 			</>

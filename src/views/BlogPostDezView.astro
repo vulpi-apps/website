@@ -223,8 +223,8 @@ const s = DEZ_BLOG_STATS;
 			<h2 id="lessons-security">{isEs ? '4. Lecciones aprendidas y postura de seguridad' : '4. Honest Lessons Learned & Security Posture'}</h2>
 			<p>
 				{isEs
-					? 'La memoria en tiempo de ejecución en Linux está dominada por el árbol compartido de WebKitGTK 4.1 (host + WebKitWebProcess + WebKitNetworkProcess), por lo que Vulpi y Tauri v2 empatan alrededor de ~394–397 MiB PSS en Dez. Donde Vulpi brilla sin compromisos es en el tamaño del binario, la velocidad de compilación y el espacio en disco del desarrollador — sin desactivar ni una sola barrera de seguridad.'
-					: 'Runtime memory on Linux is dominated by the shared WebKitGTK 4.1 process tree (host + WebKitWebProcess + WebKitNetworkProcess), so Vulpi and Tauri v2 land at near-parity (~394–397 MiB PSS in Dez). Where Vulpi pulls far ahead is binary size, build speed, and developer disk footprint — without disabling a single security boundary.'}
+					? `La memoria en tiempo de ejecución en Linux está dominada por el árbol compartido de WebKitGTK 4.1 (host + WebKitWebProcess + WebKitNetworkProcess), por lo que Vulpi y Tauri v2 empatan alrededor de ${s.pssVulpi} vs ${s.pssTauri} PSS en Dez. Donde Vulpi brilla sin compromisos es en el tamaño del binario, la velocidad de compilación, el IPC E2E y el espacio en disco del desarrollador — sin desactivar ni una sola barrera de seguridad.`
+					: `Runtime memory on Linux is dominated by the shared WebKitGTK 4.1 process tree (host + WebKitWebProcess + WebKitNetworkProcess), so Vulpi and Tauri v2 land at near-parity (${s.pssVulpi} vs ${s.pssTauri} PSS in Dez). Where Vulpi pulls far ahead is binary size, build speed, E2E IPC throughput, and developer disk footprint — without disabling a single security boundary.`}
 			</p>
 			<p>
 				{isEs
