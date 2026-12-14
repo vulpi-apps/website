@@ -1,0 +1,347 @@
+import { SITE_CONFIG } from '../site';
+import type { DocPageSpec } from '../docsTypes';
+
+export const BUNDLING_DOC: DocPageSpec = {
+	slug: 'bundling',
+	groupId: 'delivery',
+	eyebrowEn: 'Distribution',
+	eyebrowEs: 'Distribución',
+	titleEn: 'Bundling, Distribution & Signed Updater',
+	titleEs: 'Empaquetado, Distribución y Actualizador Firmado',
+	shortTitleEn: 'Bundling & Updater',
+	shortTitleEs: 'Empaquetado y updater',
+	descriptionEn:
+		'Package native .deb, .AppImage, .rpm, .dmg, .pkg, NSIS .exe, and MSI installers, generate SHA256SUMS + CycloneDX SBOMs, configure Ed25519 signed updates, and automate releases with vulpi-apps/action@v1.',
+	descriptionEs:
+		'Empaqueta instaladores nativos .deb, .AppImage, .rpm, .dmg, .pkg, NSIS .exe y MSI, genera SHA256SUMS + SBOM CycloneDX, configura actualizaciones Ed25519 y automatiza con vulpi-apps/action@v1.',
+	keywords:
+		'bundling distribution deb appimage rpm dmg pkg exe nsis msi updater ed25519 latest.json sha256sums sbom cyclonedx github action vulpi-apps/action',
+	sections: [
+		{
+			id: 'package-formats',
+			headingEn: 'Supported Native Installer Formats',
+			headingEs: 'Formatos de instaladores nativos soportados',
+			blocks: [
+				{
+					type: 'table',
+					captionEn: 'Cross-platform bundler targets supported by vulpi bundle / vulpi package',
+					captionEs: 'Objetivos multiplataforma soportados por vulpi bundle / vulpi package',
+					headersEn: ['Platform', 'Formats', 'Native Packaging Details'],
+					headersEs: ['Plataforma', 'Formatos', 'Detalles nativos'],
+					rows: [
+						{
+							cells: [
+								{ en: 'Linux', pill: 'ok' },
+								{ en: '.deb, .AppImage, .rpm, .tar.gz', code: true },
+								{ en: 'Generates .desktop entries, multi-size icons, postinst/prerm hooks, dpkg-deb (CI install/Xvfb/remove smoke verified), AppDir/appimagetool, and rpmbuild specs.', es: 'Genera archivos .desktop, íconos multitamaño, scripts postinst/prerm, dpkg-deb (verificado en CI), AppDir/appimagetool y especificaciones rpmbuild.' },
+							],
+						},
+						{
+							cells: [
+								{ en: 'macOS', pill: 'info' },
+								{ en: '.app, .dmg, .pkg', code: true },
+								{ en: 'Configurable bundle_id, Info.plist, .icns icons, universal lipo hooks, entitlements, codesign, and notarytool integration.', es: 'bundle_id configurable, Info.plist, íconos .icns, soporte lipo universal, entitlements, codesign y notarytool.' },
+							],
+						},
+						{
+							cells: [
+								{ en: 'Windows', pill: 'info' },
+								{ en: '.exe (NSIS), .msi, flat zip', code: true },
+								{ en: 'Stages WebView2Loader.dll alongside the executable, embeds PerMonitorV2 DPI manifest and .ico resources, plus signtool signing hooks.', es: 'Incluye WebView2Loader.dll junto al ejecutable, incrusta manifiesto DPI PerMonitorV2 e íconos .ico, y ganchos para signtool.' },
+							],
+						},
+					],
+				},
+				{
+					type: 'code',
+					lang: 'bash',
+					filename: 'Inspect bundle plan and build packages + SBOMs',
+					code: `# Preview deterministic bundle plan without writing artifacts
+vulpi bundle . --json
+
+# Build platform installers + SHA256SUMS + CycloneDX/SPDX SBOMs
+vulpi package . --format deb
+vulpi package . --format appimage`,
+				},
+			],
+		},
+		{
+			id: 'signed-updater',
+			headingEn: 'Ed25519 Signed Auto-Updater (ADR-0008)',
+			headingEs: 'Actualizador firmado con Ed25519 (ADR-0008)',
+			blocks: [
+				{
+					type: 'p',
+					en: 'Vulpi’s `vulpi.updater` module verifies RFC 8032 Ed25519 signatures on `latest.json` update manifests before downloading any bytes. It enforces SemVer 2.0.0 anti-downgrade ordering, channel binding, HTTPS-only download URLs, `max_bytes` streaming limits, SHA-256 artifact verification, and atomic binary swap with crash-recovery rollback markers.',
+					es: 'El módulo `vulpi.updater` verifica firmas Ed25519 (RFC 8032) sobre manifiestos `latest.json` antes de descargar cualquier byte. Exige ordenación anti-downgrade SemVer 2.0.0, enlace de canal, URLs HTTPS obligatorias, límite `max_bytes`, verificación SHA-256 e intercambio atómico con marcadores de rollback.',
+				},
+				{
+					type: 'code',
+					lang: 'json',
+					filename: 'latest.json — Signed update manifest',
+					code: `{
+  "$schema": "https://vulpi-apps.github.io/schemas/v1/updater.schema.json",
+  "version": "1.2.0",
+  "channel": "stable",
+  "pub_date": "2026-12-14T12:00:00Z",
+  "platforms": {
+    "linux-x86_64": {
+      "url": "https://releases.example.com/my-app-1.2.0.AppImage",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signature": "<base64-ed25519-signature>"
+    }
+  }
+}`,
+				},
+			],
+		},
+		{
+			id: 'github-action',
+			headingEn: 'CI / CD Release Automation (vulpi-apps/action@v1)',
+			headingEs: 'Automatización CI / CD (vulpi-apps/action@v1)',
+			blocks: [
+				{
+					type: 'code',
+					lang: 'yaml',
+					filename: '.github/workflows/release.yml',
+					code: `jobs:
+  release:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+    runs-on: \${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vulpi-apps/action@v1
+        with:
+          vulpi-version: '${SITE_CONFIG.latestTag}'
+          profile: release
+          package: true`,
+				},
+			],
+		},
+	],
+};
+
+export const TESTING_DOC: DocPageSpec = {
+	slug: 'testing',
+	groupId: 'delivery',
+	eyebrowEn: 'Quality & Verification',
+	eyebrowEs: 'Calidad y Verificación',
+	titleEn: 'Testing, Conformance & E2E Automation',
+	titleEs: 'Pruebas, Conformidad y Automatización E2E',
+	shortTitleEn: 'Testing & E2E',
+	shortTitleEs: 'Pruebas y E2E',
+	descriptionEn:
+		'Headless unit testing with runtime.MockBackend, PluginTestHarness, @vulpi-apps/test, W3C WebKitWebDriver E2E with @vulpi-apps/automation, and vulpi-apps/conformance.',
+	descriptionEs:
+		'Pruebas unitarias sin pantalla con runtime.MockBackend, PluginTestHarness, @vulpi-apps/test, E2E con WebKitWebDriver mediante @vulpi-apps/automation y vulpi-apps/conformance.',
+	keywords:
+		'testing mockbackend headless webkitwebdriver e2e automation conformance plugintestharness v test @vulpi-apps/test @vulpi-apps/automation dez',
+	sections: [
+		{
+			id: 'mock-backend',
+			headingEn: '1. Fast Headless V Tests with runtime.MockBackend',
+			headingEs: '1. Pruebas rápidas en V sin pantalla con runtime.MockBackend',
+			blocks: [
+				{
+					type: 'p',
+					en: 'Factor your app initialization into `build_app(backend runtime.Backend)` so you can test capability grants, IPC handlers, storage persistence across restarts, and error paths in milliseconds using `runtime.MockBackend` — without launching a GUI display server.',
+					es: 'Extrae la inicialización de tu app en `build_app(backend runtime.Backend)` para probar permisos, manejadores IPC, persistencia entre reinicios y casos de error en milisegundos con `runtime.MockBackend` — sin abrir un servidor gráfico.',
+				},
+				{
+					type: 'code',
+					lang: 'v',
+					filename: 'app_test.v — Headless capability & IPC test',
+					code: `import vulpi.ipc
+import vulpi.runtime
+
+fn test_granted_command_and_ungranted_denial() {
+	mut mock := runtime.new_mock_backend()
+	mut app := build_app(mock)!
+
+	// Granted command succeeds
+	res := app.dispatch('main', ipc.new_message('1', 'app.ping', '{}'))!
+	assert res.contains('"pong":true')
+
+	// Ungranted command fails closed
+	if _ := app.dispatch('main', ipc.new_message('2', 'fs.read', '{"path":"/etc/passwd"}')) {
+		assert false, 'expected capability denial'
+	}
+}`,
+				},
+			],
+		},
+		{
+			id: 'webdriver-e2e',
+			headingEn: '2. Live WebView E2E with WebKitWebDriver & @vulpi-apps/automation',
+			headingEs: '2. E2E en WebView real con WebKitWebDriver y @vulpi-apps/automation',
+			blocks: [
+				{
+					type: 'p',
+					en: 'Vulpi wires Linux WebKitGTK 4.1 automation sessions (`is-controlled-by-automation` + `WebKitAutomationSession`) so `@vulpi-apps/automation` can drive your real compiled binary via W3C WebDriver — including async `invoke` and `emit` round-trips, DOM assertions, and Xvfb CI runs.',
+					es: 'Vulpi conecta sesiones de automatización WebKitGTK 4.1 en Linux (`is-controlled-by-automation` + `WebKitAutomationSession`) para que `@vulpi-apps/automation` controle tu binario real vía W3C WebDriver — incluyendo `invoke`/`emit` asíncronos, aserciones DOM y ejecución en CI con Xvfb.',
+				},
+				{
+					type: 'code',
+					lang: 'bash',
+					filename: 'Running headless V tests and WebDriver E2E in CI',
+					code: `# Run all V unit & MockBackend tests
+vulpi test .
+
+# Run WebKitWebDriver E2E suite under Xvfb on Linux CI
+xvfb-run -a npm run test:e2e`,
+				},
+			],
+		},
+		{
+			id: 'conformance-dez',
+			headingEn: '3. Cross-Repo Conformance & Real-App Proof (Dez & Veasel)',
+			headingEs: '3. Conformidad entre repositorios y pruebas en apps reales (Dez y Veasel)',
+			blocks: [
+				{
+					type: 'list',
+					items: [
+						{
+							leadEn: 'vulpi-apps/conformance:',
+							leadEs: 'vulpi-apps/conformance:',
+							textEn: 'Enforces cross-repository standards across the Vulpi org: 40-char Action SHA pinning, schema parity, and version alignment.',
+							textEs: 'Verifica estándares en toda la organización Vulpi: fijación SHA de 40 caracteres en Actions, paridad de esquemas y alineación de versiones.',
+						},
+						{
+							leadEn: 'Real-world validation:',
+							leadEs: 'Validación en aplicaciones reales:',
+							textEn: 'Dez (migrated from Tauri v2 with 37 IPC commands, sidecars, and confinement) and Veasel (migrated from Electron with 546/546 CI tests passing) continuously validate Vulpi against production desktop workloads.',
+							textEs: 'Dez (migrada desde Tauri v2 con 37 comandos IPC, sidecars y confinamiento) y Veasel (migrada desde Electron con 546/546 pruebas en CI) validan Vulpi continuamente en cargas reales.',
+						},
+					],
+				},
+			],
+		},
+	],
+};
+
+export const MIGRATION_DOC: DocPageSpec = {
+	slug: 'migration',
+	groupId: 'delivery',
+	eyebrowEn: 'Migration Guides',
+	eyebrowEs: 'Guías de Migración',
+	titleEn: 'Migrating from Tauri, Electron & Wails',
+	titleEs: 'Migrar desde Tauri, Electron y Wails',
+	shortTitleEn: 'Migration Guides',
+	shortTitleEs: 'Guías de migración',
+	descriptionEn:
+		'Automated scaffolding with vulpi migrate, concrete API mappings from Tauri v2, Electron, and Wails v2, and verified Dez case-study metrics.',
+	descriptionEs:
+		'Migración asistida con vulpi migrate, equivalencias concretas de API desde Tauri v2, Electron y Wails v2, y métricas verificadas del caso Dez.',
+	keywords:
+		'migrate migration tauri electron wails neutralino vulpi migrate api mapping invoke preload ipcRenderer dez benchmark comparison',
+	sections: [
+		{
+			id: 'vulpi-migrate-cli',
+			headingEn: '1. Automated Analysis with vulpi migrate',
+			headingEs: '1. Análisis automático con vulpi migrate',
+			blocks: [
+				{
+					type: 'p',
+					en: 'Run `vulpi migrate` against an existing Tauri, Electron, Wails, or Neutralinojs repository to inspect your configuration and generate typed `vulpi.config.json` and `vulpi.capabilities.json` manifests with `$schema` headers.',
+					es: 'Ejecuta `vulpi migrate` sobre un proyecto existente de Tauri, Electron, Wails o Neutralinojs para inspeccionar su configuración y generar manifiestos tipados `vulpi.config.json` y `vulpi.capabilities.json` con cabeceras `$schema`.',
+				},
+				{
+					type: 'code',
+					lang: 'bash',
+					filename: 'Inspect and generate Vulpi manifests',
+					code: `# Dry-run analysis (prints migration report without modifying files)
+vulpi migrate . --from tauri
+
+# Write generated vulpi.config.json & vulpi.capabilities.json
+vulpi migrate . --from electron --write
+vulpi check .`,
+				},
+			],
+		},
+		{
+			id: 'api-mapping',
+			headingEn: '2. Concrete API Mapping',
+			headingEs: '2. Equivalencias concretas de API',
+			blocks: [
+				{
+					type: 'table',
+					captionEn: 'Frontend & backend concept mapping across Tauri v2, Electron, Wails v2, and Vulpi',
+					captionEs: 'Equivalencias de frontend y backend entre Tauri v2, Electron, Wails v2 y Vulpi',
+					headersEn: ['Concept', 'Tauri v2', 'Electron', 'Vulpi'],
+					headersEs: ['Concepto', 'Tauri v2', 'Electron', 'Vulpi'],
+					rows: [
+						{
+							cells: [
+								{ en: 'Frontend RPC', es: 'RPC frontend' },
+								{ en: '@tauri-apps/api/core invoke()', code: true },
+								{ en: 'ipcRenderer.invoke() + preload', code: true },
+								{ en: '@vulpi-apps/api invoke()', code: true },
+							],
+						},
+						{
+							cells: [
+								{ en: 'Binary transfer', es: 'Transferencia binaria' },
+								{ en: 'IPC Raw / ArrayBuffer', code: true },
+								{ en: 'Buffer over structured clone', code: true },
+								{ en: 'invokeBinary() / vulpi://ipc-bin/', code: true },
+							],
+						},
+						{
+							cells: [
+								{ en: 'Permissions', es: 'Permisos' },
+								{ en: 'capabilities/*.json ACL', code: true },
+								{ en: 'Manual preload allowlist', code: true },
+								{ en: 'vulpi.capabilities.json (deny-by-default)', code: true },
+							],
+						},
+						{
+							cells: [
+								{ en: 'Media streaming', es: 'Streaming multimedia' },
+								{ en: 'asset:// protocol', code: true },
+								{ en: 'protocol.handle()', code: true },
+								{ en: 'asset:// (206 Range) + GrantRegistry', code: true },
+							],
+						},
+						{
+							cells: [
+								{ en: 'Sidecar processes', es: 'Procesos sidecar' },
+								{ en: 'tauri-plugin-shell', code: true },
+								{ en: 'child_process.spawn()', code: true },
+								{ en: 'vulpi.plugins.sidecar + OS confinement', code: true },
+							],
+						},
+					],
+				},
+			],
+		},
+		{
+			id: 'dez-case-study',
+			headingEn: '3. Real-App Case Study: Migrating Dez from Tauri v2 to Vulpi',
+			headingEs: '3. Caso real: Migrar Dez de Tauri v2 a Vulpi',
+			blocks: [
+				{
+					type: 'p',
+					en: 'Dez is a full production desktop app with 37 IPC commands, bundled sidecars (deno, ffmpeg, ffprobe), OS confinement, and custom protocols. Measured sequentially on the exact same GitHub Actions `ubuntu-24.04` runner (run `49262315401`):',
+					es: 'Dez es una aplicación de escritorio real con 37 comandos IPC, sidecars embebidos (deno, ffmpeg, ffprobe), confinamiento del SO y protocolos personalizados. Medida secuencialmente en el mismo runner de GitHub Actions `ubuntu-24.04` (run `49262315401`):',
+				},
+				{
+					type: 'table',
+					captionEn: 'Dez: Tauri v2 baseline vs Vulpi migrated (same ubuntu-24.04 CI runner)',
+					captionEs: 'Dez: línea base Tauri v2 frente a migración Vulpi (mismo runner ubuntu-24.04)',
+					headersEn: ['Metric', 'Dez (Tauri v2)', 'Dez (Vulpi)', 'Improvement'],
+					headersEs: ['Métrica', 'Dez (Tauri v2)', 'Dez (Vulpi)', 'Mejora'],
+					rows: [
+						{ cells: [{ en: 'Combined dev + release build cache', es: 'Caché combinado dev + release' }, { en: '6.65 GiB', code: true }, { en: '38.92 MiB', code: true }, { en: '175.07× smaller', es: '175.07× menor', pill: 'fox' }] },
+						{ cells: [{ en: 'Clean release build cache', es: 'Caché release limpio' }, { en: '2.04 GiB', code: true }, { en: '17.93 MiB', code: true }, { en: '116.60× smaller', es: '116.60× menor', pill: 'fox' }] },
+						{ cells: [{ en: 'Stripped native binary', es: 'Binario nativo sin símbolos' }, { en: '16.74 MiB', code: true }, { en: '6.01 MiB', code: true }, { en: '2.79× smaller', es: '2.79× menor', pill: 'ok' }] },
+						{ cells: [{ en: 'Clean release build time', es: 'Tiempo de compilación release' }, { en: '293.53 s', code: true }, { en: '85.74 s', code: true }, { en: '3.42× faster', es: '3.42× más rápido', pill: 'ok' }] },
+						{ cells: [{ en: 'Startup to visible window', es: 'Arranque hasta ventana visible' }, { en: '817.3 ms', code: true }, { en: '743.3 ms', code: true }, { en: '9.1% faster', es: '9.1% más rápido', pill: 'info' }] },
+						{ cells: [{ en: 'WebDriver E2E IPC throughput', es: 'Rendimiento IPC E2E WebDriver' }, { en: '1,612.9 ops/s', code: true }, { en: '1,694.9 ops/s', code: true }, { en: '+5.1% faster', es: '+5.1% más rápido', pill: 'info' }] },
+					],
+				},
+			],
+		},
+	],
+};

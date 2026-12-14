@@ -1,0 +1,18 @@
+---
+import DocsLayout from '../../../../layouts/DocsLayout.astro';
+import DocContent from '../../../../components/DocContent.astro';
+import { DOC_SUBPAGES, getDocPageBySlug } from '../../../../data/docsNav';
+
+export function getStaticPaths() {
+	return DOC_SUBPAGES.map((page) => ({
+		params: { slug: page.slug },
+	}));
+}
+
+const { slug } = Astro.params;
+const doc = getDocPageBySlug(slug);
+---
+
+<DocsLayout locale="es" doc={doc}>
+	<DocContent locale="es" sections={doc.sections} />
+</DocsLayout>

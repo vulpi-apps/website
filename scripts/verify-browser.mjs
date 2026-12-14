@@ -37,6 +37,10 @@ const ROUTES = [
 	{ name: 'en-schemas', path: '/schemas/' },
 	{ name: 'en-migrate', path: '/migrate/' },
 	{ name: 'en-docs', path: '/docs/' },
+	{ name: 'en-docs-security', path: '/docs/security/' },
+	{ name: 'en-docs-ipc', path: '/docs/ipc/' },
+	{ name: 'en-blog', path: '/blog/' },
+	{ name: 'en-blog-dez', path: '/blog/migrating-dez-from-tauri-to-vulpi/' },
 	{ name: 'en-search', path: '/search/' },
 	{ name: 'es-home', path: '/es/' },
 	{ name: 'es-getting-started', path: '/es/getting-started/' },
@@ -49,6 +53,10 @@ const ROUTES = [
 	{ name: 'es-schemas', path: '/es/schemas/' },
 	{ name: 'es-migrate', path: '/es/migrate/' },
 	{ name: 'es-docs', path: '/es/docs/' },
+	{ name: 'es-docs-security', path: '/es/docs/security/' },
+	{ name: 'es-docs-ipc', path: '/es/docs/ipc/' },
+	{ name: 'es-blog', path: '/es/blog/' },
+	{ name: 'es-blog-dez', path: '/es/blog/migrating-dez-from-tauri-to-vulpi/' },
 	{ name: 'es-search', path: '/es/search/' },
 ];
 
@@ -318,6 +326,13 @@ async function main() {
 						route.path === '/es/benchmarks/' ||
 						route.path === '/architecture/' ||
 						route.path === '/es/architecture/' ||
+						route.path === '/docs/' ||
+						route.path === '/es/docs/' ||
+						route.path === '/docs/security/' ||
+						route.path === '/es/docs/security/' ||
+						route.path === '/docs/ipc/' ||
+						route.path === '/blog/' ||
+						route.path === '/blog/migrating-dez-from-tauri-to-vulpi/' ||
 						route.path === '/examples/'
 					) {
 						const axeResults = await new AxeBuilder({ page })
@@ -399,6 +414,29 @@ async function main() {
 							failures.push(`${route.path} search for vulpi.config.schema.json returned 0 items`);
 						}
 						await page.click('#vulpi-search-clear');
+					}
+
+					// Docs Hub live sidebar search & mobile drawer checks
+					if (vp.name === 'desktop' && theme === 'light' && (route.path === '/docs/' || route.path === '/es/docs/')) {
+						await page.fill('#docs-search-input', 'Landlock');
+						await page.waitForTimeout(200);
+						const hits = await page.locator('[data-docs-search-hit]').count();
+						if (hits === 0) {
+							failures.push(`${route.path} docs sidebar search for Landlock returned 0 hits`);
+						}
+						await page.fill('#docs-search-input', '');
+					}
+					if (vp.name === 'mobile' && theme === 'light' && route.path === '/docs/') {
+						await page.click('#docs-mobile-sidebar-toggle');
+						const sidebarVisible = await page.locator('#docs-sidebar').isVisible();
+						if (!sidebarVisible) {
+							failures.push(`${route.path} mobile docs sidebar drawer failed to open`);
+						}
+						await page.keyboard.press('Escape');
+						const sidebarHiddenAfterEsc = await page.locator('#docs-sidebar').isHidden();
+						if (!sidebarHiddenAfterEsc) {
+							failures.push(`${route.path} mobile docs sidebar drawer did not close on Escape`);
+						}
 					}
 
 					page.off('console', onConsole);

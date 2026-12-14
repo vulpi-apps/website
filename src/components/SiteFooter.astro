@@ -43,7 +43,8 @@ const isEs = locale === 'es';
 						<li><a href={localizedHref(locale, 'architecture/')}>{isEs ? 'Arquitectura y seguridad' : 'Architecture & Security'}</a></li>
 						<li><a href={localizedHref(locale, 'schemas/')}>{isEs ? 'Esquemas JSON e IDE' : 'JSON Schemas & IDE'}</a></li>
 						<li><a href={localizedHref(locale, 'plugins/')}>{isEs ? 'Plugins y capacidades' : 'Plugins & Capabilities'}</a></li>
-						<li><a href={localizedHref(locale, 'docs/')}>{isEs ? 'Documentación y CLI' : 'Docs & CLI Reference'}</a></li>
+						<li><a href={localizedHref(locale, 'docs/')}>{isEs ? 'Centro de Documentación' : 'Documentation Hub'}</a></li>
+						<li><a href={localizedHref(locale, 'docs/security/')}>{isEs ? 'Seguridad y Auditoría' : 'Security & Audit Posture'}</a></li>
 						<li><a href={localizedHref(locale, 'benchmarks/')}>{isEs ? 'Benchmarks' : 'Benchmarks'}</a></li>
 					</ul>
 				</div>
@@ -51,6 +52,7 @@ const isEs = locale === 'es';
 				<div class="footer-col">
 					<h2>{isEs ? 'Proyecto' : 'Project'}</h2>
 					<ul>
+						<li><a href={localizedHref(locale, 'blog/')}>{isEs ? 'Blog de Ingeniería' : 'Engineering Blog'}</a></li>
 						<li><a href={localizedHref(locale, 'ecosystem/')}>{isEs ? 'Repositorios' : 'Repositories'}</a></li>
 						<li><a href={localizedHref(locale, 'releases/')}>{isEs ? 'Notas de lanzamiento' : 'Release Notes'}</a></li>
 						<li><a href={localizedHref(locale, 'roadmap/')}>{isEs ? 'Hoja de ruta' : 'Roadmap'}</a></li>

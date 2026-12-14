@@ -28,7 +28,10 @@ const searchHref = localizedHref(locale, 'search/');
 				{
 					SITE_CONFIG.navItems.map((item) => {
 						const href = localizedHref(locale, item.slug);
-						const isActive = item.slug === currentSlug;
+						const isActive =
+							item.slug === currentSlug ||
+							(item.slug === 'docs/' && currentSlug.startsWith('docs/')) ||
+							(item.slug === 'blog/' && currentSlug.startsWith('blog/'));
 						return (
 							<li>
 								<a href={href} aria-current={isActive ? 'page' : undefined}>
@@ -108,7 +111,10 @@ const searchHref = localizedHref(locale, 'search/');
 				{
 					SITE_CONFIG.navItems.map((item) => {
 						const href = localizedHref(locale, item.slug);
-						const isActive = item.slug === currentSlug;
+						const isActive =
+							item.slug === currentSlug ||
+							(item.slug === 'docs/' && currentSlug.startsWith('docs/')) ||
+							(item.slug === 'blog/' && currentSlug.startsWith('blog/'));
 						return (
 							<li>
 								<a href={href} aria-current={isActive ? 'page' : undefined}>

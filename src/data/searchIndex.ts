@@ -3,6 +3,7 @@ import { REPOS } from './repos';
 import { CORE_PLUGINS, DESKTOP_FEATURES } from './plugins';
 import { EXAMPLES, CLI_COMMANDS, PRODUCTION_SHOWCASE } from './examples';
 import { MATURITY_ROWS } from './maturity';
+import { buildDocsSearchIndex } from './docsNav';
 
 export interface SearchDocument {
 	title: string;
@@ -61,12 +62,22 @@ export function buildSearchIndex(locale: Locale): SearchDocument[] {
 		});
 	}
 
+	for (const docItem of buildDocsSearchIndex(locale)) {
+		docs.push({
+			title: docItem.title,
+			category: docItem.category,
+			summary: docItem.summary,
+			url: docItem.url,
+			keywords: docItem.keywords,
+		});
+	}
+
 	for (const cli of CLI_COMMANDS) {
 		docs.push({
 			title: cli.cmd,
 			category: 'CLI',
 			summary: locale === 'es' ? cli.descEs : cli.descEn,
-			url: localizedHref(locale, 'docs/') + '#cli-reference',
+			url: localizedHref(locale, 'docs/cli/') + '#subcommands',
 			keywords: `${cli.cmd} cli command doctor inspect bundle package schema check migrate`,
 		});
 	}
