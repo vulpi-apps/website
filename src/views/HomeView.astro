@@ -1,7 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BenchmarkCharts from '../components/BenchmarkCharts.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
-import { RECORDED_BENCHMARKS, COMPETITOR_BASELINES } from '../data/benchmarks';
+import {
+	RECORDED_BENCHMARKS,
+	COMPETITOR_BASELINES,
+	HEAD_TO_HEAD_METRICS,
+	BIG_NUMBERS,
+	BIG_FACTS,
+} from '../data/benchmarks';
 import { PLATFORM_DETAILS } from '../data/maturity';
 import { PRODUCTION_SHOWCASE, EXAMPLES } from '../data/examples';
 
@@ -448,58 +455,52 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 		<div class="wrap">
 			<div class="section-head-split">
 				<div class="section-head">
-					<p class="eyebrow eyebrow-v">{isEs ? 'Benchmarks v0.15.0 verificados' : 'Verified v0.15.0 Benchmarks'}</p>
+					<p class="eyebrow eyebrow-v">
+						{isEs
+							? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} verificados · CI 5-way`
+							: `Verified ${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks · 5-Way CI`}
+					</p>
 					<h2 id="bench-heading">
-						{isEs ? 'Cifras reales en vivo, sin números inventados' : 'Live recorded baselines, zero fabricated claims'}
+						{isEs ? 'Cifras reales frente a Tauri, Wails, Electron y Neutralinojs' : 'Measured head-to-head against Tauri, Wails, Electron & Neutralinojs'}
 					</h2>
 					<p>
 						{isEs
-							? 'Mediciones secuenciales en un mismo host: binarios sin símbolos, PSS real del árbol WebKitGTK, RTT E2E por puente WebView, BinaryStore y streaming 206 Range de 1.0 GiB.'
-							: 'Sequential single-host measurements: stripped binaries, live WebKitGTK process-tree PSS, E2E WebView RTT, BinaryStore throughput, and 1.0 GiB 206 Range streaming.'}
+							? 'Mediciones secuenciales en el mismo runner Ubuntu 24.04 y en Ryzen 9 5900X: disco en desarrollo, binario sin símbolos, memoria PSS real, tiempos de compilación, IPC E2E, BinaryStore y streaming 206 Range de 1.0 GiB.'
+							: 'Sequential same-host measurements on Ubuntu 24.04 CI and Ryzen 9 5900X: dev workspace disk, stripped binaries, live process-tree PSS, build times, E2E WebView IPC, BinaryStore, and 1.0 GiB 206 Range streaming.'}
 					</p>
 				</div>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
-					{isEs ? 'Metodología y desglose completo →' : 'Full methodology & breakdown →'}
+					{isEs ? 'Todos los gráficos y desglose →' : 'All charts & full breakdown →'}
 				</a>
 			</div>
 
-			<div class="grid-4" style="margin-bottom: 1.5rem;">
-				<article class="card">
-					<span class="pill pill-info">{RECORDED_BENCHMARKS.cli.label} &middot; {RECORDED_BENCHMARKS.minimal.label}</span>
-					<p class="stat-card-value">{RECORDED_BENCHMARKS.cli.strippedSizeMib} / {RECORDED_BENCHMARKS.minimal.strippedSizeMib}</p>
-					<p>
-						{isEs
-							? `CLI en ${RECORDED_BENCHMARKS.cli.coldStartupMs} ms en frío. PSS vivo WebKitGTK: ${RECORDED_BENCHMARKS.minimal.liveWebviewPeakPssMib} (3 procesos).`
-							: `CLI cold start ${RECORDED_BENCHMARKS.cli.coldStartupMs} ms. Live WebKitGTK tree PSS: ${RECORDED_BENCHMARKS.minimal.liveWebviewPeakPssMib} (3 processes).`}
-					</p>
-				</article>
-				<article class="card">
-					<span class="pill pill-info">{isEs ? 'RTT E2E en WebView vivo' : 'Live WebView E2E RTT'}</span>
-					<p class="stat-card-value">{RECORDED_BENCHMARKS.ipcE2eWebview.p50Us} µs</p>
-					<p>
-						{isEs
-							? `p95: ${RECORDED_BENCHMARKS.ipcE2eWebview.p95Us} µs (${RECORDED_BENCHMARKS.ipcE2eWebview.opsPerSec} ops/s en 5,000 llamadas); piso en V: ${RECORDED_BENCHMARKS.ipcInProcess.runtimeDispatchOpsPerSec}.`
-							: `p95: ${RECORDED_BENCHMARKS.ipcE2eWebview.p95Us} µs (${RECORDED_BENCHMARKS.ipcE2eWebview.opsPerSec} ops/s over 5,000 calls); V floor: ${RECORDED_BENCHMARKS.ipcInProcess.runtimeDispatchOpsPerSec}.`}
-					</p>
-				</article>
-				<article class="card">
-					<span class="pill pill-ok">{isEs ? 'BinaryStore vs JSON+Base64' : 'BinaryStore vs JSON+Base64'}</span>
-					<p class="stat-card-value">15.97x / 15.47x</p>
-					<p>
-						{isEs
-							? '4,052.97 MiB/s (246.7 µs) en 1 MiB y 3,796.93 MiB/s en 16 MiB sobre vulpi://ipc-bin/.'
-							: '4,052.97 MiB/s (246.7 µs) at 1 MiB and 3,796.93 MiB/s at 16 MiB over vulpi://ipc-bin/.'}
-					</p>
-				</article>
-				<article class="card">
-					<span class="pill pill-fox">{isEs ? 'Streaming Range 1.0 GiB' : '1.0 GiB Range Streaming'}</span>
-					<p class="stat-card-value">{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.throughputMibS}</p>
-					<p>
-						{isEs
-							? `Streaming 206 Range en disco con RSS pico constante de ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.peakRssMib}.`
-							: `Disk-backed 206 Range streaming at constant ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.peakRssMib} bounded peak RSS.`}
-					</p>
-				</article>
+			<div class="grid-3 kpi-grid" style="margin-bottom: 1.5rem;">
+				{
+					BIG_NUMBERS.map((kpi) => (
+						<article class={`card kpi-card kpi-tone-${kpi.tone}`}>
+							<span class={`pill pill-${kpi.tone}`}>{isEs ? kpi.eyebrowEs : kpi.eyebrowEn}</span>
+							<p class="stat-card-value">{kpi.value}</p>
+							<p class="kpi-delta">{isEs ? kpi.deltaEs : kpi.deltaEn}</p>
+							<p class="kpi-caption">{isEs ? kpi.captionEs : kpi.captionEn}</p>
+						</article>
+					))
+				}
+			</div>
+
+			<div style="margin-bottom: 1.5rem;">
+				<BenchmarkCharts locale={locale} mode="home" />
+			</div>
+
+			<div class="grid-3" style="margin-bottom: 1.5rem;">
+				{
+					BIG_FACTS.slice(0, 3).map((fact) => (
+						<article class="card fact-card">
+							<span class="pill pill-info">{isEs ? fact.pillEs : fact.pillEn}</span>
+							<h3>{isEs ? fact.titleEs : fact.titleEn}</h3>
+							<p>{isEs ? fact.bodyEs : fact.bodyEn}</p>
+						</article>
+					))
+				}
 			</div>
 
 			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Comparativa de arquitecturas de escritorio' : 'Desktop framework architecture comparison'}>

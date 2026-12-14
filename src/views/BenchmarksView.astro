@@ -1,7 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BenchmarkCharts from '../components/BenchmarkCharts.astro';
 import { type Locale } from '../data/site';
-import { RECORDED_BENCHMARKS, COMPETITOR_BASELINES } from '../data/benchmarks';
+import {
+	RECORDED_BENCHMARKS,
+	COMPETITOR_BASELINES,
+	HEAD_TO_HEAD_METRICS,
+	BIG_NUMBERS,
+	BIG_FACTS,
+} from '../data/benchmarks';
 
 interface Props {
 	locale: Locale;
@@ -12,64 +19,124 @@ const isEs = locale === 'es';
 ---
 
 <BaseLayout
-	title={isEs ? 'Benchmarks v0.15.0 y metodología — Vulpi' : 'v0.15.0 Benchmarks & Methodology — Vulpi'}
+	title={isEs
+		? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} y metodología — Vulpi`
+		: `${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks & Methodology — Vulpi`}
 	description={isEs
-		? 'Mediciones reproducibles v0.15.0 de Vulpi: tamaño de binario, PSS real del árbol WebKitGTK, RTT E2E, BinaryStore vs JSON+Base64 y streaming Range de 1.0 GiB.'
-		: 'Reproducible v0.15.0 Vulpi benchmarks: stripped binary sizes, live WebKitGTK process-tree PSS, E2E WebView RTT, BinaryStore vs JSON+Base64, and 1.0 GiB Range streaming.'}
+		? `Mediciones reales en CI y mismo host (${HEAD_TO_HEAD_METRICS.vulpiVersion}): comparativa 5-way frente a Tauri, Wails, Electron y Neutralinojs (disco dev, binario, memoria PSS, compilación e IPC E2E), BinaryStore y streaming 1.0 GiB.`
+		: `Reproducible CI & single-host benchmarks (${HEAD_TO_HEAD_METRICS.vulpiVersion}): 5-way comparison vs Tauri, Wails, Electron & Neutralinojs (dev disk, binary size, live PSS, build time, E2E IPC), BinaryStore, and 1.0 GiB streaming.`}
 	locale={locale}
 	currentSlug="benchmarks/"
 >
 	<section class="page-hero">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Mediciones reproducibles · v0.15.0' : 'Reproducible Measurements · v0.15.0'}</p>
-			<h1>{isEs ? 'Benchmarks honestos y metodología' : 'Honest Benchmarks & Methodology'}</h1>
+			<p class="eyebrow">
+				{isEs
+					? `Mediciones reproducibles · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (5-way CI) + ${RECORDED_BENCHMARKS.version}`
+					: `Reproducible Measurements · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (5-way CI) + ${RECORDED_BENCHMARKS.version}`}
+			</p>
+			<h1>{isEs ? 'Benchmarks honestos y comparativa real' : 'Honest Benchmarks & Head-to-Head Results'}</h1>
 			<p>
 				{isEs
-					? 'Todas las cifras provienen de results/latest.json en vulpi-apps/benchmarks. No se publican cifras comparativas de terceros si sus toolchains no corrieron en el mismo host.'
-					: 'All numbers come directly from results/latest.json in vulpi-apps/benchmarks. Competitor baselines without installed host toolchains remain transparently marked skipped.'}
+					? `Todas las cifras provienen directamente de results/head_to_head.json (CI ubuntu-24.04) y results/latest.json en vulpi-apps/benchmarks. Ningún número es inventado; las sondas o suites pendientes se marcan explícitamente.`
+					: `Every figure comes verbatim from results/head_to_head.json (ubuntu-24.04 CI) and results/latest.json in vulpi-apps/benchmarks. Zero fabricated numbers; uninstrumented probes or pending runs stay transparently marked.`}
 			</p>
+			<div class="actions">
+				<a class="btn btn-primary" href={HEAD_TO_HEAD_METRICS.runUrl}>
+					{isEs ? 'Ver ejecución CI #49188808391 →' : 'Inspect CI Run #49188808391 →'}
+				</a>
+				<a class="btn btn-secondary" href="https://github.com/vulpi-apps/benchmarks">
+					{isEs ? 'Repositorio vulpi-apps/benchmarks' : 'vulpi-apps/benchmarks Repository'}
+				</a>
+			</div>
 		</div>
 	</section>
 
-	<section class="section">
+	<section class="section" aria-labelledby="big-numbers-heading">
 		<div class="wrap">
-			<h2>{isEs ? 'Reglas metodológicas' : 'Methodology Rules'}</h2>
-			<div class="grid-2">
-				<article class="card">
-					<h3>{isEs ? '1. PSS completo del árbol de procesos' : '1. Full Process-Tree PSS for GUI Apps'}</h3>
-					<p>
-						{isEs
-							? 'Las aplicaciones WebView generan procesos hijos de red y renderizado. Medimos /proc/<pid>/smaps_rollup sumando Pss across host + WebKitWebProcess + WebKitNetworkProcess.'
-							: 'WebView apps spawn renderer and network child processes. We sum /proc/<pid>/smaps_rollup Pss across host + WebKitWebProcess + WebKitNetworkProcess.'}
-					</p>
-				</article>
-				<article class="card">
-					<h3>{isEs ? '2. Mediciones secuenciales en un solo host' : '2. Sequential Single-Host Runs'}</h3>
-					<p>
-						{isEs
-							? `Ejecutado secuencialmente en ${RECORDED_BENCHMARKS.host} sin compilaciones paralelas ni contención.`
-							: `Executed sequentially on ${RECORDED_BENCHMARKS.host} with zero concurrent build or benchmark contention.`}
-					</p>
-				</article>
-				<article class="card">
-					<h3>{isEs ? '3. RTT E2E real sobre puente WebView' : '3. True E2E WebView Bridge RTT'}</h3>
-					<p>
-						{isEs
-							? '50 lotes de 100 llamadas secuenciales window.__vulpi__.invoke -> ipc.Router -> Promise resolve medidas con reloj monotónico de nanosegundos en V.'
-							: '50 batches of 100 sequential window.__vulpi__.invoke -> ipc.Router -> Promise resolve calls timed with V monotonic nanoseconds.'}
-					</p>
-				</article>
-				<article class="card">
-					<h3>{isEs ? '4. Cero cifras fabricadas' : '4. Zero Fabricated Competitor Numbers'}</h3>
-					<p>
-						{isEs
-							? 'Cada artefacto JSON guarda muestras crudas y sumas SHA-256. Los competidores sin toolchain instalado en el host permanecen marcados como pendientes.'
-							: 'Every JSON artifact preserves raw samples and SHA-256 digests. Absent competitor runtimes stay marked skipped rather than importing third-party marketing numbers.'}
-					</p>
-				</article>
+			<div class="section-head">
+				<p class="eyebrow eyebrow-v">{isEs ? 'Cifras clave medidas' : 'Measured KPIs'}</p>
+				<h2 id="big-numbers-heading">{isEs ? 'Grandes números en mismo host' : 'Big Numbers from Same-Host Runs'}</h2>
+				<p>
+					{isEs
+						? `Comparativa 5-way en ${HEAD_TO_HEAD_METRICS.hostSummaryEs} junto a pruebas de rendimiento IPC/streaming en ${RECORDED_BENCHMARKS.host}.`
+						: `5-way CI capture on ${HEAD_TO_HEAD_METRICS.hostSummaryEn} alongside Ryzen 9 IPC & streaming measurements (${RECORDED_BENCHMARKS.version}).`}
+				</p>
 			</div>
 
-			<h2 style="margin-top: 2.5rem;">{isEs ? '1. Tamaño de binarios, arranque y PSS vivo en WebKitGTK' : '1. Binary Size, Startup & Live WebKitGTK Process-Tree PSS'}</h2>
+			<div class="grid-3 kpi-grid">
+				{
+					BIG_NUMBERS.map((kpi) => (
+						<article class={`card kpi-card kpi-tone-${kpi.tone}`}>
+							<span class={`pill pill-${kpi.tone}`}>{isEs ? kpi.eyebrowEs : kpi.eyebrowEn}</span>
+							<p class="stat-card-value">{kpi.value}</p>
+							<p class="kpi-delta">{isEs ? kpi.deltaEs : kpi.deltaEn}</p>
+							<p class="kpi-caption">{isEs ? kpi.captionEs : kpi.captionEn}</p>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="section section-muted" aria-labelledby="charts-heading">
+		<div class="wrap">
+			<div class="section-head">
+				<p class="eyebrow">{isEs ? 'Gráficos accesibles SVG + HTML' : 'Accessible SVG + HTML Charts'}</p>
+				<h2 id="charts-heading">
+					{isEs ? 'Comparativa visual 5-way: disco, memoria, compilación e IPC' : '5-Way Visual Comparison: Disk, Memory, Build Time & IPC'}
+				</h2>
+				<p>
+					{isEs
+						? `Muestras exactas para Vulpi (${HEAD_TO_HEAD_METRICS.vulpiVersion}), Tauri v2 (2.13.1), Wails v2 (v2.10.1), Electron (35.7.5) y Neutralinojs (v11.8.0) sobre un mismo runner Ubuntu 24.04.`
+						: `Exact measurements for Vulpi (${HEAD_TO_HEAD_METRICS.vulpiVersion}), Tauri v2 (2.13.1), Wails v2 (v2.10.1), Electron (35.7.5), and Neutralinojs (v11.8.0) on a single Ubuntu 24.04 runner.`}
+				</p>
+			</div>
+
+			<BenchmarkCharts locale={locale} mode="full" />
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="big-facts-heading">
+		<div class="wrap">
+			<div class="section-head">
+				<p class="eyebrow eyebrow-v">{isEs ? 'Conclusiones verificadas' : 'Verified Engineering Facts'}</p>
+				<h2 id="big-facts-heading">{isEs ? 'Hechos clave detrás de las métricas' : 'Big Facts Behind the Numbers'}</h2>
+			</div>
+
+			<div class="grid-3">
+				{
+					BIG_FACTS.map((fact) => (
+						<article class="card fact-card">
+							<span class="pill pill-info">{isEs ? fact.pillEs : fact.pillEn}</span>
+							<h3>{isEs ? fact.titleEs : fact.titleEn}</h3>
+							<p>{isEs ? fact.bodyEs : fact.bodyEn}</p>
+						</article>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="section section-muted" aria-labelledby="methodology-heading">
+		<div class="wrap">
+			<h2 id="methodology-heading">{isEs ? 'Reglas metodológicas' : 'Methodology Rules'}</h2>
+			<div class="grid-2">
+				{
+					(isEs ? HEAD_TO_HEAD_METRICS.methodologyNotesEs : HEAD_TO_HEAD_METRICS.methodologyNotesEn).map((note, idx) => (
+						<article class="card">
+							<h3>{isEs ? `Regla ${idx + 1}` : `Rule ${idx + 1}`}</h3>
+							<p>{note}</p>
+						</article>
+					))
+				}
+			</div>
+
+			<h2 style="margin-top: 2.5rem;">
+				{isEs
+					? `1. Baseline detallado en estación de trabajo (${RECORDED_BENCHMARKS.version})`
+					: `1. Detailed Workstation Baseline (${RECORDED_BENCHMARKS.version})`}
+			</h2>
 			<p>{isEs ? RECORDED_BENCHMARKS.minimal.scopeEs : RECORDED_BENCHMARKS.minimal.scopeEn}</p>
 			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Métricas de binarios y memoria' : 'Binary and memory metrics'}>
 				<table>

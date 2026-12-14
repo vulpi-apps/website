@@ -1,13 +1,27 @@
 {
-  "latest": "v0.16.4",
-  "latestVersion": "0.16.4",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.4",
-  "latestDate": "2026-12-13",
-  "npmVersion": "0.16.4",
-  "jsLatestTag": "v0.16.4",
+  "latest": "v0.16.6",
+  "latestVersion": "0.16.6",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.6",
+  "latestDate": "2026-12-14",
+  "npmVersion": "0.16.6",
+  "jsLatestTag": "v0.16.6",
   "status": "pre-release",
-  "syncedAt": "2026-12-13T20:27:54Z",
+  "syncedAt": "2026-12-14T03:39:52Z",
   "releases": [
+    {
+      "tag": "v0.16.6",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.6",
+      "date": "2026-12-14",
+      "summaryEn": "Adds configurable desktop notification app_name (Linux org.freedesktop.Notifications), per-run SidecarRunOptions overrides (confinement_override, env_override, close_stdin_on_spawn), host NavigationFilterFn enforced across Linux/macOS/Windows policy handlers, and aligned @vulpi-apps/*@0.16.6 npm packages.",
+      "summaryEs": "Añade app_name configurable para notificaciones de escritorio (Linux org.freedesktop.Notifications), sobrescrituras por ejecución en SidecarRunOptions (confinement_override, env_override, close_stdin_on_spawn), NavigationFilterFn en los manejadores Linux/macOS/Windows y paquetes @vulpi-apps/*@0.16.6 en npm."
+    },
+    {
+      "tag": "v0.16.5",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.5",
+      "date": "2026-12-13",
+      "summaryEn": "Wires Linux WebKitGTK 4.1 automation sessions (is-controlled-by-automation, WebKitAutomationSession, destroy cleanup) for WebKitWebDriver E2E testing, enforces v.mod as the CLI version single source of truth, and publishes aligned @vulpi-apps/*@0.16.5 npm packages.",
+      "summaryEs": "Conecta las sesiones de automatización WebKitGTK 4.1 en Linux (is-controlled-by-automation, WebKitAutomationSession y limpieza destroy) para pruebas E2E con WebKitWebDriver, consolida v.mod como fuente única de versión del CLI y publica @vulpi-apps/*@0.16.5 en npm."
+    },
     {
       "tag": "v0.16.4",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.4",

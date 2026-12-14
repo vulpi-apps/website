@@ -285,6 +285,7 @@ async function main() {
 						route.path === '/schemas/' ||
 						route.path === '/es/schemas/' ||
 						route.path === '/benchmarks/' ||
+						route.path === '/es/benchmarks/' ||
 						route.path === '/examples/'
 					) {
 						const axeResults = await new AxeBuilder({ page })
@@ -309,6 +310,7 @@ async function main() {
 								route.path === '/es/' ||
 								route.path === '/schemas/' ||
 								route.path === '/benchmarks/' ||
+								route.path === '/es/benchmarks/' ||
 								route.path === '/examples/')) ||
 						(vp.name === 'mobile' && route.path === '/')
 					) {
