@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
+import { HEAD_TO_HEAD_METRICS, DEZ_COMPARISON_METRICS } from '../data/benchmarks';
 
 interface Props {
 	locale: Locale;
@@ -8,6 +9,14 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
+
+const vulpiMin = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'vulpi')!;
+const tauriMin = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'tauri')!;
+const electronMin = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'electron')!;
+const minDistRatioVsTauri = (tauriMin.distributionSizeBytes / vulpiMin.distributionSizeBytes).toFixed(2);
+const minDistRatioVsElectron = (electronMin.distributionSizeBytes / vulpiMin.distributionSizeBytes).toFixed(2);
+const dezBinaryRatio = (DEZ_COMPARISON_METRICS.tauri.binarySizeBytes / DEZ_COMPARISON_METRICS.vulpi.binarySizeBytes).toFixed(2);
+const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DEZ_COMPARISON_METRICS.vulpi.combinedBuildCacheBytes).toFixed(2);
 ---
 
 <BaseLayout
@@ -103,8 +112,8 @@ const isEs = locale === 'es';
 			</h2>
 			<p>
 				{isEs
-					? 'Una duda razonable ante binarios 4×–339× más pequeños y cachés de compilación 175× menores es si se recortaron controles de seguridad. En Vulpi, el ahorro proviene de delegar el renderizado al WebView del sistema operativo y compilar V a código nativo, nunca de omitir verificaciones.'
-					: 'A healthy question when binaries are 4×–339× smaller and compiler caches 175× leaner is whether runtime security checks were stripped out. In Vulpi, footprint gains come from OS-native WebViews and ahead-of-time compiled V — never from disabling security enforcement.'}
+					? `Una duda razonable ante distribuciones mínimas ${minDistRatioVsTauri}×–${minDistRatioVsElectron}× más pequeñas (y binario ${dezBinaryRatio}× menor en Dez) y cachés dev+release de compilación ${dezCacheRatio}× menores es si se recortaron controles de seguridad. En Vulpi, el ahorro proviene de delegar el renderizado al WebView del sistema operativo y compilar V a código nativo, nunca de omitir verificaciones.`
+					: `A healthy question when minimal distributions are ${minDistRatioVsTauri}×–${minDistRatioVsElectron}× smaller (and the Dez binary ${dezBinaryRatio}× smaller) and dev+release compiler caches ${dezCacheRatio}× leaner is whether runtime security checks were stripped out. In Vulpi, footprint gains come from OS-native WebViews and ahead-of-time compiled V — never from disabling security enforcement.`}
 			</p>
 
 			<div class="grid-2" style="margin-bottom: 1.5rem;">

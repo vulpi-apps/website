@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BenchmarkCharts from '../components/BenchmarkCharts.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import {
-	RECORDED_BENCHMARKS,
 	COMPETITOR_BASELINES,
 	HEAD_TO_HEAD_METRICS,
 	BIG_NUMBERS,
@@ -19,6 +18,11 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
+
+const vulpiHero = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'vulpi')!;
+const heroMinBinMib = `${(vulpiHero.binarySizeBytes / 1048576).toFixed(2)} MiB`;
+const heroRttP50 = `${vulpiHero.e2eIpcRttP50Us!.toFixed(1)} µs`;
+const heroCleanBuild = `${vulpiHero.cleanBuildS!.toFixed(2)} s`;
 
 const title = isEs
 	? 'Vulpi — Interfaces web. Potencia nativa en V.'
@@ -161,16 +165,16 @@ const quickstartModes = [
 					</div>
 					<div class="window-metrics">
 						<div class="window-metric">
-							<strong>{RECORDED_BENCHMARKS.cli.strippedSizeMib}</strong>
-							<span>{isEs ? 'CLI sin símbolos' : 'Stripped CLI'}</span>
+							<strong>{heroMinBinMib}</strong>
+							<span>{isEs ? 'Binario mínimo' : 'Minimal binary'}</span>
 						</div>
 						<div class="window-metric">
-							<strong>{RECORDED_BENCHMARKS.ipcE2eWebview.p50Us} µs</strong>
+							<strong>{heroRttP50}</strong>
 							<span>{isEs ? 'RTT WebView p50' : 'WebView RTT p50'}</span>
 						</div>
 						<div class="window-metric">
-							<strong>15.97x</strong>
-							<span>{isEs ? 'IPC binario 1 MiB' : 'Binary IPC 1 MiB'}</span>
+							<strong>{heroCleanBuild}</strong>
+							<span>{isEs ? 'Build limpio CI' : 'Clean CI build'}</span>
 						</div>
 					</div>
 				</div>
