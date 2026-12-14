@@ -316,6 +316,8 @@ async function main() {
 						route.path === '/es/schemas/' ||
 						route.path === '/benchmarks/' ||
 						route.path === '/es/benchmarks/' ||
+						route.path === '/architecture/' ||
+						route.path === '/es/architecture/' ||
 						route.path === '/examples/'
 					) {
 						const axeResults = await new AxeBuilder({ page })

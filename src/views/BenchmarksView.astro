@@ -6,6 +6,7 @@ import {
 	RECORDED_BENCHMARKS,
 	COMPETITOR_BASELINES,
 	HEAD_TO_HEAD_METRICS,
+	DEZ_COMPARISON_METRICS,
 	BIG_NUMBERS,
 	BIG_FACTS,
 } from '../data/benchmarks';
@@ -23,8 +24,8 @@ const isEs = locale === 'es';
 		? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} y metodología — Vulpi`
 		: `${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks & Methodology — Vulpi`}
 	description={isEs
-		? `Mediciones reales en CI y mismo host (${HEAD_TO_HEAD_METRICS.vulpiVersion}): comparativa 5-way frente a Tauri, Wails, Electron y Neutralinojs (disco dev, binario, memoria PSS, compilación e IPC E2E), BinaryStore y streaming 1.0 GiB.`
-		: `Reproducible CI & single-host benchmarks (${HEAD_TO_HEAD_METRICS.vulpiVersion}): 5-way comparison vs Tauri, Wails, Electron & Neutralinojs (dev disk, binary size, live PSS, build time, E2E IPC), BinaryStore, and 1.0 GiB streaming.`}
+		? `Mediciones reales en CI y mismo host (${HEAD_TO_HEAD_METRICS.vulpiVersion}): comparativa 5-way y app real Dez (disco dev/release, binario, memoria PSS, compilación e IPC E2E), BinaryStore y streaming 1.0 GiB.`
+		: `Reproducible CI & single-host benchmarks (${HEAD_TO_HEAD_METRICS.vulpiVersion}): 5-way & real-app Dez comparison (dev/release disk, binary size, live PSS, build time, E2E IPC), BinaryStore, and 1.0 GiB streaming.`}
 	locale={locale}
 	currentSlug="benchmarks/"
 >
@@ -32,21 +33,24 @@ const isEs = locale === 'es';
 		<div class="wrap">
 			<p class="eyebrow">
 				{isEs
-					? `Mediciones reproducibles · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (5-way CI) + ${RECORDED_BENCHMARKS.version}`
-					: `Reproducible Measurements · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (5-way CI) + ${RECORDED_BENCHMARKS.version}`}
+					? `Mediciones reproducibles · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (5-way + Dez CI) + ${RECORDED_BENCHMARKS.version}`
+					: `Reproducible Measurements · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (5-Way + Dez CI) + ${RECORDED_BENCHMARKS.version}`}
 			</p>
 			<h1>{isEs ? 'Benchmarks honestos y comparativa real' : 'Honest Benchmarks & Head-to-Head Results'}</h1>
 			<p>
 				{isEs
-					? `Todas las cifras provienen directamente de results/head_to_head.json (CI ubuntu-24.04) y results/latest.json en vulpi-apps/benchmarks. Ningún número es inventado; las sondas o suites pendientes se marcan explícitamente.`
-					: `Every figure comes verbatim from results/head_to_head.json (ubuntu-24.04 CI) and results/latest.json in vulpi-apps/benchmarks. Zero fabricated numbers; uninstrumented probes or pending runs stay transparently marked.`}
+					? `Todas las cifras provienen directamente de results/head_to_head.json, results/dez_comparison.json (CI ubuntu-24.04) y results/latest.json en vulpi-apps/benchmarks. Ningún número es inventado; las sondas sin instrumentar se marcan explícitamente.`
+					: `Every figure comes verbatim from results/head_to_head.json, results/dez_comparison.json (ubuntu-24.04 CI), and results/latest.json in vulpi-apps/benchmarks. Zero fabricated numbers; uninstrumented probes stay transparently marked skipped.`}
 			</p>
 			<div class="actions">
 				<a class="btn btn-primary" href={HEAD_TO_HEAD_METRICS.runUrl}>
-					{isEs ? 'Ver ejecución CI #49188808391 →' : 'Inspect CI Run #49188808391 →'}
+					{isEs ? `CI 5-Way #${HEAD_TO_HEAD_METRICS.runId} →` : `5-Way CI Run #${HEAD_TO_HEAD_METRICS.runId} →`}
+				</a>
+				<a class="btn btn-secondary" href={DEZ_COMPARISON_METRICS.runUrl}>
+					{isEs ? `CI App Real Dez #${DEZ_COMPARISON_METRICS.runId} →` : `Dez Real-App CI #${DEZ_COMPARISON_METRICS.runId} →`}
 				</a>
 				<a class="btn btn-secondary" href="https://github.com/vulpi-apps/benchmarks">
-					{isEs ? 'Repositorio vulpi-apps/benchmarks' : 'vulpi-apps/benchmarks Repository'}
+					{isEs ? 'vulpi-apps/benchmarks' : 'vulpi-apps/benchmarks'}
 				</a>
 			</div>
 		</div>

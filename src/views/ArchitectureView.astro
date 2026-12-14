@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { localizedHref, type Locale } from '../data/site';
+import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
 	locale: Locale;
@@ -98,9 +98,133 @@ const isEs = locale === 'es';
 				</article>
 			</div>
 
+			<h2 id="security-posture" style="margin-top: 2.5rem;">
+				{isEs ? 'Postura de seguridad, endurecimiento y estado de auditoría' : 'Security & Audit Posture'}
+			</h2>
+			<p>
+				{isEs
+					? 'Una duda razonable ante binarios 4×–339× más pequeños y cachés de compilación 175× menores es si se recortaron controles de seguridad. En Vulpi, el ahorro proviene de delegar el renderizado al WebView del sistema operativo y compilar V a código nativo, nunca de omitir verificaciones.'
+					: 'A healthy question when binaries are 4×–339× smaller and compiler caches 175× leaner is whether runtime security checks were stripped out. In Vulpi, footprint gains come from OS-native WebViews and ahead-of-time compiled V — never from disabling security enforcement.'}
+			</p>
+
+			<div class="grid-2" style="margin-bottom: 1.5rem;">
+				<article class="card">
+					<span class="pill pill-ok">{isEs ? 'Por qué no se debilitan los controles' : 'Why Speed & Size Preserve Security'}</span>
+					<h3>{isEs ? 'WebView del SO + compilación V en --prod' : 'OS WebViews + Full Checks in --prod'}</h3>
+					<ul>
+						<li>
+							{isEs
+								? 'Sin Chromium ni Node.js embebidos: los parches de seguridad del motor web llegan vía actualizaciones del SO (WebKitGTK, WKWebView, WebView2) y el contenido web jamás tiene acceso ambiental a Node.js ni al sistema de archivos.'
+								: 'Zero bundled Chromium or Node.js runtime: browser-engine security patches track OS updates (WebKitGTK, WKWebView, WebView2), and web content never gets ambient Node.js or filesystem access.'}
+						</li>
+						<li>
+							{isEs
+								? 'Ninguna regla de seguridad se desactiva en release: la suite completa (capacidades, aislamiento adversarial WebView, symlinks, HTTP SSRF, confinamiento y Ed25519) corre en CI tanto en modo normal como con -prod.'
+								: 'No security boundary is compiled out in release builds: the full capability, adversarial WebView isolation, symlink, SSRF, confinement, and Ed25519 test suite runs in CI under both default and -prod modes.'}
+						</li>
+					</ul>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-info">{isEs ? 'Controles aplicados en CI' : 'Enforced & CI-Verified Controls'}</span>
+					<h3>{isEs ? 'Aislamiento por ventana, rutas, sidecars y npm' : 'Bridge, Path, Sidecar & Supply-Chain Hardening'}</h3>
+					<ul>
+						<li>
+							{isEs
+								? 'IPC sellado y filtros de navegación: validación de token de puente y origen, rechazo a marcos opacos (window.origin === "null"), serialización primitiva resistente a Object.prototype.toJSON, navigation_filter por frame, CSP estricto y rechazo de traversal (%2e%2e / NUL).'
+								: 'Sealed IPC & navigation_filter: per-webview bridge token and origin checks, opaque-origin iframe refusal, prototype-safe JSON serialization, per-frame navigation_filter, strict CSP, and fail-closed path traversal (%2e%2e / NUL) rejection.'}
+						</li>
+						<li>
+							{isEs
+								? 'Confinamiento SO y cadena de suministro: Landlock + Seccomp-BPF + rlimits (Linux), Seatbelt SBPL (macOS), Job Objects (Windows), actualizador Ed25519, paquetes npm sin postinstall probados con --ignore-scripts y procedencia OIDC SLSA v1.'
+								: 'OS confinement & supply chain: Landlock + Seccomp-BPF + rlimits (Linux), Seatbelt SBPL (macOS), Job Objects (Windows), Ed25519 updater, zero-postinstall npm packages verified under --ignore-scripts, and SLSA v1 OIDC provenance.'}
+						</li>
+					</ul>
+				</article>
+			</div>
+
+			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Evidencia de CI y controles de seguridad verificados' : 'Verified CI security controls and evidence'}>
+				<table>
+					<caption>{isEs ? 'Controles automatizados y remediaciones verificadas en CI' : 'Automated security scans and CI-verified hardening evidence'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Control / Revisión' : 'Control / Review'}</th>
+							<th scope="col">{isEs ? 'Alcance verificado' : 'Verified Scope'}</th>
+							<th scope="col">{isEs ? 'Evidencia (PRs / Runs)' : 'Evidence (PRs / Runs)'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">{isEs ? 'Remediación adversarial interna' : 'Internal Adversarial Hardening'}</th>
+							<td>
+								{isEs
+									? 'C-1 (allowlist open_with y rechazo de ejecutables Windows), H-1..H-5 (toJSON, iframes opacos, frame navigation WebView2, traversal protocolo, split .dir_read/.dir_read_write) y M-6 (.cmd/.bat CLI).'
+									: 'C-1 (open_with allowlist & Windows exec rejection), H-1..H-5 (toJSON guard, opaque iframes, WebView2 frame filter, protocol traversal, .dir_read/.dir_read_write split), and M-6 (Windows .cmd/.bat launcher guard).'}
+							</td>
+							<td>
+								<a href="https://github.com/vulpi-apps/vulpi/pull/63">vulpi#63</a> &middot;{' '}
+								<a href="https://github.com/vulpi-apps/js/pull/24">js#24</a>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">CodeQL SAST</th>
+							<td>
+								{isEs
+									? 'Análisis estático C/C++ FFI (trazado con V + GCC), JavaScript/TypeScript y GitHub Actions.'
+									: 'Static analysis across C/C++ FFI shims (traced via V + GCC), TypeScript/JS, and GitHub Actions.'}
+							</td>
+							<td>
+								<a href="https://github.com/vulpi-apps/vulpi/actions/runs/49244615340">vulpi #49244615340</a> &middot;{' '}
+								<a href="https://github.com/vulpi-apps/js/actions/runs/49241888002">js #49241888002</a>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">OpenSSF Scorecard &amp; Zizmor</th>
+							<td>
+								{isEs
+									? 'Higiene de cadena de suministro con SARIF, fijación de Actions a SHA de 40 caracteres y detección de inyección en workflows.'
+									: 'Continuous supply-chain scoring with SARIF upload, 40-char Action SHA pinning, and workflow injection checks.'}
+							</td>
+							<td>
+								<a href="https://github.com/vulpi-apps/vulpi/actions/runs/49244492501">vulpi #49244492501</a> &middot;{' '}
+								<a href="https://github.com/vulpi-apps/js/actions/runs/49241887815">js #49241887815</a> &middot;{' '}
+								<a href="https://github.com/vulpi-apps/vulpi/pull/61">vulpi#61</a>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Seguridad de repositorios y SLSA v1' : 'Repo Security & SLSA v1 Provenance'}</th>
+							<td>
+								{isEs
+									? 'Secret Scanning, Push Protection y Dependabot habilitados en vulpi, js y conformance; publicación npm con OIDC Trusted Publishing (--provenance) y verificación --ignore-scripts.'
+									: 'Secret Scanning, Push Protection, and Dependabot enabled on vulpi, js, and conformance; npm OIDC Trusted Publishing (--provenance) and CI --ignore-scripts checks.'}
+							</td>
+							<td>
+								<a href="https://github.com/vulpi-apps/vulpi/pull/68">vulpi#68</a> &middot;{' '}
+								<a href="https://github.com/vulpi-apps/js/pull/23">js#23</a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="callout callout-v" role="note">
+				<p>
+					<strong>{isEs ? `Estado honesto de auditoría externa (${SITE_CONFIG.latestTag}):` : `Honest External Audit Status (${SITE_CONFIG.latestTag}):`}</strong>{' '}
+					{isEs
+						? `Vulpi es un lanzamiento para adopción temprana y aún no ha pasado por una auditoría pagada de una firma externa de seguridad. La garantía actual se respalda en inspección abierta, pruebas unitarias/adversariales/fuzz en CI, CodeQL, OpenSSF Scorecard, Zizmor y procedencia SLSA. Damos la bienvenida a revisiones independientes siguiendo `
+						: `Vulpi is an early-adopter release and has not yet undergone a paid third-party security firm audit. Current assurance rests on open-source inspection, automated unit/adversarial/fuzz CI suites, CodeQL, OpenSSF Scorecard, Zizmor, and SLSA provenance. Independent security reviews are welcome via `}
+					<a href="https://github.com/vulpi-apps/vulpi/blob/main/docs/SECURITY_POSTURE.md">docs/SECURITY_POSTURE.md</a>{' '}
+					{isEs ? 'y reportes responsables en ' : 'and responsible disclosure via '}
+					<a href={SITE_CONFIG.securityUrl}>SECURITY.md</a>.
+				</p>
+			</div>
+
 			<div class="actions">
 				<a class="btn btn-primary" href={localizedHref(locale, 'schemas/')}>
 					{isEs ? 'Explorar Esquemas JSON →' : 'Explore JSON Schemas →'}
+				</a>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
+					{isEs ? 'Ver Benchmarks y Dez' : 'View Benchmarks & Dez'}
 				</a>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'platforms/')}>
 					{isEs ? 'Matriz de madurez' : 'Maturity Matrix'}

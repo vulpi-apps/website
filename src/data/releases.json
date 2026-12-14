@@ -1,13 +1,27 @@
 {
-  "latest": "v0.16.7",
-  "latestVersion": "0.16.7",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.7",
+  "latest": "v0.16.9",
+  "latestVersion": "0.16.9",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.9",
   "latestDate": "2026-12-14",
-  "npmVersion": "0.16.7",
-  "jsLatestTag": "v0.16.7",
+  "npmVersion": "0.16.9",
+  "jsLatestTag": "v0.16.9",
   "status": "pre-release",
-  "syncedAt": "2026-12-14T05:47:11Z",
+  "syncedAt": "2026-12-14T09:31:15Z",
   "releases": [
+    {
+      "tag": "v0.16.9",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.9",
+      "date": "2026-12-14",
+      "summaryEn": "Cuts minimal release binary size to 0.81 MiB and dev workspace to 1.48 MiB via dead-section stripping (#64) and decoupled vulpi.plugins.hosts (#66); reduces X11 non-GPU WebKitGTK compositing memory (#62); adds pure-V multi-monitor window/positioner helpers (#46); fixes exact boundary read_sidecar_pipe buffer clearing (#69); remediates adversarial findings C-1 and H-1..H-5 (#63) with CodeQL, OpenSSF Scorecard, Dependabot, and docs/SECURITY_POSTURE.md (#61, #68); and ships aligned @vulpi-apps/*@0.16.9 npm packages.",
+      "summaryEs": "Reduce el binario release mínimo a 0.81 MiB y el disco de desarrollo a 1.48 MiB mediante -Wl,--gc-sections (#64) y vulpi.plugins.hosts desacoplado (#66); reduce la memoria de composición WebKitGTK en X11 sin GPU (#62); añade helpers puros en V window/positioner multimonitor (#46); corrige el vaciado de búfer en límites exactos de read_sidecar_pipe (#69); remedia hallazgos adversariales C-1 y H-1..H-5 (#63) con CodeQL, OpenSSF Scorecard, Dependabot y docs/SECURITY_POSTURE.md (#61, #68); y publica @vulpi-apps/*@0.16.9 en npm."
+    },
+    {
+      "tag": "v0.16.8",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.8",
+      "date": "2026-12-14",
+      "summaryEn": "Iterates WebKitFeatureList via WebKitGTK 2.42+ APIs so LinkPreconnect, LinkPreconnectEarlyHints, and PeerConnectionEnabled (WebRTC) + DNS prefetching are disabled on Ubuntu 24.04, delegates raw custom-scheme paths to custom handlers while keeping built-in vulpi:// traversal strict (#59), and ships @vulpi-apps/*@0.16.8 on npm.",
+      "summaryEs": "Itera WebKitFeatureList mediante APIs WebKitGTK 2.42+ para desactivar LinkPreconnect, LinkPreconnectEarlyHints, PeerConnectionEnabled (WebRTC) y DNS prefetch en Ubuntu 24.04, delega rutas crudas a manejadores custom manteniendo vulpi:// estricto (#59) y publica @vulpi-apps/*@0.16.8 en npm."
+    },
     {
       "tag": "v0.16.7",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.7",
