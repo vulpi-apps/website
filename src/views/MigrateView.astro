@@ -76,6 +76,116 @@ vulpi migrate . --from tauri --write
 vulpi check .</code></pre>
 			</div>
 
+			<div id="ai-agent-skills" class="card" style="margin-top: 1.75rem; scroll-margin-top: 5.5rem;">
+				<p class="eyebrow" style="margin-bottom: 0.3rem;">
+					{isEs ? 'Skills Oficiales para Agentes IA' : 'Official AI Agent Skills'}
+				</p>
+				<h2 style="margin-top: 0;">
+					{isEs
+						? 'Migra con Agentes de Código IA — Skills Oficiales de Vulpi'
+						: 'Migrate with AI Coding Agents — Official Vulpi Skills'}
+				</h2>
+				<p>
+					{isEs
+						? 'Instala los playbooks oficiales de Vulpi para que tu agente de código IA siga patrones verificados de migración, arquitectura y seguridad. Compatibles con Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf y agent-toolkit.'
+						: 'Install Vulpi’s official agent playbooks so your AI coding agent follows verified migration, architecture, and security patterns. Compatible with Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf, and agent-toolkit.'}
+				</p>
+
+				<div class="grid-2" style="margin-top: 1rem;">
+					<div>
+						<h3 style="margin-top: 0; font-size: 1rem;">
+							{isEs ? 'Instalación en 1 comando' : '1-Command Install'}
+						</h3>
+						<pre style="margin-bottom: 0;"><code>npx skills add vulpi-apps/vulpi</code></pre>
+					</div>
+					<div>
+						<h3 style="margin-top: 0; font-size: 1rem;">
+							{isEs ? 'Instalación manual por Git' : 'Manual Git Install'}
+						</h3>
+						<pre style="margin-bottom: 0;"><code>git clone --depth 1 https://github.com/vulpi-apps/vulpi.git /tmp/vulpi
+mkdir -p .agents/skills # or ~/.agents/skills
+cp -r /tmp/vulpi/skills/* .agents/skills/</code></pre>
+					</div>
+				</div>
+
+				<div class="grid-3" style="margin-top: 1.25rem;">
+					<article class="card">
+						<span class="pill pill-fox">vulpi-migrate</span>
+						<h3 style="margin-top: 0.5rem;">
+							<a
+								href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-migrate"
+								rel="noopener noreferrer"
+							>
+								{isEs ? 'Playbook de Migración' : 'Migration Playbook'}
+							</a>
+						</h3>
+						<p style="margin-bottom: 0;">
+							{isEs
+								? 'Guía paso a paso desde Tauri, Electron, Wails, Neutralinojs y otros frameworks a Vulpi, con tablas de equivalencia API y checklist de paridad.'
+								: 'Step-by-step migration workflow from Tauri, Electron, Wails, Neutralinojs, and more to Vulpi, complete with API mapping tables and parity checklists.'}
+						</p>
+					</article>
+
+					<article class="card">
+						<span class="pill pill-info">vulpi-build</span>
+						<h3 style="margin-top: 0.5rem;">
+							<a
+								href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-build"
+								rel="noopener noreferrer"
+							>
+								{isEs ? 'Construcción Idiomática' : 'Idiomatic App Building'}
+							</a>
+						</h3>
+						<p style="margin-bottom: 0;">
+							{isEs
+								? 'Mejores prácticas para scaffolding, IPC tipado, capacidades denegadas por defecto, tests con MockBackend, empaquetado y actualizaciones Ed25519.'
+								: 'Best practices for scaffolding, typed IPC, deny-by-default capabilities, MockBackend unit testing, cross-platform bundling, and Ed25519 updates.'}
+						</p>
+					</article>
+
+					<article class="card">
+						<span class="pill pill-ok">vulpi-security</span>
+						<h3 style="margin-top: 0.5rem;">
+							<a
+								href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-security"
+								rel="noopener noreferrer"
+							>
+								{isEs ? 'Auditoría de Seguridad' : 'Security Hardening'}
+							</a>
+						</h3>
+						<p style="margin-bottom: 0;">
+							{isEs
+								? 'Checklist para auditar vulpi.capabilities.json, origen IPC, navigation_filter y CSP, FS seguro contra symlinks, confinamiento de sidecars y open_with.'
+								: 'Audit checklist covering vulpi.capabilities.json least privilege, IPC origins, navigation_filter and CSP, symlink-safe FS, sidecar confinement, and open_with allowlists.'}
+						</p>
+					</article>
+				</div>
+
+				<div style="margin-top: 1.25rem;">
+					<h3 style="margin-top: 0; font-size: 1rem;">
+						{isEs ? 'Prompt listo para copiar y pegar' : 'Ready-to-Paste Migration Prompt'}
+					</h3>
+					<pre style="margin-bottom: 0;"><code>{isEs
+						? 'Usa la skill vulpi-migrate para auditar esta app de escritorio (Tauri / Electron / Wails / Neutralinojs), crear MIGRATION_PARITY.md, generar vulpi.config.json y vulpi.capabilities.json con $schema, migrar los comandos IPC a @vulpi-apps/api y verificar todo con vulpi check y tests MockBackend.'
+						: 'Use the vulpi-migrate skill to audit this desktop app (Tauri / Electron / Wails / Neutralinojs), create MIGRATION_PARITY.md, scaffold schema-validated vulpi.config.json and vulpi.capabilities.json, migrate backend commands to typed @vulpi-apps/api IPC, and verify with vulpi check and MockBackend tests.'}</code></pre>
+				</div>
+
+				<div class="callout callout-v" style="margin-top: 1.25rem; margin-bottom: 0;">
+					<p style="margin: 0;">
+						<strong>
+							{isEs
+								? '¿Quieres que el equipo de Vulpi construya el PR de migración para tu proyecto OSS?'
+								: 'Want the Vulpi team to build the migration PR for your OSS project?'}
+						</strong>{' '}
+						<a href={localizedHref(locale, 'oss-program/')}>
+							{isEs
+								? 'Postúlate al Programa de Migración Open Source →'
+								: 'Apply to the Open-Source Migration Program →'}
+						</a>
+					</p>
+				</div>
+			</div>
+
 			<div class="grid-2" style="margin-top: 1.5rem;">
 				<article class="card">
 					<span class="pill pill-fox">Chromium + Node → OS WebView + V</span>

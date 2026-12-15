@@ -236,12 +236,67 @@ export const MIGRATION_DOC: DocPageSpec = {
 	descriptionEs:
 		'Migración asistida con vulpi migrate, equivalencias concretas de API desde Tauri v2, Electron y Wails v2, y métricas verificadas del caso Dez.',
 	keywords:
-		'migrate migration tauri electron wails neutralino vulpi migrate api mapping invoke preload ipcRenderer dez benchmark comparison',
+		'migrate migration tauri electron wails neutralino vulpi migrate api mapping invoke preload ipcRenderer dez benchmark comparison ai agent skills claude cursor antigravity opencode codex windsurf',
 	sections: [
 		{
+			id: 'ai-agent-skills',
+			headingEn: '1. Migrate with AI Agent Skills',
+			headingEs: '1. Migrar con AI Agent Skills',
+			blocks: [
+				{
+					type: 'p',
+					en: 'Give your AI coding agent (Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf, or `agent-toolkit`) official Vulpi playbooks in one command:',
+					es: 'Dale a tu agente de código IA (Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf o `agent-toolkit`) los playbooks oficiales de Vulpi en un solo comando:',
+				},
+				{
+					type: 'code',
+					lang: 'bash',
+					filename: 'Install official Vulpi Agent Skills',
+					code: `# 1-command install via skills CLI
+npx skills add vulpi-apps/vulpi
+
+# Or install manually into .agents/skills/ (project) or ~/.agents/skills/ (global)
+git clone --depth 1 https://github.com/vulpi-apps/vulpi.git /tmp/vulpi
+mkdir -p .agents/skills
+cp -r /tmp/vulpi/skills/* .agents/skills/`,
+				},
+				{
+					type: 'list',
+					items: [
+						{
+							code: 'vulpi-migrate',
+							textEn: 'Step-by-step migration playbook from Tauri, Electron, Wails, Neutralinojs, and more to Vulpi, with side-by-side API mappings and parity checklists.',
+							textEs: 'Playbook paso a paso para migrar desde Tauri, Electron, Wails, Neutralinojs y más a Vulpi, con tablas de equivalencia API y checklist de paridad.',
+						},
+						{
+							code: 'vulpi-build',
+							textEn: 'Idiomatic patterns for scaffolding, typed IPC, deny-by-default capabilities, MockBackend unit tests, bundling, and Ed25519 updates.',
+							textEs: 'Patrones idiomáticos para scaffolding, IPC tipado, capacidades denegadas por defecto, tests MockBackend, empaquetado y actualizaciones Ed25519.',
+						},
+						{
+							code: 'vulpi-security',
+							textEn: 'Security review checklist for capabilities, IPC origins, navigation_filter and CSP, symlink-safe FS, sidecar confinement, and open_with allowlists.',
+							textEs: 'Checklist de auditoría de seguridad para capacidades, orígenes IPC, navigation_filter y CSP, FS seguro contra symlinks, confinamiento de sidecars y allowlists open_with.',
+						},
+					],
+				},
+				{
+					type: 'callout',
+					tone: 'fox',
+					titleEn: 'Ready-to-paste prompts & OSS Migration Program',
+					titleEs: 'Prompts listos para copiar y Programa de Migración OSS',
+					bodyEn: 'See the full AI Agent Skills section on the Migration Guides page for ready-to-paste prompts, or apply to the Open-Source Migration Program if you want the Vulpi team to build the migration PR for your OSS project.',
+					bodyEs: 'Consulta la sección completa de AI Agent Skills en las Guías de Migración para prompts listos para copiar, o postúlate al Programa de Migración Open Source si quieres que el equipo de Vulpi construya el PR de migración.',
+					linkHref: 'migrate/#ai-agent-skills',
+					linkLabelEn: 'Open AI Agent Skills Guide →',
+					linkLabelEs: 'Abrir guía de AI Agent Skills →',
+				},
+			],
+		},
+		{
 			id: 'vulpi-migrate-cli',
-			headingEn: '1. Automated Analysis with vulpi migrate',
-			headingEs: '1. Análisis automático con vulpi migrate',
+			headingEn: '2. Automated Analysis with vulpi migrate',
+			headingEs: '2. Análisis automático con vulpi migrate',
 			blocks: [
 				{
 					type: 'p',
@@ -263,8 +318,8 @@ vulpi check .`,
 		},
 		{
 			id: 'api-mapping',
-			headingEn: '2. Concrete API Mapping',
-			headingEs: '2. Equivalencias concretas de API',
+			headingEn: '3. Concrete API Mapping',
+			headingEs: '3. Equivalencias concretas de API',
 			blocks: [
 				{
 					type: 'table',
@@ -319,8 +374,8 @@ vulpi check .`,
 		},
 		{
 			id: 'dez-case-study',
-			headingEn: '3. Real-App Case Study: Migrating Dez from Tauri v2 to Vulpi',
-			headingEs: '3. Caso real: Migrar Dez de Tauri v2 a Vulpi',
+			headingEn: '4. Real-App Case Study: Migrating Dez from Tauri v2 to Vulpi',
+			headingEs: '4. Caso real: Migrar Dez de Tauri v2 a Vulpi',
 			blocks: [
 				{
 					type: 'p',
