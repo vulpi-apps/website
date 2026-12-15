@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { localizedHref, type Locale } from '../data/site';
+import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
 	locale: Locale;
@@ -32,6 +32,38 @@ const isEs = locale === 'es';
 
 	<section class="section">
 		<div class="wrap">
+			<div class="callout callout-fox" style="margin-top: 0;">
+				<div class="section-head-split" style="margin-bottom: 0; align-items: center;">
+					<div style="flex: 1 1 20rem; min-width: 0;">
+						<p class="eyebrow" style="margin-bottom: 0.25rem;">
+							{isEs ? 'Programa de Migración Open Source' : 'Open-Source Migration Program'}
+						</p>
+						<h2 style="font-size: clamp(1.15rem, 2vw, 1.4rem); margin: 0 0 0.3rem;">
+							{isEs
+								? '¿Mantienes una app Open Source? Te ayudamos a migrarla gratis.'
+								: 'Maintaining an Open-Source app? Apply for hands-on migration support.'}
+						</h2>
+						<p style="margin: 0;">
+							{isEs
+								? 'Los proyectos Open Source seleccionados reciben un PR de migración (inicial o completo), ventana de soporte post-migración y prioridad en solicitudes del framework.'
+								: 'Selected open-source projects receive a starter or full migration PR, a post-migration support window, and prioritized framework requests.'}
+						</p>
+					</div>
+					<div class="actions" style="margin-top: 0; max-width: 100%;">
+						<a class="btn btn-primary" href={localizedHref(locale, 'oss-program/')}>
+							{isEs ? 'Ver programa OSS →' : 'Explore OSS Program →'}
+						</a>
+						<a
+							class="btn btn-secondary"
+							href={SITE_CONFIG.ossProgramFormUrl}
+							rel="noopener noreferrer"
+						>
+							{isEs ? 'Postularse por GitHub Issue' : 'Apply via GitHub Issue'}
+						</a>
+					</div>
+				</div>
+			</div>
+
 			<div class="callout">
 				<p>
 					<strong>{isEs ? 'Migración asistida por CLI (`vulpi migrate`):' : 'CLI-assisted migration (`vulpi migrate`):'}</strong>{' '}

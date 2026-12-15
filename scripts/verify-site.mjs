@@ -102,6 +102,7 @@ const SLUGS = [
 	'templates/',
 	'benchmarks/',
 	'migrate/',
+	'oss-program/',
 	'releases/',
 	'roadmap/',
 	'community/',

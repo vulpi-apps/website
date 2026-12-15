@@ -192,6 +192,42 @@ const quickstartModes = [
 		</div>
 	</section>
 
+	<section class="section" style="padding-block: 1.5rem 0;" aria-labelledby="oss-program-banner-heading">
+		<div class="wrap">
+			<div class="callout callout-fox" style="margin-block: 0; padding: clamp(1.15rem, 2.5vw, 1.65rem);">
+				<div class="section-head-split" style="margin-bottom: 0; align-items: center;">
+					<div style="flex: 1 1 20rem; min-width: 0;">
+						<p class="eyebrow" style="margin-bottom: 0.25rem;">
+							{isEs ? 'Nuevo · Programa Open Source' : 'New · Open-Source Program'}
+						</p>
+						<h2 id="oss-program-banner-heading" style="font-size: clamp(1.2rem, 2.2vw, 1.55rem); margin: 0 0 0.35rem;">
+							{isEs
+								? 'Programa de Migración Open Source de Vulpi'
+								: 'Vulpi Open-Source Migration Program'}
+						</h2>
+						<p style="margin: 0;">
+							{isEs
+								? '¿Mantienes una app de escritorio Open Source en Electron, Tauri, Wails, Neutralinojs u otro framework? Ofrecemos PRs de migración gratuitos (iniciales o completos), soporte post-migración y solicitudes priorizadas en nuestra hoja de ruta.'
+								: 'Maintaining an open-source desktop app in Electron, Tauri, Wails, Neutralinojs, or another framework? We offer free hands-on starter or full migration PRs, post-migration support, and prioritized roadmap requests.'}
+						</p>
+					</div>
+					<div class="actions" style="margin-top: 0; max-width: 100%;">
+						<a class="btn btn-primary" href={localizedHref(locale, 'oss-program/')}>
+							{isEs ? 'Cómo funciona →' : 'Learn how it works →'}
+						</a>
+						<a
+							class="btn btn-secondary"
+							href={SITE_CONFIG.ossProgramFormUrl}
+							rel="noopener noreferrer"
+						>
+							{isEs ? 'Postularse por GitHub Issue' : 'Apply via GitHub Issue'}
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
 	<section class="section" aria-labelledby="workbench-heading">
 		<div class="wrap">
 			<div class="section-head-split">
