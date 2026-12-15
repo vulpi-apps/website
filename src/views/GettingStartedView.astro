@@ -13,61 +13,73 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Primeros pasos — Vulpi' : 'Getting Started — Vulpi'}
 	description={isEs
-		? 'Cómo iniciar un proyecto Vulpi con Create-Vlang-App (0.2.4), Create-Node-App, el CLI nativo vulpi y esquemas JSON.'
-		: 'How to start a Vulpi application using Create-Vlang-App (0.2.4), Create-Node-App, the native vulpi CLI, and JSON Schemas.'}
+		? 'Cómo iniciar un proyecto Vulpi con npm (@vulpi-apps/cli y @vulpi-apps/api), Create-Node-App, Create-Vlang-App y esquemas JSON.'
+		: 'How to start a Vulpi application with npm (@vulpi-apps/cli and @vulpi-apps/api), Create-Node-App, Create-Vlang-App, and JSON Schemas.'}
 	locale={locale}
 	currentSlug="getting-started/"
 >
 	<section class="page-hero">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Guía de inicio' : 'Quick Start'}</p>
+			<p class="eyebrow">{isEs ? 'Guía de inicio · npm-First' : 'Quick Start · npm-First'}</p>
 			<h1>{isEs ? 'Primeros pasos con Vulpi' : 'Getting Started with Vulpi'}</h1>
 			<p>
 				{isEs
-					? 'Empieza desde Create-Vlang-App, Create-Node-App, Homebrew/AUR o los ejemplos verificados del repositorio.'
-					: 'Start with Create-Vlang-App, Create-Node-App, Homebrew/AUR, or the verified reference applications.'}
+					? 'Empieza en segundos con npm (@vulpi-apps/cli y @vulpi-apps/api) y Create-Node-App — sin instalar V ni el CLI globalmente antes. Create-Vlang-App y Homebrew/AUR siguen disponibles como opciones secundarias.'
+					: 'Start in seconds with npm (@vulpi-apps/cli and @vulpi-apps/api) and Create-Node-App — no global V or CLI installation required up front. Create-Vlang-App and Homebrew/AUR remain available as secondary options.'}
 			</p>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<h2>{isEs ? '1. Instala y verifica tu entorno con vulpi doctor' : '1. Install & Check Your Toolchain with vulpi doctor'}</h2>
-			<pre><code>npm install --save-dev @vulpi-apps/cli @vulpi-apps/api
-npx vulpi doctor
-npx vulpi info --json
-
-# {isEs ? 'O mediante gestor nativo:' : 'Or via native package manager:'}
-# brew install vulpi-apps/tap/vulpi   # macOS / Linux
-# yay -S vulpi-bin                   # Arch Linux AUR</code></pre>
-			<p>
-				{isEs
-					? 'vulpi doctor inspecciona el compilador V (referencia V 0.5.3), variables de pantalla (DISPLAY / WAYLAND_DISPLAY en Linux), bibliotecas WebView nativas y herramientas de empaquetado.'
-					: 'vulpi doctor inspects the V compiler (reference V 0.5.3), display variables (DISPLAY / WAYLAND_DISPLAY on Linux), native WebView libraries, and packaging tools.'}
-			</p>
-
-			<h2>{isEs ? '2. Crear un proyecto con Create-Vlang-App (0.2.4)' : '2. Scaffold with Create-Vlang-App (0.2.4)'}</h2>
-			<pre><code>create-vlang-app my-vulpi-app --template vulpi
-cd my-vulpi-app
-v install
-vulpi check .</code></pre>
-			<p>
-				{isEs
-					? 'La plantilla oficial en Create-Vlang-App/cva-templates genera un proyecto V listo con pruebas MockBackend, configuración con "$schema" y enlace al módulo vulpi.'
-					: 'The official template in Create-Vlang-App/cva-templates scaffolds a ready-to-test V project wired to vulpi.runtime, schema-validated config, and headless MockBackend unit tests.'}
-			</p>
-
-			<h2>{isEs ? '3. Flujo para desarrolladores JS/TS (Create-Node-App)' : '3. JS/TS Entry Point (Create-Node-App)'}</h2>
+			<h2>{isEs ? '1. Genera una app nueva con npm (recomendado)' : '1. Scaffold a New App with npm (Recommended)'}</h2>
 			<pre><code>npx create-awesome-node-app my-app --template vulpi-vite-starter
 cd my-app
-npm run dev      # vulpi dev + Vite HMR
-npm run build    # vite build && vulpi build
-npm run check    # typecheck + vulpi check
-npm run bundle   # vulpi bundle</code></pre>
+npm install
+npx vulpi doctor
+npx vulpi check .
+npx vulpi dev</code></pre>
 			<p>
 				{isEs
 					? `Las aplicaciones JS/TS consumen @vulpi-apps/cli, @vulpi-apps/api y @vulpi-apps/vite-plugin (publicados en npm en versión ${SITE_CONFIG.npmVersion} con binarios nativos ${SITE_CONFIG.latestTag}) sobre React, Vue, Svelte, Solid, Preact o Astro.`
 					: `JS/TS applications use @vulpi-apps/cli, @vulpi-apps/api, and @vulpi-apps/vite-plugin (live on npm at ${SITE_CONFIG.npmVersion} with ${SITE_CONFIG.latestTag} native binaries) across React, Vue, Svelte, Solid, Preact, or Astro.`}
+			</p>
+
+			<h2>{isEs ? '2. O agrega Vulpi a un proyecto JS/TS existente' : '2. Or Add Vulpi to an Existing JS/TS Project'}</h2>
+			<pre><code>npm install --save-dev @vulpi-apps/cli
+npm install @vulpi-apps/api
+# {isEs ? 'Plugins opcionales según necesidad: @vulpi-apps/plugin-fs, @vulpi-apps/plugin-dialog, ...' : 'Optional plugin packages as needed: @vulpi-apps/plugin-fs, @vulpi-apps/plugin-dialog, ...'}
+
+npx vulpi doctor
+npx vulpi check .
+npx vulpi build --profile release
+npx vulpi bundle
+
+# {isEs ? 'Verificación rápida en un solo comando sin instalar nada:' : 'One-shot environment check without installing anything:'}
+# npx @vulpi-apps/cli doctor</code></pre>
+			<div class="callout callout-v">
+				<p style="margin: 0;">
+					<strong>{isEs ? 'Transparencia sobre la cadena V:' : 'Toolchain transparency:'}</strong>{' '}
+					{isEs
+						? '@vulpi-apps/cli distribuye el binario nativo precompilado de Vulpi sin scripts postinstall, por lo que npx vulpi doctor y npx vulpi check . funcionan de inmediato sin tener V instalado. Al compilar código nativo en V (npx vulpi dev o npx vulpi build), npx vulpi doctor detecta si V 0.5.3+ y las cabeceras WebView del SO están presentes y muestra el comando exacto de instalación si falta algo.'
+						: '@vulpi-apps/cli ships the prebuilt native Vulpi binary with zero postinstall scripts, so npx vulpi doctor and npx vulpi check . work immediately without V installed. When compiling custom native V backend code (npx vulpi dev or npx vulpi build), npx vulpi doctor checks whether V 0.5.3+ and OS WebView dev headers are present and prints the exact install command if anything is missing.'}
+				</p>
+			</div>
+
+			<h2>{isEs ? '3. Opciones secundarias: Create-Vlang-App, Homebrew y AUR' : '3. Secondary Options: Create-Vlang-App, Homebrew & AUR'}</h2>
+			<pre><code># {isEs ? 'Flujo V-first con Create-Vlang-App (0.2.4):' : 'V-first workflow with Create-Vlang-App (0.2.4):'}
+create-vlang-app my-vulpi-app --template vulpi
+cd my-vulpi-app
+v install
+npx vulpi check .
+
+# {isEs ? 'Instalación global del CLI (permite omitir npx):' : 'Global CLI install (allows omitting npx):'}
+# brew install vulpi-apps/tap/vulpi   # macOS / Linux
+# yay -S vulpi-bin                   # Arch Linux AUR</code></pre>
+			<p>
+				{isEs
+					? 'La plantilla oficial en Create-Vlang-App/cva-templates genera un proyecto V puro listo con pruebas MockBackend, configuración con "$schema" y enlace al módulo vulpi.'
+					: 'The official template in Create-Vlang-App/cva-templates scaffolds a pure-V project wired to vulpi.runtime, schema-validated config, and headless MockBackend unit tests.'}
 			</p>
 
 			<h2>{isEs ? '4. Sonda en vivo desde el repositorio central' : '4. Run the Live Bridge Probe from Core'}</h2>

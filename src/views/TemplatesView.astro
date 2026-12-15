@@ -43,24 +43,26 @@ const isEs = locale === 'es';
 
 			<div class="grid-2" style="margin-top: 1.5rem;">
 				<article class="card">
-					<span class="pill pill-ok">Create-Vlang-App</span>
-					<h3>Create-Vlang-App (CVA)</h3>
-					<p>
-						{isEs
-							? 'Disponible vía create-vlang-app my-app --template vulpi en cva-templates. Genera la aplicación en V, pruebas sin pantalla y configuración lista para vulpi build.'
-							: 'Available via create-vlang-app my-app --template vulpi in cva-templates. Scaffolds V backend wiring, headless unit tests, and build metadata.'}
-					</p>
-					<a href="https://github.com/Create-Vlang-App/cva-templates">Create-Vlang-App/cva-templates →</a>
-				</article>
-				<article class="card">
-					<span class="pill pill-info">Create-Node-App</span>
+					<span class="pill pill-ok">{isEs ? 'Recomendado · npm-First' : 'Recommended · npm-First'}</span>
 					<h3>Create-Node-App (CNA)</h3>
+					<pre><code>npx create-awesome-node-app my-app --template vulpi-vite-starter</code></pre>
 					<p>
 						{isEs
-							? 'Incluye la categoría desktop-applications, la plantilla vulpi-vite-starter y la extensión componible vulpi-desktop para proyectos Vite y Astro.'
-							: 'Provides the desktop-applications category, vulpi-vite-starter, and composable vulpi-desktop extension for Vite and Astro projects.'}
+							? 'No requiere instalar V ni el CLI globalmente antes. Incluye la categoría desktop-applications, la plantilla vulpi-vite-starter con @vulpi-apps/cli y @vulpi-apps/api, y la extensión componible vulpi-desktop para Vite y Astro.'
+							: 'No global V or CLI install needed up front. Provides the desktop-applications category, vulpi-vite-starter prewired with @vulpi-apps/cli and @vulpi-apps/api, and the composable vulpi-desktop extension for Vite and Astro.'}
 					</p>
 					<a href="https://github.com/Create-Node-App/cna-templates">Create-Node-App/cna-templates →</a>
+				</article>
+				<article class="card">
+					<span class="pill pill-info">{isEs ? 'Secundario · V-First' : 'Secondary · V-First'}</span>
+					<h3>Create-Vlang-App (CVA)</h3>
+					<pre><code>create-vlang-app my-app --template vulpi</code></pre>
+					<p>
+						{isEs
+							? 'Disponible vía create-vlang-app en cva-templates para desarrolladores V-first. Genera la aplicación en V puro, pruebas sin pantalla MockBackend y configuración lista para npx vulpi build.'
+							: 'Available via create-vlang-app in cva-templates for V-first developers. Scaffolds pure-V backend wiring, headless MockBackend unit tests, and build metadata.'}
+					</p>
+					<a href="https://github.com/Create-Vlang-App/cva-templates">Create-Vlang-App/cva-templates →</a>
 				</article>
 			</div>
 		</div>

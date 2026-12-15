@@ -58,11 +58,11 @@ export const BUNDLING_DOC: DocPageSpec = {
 					lang: 'bash',
 					filename: 'Inspect bundle plan and build packages + SBOMs',
 					code: `# Preview deterministic bundle plan without writing artifacts
-vulpi bundle . --json
+npx vulpi bundle . --json
 
 # Build platform installers + SHA256SUMS + CycloneDX/SPDX SBOMs
-vulpi package . --format deb
-vulpi package . --format appimage`,
+npx vulpi package . --format deb
+npx vulpi package . --format appimage`,
 				},
 			],
 		},
@@ -188,7 +188,7 @@ fn test_granted_command_and_ungranted_denial() {
 					lang: 'bash',
 					filename: 'Running headless V tests and WebDriver E2E in CI',
 					code: `# Run all V unit & MockBackend tests
-vulpi test .
+npx vulpi test .
 
 # Run WebKitWebDriver E2E suite under Xvfb on Linux CI
 xvfb-run -a npm run test:e2e`,
@@ -295,24 +295,27 @@ cp -r /tmp/vulpi/skills/* .agents/skills/`,
 		},
 		{
 			id: 'vulpi-migrate-cli',
-			headingEn: '2. Automated Analysis with vulpi migrate',
-			headingEs: '2. Análisis automático con vulpi migrate',
+			headingEn: '2. Automated Analysis with npx vulpi migrate',
+			headingEs: '2. Análisis automático con npx vulpi migrate',
 			blocks: [
 				{
 					type: 'p',
-					en: 'Run `vulpi migrate` against an existing Tauri, Electron, Wails, or Neutralinojs repository to inspect your configuration and generate typed `vulpi.config.json` and `vulpi.capabilities.json` manifests with `$schema` headers.',
-					es: 'Ejecuta `vulpi migrate` sobre un proyecto existente de Tauri, Electron, Wails o Neutralinojs para inspeccionar su configuración y generar manifiestos tipados `vulpi.config.json` y `vulpi.capabilities.json` con cabeceras `$schema`.',
+					en: 'Install `@vulpi-apps/cli` (dev) and `@vulpi-apps/api`, then run `npx vulpi migrate` against an existing Tauri, Electron, Wails, or Neutralinojs repository to inspect your configuration and generate typed `vulpi.config.json` and `vulpi.capabilities.json` manifests with `$schema` headers. Because `@vulpi-apps/cli` ships the prebuilt native binary with zero `postinstall` scripts, `migrate` and `check` work immediately without V installed.',
+					es: 'Instala `@vulpi-apps/cli` (dev) y `@vulpi-apps/api`, y ejecuta `npx vulpi migrate` sobre un proyecto existente de Tauri, Electron, Wails o Neutralinojs para inspeccionar su configuración y generar manifiestos tipados `vulpi.config.json` y `vulpi.capabilities.json` con cabeceras `$schema`. Como `@vulpi-apps/cli` incluye el binario nativo precompilado sin scripts `postinstall`, `migrate` y `check` funcionan al instante sin tener V instalado.',
 				},
 				{
 					type: 'code',
 					lang: 'bash',
-					filename: 'Inspect and generate Vulpi manifests',
-					code: `# Dry-run analysis (prints migration report without modifying files)
-vulpi migrate . --from tauri
+					filename: 'Install npm packages, inspect, and generate Vulpi manifests',
+					code: `npm install --save-dev @vulpi-apps/cli
+npm install @vulpi-apps/api
+
+# Dry-run analysis (prints migration report without modifying files)
+npx vulpi migrate . --from tauri
 
 # Write generated vulpi.config.json & vulpi.capabilities.json
-vulpi migrate . --from electron --write
-vulpi check .`,
+npx vulpi migrate . --from electron --write
+npx vulpi check .`,
 				},
 			],
 		},

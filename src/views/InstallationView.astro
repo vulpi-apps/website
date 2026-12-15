@@ -35,15 +35,17 @@ const isEs = locale === 'es';
 			<h2>{isEs ? 'Canales de distribución del CLI' : 'CLI Distribution Channels'}</h2>
 			<div class="grid-2" style="margin-bottom: 2rem;">
 				<article class="card">
-					<span class="pill pill-ok">{`npm · Live (${SITE_CONFIG.npmVersion})`}</span>
+					<span class="pill pill-ok">{isEs ? `Recomendado · npm (${SITE_CONFIG.npmVersion})` : `Recommended · npm (${SITE_CONFIG.npmVersion})`}</span>
 					<h3><code>@vulpi-apps/cli</code> &amp; <code>@vulpi-apps/api</code></h3>
-					<pre><code>npm install --save-dev @vulpi-apps/cli @vulpi-apps/api
+					<pre><code>npm install --save-dev @vulpi-apps/cli
+npm install @vulpi-apps/api
 npx vulpi doctor
-npx vulpi info</code></pre>
+npx vulpi check .
+# {isEs ? 'Un solo uso:' : 'One-shot:'} npx @vulpi-apps/cli doctor</code></pre>
 					<p>
 						{isEs
-							? `Canal recomendado en JS/TS: lanzador sin scripts postinstall publicado en npm (${SITE_CONFIG.npmVersion} con binarios nativos ${SITE_CONFIG.latestTag}), paquetes opcionales por plataforma, reenvío de señales y compatibilidad con --ignore-scripts.`
-							: `Primary JS/TS channel: zero-postinstall npm launcher live on registry.npmjs.org (${SITE_CONFIG.npmVersion} with staged ${SITE_CONFIG.latestTag} native binaries), platform optionalDependencies, signal forwarding, and --ignore-scripts support.`}
+							? `Canal principal sin scripts postinstall (${SITE_CONFIG.npmVersion} con binarios nativos ${SITE_CONFIG.latestTag}): npx vulpi doctor y npx vulpi check funcionan al instante sin tener V instalado; probado con --ignore-scripts.`
+							: `Primary zero-postinstall npm channel (${SITE_CONFIG.npmVersion} with prebuilt ${SITE_CONFIG.latestTag} native binaries): npx vulpi doctor and npx vulpi check work immediately with zero V setup; tested under --ignore-scripts.`}
 					</p>
 				</article>
 
@@ -96,7 +98,12 @@ yay -S vulpi       # source build via vlang</code></pre>
 					: 'All modules live at the root v.mod and import cleanly as vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities, and vulpi.plugins.*.'}
 			</p>
 
-			<h2>{isEs ? 'Requisitos nativos por sistema operativo' : 'Native OS Prerequisites'}</h2>
+			<h2>{isEs ? 'Requisitos nativos por sistema operativo (solo al compilar código V)' : 'Native OS Prerequisites (Only When Compiling Custom V Code)'}</h2>
+			<p>
+				{isEs
+					? 'No necesitas V ni cabeceras WebView para ejecutar npx vulpi doctor, npx vulpi check . o npx vulpi migrate mediante @vulpi-apps/cli. Instala V 0.5.3+ y las cabeceras de tu SO cuando vayas a compilar código nativo en V (npx vulpi dev o npx vulpi build); npx vulpi doctor te indicará el comando exacto si falta algo.'
+					: 'You do not need V or WebView dev headers to run npx vulpi doctor, npx vulpi check ., or npx vulpi migrate via @vulpi-apps/cli. Install V 0.5.3+ and your OS headers only when compiling custom native V backend code (npx vulpi dev or npx vulpi build); npx vulpi doctor reports the exact install command if anything is missing.'}
+			</p>
 			<div class="grid-3">
 				<article class="card">
 					<h3>Linux</h3>

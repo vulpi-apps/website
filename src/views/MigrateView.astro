@@ -13,8 +13,8 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Guías de migración — Vulpi' : 'Migration Guides — Vulpi'}
 	description={isEs
-		? 'Cómo migrar arquitecturas desde Electron, Tauri, Wails o Neutralinojs hacia Vulpi usando vulpi migrate.'
-		: 'Architectural migration notes and automated vulpi migrate CLI workflow for teams moving from Electron, Tauri, Wails, or Neutralinojs to Vulpi.'}
+		? 'Cómo migrar arquitecturas desde Electron, Tauri, Wails o Neutralinojs hacia Vulpi usando @vulpi-apps/cli (npx vulpi migrate) y @vulpi-apps/api.'
+		: 'Architectural migration notes and npm-first npx vulpi migrate CLI workflow for teams moving from Electron, Tauri, Wails, or Neutralinojs to Vulpi.'}
 	locale={locale}
 	currentSlug="migrate/"
 >
@@ -24,8 +24,8 @@ const isEs = locale === 'es';
 			<h1>{isEs ? 'Migrar a Vulpi' : 'Migrating to Vulpi'}</h1>
 			<p>
 				{isEs
-					? 'Equivalencias prácticas de arquitectura, comandos IPC, esquemas JSON y el comando `vulpi migrate` para equipos provenientes de Electron, Tauri, Wails o Neutralinojs.'
-					: 'Practical concept mapping across IPC, capabilities, JSON Schemas, and the `vulpi migrate` CLI for teams coming from Electron, Tauri, Wails, or Neutralinojs.'}
+					? 'Equivalencias prácticas de arquitectura, comandos IPC, esquemas JSON y el comando `npx vulpi migrate` (vía `@vulpi-apps/cli`, sin instalar V ni el CLI globalmente) para equipos provenientes de Electron, Tauri, Wails o Neutralinojs.'
+					: 'Practical concept mapping across IPC, capabilities, JSON Schemas, and `npx vulpi migrate` (via `@vulpi-apps/cli`, no global V or CLI install required) for teams coming from Electron, Tauri, Wails, or Neutralinojs.'}
 			</p>
 		</div>
 	</section>
@@ -66,14 +66,16 @@ const isEs = locale === 'es';
 
 			<div class="callout">
 				<p>
-					<strong>{isEs ? 'Migración asistida por CLI (`vulpi migrate`):' : 'CLI-assisted migration (`vulpi migrate`):'}</strong>{' '}
+					<strong>{isEs ? 'Migración asistida por CLI (`npx vulpi migrate`):' : 'CLI-assisted migration (`npx vulpi migrate`):'}</strong>{' '}
 					{isEs
-						? 'Analiza automáticamente configuraciones existentes y genera `vulpi.config.json` y `vulpi.capabilities.json` con referencias "$schema" listas para tu IDE.'
-						: 'Analyze an existing desktop project and generate schema-validated `vulpi.config.json` and `vulpi.capabilities.json` manifests automatically:'}
+						? 'Analiza automáticamente configuraciones existentes y genera `vulpi.config.json` y `vulpi.capabilities.json` con referencias "$schema" listas para tu IDE. Funciona al instante con `@vulpi-apps/cli` sin instalar V.'
+						: 'Analyze an existing desktop project and generate schema-validated `vulpi.config.json` and `vulpi.capabilities.json` manifests automatically — works immediately via `@vulpi-apps/cli` with zero V setup required:'}
 				</p>
-				<pre style="margin-top:0.75rem;margin-bottom:0;"><code>vulpi migrate . --from electron --json
-vulpi migrate . --from tauri --write
-vulpi check .</code></pre>
+				<pre style="margin-top:0.75rem;margin-bottom:0;"><code>npm install --save-dev @vulpi-apps/cli
+npm install @vulpi-apps/api
+npx vulpi migrate . --from electron --json
+npx vulpi migrate . --from tauri --write
+npx vulpi check .</code></pre>
 			</div>
 
 			<div id="ai-agent-skills" class="card" style="margin-top: 1.75rem; scroll-margin-top: 5.5rem;">
@@ -166,8 +168,8 @@ cp -r /tmp/vulpi/skills/* .agents/skills/</code></pre>
 						{isEs ? 'Prompt listo para copiar y pegar' : 'Ready-to-Paste Migration Prompt'}
 					</h3>
 					<pre style="margin-bottom: 0;"><code>{isEs
-						? 'Usa la skill vulpi-migrate para auditar esta app de escritorio (Tauri / Electron / Wails / Neutralinojs), crear MIGRATION_PARITY.md, generar vulpi.config.json y vulpi.capabilities.json con $schema, migrar los comandos IPC a @vulpi-apps/api y verificar todo con vulpi check y tests MockBackend.'
-						: 'Use the vulpi-migrate skill to audit this desktop app (Tauri / Electron / Wails / Neutralinojs), create MIGRATION_PARITY.md, scaffold schema-validated vulpi.config.json and vulpi.capabilities.json, migrate backend commands to typed @vulpi-apps/api IPC, and verify with vulpi check and MockBackend tests.'}</code></pre>
+						? 'Usa la skill vulpi-migrate para auditar esta app de escritorio (Tauri / Electron / Wails / Neutralinojs), instalar @vulpi-apps/cli y @vulpi-apps/api vía npm, crear MIGRATION_PARITY.md, generar vulpi.config.json y vulpi.capabilities.json con $schema, migrar los comandos IPC a @vulpi-apps/api y verificar todo con npx vulpi doctor, npx vulpi check y tests MockBackend.'
+						: 'Use the vulpi-migrate skill to audit this desktop app (Tauri / Electron / Wails / Neutralinojs), install @vulpi-apps/cli and @vulpi-apps/api via npm, create MIGRATION_PARITY.md, scaffold schema-validated vulpi.config.json and vulpi.capabilities.json, migrate backend commands to typed @vulpi-apps/api IPC, and verify with npx vulpi doctor, npx vulpi check, and MockBackend tests.'}</code></pre>
 				</div>
 
 				<div class="callout callout-v" style="margin-top: 1.25rem; margin-bottom: 0;">
@@ -199,7 +201,7 @@ cp -r /tmp/vulpi/skills/* .agents/skills/</code></pre>
 						<li><code>ipcMain.handle</code> → <code>ipc.Router</code></li>
 						<li><code>preload.js</code> → built-in <code>window.__vulpi__</code> bridge</li>
 						<li><code>ipcRenderer.invoke</code> → <code>@vulpi-apps/api</code> <code>invoke()</code> &amp; <code>createStreamChannel()</code></li>
-						<li><code>electron-builder</code> → <code>vulpi bundle</code> / <code>vulpi package</code> (.deb, AppImage, .dmg, NSIS, MSI)</li>
+						<li><code>electron-builder</code> → <code>npx vulpi bundle</code> / <code>npx vulpi package</code> (.deb, AppImage, .dmg, NSIS, MSI)</li>
 					</ul>
 				</article>
 
@@ -215,7 +217,7 @@ cp -r /tmp/vulpi/skills/* .agents/skills/</code></pre>
 						<li><code>#[tauri::command]</code> → <code>app.router.register(...)</code></li>
 						<li><code>tauri.conf.json</code> → <code>vulpi.config.json</code> + <code>capabilities.PermissionSet</code></li>
 						<li><code>@tauri-apps/api</code> → <code>@vulpi-apps/api</code></li>
-						<li><code>tauri dev / build</code> → <code>vulpi dev / build / bundle</code></li>
+						<li><code>tauri dev / build</code> → <code>npx vulpi dev / build / bundle</code></li>
 					</ul>
 				</article>
 
@@ -228,9 +230,9 @@ cp -r /tmp/vulpi/skills/* .agents/skills/</code></pre>
 							: 'Instead of Go reflection binding, Vulpi registers explicit typed commands gated per window, command, and origin via capabilities.PermissionSet.'}
 					</p>
 					<ul>
-						<li><code>wails dev / build</code> → <code>vulpi dev / build</code></li>
+						<li><code>wails dev / build</code> → <code>npx vulpi dev / build</code></li>
 						<li><code>runtime.EventsEmit</code> → <code>emit()</code> / <code>listen()</code></li>
-						<li><code>Go structs</code> → <code>ipc.Router</code> + generated TS types (<code>vulpi codegen</code>)</li>
+						<li><code>Go structs</code> → <code>ipc.Router</code> + generated TS types (<code>npx vulpi codegen</code>)</li>
 					</ul>
 				</article>
 
