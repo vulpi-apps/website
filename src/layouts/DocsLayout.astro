@@ -383,27 +383,7 @@ const fullTitle = `${pageTitle} — ${isEs ? 'Documentación Vulpi' : 'Vulpi Doc
 			});
 		}
 
-		// 3. Copyable Code Blocks
-		document.querySelectorAll<HTMLButtonElement>('[data-copy-code]').forEach((btn) => {
-			btn.addEventListener('click', async () => {
-				const codeEl = btn.closest('.docs-code-block')?.querySelector('pre code');
-				if (!codeEl) return;
-				const text = codeEl.textContent || '';
-				try {
-					await navigator.clipboard.writeText(text);
-					btn.textContent = btn.dataset.labelCopied || 'Copied!';
-					btn.classList.add('is-copied');
-					window.setTimeout(() => {
-						btn.textContent = btn.dataset.labelCopy || 'Copy';
-						btn.classList.remove('is-copied');
-					}, 1600);
-				} catch {
-					// Clipboard unavailable in insecure context
-				}
-			});
-		});
-
-		// 4. Right-hand TOC Active Heading Highlight
+		// 3. Right-hand TOC Active Heading Highlight
 		const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
 		if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
 			const headings = tocLinks

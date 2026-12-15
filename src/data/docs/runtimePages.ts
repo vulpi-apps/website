@@ -1,5 +1,9 @@
 import { CORE_PLUGINS, DESKTOP_FEATURES } from '../plugins';
+import { RECORDED_BENCHMARKS } from '../benchmarks';
 import type { DocPageSpec } from '../docsTypes';
+
+const streamStats = RECORDED_BENCHMARKS.binaryAndStreaming.streaming;
+const binaryPayloads = RECORDED_BENCHMARKS.binaryAndStreaming.payloads;
 
 export const ARCHITECTURE_DOC: DocPageSpec = {
 	slug: 'architecture',
@@ -109,8 +113,8 @@ fn build_app(backend runtime.Backend) !runtime.App {
 						},
 						{
 							code: 'asset:// (HTTP 206 Range)',
-							textEn: 'Disk-backed media and large-file streaming registered via `AssetRegistry` and gated by `GrantRegistry`. Supports HTTP `206 Partial Content` Range requests with O(1) bounded memory (measured at 1,374.80 MiB/s over a 1.0 GiB fixture at 63.92 MiB peak RSS).',
-							textEs: 'Streaming de archivos grandes y multimedia desde disco registrado vía `AssetRegistry` y controlado por `GrantRegistry`. Soporta peticiones HTTP `206 Partial Content` con memoria acotada O(1) (1,374.80 MiB/s sobre 1.0 GiB con 63.92 MiB RSS pico).',
+							textEn: `Disk-backed media and large-file streaming registered via \`AssetRegistry\` and gated by \`GrantRegistry\`. Supports HTTP \`206 Partial Content\` Range requests with O(1) bounded memory (measured at ${streamStats.throughputMibS} over a ${streamStats.fixtureGib} fixture at ${streamStats.peakRssMib} peak RSS).`,
+							textEs: `Streaming de archivos grandes y multimedia desde disco registrado vía \`AssetRegistry\` y controlado por \`GrantRegistry\`. Soporta peticiones HTTP \`206 Partial Content\` con memoria acotada O(1) (${streamStats.throughputMibS} sobre ${streamStats.fixtureGib} con ${streamStats.peakRssMib} RSS pico).`,
 						},
 						{
 							code: 'SchemeGate (503 → 200)',
@@ -226,12 +230,14 @@ const unlisten = await listen<{ progress: number }>('sync:progress', (payload) =
 					captionEs: 'Rendimiento medido de BinaryStore (vulpi://ipc-bin/) frente a JSON + Base64 (Linux x86_64)',
 					headersEn: ['Payload', 'BinaryStore', 'JSON + Base64', 'Speedup'],
 					headersEs: ['Tamaño', 'BinaryStore', 'JSON + Base64', 'Mejora'],
-					rows: [
-						{ cells: [{ en: '4 KiB' }, { en: '1.77 µs (2,208 MiB/s)', code: true }, { en: '24.42 µs (160 MiB/s)', code: true }, { en: '13.80×', pill: 'ok' }] },
-						{ cells: [{ en: '64 KiB' }, { en: '27.53 µs (2,270 MiB/s)', code: true }, { en: '254.76 µs (245 MiB/s)', code: true }, { en: '9.25×', pill: 'ok' }] },
-						{ cells: [{ en: '1 MiB' }, { en: '246.7 µs (4,053 MiB/s)', code: true }, { en: '3,940.8 µs (254 MiB/s)', code: true }, { en: '15.97×', pill: 'fox' }] },
-						{ cells: [{ en: '16 MiB' }, { en: '4,213.9 µs (3,797 MiB/s)', code: true }, { en: '65,202.0 µs (245 MiB/s)', code: true }, { en: '15.47×', pill: 'fox' }] },
-					],
+					rows: binaryPayloads.map((p, idx) => ({
+						cells: [
+							{ en: p.label },
+							{ en: `${p.binaryUs} (${p.binaryMibS})`, code: true },
+							{ en: `${p.jsonUs} (${p.jsonMibS})`, code: true },
+							{ en: p.speedup, pill: idx >= 2 ? ('fox' as const) : ('ok' as const) },
+						],
+					})),
 				},
 				{
 					type: 'code',

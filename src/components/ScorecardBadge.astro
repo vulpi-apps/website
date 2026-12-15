@@ -1,0 +1,32 @@
+---
+import { SITE_CONFIG, type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+	compact?: boolean;
+}
+
+const { locale, compact = false } = Astro.props;
+const isEs = locale === 'es';
+const altText = isEs
+	? 'Puntuación en vivo de OpenSSF Scorecard para vulpi-apps/vulpi'
+	: 'Live OpenSSF Scorecard rating for vulpi-apps/vulpi';
+const titleText = isEs
+	? 'Ver informe de OpenSSF Scorecard para vulpi-apps/vulpi'
+	: 'Inspect OpenSSF Scorecard report for vulpi-apps/vulpi';
+---
+
+<a
+	class={`scorecard-badge-link${compact ? ' is-compact' : ''}`}
+	href={SITE_CONFIG.openssfScorecardViewerUrl}
+	rel="noopener noreferrer"
+	title={titleText}
+>
+	<img
+		src={SITE_CONFIG.openssfScorecardBadgeUrl}
+		alt={altText}
+		width="126"
+		height="20"
+		decoding="async"
+	/>
+</a>

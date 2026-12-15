@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
@@ -8,6 +9,39 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
+
+const cnaSnippet = `npx create-awesome-node-app my-app --template vulpi-vite-starter
+cd my-app
+npm install
+npx vulpi doctor
+npx vulpi check .
+npx vulpi dev`;
+
+const existingJsSnippet = `npm install --save-dev @vulpi-apps/cli
+npm install @vulpi-apps/api
+# ${isEs ? 'Plugins opcionales según necesidad: @vulpi-apps/plugin-fs, @vulpi-apps/plugin-dialog, ...' : 'Optional plugin packages as needed: @vulpi-apps/plugin-fs, @vulpi-apps/plugin-dialog, ...'}
+
+npx vulpi doctor
+npx vulpi check .
+npx vulpi build --profile release
+npx vulpi bundle
+
+# ${isEs ? 'Verificación rápida en un solo comando sin instalar nada:' : 'One-shot environment check without installing anything:'}
+# npx @vulpi-apps/cli doctor`;
+
+const secondarySnippet = `# ${isEs ? 'Flujo V-first con Create-Vlang-App (0.2.4):' : 'V-first workflow with Create-Vlang-App (0.2.4):'}
+create-vlang-app my-vulpi-app --template vulpi
+cd my-vulpi-app
+v install
+npx vulpi check .
+
+# ${isEs ? 'Instalación global del CLI (permite omitir npx):' : 'Global CLI install (allows omitting npx):'}
+# brew install vulpi-apps/tap/vulpi   # macOS / Linux
+# yay -S vulpi-bin                   # Arch Linux AUR`;
+
+const probeSnippet = `git clone https://github.com/vulpi-apps/vulpi.git
+cd vulpi
+v run examples/bridge-probe/`;
 ---
 
 <BaseLayout
@@ -33,12 +67,7 @@ const isEs = locale === 'es';
 	<section class="section">
 		<div class="wrap">
 			<h2>{isEs ? '1. Genera una app nueva con npm (recomendado)' : '1. Scaffold a New App with npm (Recommended)'}</h2>
-			<pre><code>npx create-awesome-node-app my-app --template vulpi-vite-starter
-cd my-app
-npm install
-npx vulpi doctor
-npx vulpi check .
-npx vulpi dev</code></pre>
+			<CodeBlock code={cnaSnippet} lang="bash" filename="Create Node App (vulpi-vite-starter)" locale={locale} />
 			<p>
 				{isEs
 					? `Las aplicaciones JS/TS consumen @vulpi-apps/cli, @vulpi-apps/api y @vulpi-apps/vite-plugin (publicados en npm en versión ${SITE_CONFIG.npmVersion} con binarios nativos ${SITE_CONFIG.latestTag}) sobre React, Vue, Svelte, Solid, Preact o Astro.`
@@ -46,17 +75,7 @@ npx vulpi dev</code></pre>
 			</p>
 
 			<h2>{isEs ? '2. O agrega Vulpi a un proyecto JS/TS existente' : '2. Or Add Vulpi to an Existing JS/TS Project'}</h2>
-			<pre><code>npm install --save-dev @vulpi-apps/cli
-npm install @vulpi-apps/api
-# {isEs ? 'Plugins opcionales según necesidad: @vulpi-apps/plugin-fs, @vulpi-apps/plugin-dialog, ...' : 'Optional plugin packages as needed: @vulpi-apps/plugin-fs, @vulpi-apps/plugin-dialog, ...'}
-
-npx vulpi doctor
-npx vulpi check .
-npx vulpi build --profile release
-npx vulpi bundle
-
-# {isEs ? 'Verificación rápida en un solo comando sin instalar nada:' : 'One-shot environment check without installing anything:'}
-# npx @vulpi-apps/cli doctor</code></pre>
+			<CodeBlock code={existingJsSnippet} lang="bash" filename="npm (@vulpi-apps/cli + @vulpi-apps/api)" locale={locale} />
 			<div class="callout callout-v">
 				<p style="margin: 0;">
 					<strong>{isEs ? 'Transparencia sobre la cadena V:' : 'Toolchain transparency:'}</strong>{' '}
@@ -67,15 +86,7 @@ npx vulpi bundle
 			</div>
 
 			<h2>{isEs ? '3. Opciones secundarias: Create-Vlang-App, Homebrew y AUR' : '3. Secondary Options: Create-Vlang-App, Homebrew & AUR'}</h2>
-			<pre><code># {isEs ? 'Flujo V-first con Create-Vlang-App (0.2.4):' : 'V-first workflow with Create-Vlang-App (0.2.4):'}
-create-vlang-app my-vulpi-app --template vulpi
-cd my-vulpi-app
-v install
-npx vulpi check .
-
-# {isEs ? 'Instalación global del CLI (permite omitir npx):' : 'Global CLI install (allows omitting npx):'}
-# brew install vulpi-apps/tap/vulpi   # macOS / Linux
-# yay -S vulpi-bin                   # Arch Linux AUR</code></pre>
+			<CodeBlock code={secondarySnippet} lang="bash" filename="Create Vlang App / Homebrew / AUR" locale={locale} />
 			<p>
 				{isEs
 					? 'La plantilla oficial en Create-Vlang-App/cva-templates genera un proyecto V puro listo con pruebas MockBackend, configuración con "$schema" y enlace al módulo vulpi.'
@@ -83,9 +94,7 @@ npx vulpi check .
 			</p>
 
 			<h2>{isEs ? '4. Sonda en vivo desde el repositorio central' : '4. Run the Live Bridge Probe from Core'}</h2>
-			<pre><code>git clone https://github.com/vulpi-apps/vulpi.git
-cd vulpi
-v run examples/bridge-probe/</code></pre>
+			<CodeBlock code={probeSnippet} lang="bash" filename="examples/bridge-probe" locale={locale} />
 			<p>
 				{isEs
 					? 'La sonda abre una ventana nativa del sistema operativo, ejecuta os.info (permitido) y verifica que fs.read sea denegado por defecto.'

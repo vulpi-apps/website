@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
@@ -8,6 +9,20 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
+
+const migrateCliSnippet = `npm install --save-dev @vulpi-apps/cli
+npm install @vulpi-apps/api
+npx vulpi migrate . --from electron --json
+npx vulpi migrate . --from tauri --write
+npx vulpi check .`;
+
+const manualSkillsSnippet = `git clone --depth 1 https://github.com/vulpi-apps/vulpi.git /tmp/vulpi
+mkdir -p .agents/skills # or ~/.agents/skills
+cp -r /tmp/vulpi/skills/* .agents/skills/`;
+
+const migrationPrompt = isEs
+	? 'Usa la skill vulpi-migrate para auditar esta app de escritorio (Tauri / Electron / Wails / Neutralinojs), instalar @vulpi-apps/cli y @vulpi-apps/api vía npm, crear MIGRATION_PARITY.md, generar vulpi.config.json y vulpi.capabilities.json con $schema, migrar los comandos IPC a @vulpi-apps/api y verificar todo con npx vulpi doctor, npx vulpi check y tests MockBackend.'
+	: 'Use the vulpi-migrate skill to audit this desktop app (Tauri / Electron / Wails / Neutralinojs), install @vulpi-apps/cli and @vulpi-apps/api via npm, create MIGRATION_PARITY.md, scaffold schema-validated vulpi.config.json and vulpi.capabilities.json, migrate backend commands to typed @vulpi-apps/api IPC, and verify with npx vulpi doctor, npx vulpi check, and MockBackend tests.';
 ---
 
 <BaseLayout
@@ -71,11 +86,9 @@ const isEs = locale === 'es';
 						? 'Analiza automáticamente configuraciones existentes y genera `vulpi.config.json` y `vulpi.capabilities.json` con referencias "$schema" listas para tu IDE. Funciona al instante con `@vulpi-apps/cli` sin instalar V.'
 						: 'Analyze an existing desktop project and generate schema-validated `vulpi.config.json` and `vulpi.capabilities.json` manifests automatically — works immediately via `@vulpi-apps/cli` with zero V setup required:'}
 				</p>
-				<pre style="margin-top:0.75rem;margin-bottom:0;"><code>npm install --save-dev @vulpi-apps/cli
-npm install @vulpi-apps/api
-npx vulpi migrate . --from electron --json
-npx vulpi migrate . --from tauri --write
-npx vulpi check .</code></pre>
+				<div style="margin-top: 0.75rem;">
+					<CodeBlock code={migrateCliSnippet} lang="bash" filename="npx vulpi migrate" locale={locale} marginless />
+				</div>
 			</div>
 
 			<div id="ai-agent-skills" class="card" style="margin-top: 1.75rem; scroll-margin-top: 5.5rem;">
@@ -98,15 +111,13 @@ npx vulpi check .</code></pre>
 						<h3 style="margin-top: 0; font-size: 1rem;">
 							{isEs ? 'Instalación en 1 comando' : '1-Command Install'}
 						</h3>
-						<pre style="margin-bottom: 0;"><code>npx skills add vulpi-apps/vulpi</code></pre>
+						<CodeBlock code="npx skills add vulpi-apps/vulpi" lang="bash" filename="skills CLI" locale={locale} marginless />
 					</div>
 					<div>
 						<h3 style="margin-top: 0; font-size: 1rem;">
 							{isEs ? 'Instalación manual por Git' : 'Manual Git Install'}
 						</h3>
-						<pre style="margin-bottom: 0;"><code>git clone --depth 1 https://github.com/vulpi-apps/vulpi.git /tmp/vulpi
-mkdir -p .agents/skills # or ~/.agents/skills
-cp -r /tmp/vulpi/skills/* .agents/skills/</code></pre>
+						<CodeBlock code={manualSkillsSnippet} lang="bash" filename=".agents/skills/" locale={locale} marginless />
 					</div>
 				</div>
 
@@ -167,9 +178,7 @@ cp -r /tmp/vulpi/skills/* .agents/skills/</code></pre>
 					<h3 style="margin-top: 0; font-size: 1rem;">
 						{isEs ? 'Prompt listo para copiar y pegar' : 'Ready-to-Paste Migration Prompt'}
 					</h3>
-					<pre style="margin-bottom: 0;"><code>{isEs
-						? 'Usa la skill vulpi-migrate para auditar esta app de escritorio (Tauri / Electron / Wails / Neutralinojs), instalar @vulpi-apps/cli y @vulpi-apps/api vía npm, crear MIGRATION_PARITY.md, generar vulpi.config.json y vulpi.capabilities.json con $schema, migrar los comandos IPC a @vulpi-apps/api y verificar todo con npx vulpi doctor, npx vulpi check y tests MockBackend.'
-						: 'Use the vulpi-migrate skill to audit this desktop app (Tauri / Electron / Wails / Neutralinojs), install @vulpi-apps/cli and @vulpi-apps/api via npm, create MIGRATION_PARITY.md, scaffold schema-validated vulpi.config.json and vulpi.capabilities.json, migrate backend commands to typed @vulpi-apps/api IPC, and verify with npx vulpi doctor, npx vulpi check, and MockBackend tests.'}</code></pre>
+					<CodeBlock code={migrationPrompt} lang="prompt" filename="vulpi-migrate" locale={locale} marginless />
 				</div>
 
 				<div class="callout callout-v" style="margin-top: 1.25rem; margin-bottom: 0;">

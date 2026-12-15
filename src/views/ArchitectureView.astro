@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ScorecardBadge from '../components/ScorecardBadge.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import { HEAD_TO_HEAD_METRICS, DEZ_COMPARISON_METRICS } from '../data/benchmarks';
 
@@ -107,9 +108,12 @@ const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DE
 				</article>
 			</div>
 
-			<h2 id="security-posture" style="margin-top: 2.5rem;">
-				{isEs ? 'Postura de seguridad, endurecimiento y estado de auditoría' : 'Security & Audit Posture'}
-			</h2>
+			<div class="section-head-split" style="margin-top: 2.5rem; margin-bottom: 1rem;">
+				<h2 id="security-posture" style="margin: 0;">
+					{isEs ? 'Postura de seguridad, endurecimiento y estado de auditoría' : 'Security & Audit Posture'}
+				</h2>
+				<ScorecardBadge locale={locale} />
+			</div>
 			<p>
 				{isEs
 					? `Una duda razonable ante distribuciones mínimas ${minDistRatioVsTauri}×–${minDistRatioVsElectron}× más pequeñas (y binario ${dezBinaryRatio}× menor en Dez) y cachés dev+release de compilación ${dezCacheRatio}× menores es si se recortaron controles de seguridad. En Vulpi, el ahorro proviene de delegar el renderizado al WebView del sistema operativo y compilar V a código nativo, nunca de omitir verificaciones.`
@@ -229,8 +233,11 @@ const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DE
 			</div>
 
 			<div class="actions">
-				<a class="btn btn-primary" href={localizedHref(locale, 'schemas/')}>
-					{isEs ? 'Explorar Esquemas JSON →' : 'Explore JSON Schemas →'}
+				<a class="btn btn-primary" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
+					{isEs ? 'OpenSSF Scorecard y verificación →' : 'OpenSSF Scorecard & Verification →'}
+				</a>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'schemas/')}>
+					{isEs ? 'Explorar Esquemas JSON' : 'Explore JSON Schemas'}
 				</a>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
 					{isEs ? 'Ver Benchmarks y Dez' : 'View Benchmarks & Dez'}
