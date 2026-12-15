@@ -1,0 +1,348 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
+import { DEZ_COMPARISON_METRICS } from '../data/benchmarks';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+
+const MiB = 1024 * 1024;
+const GiB = 1024 * 1024 * 1024;
+
+function fmtBytes(bytes: number): string {
+	return bytes >= GiB ? `${(bytes / GiB).toFixed(2)} GiB` : `${(bytes / MiB).toFixed(2)} MiB`;
+}
+
+function fmtRatio(a: number, b: number): string {
+	if (!b) return '—';
+	return `${(a / b).toFixed(2)}×`;
+}
+
+const dezVulpi = DEZ_COMPARISON_METRICS.vulpi;
+const dezTauri = DEZ_COMPARISON_METRICS.tauri;
+
+const dezCacheVulpi = fmtBytes(dezVulpi.combinedBuildCacheBytes);
+const dezCacheTauri = fmtBytes(dezTauri.combinedBuildCacheBytes);
+const dezCacheRatio = fmtRatio(dezTauri.combinedBuildCacheBytes, dezVulpi.combinedBuildCacheBytes);
+
+const dezBinaryVulpi = fmtBytes(dezVulpi.binarySizeBytes);
+const dezBinaryTauri = fmtBytes(dezTauri.binarySizeBytes);
+const dezBinaryRatio = fmtRatio(dezTauri.binarySizeBytes, dezVulpi.binarySizeBytes);
+
+const dezCleanBuildVulpi = `${dezVulpi.cleanBuildS.toFixed(2)} s`;
+const dezCleanBuildTauri = `${dezTauri.cleanBuildS.toFixed(2)} s`;
+const dezCleanBuildRatio = fmtRatio(dezTauri.cleanBuildS, dezVulpi.cleanBuildS);
+
+const supportedFrameworks = [
+	'Electron',
+	'Tauri',
+	'Wails',
+	'Neutralinojs',
+	'Electrobun',
+	'NW.js',
+	'Qt',
+	'Flutter',
+	'Avalonia',
+	'Capacitor',
+];
+
+const title = isEs
+	? 'Programa de Migración Open Source — Vulpi'
+	: 'Open-Source Migration Program — Vulpi';
+
+const description = isEs
+	? 'Soporte gratuito y práctico de migración para aplicaciones de escritorio Open Source: PR de migración inicial o completo, ventana de soporte post-migración y solicitudes priorizadas en Vulpi.'
+	: 'Free hands-on migration support for Open-Source desktop apps: starter or full migration PR, post-migration support window, and prioritized Vulpi framework requests.';
+---
+
+<BaseLayout
+	title={title}
+	description={description}
+	locale={locale}
+	currentSlug="oss-program/"
+>
+	<section class="page-hero" aria-labelledby="oss-program-heading">
+		<div class="wrap">
+			<p class="eyebrow">
+				{isEs ? 'Programa de Migración Open Source' : 'Open-Source Migration Program'}
+			</p>
+			<h1 id="oss-program-heading">
+				{isEs
+					? 'Soporte gratuito y práctico de migración para apps de escritorio Open Source'
+					: 'Free hands-on migration support for Open-Source desktop apps'}
+			</h1>
+			<p>
+				{isEs
+					? '¿Mantienes una aplicación de escritorio de código abierto en Electron, Tauri, Wails, Neutralinojs, Electrobun, NW.js, Qt, Flutter, Avalonia o Capacitor? Colaboramos directamente con tu equipo para diseñar, construir y acompañar tu migración a Vulpi.'
+					: 'Maintaining an open-source desktop app built with Electron, Tauri, Wails, Neutralinojs, Electrobun, NW.js, Qt, Flutter, Avalonia, or Capacitor? We partner directly with your maintainers to build, ship, and support your migration to Vulpi.'}
+			</p>
+
+			<div
+				class="os-target-row"
+				style="justify-content: flex-start; margin-top: 1.15rem;"
+				aria-label={isEs ? 'Frameworks de origen soportados' : 'Supported source frameworks'}
+			>
+				{supportedFrameworks.map((fw) => <span class="os-chip">{fw}</span>)}
+			</div>
+
+			<div class="actions">
+				<a
+					class="btn btn-primary"
+					href={SITE_CONFIG.ossProgramFormUrl}
+					rel="noopener noreferrer"
+				>
+					{isEs ? 'Postularse por GitHub Issue →' : 'Apply via GitHub Issue →'}
+				</a>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'migrate/')}>
+					{isEs ? 'Explorar Guías de Migración' : 'Explore Migration Guides'}
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="benefits-heading">
+		<div class="wrap">
+			<div class="section-head">
+				<p class="eyebrow eyebrow-v">
+					{isEs ? 'Qué incluye el programa' : 'What Selected Projects Receive'}
+				</p>
+				<h2 id="benefits-heading">
+					{isEs
+						? 'Ingeniería práctica junto a tus maintainers, sin costo'
+						: 'Hands-on engineering alongside your maintainers, at zero cost'}
+				</h2>
+				<p>
+					{isEs
+						? 'Cada migración real hace a Vulpi más fuerte. A cambio de tu colaboración técnica y feedback honesto, aportamos trabajo de ingeniería directo sobre tu repositorio.'
+						: 'Every real-world migration makes Vulpi stronger. In exchange for collaborative review and honest feedback, we contribute direct engineering work to your repository.'}
+				</p>
+			</div>
+
+			<div class="grid-3">
+				<article class="card">
+					<span class="pill pill-fox">{isEs ? 'PR de Migración' : 'Migration PR'}</span>
+					<h3>{isEs ? 'PR de migración (Inicial o Completo)' : 'Migration PR (Starter or Full)'}</h3>
+					<p>
+						{isEs
+							? 'Construimos el pull request de migración para tu repositorio — ya sea como una base/PoC limpia para que tu equipo continúe, o una migración completa a producción lista para revisar y fusionar.'
+							: 'We build the migration PR for your repository — either as a clean PoC/foundation for your team to extend, or a full production migration ready to review and merge.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-ok">{isEs ? 'Acompañamiento' : 'Follow-Up Support'}</span>
+					<h3>{isEs ? 'Ventana de soporte post-migración' : 'Post-Migration Support Window'}</h3>
+					<p>
+						{isEs
+							? 'Soporte dedicado después del cambio para resolver casos borde, particularidades por sistema operativo (Linux, macOS, Windows) o detalles de empaquetado e instaladores.'
+							: 'Dedicated follow-up support to squash edge cases, OS-specific quirks (Linux, macOS, Windows), or packaging and installer issues after you make the switch.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-info">{isEs ? 'Hoja de Ruta' : 'Roadmap Priority'}</span>
+					<h3>{isEs ? 'Solicitudes priorizadas en Vulpi' : 'Prioritized Framework Requests'}</h3>
+					<p>
+						{isEs
+							? 'Las capacidades reales, correcciones o mejoras de plugins que tu aplicación necesita pasan directamente a la parte alta de la hoja de ruta de Vulpi.'
+							: 'Real-world features, plugin capabilities, or fixes that your desktop app depends on get prioritized directly on the Vulpi framework roadmap.'}
+					</p>
+				</article>
+			</div>
+		</div>
+	</section>
+
+	<section class="section section-muted" aria-labelledby="how-it-works-heading">
+		<div class="wrap">
+			<div class="section-head">
+				<p class="eyebrow">{isEs ? 'Proceso en 4 pasos' : '4-Step Workflow'}</p>
+				<h2 id="how-it-works-heading">
+					{isEs ? 'Cómo funciona' : 'How it works'}
+				</h2>
+				<p>
+					{isEs
+						? 'Un proceso transparente y colaborativo desde tu solicitud inicial hasta el soporte posterior al lanzamiento.'
+						: 'A transparent, collaborative workflow from your initial application through post-migration support.'}
+				</p>
+			</div>
+
+			<div class="grid-4">
+				<article class="card">
+					<span class="pill pill-fox">{isEs ? 'Paso 1' : 'Step 1'}</span>
+					<h3>{isEs ? 'Cuéntanos sobre tu proyecto' : 'Tell us about your project'}</h3>
+					<p>
+						{isEs
+							? 'Completa el formulario estructurado en GitHub Issue con tu repositorio, licencia, framework actual, capacidades nativas y modo de colaboración preferido.'
+							: 'Submit our structured GitHub Issue Form with your repo, license, current framework, native capabilities, and preferred collaboration mode.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-info">{isEs ? 'Paso 2' : 'Step 2'}</span>
+					<h3>{isEs ? 'Revisión técnica y selección' : 'Technical review & selection'}</h3>
+					<p>
+						{isEs
+							? 'Evaluamos el alcance técnico, dependencias nativas y compatibilidad con Vulpi según nuestra capacidad actual, y acordamos un plan claro contigo.'
+							: 'We review technical scope, native dependencies, and Vulpi fit against current team bandwidth, then align on a clear migration plan with you.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-ok">{isEs ? 'Paso 3' : 'Step 3'}</span>
+					<h3>{isEs ? 'PR de migración colaborativo' : 'Collaborative migration PR'}</h3>
+					<p>
+						{isEs
+							? 'Implementamos la migración en abierto, validamos flujos y pruebas en CI, y refinamos el PR paso a paso junto a tus maintainers.'
+							: 'We build the migration in the open, verify workflows and CI checks, and iterate on the PR side by side with your maintainers.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<span class="pill pill-warn">{isEs ? 'Paso 4' : 'Step 4'}</span>
+					<h3>{isEs ? 'Soporte y issues priorizados' : 'Post-migration support & issues'}</h3>
+					<p>
+						{isEs
+							? 'Te acompañamos tras el lanzamiento para pulir detalles en producción y priorizar cualquier mejora del framework que surja en el camino.'
+							: 'We stay with you after launch to smooth out production edge cases and prioritize any framework improvements your app uncovers.'}
+					</p>
+				</article>
+			</div>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="proof-heading">
+		<div class="wrap">
+			<div class="section-head-split">
+				<div class="section-head">
+					<p class="eyebrow eyebrow-v">{isEs ? 'Prueba real en producción' : 'Real-World Proof'}</p>
+					<h2 id="proof-heading">
+						{isEs
+							? 'Caso de estudio Dez: migración completa de Tauri v2 a Vulpi'
+							: 'Dez Case Study: full production migration from Tauri v2 to Vulpi'}
+					</h2>
+					<p>
+						{isEs
+							? `Antes de abrir este programa, migramos Dez — una aplicación de escritorio multimedia real con sidecars y streaming local — completamente de Tauri v2 a Vulpi (${DEZ_COMPARISON_METRICS.vulpiVersion}). Todos los números provienen directamente de artefactos JSON verificados en CI.`
+							: `Before opening this program, we migrated Dez — a real multimedia desktop app with sidecars and local streaming — completely from Tauri v2 to Vulpi (${DEZ_COMPARISON_METRICS.vulpiVersion}). Every figure below is computed dynamically from verified CI JSON artifacts.`}
+					</p>
+				</div>
+				<div class="actions" style="margin-top: 0;">
+					<a
+						class="btn btn-primary"
+						href={localizedHref(locale, 'blog/migrating-dez-from-tauri-to-vulpi/')}
+					>
+						{isEs ? 'Leer caso de estudio de Dez →' : 'Read the Dez case study →'}
+					</a>
+					<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
+						{isEs ? 'Ver benchmarks en CI' : 'View CI benchmarks'}
+					</a>
+				</div>
+			</div>
+
+			<div class="grid-3">
+				<article class="card kpi-card kpi-tone-fox">
+					<p class="eyebrow" style="margin: 0;">
+						{isEs ? 'Caché combinado dev+release' : 'Combined dev+release cache'}
+					</p>
+					<p class="stat-card-value">{dezCacheVulpi}</p>
+					<p class="kpi-delta">
+						{isEs
+							? `${dezCacheRatio} menor que Tauri (${dezCacheTauri})`
+							: `${dezCacheRatio} smaller than Tauri (${dezCacheTauri})`}
+					</p>
+				</article>
+
+				<article class="card kpi-card kpi-tone-ok">
+					<p class="eyebrow" style="margin: 0;">
+						{isEs ? 'Binario Dez sin símbolos' : 'Dez stripped binary'}
+					</p>
+					<p class="stat-card-value">{dezBinaryVulpi}</p>
+					<p class="kpi-delta">
+						{isEs
+							? `${dezBinaryRatio} menor que Tauri (${dezBinaryTauri})`
+							: `${dezBinaryRatio} smaller than Tauri (${dezBinaryTauri})`}
+					</p>
+				</article>
+
+				<article class="card kpi-card kpi-tone-info">
+					<p class="eyebrow" style="margin: 0;">
+						{isEs ? 'Compilación limpia en CI' : 'Clean CI build time'}
+					</p>
+					<p class="stat-card-value">{dezCleanBuildVulpi}</p>
+					<p class="kpi-delta">
+						{isEs
+							? `${dezCleanBuildRatio} más rápido que Tauri (${dezCleanBuildTauri})`
+							: `${dezCleanBuildRatio} faster than Tauri (${dezCleanBuildTauri})`}
+					</p>
+				</article>
+			</div>
+		</div>
+	</section>
+
+	<section class="section section-muted" aria-labelledby="eligibility-heading">
+		<div class="wrap">
+			<div class="section-head">
+				<p class="eyebrow">{isEs ? 'Elegibilidad y transparencia' : 'Eligibility & Transparency'}</p>
+				<h2 id="eligibility-heading">
+					{isEs ? 'Expectativas claras desde el primer día' : 'Clear expectations from day one'}
+				</h2>
+			</div>
+
+			<div class="grid-2">
+				<article class="card">
+					<h3>{isEs ? 'Quién puede postularse' : 'Who can apply'}</h3>
+					<p>
+						{isEs
+							? 'Proyectos de escritorio de código abierto con licencia OSI (MIT, Apache-2.0, GPL/AGPL, BSD, MPL, etc.) y un maintainer activo dispuesto a colaborar en la revisión técnica del PR.'
+							: 'Open-source desktop applications under an OSI-approved license (MIT, Apache-2.0, GPL/AGPL, BSD, MPL, etc.) with an active maintainer willing to collaborate on technical review.'}
+					</p>
+				</article>
+
+				<article class="card">
+					<h3>{isEs ? 'Capacidad y cero PRs no solicitados' : 'Bandwidth & zero unsolicited PRs'}</h3>
+					<p>
+						{isEs
+							? 'La selección depende del ancho de banda del equipo y del encaje técnico con Vulpi. Nunca abrimos PRs de migración no solicitados: solo trabajamos cuando un maintainer nos invita y acuerda el alcance.'
+							: 'Selection depends on team bandwidth and technical fit. We never open unsolicited migration PRs — we only start work when a maintainer invites us and agrees on the scope.'}
+					</p>
+				</article>
+			</div>
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="apply-cta-heading">
+		<div class="wrap">
+			<div class="callout callout-fox" style="padding: clamp(1.35rem, 3vw, 2rem);">
+				<p class="eyebrow" style="margin-bottom: 0.35rem;">
+					{isEs ? 'Postulaciones abiertas' : 'Applications Open'}
+				</p>
+				<h2 id="apply-cta-heading" style="margin-top: 0;">
+					{isEs
+						? '¿Listo para explorar Vulpi para tu app Open Source?'
+						: 'Ready to explore Vulpi for your Open-Source app?'}
+				</h2>
+				<p style="margin-top: 0.5rem;">
+					{isEs
+						? 'Envía los detalles de tu repositorio usando nuestro formulario de GitHub Issue. Revisamos cada propuesta con cuidado y respondemos directamente en el hilo.'
+						: 'Share your repository details via our structured GitHub Issue Form. We review every application carefully and follow up directly in the thread.'}
+				</p>
+				<div class="actions">
+					<a
+						class="btn btn-primary"
+						href={SITE_CONFIG.ossProgramFormUrl}
+						rel="noopener noreferrer"
+					>
+						{isEs ? 'Postularse por GitHub Issue →' : 'Apply via GitHub Issue →'}
+					</a>
+					<a class="btn btn-secondary" href={localizedHref(locale, 'community/')}>
+						{isEs ? 'Comunidad y soporte' : 'Community & Support'}
+					</a>
+				</div>
+			</div>
+		</div>
+	</section>
+</BaseLayout>
