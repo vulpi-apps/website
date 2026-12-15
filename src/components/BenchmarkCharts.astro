@@ -213,7 +213,11 @@ const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeB
 				</div>
 
 				<div class="chart-subpanel">
-					<h5>{isEs ? 'B. Espacio total del proyecto (incl. 302.53 MiB de sidecars y node_modules)' : 'B. Full Dev+Release Workspace (incl. 302.53 MiB shared sidecars & node_modules)'}</h5>
+					<h5>
+						{isEs
+							? `B. Espacio total del proyecto (incl. ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} de sidecars y node_modules)`
+							: `B. Full Dev+Release Workspace (incl. ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} shared sidecars & node_modules)`}
+					</h5>
 					<ul class="chart-bars" aria-label={isEs ? 'Workspace completo en Dez' : 'Dez full workspace disk bars'}>
 						<li class="chart-row is-vulpi">
 							<div class="chart-row-head">
@@ -310,7 +314,11 @@ const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeB
 
 						<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla comparativa completa de Dez' : 'Complete Dez comparison table'}>
 							<table>
-								<caption>{isEs ? 'Comparativa integral de Dez: Tauri v2 (baseline-tauri-v0.61.0) vs Vulpi' : 'Complete Dez real-app comparison: Tauri v2 (baseline-tauri-v0.61.0) vs Vulpi'}</caption>
+								<caption>
+									{isEs
+										? `Comparativa integral de Dez: Tauri v2 (${dez.tauri.ref}) vs Vulpi`
+										: `Complete Dez real-app comparison: Tauri v2 (${dez.tauri.ref}) vs Vulpi`}
+								</caption>
 								<thead>
 									<tr>
 										<th scope="col">{isEs ? 'Métrica' : 'Metric'}</th>
@@ -372,7 +380,11 @@ const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeB
 										<th scope="row">{isEs ? 'Paquete .deb (nota metodológica abajo)' : '.deb package (see scope note below)'}</th>
 										<td>{toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB</td>
 										<td>{toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB</td>
-										<td>{isEs ? 'Tauri incluye 302.53 MiB de recursos en .deb' : 'Tauri bundles 302.53 MiB resources in .deb'}</td>
+										<td>
+											{isEs
+												? `Tauri incluye ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} de recursos en .deb`
+												: `Tauri bundles ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} resources in .deb`}
+										</td>
 									</tr>
 								</tbody>
 							</table>

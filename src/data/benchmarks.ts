@@ -1,141 +1,242 @@
 import { SITE_CONFIG } from './site';
+import headToHeadRaw from './benchmarks-raw/head_to_head.json';
+import dezComparisonRaw from './benchmarks-raw/dez_comparison.json';
+import latestRaw from './benchmarks-raw/latest.json';
+
+const KiB = 1024;
+const MiB = 1024 * 1024;
+const GiB = 1024 * 1024 * 1024;
+
+function fmtMib(bytes: number, digits = 2): string {
+	return `${(bytes / MiB).toFixed(digits)} MiB`;
+}
+
+function fmtBytesMibOrGib(bytes: number, digits = 2): string {
+	return bytes >= GiB ? `${(bytes / GiB).toFixed(digits)} GiB` : `${(bytes / MiB).toFixed(digits)} MiB`;
+}
+
+function fmtKibAsMib(kib: number, digits = 2): string {
+	return `${(kib / KiB).toFixed(digits)} MiB`;
+}
+
+function fmtNum(val: number, digits = 1): string {
+	return val.toLocaleString('en-US', {
+		minimumFractionDigits: digits,
+		maximumFractionDigits: digits,
+	});
+}
+
+function fmtInt(val: number): string {
+	return Math.round(val).toLocaleString('en-US');
+}
+
+function fmtRatio(a: number, b: number, digits = 2): string {
+	if (!b) return '—';
+	return `${(a / b).toFixed(digits)}×`;
+}
+
+function fmtUs(us: number): string {
+	const digits = us >= 100 ? 1 : 2;
+	return `${fmtNum(us, digits)} µs`;
+}
+
+function fmtPayloadLabel(rawLabel: string): string {
+	return rawLabel.replace(/^(\d+(?:\.\d+)?)([A-Za-z]+)$/, '$1 $2');
+}
+
+function shortCpuModel(cpuModel: string): string {
+	return cpuModel
+		.replace(/\(R\)/g, '')
+		.replace(/\(TM\)/g, '')
+		.replace(/\s+\d+-Core Processor$/i, '')
+		.replace(/\s+Processor$/i, '')
+		.replace(/^AMD\s+/i, (m) => (cpuModel.includes('EPYC') ? m : ''))
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+function normalizeProcessName(comm: string): string {
+	if (comm.startsWith('vulpi')) return `${comm} (host)`;
+	if (comm === 'WebKitWebProces') return 'WebKitWebProcess';
+	if (comm === 'WebKitNetworkPr') return 'WebKitNetworkProcess';
+	return comm;
+}
+
+function normalizeFrameworkVersion(id: string, rawVersion: string): string {
+	if (id === 'neutralinojs') {
+		const m = rawVersion.match(/v[\d.]+/);
+		return m ? `neu CLI ${m[0]}` : rawVersion;
+	}
+	return rawVersion;
+}
+
+function formatHostSummary(env: {
+	os: string;
+	os_release: string;
+	arch: string;
+	cpu_model: string;
+	cpu_count: number;
+	ram_total_bytes: number;
+	display?: { display?: string | null };
+}): string {
+	const ramGib = (env.ram_total_bytes / GiB).toFixed(1);
+	const displayTag = env.display?.display ? `Xvfb ${env.display.display}` : 'Xvfb';
+	const osLabel = env.os_release.includes('azure') || env.os_release.includes('aws') ? 'Ubuntu 24.04' : env.os;
+	return `${osLabel} (${env.os} ${env.os_release} ${env.arch}) · ${shortCpuModel(env.cpu_model)} (${env.cpu_count} vCPU, ${ramGib} GiB RAM) · ${displayTag} · v -prod self`;
+}
+
+function buildCoreLanguageLabel(
+	id: string,
+	rawLang: string,
+	versions: Record<string, string | undefined>,
+): string {
+	if (id === 'vulpi') {
+		return `${versions.v ?? rawLang} (v -prod self)`;
+	}
+	if (id === 'tauri') {
+		const m = (versions.rustc ?? '').match(/rustc\s+([\d.]+)/);
+		return m ? `Rust ${m[1]}` : rawLang;
+	}
+	if (id === 'wails') {
+		const m = (versions.go ?? '').match(/go([\d.]+)/);
+		return m ? `Go ${m[1]}` : rawLang;
+	}
+	if (id === 'electron') {
+		const m = (versions.node ?? '').match(/v(\d+)/);
+		return m ? `C++ / Node.js ${m[1]}` : rawLang;
+	}
+	return rawLang;
+}
+
+function translateWebviewEngineEs(en: string): string {
+	if (en === 'Bundled Chromium') return 'Chromium empaquetado';
+	return en.replace(/^OS system webview/i, 'WebView del sistema');
+}
+
+// ---------------------------------------------------------------------------
+// 1. RECORDED_BENCHMARKS — derived 100% from src/data/benchmarks-raw/latest.json
+// ---------------------------------------------------------------------------
+
+const cliArtifact = latestRaw.artifacts.find((a) => a.name === 'vulpi-cli')!;
+const minimalArtifact = latestRaw.artifacts.find((a) => a.name === 'examples-minimal')!;
+const cliStartup = latestRaw.benchmarks.startup_headless.find((s) => s.label === 'vulpi-cli')!;
+const minimalWebview = latestRaw.benchmarks.webview_process_tree_pss.find(
+	(w) => w.label === 'vulpi-examples-minimal-webview',
+)!;
+const ipcInProcRaw = latestRaw.benchmarks.ipc_in_process;
+const ipcE2eRaw = latestRaw.benchmarks.ipc_e2e_webview;
+const binStreamRaw = latestRaw.benchmarks.ipc_binary_and_streaming;
+const largeStreamRaw = binStreamRaw.large_asset_streaming;
+
+const runtimeDispatchScenario =
+	ipcInProcRaw.scenarios.find((s) => s.name === 'runtime_dispatch_command') ?? ipcInProcRaw.scenarios[0];
+const ipcRouterScenario =
+	ipcInProcRaw.scenarios.find((s) => s.name === 'ipc_router_dispatch') ?? ipcInProcRaw.scenarios[1];
+const orderedIpcScenarios = [runtimeDispatchScenario, ipcRouterScenario].filter(Boolean);
+
+const latestHostV = (() => {
+	const parts = String(latestRaw.environment.toolchains.v || '').trim().split(/\s+/);
+	if (parts.length >= 3) {
+		return `${parts[0]} ${parts[1]} (${parts[2]})`;
+	}
+	return String(latestRaw.environment.toolchains.v || 'V');
+})();
 
 export const RECORDED_BENCHMARKS = {
-	version: 'v0.15.0',
-	recordedAt: '2026-12-13T00:03:06Z',
-	host: 'Linux 7.3.8-arch1-1 x86_64 · Ryzen 9 5900X · V 0.5.3 (4446856)',
+	version: latestRaw.vulpi_version,
+	recordedAt: latestRaw.generated_at,
+	host: `${latestRaw.environment.os} ${latestRaw.environment.os_release} ${latestRaw.environment.arch} · ${shortCpuModel(latestRaw.environment.cpu_model)} · ${latestHostV}`,
 	cli: {
-		label: 'vulpi-cli',
-		defaultSizeMib: '2.987 MiB',
-		strippedSizeMib: '2.71 MiB',
-		strippedSizeBytes: 2841360,
-		coldStartupMs: 1.396,
-		warmMedianMs: 0.97,
-		warmP95Ms: 1.085,
-		peakRssMib: '16.645 MiB',
-		runs: 10,
+		label: cliArtifact.name,
+		defaultSizeMib: `${cliArtifact.default.size_mib.toFixed(3)} MiB`,
+		strippedSizeMib: `${cliArtifact.stripped.size_mib.toFixed(2)} MiB`,
+		strippedSizeBytes: cliArtifact.stripped.size_bytes,
+		coldStartupMs: cliStartup.startup_cold.median_ms,
+		warmMedianMs: cliStartup.startup_warm.median_ms,
+		warmP95Ms: cliStartup.startup_warm.p95_ms,
+		peakRssMib: `${cliStartup.rss.peak_rss_mib.toFixed(3)} MiB`,
+		runs: cliStartup.startup_warm.n,
 	},
 	minimal: {
 		label: 'examples/minimal',
-		defaultSizeMib: '3.097 MiB',
-		strippedSizeMib: '2.80 MiB',
-		strippedSizeBytes: 2935536,
-		liveWebviewPeakPssMib: '333.9 MiB',
-		liveWebviewMedianPssMib: '275.7 MiB',
-		processCount: 3,
-		processes: [
-			{ name: 'vulpi-ex-minima (host)', pssMib: '166.7 MiB', rssMib: '247.7 MiB' },
-			{ name: 'WebKitWebProcess', pssMib: '135.6 MiB', rssMib: '213.5 MiB' },
-			{ name: 'WebKitNetworkProcess', pssMib: '31.6 MiB', rssMib: '62.5 MiB' },
-		],
+		defaultSizeMib: `${minimalArtifact.default.size_mib.toFixed(3)} MiB`,
+		strippedSizeMib: `${minimalArtifact.stripped.size_mib.toFixed(2)} MiB`,
+		strippedSizeBytes: minimalArtifact.stripped.size_bytes,
+		liveWebviewPeakPssMib: `${minimalWebview.process_tree.peak_pss_mib.toFixed(1)} MiB`,
+		liveWebviewMedianPssMib: `${minimalWebview.process_tree.median_pss_mib.toFixed(1)} MiB`,
+		processCount: minimalWebview.process_tree.process_count,
+		processes: [...minimalWebview.process_tree.processes]
+			.sort((a, b) => b.pss_kb - a.pss_kb)
+			.map((p) => ({
+				name: normalizeProcessName(p.comm),
+				pssMib: fmtKibAsMib(p.pss_kb, 1),
+				rssMib: fmtKibAsMib(p.rss_kb, 1),
+			})),
 		scopeEn:
 			'Stripped binary size and real Linux /proc/<pid>/smaps_rollup PSS summed across the full live WebKitGTK 4.1 descendant process tree (host + WebKitWebProcess + WebKitNetworkProcess).',
 		scopeEs:
 			'Tamaño de binario sin símbolos y PSS real en Linux (/proc/<pid>/smaps_rollup) sumado en todo el árbol de procesos vivo de WebKitGTK 4.1 (host + WebKitWebProcess + WebKitNetworkProcess).',
 	},
 	ipcInProcess: {
-		label: 'ipc-in-process',
-		totalIterations: 100000,
-		elapsedMs: 15.488,
-		overallOpsPerSec: '6,456,567.4',
-		runtimeDispatchOpsPerSec: '6.57M ops/s',
-		runtimeDispatchNs: 152.3,
-		scenarios: [
-			{
-				name: 'runtime_dispatch_command',
-				iterations: 50000,
-				elapsedMs: 7.613,
-				opsPerSec: '6,567,292.2',
-				nsPerOp: 152.3,
-			},
-			{
-				name: 'ipc_router_dispatch',
-				iterations: 50000,
-				elapsedMs: 7.875,
-				opsPerSec: '6,349,514.4',
-				nsPerOp: 157.5,
-			},
-		],
-		scopeEn:
-			'In-process router and command dispatch floor (5,000 warmup + 50,000 timed iterations with checksum verification).',
-		scopeEs:
-			'Piso de despacho en proceso del router y runtime (5,000 calentamiento + 50,000 iteraciones con verificación).',
+		label: ipcInProcRaw.label,
+		totalIterations: ipcInProcRaw.iterations,
+		elapsedMs: ipcInProcRaw.elapsed_ms,
+		overallOpsPerSec: fmtNum(ipcInProcRaw.ops_per_sec, 1),
+		runtimeDispatchOpsPerSec: `${(runtimeDispatchScenario.ops_per_sec / 1_000_000).toFixed(2)}M ops/s`,
+		runtimeDispatchNs: runtimeDispatchScenario.ns_per_op,
+		scenarios: orderedIpcScenarios.map((s) => ({
+			name: s.name,
+			iterations: s.iterations,
+			elapsedMs: s.elapsed_ms,
+			opsPerSec: fmtNum(s.ops_per_sec, 1),
+			nsPerOp: s.ns_per_op,
+		})),
+		scopeEn: `In-process router and command dispatch floor (${fmtInt(ipcInProcRaw.warmup_iterations_per_scenario)} warmup + ${fmtInt(ipcInProcRaw.iterations_per_scenario)} timed iterations with checksum verification).`,
+		scopeEs: `Piso de despacho en proceso del router y runtime (${fmtInt(ipcInProcRaw.warmup_iterations_per_scenario)} calentamiento + ${fmtInt(ipcInProcRaw.iterations_per_scenario)} iteraciones con verificación).`,
 	},
 	ipcE2eWebview: {
-		label: 'live-webview-e2e-ipc',
-		iterations: 5000,
-		batches: 50,
-		batchSize: 100,
-		elapsedMs: 508.313,
-		opsPerSec: '9,836.5',
-		p50Us: 95.86,
-		p95Us: 163.87,
-		p99Us: 197.51,
-		minUs: 76.62,
-		scopeEn:
-			'Live WebKitGTK 4.1 window.__vulpi__.invoke -> native ipc.Router -> Promise resolve across 5,000 sequential round-trips (50 batches × 100 calls).',
-		scopeEs:
-			'Ida y vuelta real en WebKitGTK 4.1 vivo: window.__vulpi__.invoke -> ipc.Router nativo -> Promise resolve en 5,000 llamadas secuenciales (50 lotes × 100).',
+		label: ipcE2eRaw.label,
+		iterations: ipcE2eRaw.iterations,
+		batches: ipcE2eRaw.batches,
+		batchSize: ipcE2eRaw.batch_size,
+		elapsedMs: ipcE2eRaw.elapsed_ms,
+		opsPerSec: fmtNum(ipcE2eRaw.ops_per_sec, 1),
+		p50Us: Number(ipcE2eRaw.rtt_us.p50_us.toFixed(2)),
+		p95Us: Number(ipcE2eRaw.rtt_us.p95_us.toFixed(2)),
+		p99Us: Number(ipcE2eRaw.rtt_us.p99_us.toFixed(2)),
+		minUs: Number(ipcE2eRaw.rtt_us.min_us.toFixed(2)),
+		scopeEn: `Live WebKitGTK 4.1 window.__vulpi__.invoke -> native ipc.Router -> Promise resolve across ${fmtInt(ipcE2eRaw.iterations)} sequential round-trips (${ipcE2eRaw.batches} batches × ${ipcE2eRaw.batch_size} calls).`,
+		scopeEs: `Ida y vuelta real en WebKitGTK 4.1 vivo: window.__vulpi__.invoke -> ipc.Router nativo -> Promise resolve en ${fmtInt(ipcE2eRaw.iterations)} llamadas secuenciales (${ipcE2eRaw.batches} lotes × ${ipcE2eRaw.batch_size}).`,
 	},
 	binaryAndStreaming: {
-		payloads: [
-			{
-				label: '4 KiB',
-				iterations: 2000,
-				binaryUs: '1.77 µs',
-				binaryMibS: '2,208.23 MiB/s',
-				jsonUs: '24.42 µs',
-				jsonMibS: '159.99 MiB/s',
-				speedup: '13.80x',
-				speedupNum: 13.8,
-			},
-			{
-				label: '64 KiB',
-				iterations: 500,
-				binaryUs: '27.53 µs',
-				binaryMibS: '2,270.10 MiB/s',
-				jsonUs: '254.76 µs',
-				jsonMibS: '245.33 MiB/s',
-				speedup: '9.25x',
-				speedupNum: 9.25,
-			},
-			{
-				label: '1 MiB',
-				iterations: 100,
-				binaryUs: '246.7 µs',
-				binaryMibS: '4,052.97 MiB/s',
-				jsonUs: '3,940.8 µs',
-				jsonMibS: '253.76 MiB/s',
-				speedup: '15.97x',
-				speedupNum: 15.97,
-			},
-			{
-				label: '16 MiB',
-				iterations: 10,
-				binaryUs: '4,213.9 µs',
-				binaryMibS: '3,796.93 MiB/s',
-				jsonUs: '65,202.0 µs',
-				jsonMibS: '245.39 MiB/s',
-				speedup: '15.47x',
-				speedupNum: 15.47,
-			},
-		],
+		payloads: binStreamRaw.payload_comparison.map((p) => ({
+			label: fmtPayloadLabel(p.label),
+			iterations: p.iterations,
+			binaryUs: fmtUs(p.binary_store.mean_us),
+			binaryMibS: `${fmtNum(p.binary_store.throughput_mib_s, 2)} MiB/s`,
+			jsonUs: fmtUs(p.json_base64.mean_us),
+			jsonMibS: `${fmtNum(p.json_base64.throughput_mib_s, 2)} MiB/s`,
+			speedup: `${p.speedup_binary_store_over_json_base64.toFixed(2)}x`,
+			speedupNum: p.speedup_binary_store_over_json_base64,
+		})),
 		streaming: {
-			fixtureGib: '1.0 GiB',
-			chunkSizeKib: '256 KiB',
-			chunks: 256,
-			bytesStreamedMib: '64.0 MiB',
-			elapsedMs: 46.552,
-			throughputMibS: '1,374.80 MiB/s',
-			peakRssMib: '63.92 MiB',
-			rssHwmKb: 65456,
-			scopeEn:
-				'Disk-backed 206 Partial Content Range streaming over a 1.0 GiB sparse fixture via ProtocolRegistry.register_file_asset with O(1) bounded memory.',
-			scopeEs:
-				'Streaming 206 Partial Content desde disco sobre un archivo de 1.0 GiB con ProtocolRegistry.register_file_asset y memoria acotada O(1).',
+			fixtureGib: `${largeStreamRaw.fixture_size_gib.toFixed(1)} GiB`,
+			chunkSizeKib: `${Math.round(largeStreamRaw.chunk_size_bytes / KiB)} KiB`,
+			chunks: largeStreamRaw.chunks_streamed,
+			bytesStreamedMib: `${(largeStreamRaw.bytes_streamed / MiB).toFixed(1)} MiB`,
+			elapsedMs: largeStreamRaw.elapsed_ms,
+			throughputMibS: `${fmtNum(largeStreamRaw.throughput_mib_s, 2)} MiB/s`,
+			peakRssMib: fmtKibAsMib(largeStreamRaw.rss_hwm_kb, 2),
+			rssHwmKb: largeStreamRaw.rss_hwm_kb,
+			scopeEn: `Disk-backed 206 Partial Content Range streaming over a ${largeStreamRaw.fixture_size_gib.toFixed(1)} GiB sparse fixture via ProtocolRegistry.register_file_asset with O(1) bounded memory.`,
+			scopeEs: `Streaming 206 Partial Content desde disco sobre un archivo de ${largeStreamRaw.fixture_size_gib.toFixed(1)} GiB con ProtocolRegistry.register_file_asset y memoria acotada O(1).`,
 		},
 	},
 } as const;
+
+// ---------------------------------------------------------------------------
+// 2. HEAD_TO_HEAD_METRICS — derived 100% from benchmarks-raw/head_to_head.json
+// ---------------------------------------------------------------------------
 
 export interface HeadToHeadFramework {
 	id: 'vulpi' | 'tauri' | 'wails' | 'electron' | 'neutralinojs';
@@ -169,200 +270,87 @@ export interface HeadToHeadFramework {
 	e2eIpcSkipReason: string | null;
 }
 
-/**
- * Verbatim measurements from vulpi-apps/benchmarks/results/head_to_head.json
- * (GitHub Actions run 49376233892 on ubuntu-24.04 with production-built `v -prod self`).
- */
+const h2hDisplayNames: Record<HeadToHeadFramework['id'], string> = {
+	vulpi: 'Vulpi',
+	tauri: 'Tauri v2',
+	wails: 'Wails v2',
+	electron: 'Electron',
+	neutralinojs: 'Neutralinojs',
+};
+
+const h2hHostSummary = formatHostSummary(headToHeadRaw.environment);
+const h2hFrameworks: HeadToHeadFramework[] = headToHeadRaw.frameworks.map((fw) => {
+	const id = fw.id as HeadToHeadFramework['id'];
+	return {
+		id,
+		name: h2hDisplayNames[id] ?? fw.name,
+		version: normalizeFrameworkVersion(id, fw.version),
+		coreLanguage: buildCoreLanguageLabel(id, fw.core_language, headToHeadRaw.environment.versions),
+		webviewEngineEn: fw.webview_engine,
+		webviewEngineEs: translateWebviewEngineEs(fw.webview_engine),
+		status: fw.status as 'ok' | 'skipped',
+		skipReason: fw.skip_reason,
+		buildCommand: fw.build_command,
+		cleanBuildS: fw.clean_build_s,
+		incrementalRebuildS: fw.incremental_rebuild_s,
+		binarySizeBytes: fw.binary_size_bytes,
+		distributionSizeBytes: fw.distribution_size_bytes,
+		devWorkspaceBytes: fw.dev_workspace_bytes,
+		devBreakdownBytes: {
+			targetOrBuildCache: fw.dev_breakdown_bytes.target_or_build_cache,
+			nodeModules: fw.dev_breakdown_bytes.node_modules,
+			sourcesAndAssets: fw.dev_breakdown_bytes.sources_and_assets,
+		},
+		liveWebviewTreePssKib: fw.live_webview_tree_pss_kib,
+		liveWebviewTreeRssKib: fw.live_webview_tree_rss_kib,
+		peakPssKib: fw.process_tree_details.peak_pss_kib,
+		peakRssKib: fw.process_tree_details.peak_rss_kib,
+		processCount: fw.process_count,
+		e2eIpcRttP50Us: fw.e2e_ipc_rtt_p50_us,
+		e2eIpcRttP95Us: fw.e2e_ipc_rtt_p95_us,
+		e2eIpcOpsPerSec: fw.e2e_ipc_ops_per_sec,
+		e2eIpcStatus: fw.e2e_ipc_details.status as 'ok' | 'skipped',
+		e2eIpcSkipReason: fw.e2e_ipc_details.skip_reason,
+	};
+});
+
+const h2hSettleS = Math.round(headToHeadRaw.environment.sample_sizes.gui_settle_ms / 1000);
+const h2hElectronRaw = headToHeadRaw.frameworks.find((f) => f.id === 'electron')!;
+const h2hElectronIpcIter = h2hElectronRaw.e2e_ipc_details.iterations ?? 0;
+
 export const HEAD_TO_HEAD_METRICS = {
-	schemaVersion: '3.0.0',
-	generatedAt: '2026-12-14T19:52:19.078280+00:00',
-	runUrl: 'https://github.com/vulpi-apps/benchmarks/actions/runs/49376233892',
-	runId: '49376233892',
-	benchmarksSha: '5fa20b0fddf262b6d44de0db275c654b960d0527',
-	vulpiVersion: SITE_CONFIG.latestTag,
-	vulpiCommit: '7ee9135',
-	examplesCommit: '15d87be',
-	hostSummaryEn:
-		'Ubuntu 24.04 (Linux 7.0.0-1020-azure x86_64) · AMD EPYC 9V74 (4 vCPU, 15.6 GiB RAM) · Xvfb :99 · v -prod self',
-	hostSummaryEs:
-		'Ubuntu 24.04 (Linux 7.0.0-1020-azure x86_64) · AMD EPYC 9V74 (4 vCPU, 15.6 GiB RAM) · Xvfb :99 · v -prod self',
-	frameworks: [
-		{
-			id: 'vulpi',
-			name: 'Vulpi',
-			version: SITE_CONFIG.latestTag,
-			coreLanguage: 'V 0.5.3 (v -prod self)',
-			webviewEngineEn: 'OS system webview (WebKitGTK 4.1)',
-			webviewEngineEs: 'WebView del sistema (WebKitGTK 4.1)',
-			status: 'ok',
-			skipReason: null,
-			buildCommand:
-				'vulpi build --profile release (v -prod -cflags "-Os -ffunction-sections -fdata-sections -fno-lto" -ldflags "-Wl,--gc-sections" && strip --strip-all)',
-			cleanBuildS: 9.955,
-			incrementalRebuildS: 8.266,
-			binarySizeBytes: 1019928,
-			distributionSizeBytes: 1019928,
-			devWorkspaceBytes: 1747484,
-			devBreakdownBytes: {
-				targetOrBuildCache: 1742981,
-				nodeModules: 0,
-				sourcesAndAssets: 4503,
-			},
-			liveWebviewTreePssKib: 294901,
-			liveWebviewTreeRssKib: 465500,
-			peakPssKib: 310878,
-			peakRssKib: 494624,
-			processCount: 3,
-			e2eIpcRttP50Us: 124.062,
-			e2eIpcRttP95Us: 162.66,
-			e2eIpcOpsPerSec: 7845.9,
-			e2eIpcStatus: 'ok',
-			e2eIpcSkipReason: null,
-		},
-		{
-			id: 'tauri',
-			name: 'Tauri v2',
-			version: '2.13.1',
-			coreLanguage: 'Rust 1.100.1',
-			webviewEngineEn: 'OS system webview (WebKitGTK 4.1)',
-			webviewEngineEs: 'WebView del sistema (WebKitGTK 4.1)',
-			status: 'ok',
-			skipReason: null,
-			buildCommand:
-				"cargo build --release (opt-level='s', lto=true, codegen-units=1, strip=true, panic='abort')",
-			cleanBuildS: 113.278,
-			incrementalRebuildS: 39.704,
-			binarySizeBytes: 3596040,
-			distributionSizeBytes: 3596040,
-			devWorkspaceBytes: 1030153990,
-			devBreakdownBytes: {
-				targetOrBuildCache: 1029737399,
-				nodeModules: 0,
-				sourcesAndAssets: 416591,
-			},
-			liveWebviewTreePssKib: 290729,
-			liveWebviewTreeRssKib: 455076,
-			peakPssKib: 290834,
-			peakRssKib: 455340,
-			processCount: 3,
-			e2eIpcRttP50Us: 257.722,
-			e2eIpcRttP95Us: 285.782,
-			e2eIpcOpsPerSec: 3773.7,
-			e2eIpcStatus: 'ok',
-			e2eIpcSkipReason: null,
-		},
-		{
-			id: 'wails',
-			name: 'Wails v2',
-			version: 'v2.10.1',
-			coreLanguage: 'Go 1.24.13',
-			webviewEngineEn: 'OS system webview (WebKitGTK 4.1)',
-			webviewEngineEs: 'WebView del sistema (WebKitGTK 4.1)',
-			status: 'ok',
-			skipReason: null,
-			buildCommand:
-				'go build -tags "desktop,production,webkit2_41" -ldflags "-s -w" && strip --strip-all',
-			cleanBuildS: 39.329,
-			incrementalRebuildS: 0.764,
-			binarySizeBytes: 8515488,
-			distributionSizeBytes: 8515488,
-			devWorkspaceBytes: 133305954,
-			devBreakdownBytes: {
-				targetOrBuildCache: 133296103,
-				nodeModules: 0,
-				sourcesAndAssets: 9851,
-			},
-			liveWebviewTreePssKib: 208752,
-			liveWebviewTreeRssKib: 369264,
-			peakPssKib: 209206,
-			peakRssKib: 369288,
-			processCount: 3,
-			e2eIpcRttP50Us: null,
-			e2eIpcRttP95Us: null,
-			e2eIpcOpsPerSec: null,
-			e2eIpcStatus: 'skipped',
-			e2eIpcSkipReason: 'Wails v2 E2E JS->Go IPC probe not instrumented in minimal target',
-		},
-		{
-			id: 'electron',
-			name: 'Electron',
-			version: '35.7.5',
-			coreLanguage: 'C++ / Node.js 24',
-			webviewEngineEn: 'Bundled Chromium',
-			webviewEngineEs: 'Chromium empaquetado',
-			status: 'ok',
-			skipReason: null,
-			buildCommand: 'npm install --no-audit --no-fund (prebuilt Electron runtime)',
-			cleanBuildS: 4.725,
-			incrementalRebuildS: null,
-			binarySizeBytes: 196249160,
-			distributionSizeBytes: 287760375,
-			devWorkspaceBytes: 293480539,
-			devBreakdownBytes: {
-				targetOrBuildCache: 0,
-				nodeModules: 293446656,
-				sourcesAndAssets: 33883,
-			},
-			liveWebviewTreePssKib: 263980,
-			liveWebviewTreeRssKib: 575932,
-			peakPssKib: 271556,
-			peakRssKib: 591768,
-			processCount: 6,
-			e2eIpcRttP50Us: 100.0,
-			e2eIpcRttP95Us: 200.0,
-			e2eIpcOpsPerSec: 7067.1,
-			e2eIpcStatus: 'ok',
-			e2eIpcSkipReason: null,
-		},
-		{
-			id: 'neutralinojs',
-			name: 'Neutralinojs',
-			version: 'neu CLI v11.8.0',
-			coreLanguage: 'C++',
-			webviewEngineEn: 'OS system webview (WebKitGTK)',
-			webviewEngineEs: 'WebView del sistema (WebKitGTK)',
-			status: 'ok',
-			skipReason: null,
-			buildCommand: 'neu update && neu build',
-			cleanBuildS: 0.366,
-			incrementalRebuildS: null,
-			binarySizeBytes: 2905904,
-			distributionSizeBytes: 22457881,
-			devWorkspaceBytes: 44893436,
-			devBreakdownBytes: {
-				targetOrBuildCache: 44852913,
-				nodeModules: 0,
-				sourcesAndAssets: 40523,
-			},
-			liveWebviewTreePssKib: 282296,
-			liveWebviewTreeRssKib: 449376,
-			peakPssKib: 285041,
-			peakRssKib: 453124,
-			processCount: 3,
-			e2eIpcRttP50Us: null,
-			e2eIpcRttP95Us: null,
-			e2eIpcOpsPerSec: null,
-			e2eIpcStatus: 'skipped',
-			e2eIpcSkipReason: 'Neutralinojs E2E IPC probe not instrumented in minimal target',
-		},
-	] as HeadToHeadFramework[],
+	schemaVersion: headToHeadRaw.schema_version,
+	generatedAt: headToHeadRaw.generated_at,
+	runUrl: headToHeadRaw.environment.github_actions.run_url,
+	runId: headToHeadRaw.environment.github_actions.run_id,
+	benchmarksSha: headToHeadRaw.environment.github_actions.sha,
+	vulpiVersion: headToHeadRaw.environment.versions.vulpi || SITE_CONFIG.latestTag,
+	vulpiCommit: headToHeadRaw.environment.versions.vulpi_commit,
+	examplesCommit: headToHeadRaw.environment.versions.examples_commit,
+	hostSummaryEn: h2hHostSummary,
+	hostSummaryEs: h2hHostSummary,
+	frameworks: h2hFrameworks,
 	methodologyNotesEn: [
-		'All 5 frameworks were built and executed sequentially on the exact same GitHub Actions runner (ubuntu-24.04, Xvfb :99) with zero concurrent builds.',
+		`All ${h2hFrameworks.length} frameworks were built and executed sequentially on the exact same GitHub Actions runner (${h2hHostSummary}) with zero concurrent builds.`,
 		'Vulpi measures examples/minimal built via vulpi build --profile release (-prod -Os -ffunction-sections -fdata-sections -fno-lto -Wl,--gc-sections + strip --strip-all) using the production-compiled V compiler (`v -prod self` in CI, matching release-built rustc/go).',
 		'Tauri v2 uses its official size-optimized release profile (opt-level="s", lto=true, codegen-units=1, strip=true, panic="abort").',
 		'Dev workspace disk usage measures build cache/target/, node_modules, and app sources immediately after a clean release build (excluding .git).',
-		'Live GUI memory sums /proc/<pid>/smaps_rollup PSS & RSS across the full descendant process tree after settling 3 seconds (excluding Xvfb).',
-		'Wails v2 and Neutralinojs E2E IPC probes are marked skipped rather than extrapolated; Electron IPC uses ipcRenderer.invoke (1,000 calls, 0.1 ms granularity).',
+		`Live GUI memory sums /proc/<pid>/smaps_rollup PSS & RSS across the full descendant process tree after settling ${h2hSettleS} seconds (excluding Xvfb).`,
+		`Wails v2 and Neutralinojs E2E IPC probes are marked skipped rather than extrapolated; Electron IPC uses ipcRenderer.invoke (${fmtInt(h2hElectronIpcIter)} calls).`,
 	],
 	methodologyNotesEs: [
-		'Los 5 frameworks se compilaron y ejecutaron secuencialmente en el mismo runner de GitHub Actions (ubuntu-24.04, Xvfb :99) sin contención.',
+		`Los ${h2hFrameworks.length} frameworks se compilaron y ejecutaron secuencialmente en el mismo runner de GitHub Actions (${h2hHostSummary}) sin contención.`,
 		'Vulpi mide examples/minimal compilado con vulpi build --profile release (-prod -Os -ffunction-sections -fdata-sections -fno-lto -Wl,--gc-sections + strip --strip-all) usando el compilador V compilado en modo producción (`v -prod self` en CI, al igual que rustc/go).',
 		'Tauri v2 usa su perfil oficial optimizado para tamaño (opt-level="s", lto=true, codegen-units=1, strip=true, panic="abort").',
 		'El uso de disco en desarrollo suma target/caché, node_modules y código fuente tras una compilación limpia en release (excluyendo .git).',
-		'La memoria GUI viva suma /proc/<pid>/smaps_rollup PSS y RSS en todo el árbol de procesos tras 3 s de estabilización (sin Xvfb).',
-		'Las sondas IPC E2E de Wails v2 y Neutralinojs quedan marcadas como omitidas en lugar de extrapolarse; Electron usa ipcRenderer.invoke (1,000 llamadas, resolución 0.1 ms).',
+		`La memoria GUI viva suma /proc/<pid>/smaps_rollup PSS y RSS en todo el árbol de procesos tras ${h2hSettleS} s de estabilización (sin Xvfb).`,
+		`Las sondas IPC E2E de Wails v2 y Neutralinojs quedan marcadas como omitidas en lugar de extrapolarse; Electron usa ipcRenderer.invoke (${fmtInt(h2hElectronIpcIter)} llamadas).`,
 	],
 } as const;
+
+// ---------------------------------------------------------------------------
+// 3. DEZ_COMPARISON_METRICS — derived 100% from benchmarks-raw/dez_comparison.json
+// ---------------------------------------------------------------------------
 
 export interface DezComparisonSide {
 	label: string;
@@ -411,94 +399,115 @@ export interface DezComparisonMetrics {
 	methodologyNotesEs: string[];
 }
 
-/**
- * Verbatim real-app comparison from vulpi-apps/benchmarks/results/dez_comparison.json
- * (GitHub Actions run 49405656706 on ubuntu-24.04 with `v -prod self`).
- */
+const dezTauriRaw = dezComparisonRaw.targets.find((t) => t.framework === 'tauri')!;
+const dezVulpiRaw = dezComparisonRaw.targets.find((t) => t.framework === 'vulpi')!;
+
+function mapDezSide(raw: typeof dezTauriRaw | typeof dezVulpiRaw): DezComparisonSide {
+	const cleanBreakdown = raw.clean_release_breakdown as Record<string, number>;
+	const combinedBreakdown = raw.dev_and_release_breakdown as Record<string, number>;
+	const cleanCache = cleanBreakdown.rust_target_bytes ?? cleanBreakdown.vulpi_build_bytes ?? 0;
+	const combinedCache = combinedBreakdown.rust_target_bytes ?? combinedBreakdown.vulpi_build_bytes ?? 0;
+	return {
+		label: raw.name,
+		ref: raw.ref,
+		commit: raw.commit,
+		cleanReleaseDevWorkspaceBytes: raw.clean_release_dev_workspace_bytes,
+		devAndReleaseWorkspaceBytes: raw.dev_and_release_workspace_bytes,
+		cleanReleaseBuildCacheBytes: cleanCache,
+		combinedBuildCacheBytes: combinedCache,
+		nodeModulesBytes: raw.clean_release_breakdown.node_modules_bytes,
+		sharedSidecarsAndResourcesBytes: raw.clean_release_breakdown.bundled_sidecars_and_resources_bytes,
+		sourcesAndDistBytes: raw.clean_release_breakdown.sources_and_dist_bytes,
+		rawBinarySizeBytes: raw.raw_binary_size_bytes,
+		binarySizeBytes: raw.binary_size_bytes,
+		bundleFormat: raw.bundle_format as 'deb',
+		bundleSizeBytes: raw.bundle_size_bytes,
+		cleanBuildS: raw.clean_build_s,
+		incrementalRebuildS: raw.incremental_rebuild_s,
+		debugBuildS: raw.debug_build_s,
+		startupToVisibleMs: raw.startup_to_visible_ms,
+		liveWebviewTreePssKib: raw.live_webview_tree_pss_kib,
+		liveWebviewTreeRssKib: raw.live_webview_tree_rss_kib,
+		peakPssKib: raw.process_tree_details.peak_pss_kib,
+		processCount: raw.process_count,
+		e2eIpcRttP50Us: raw.e2e_ipc_rtt_p50_us,
+		e2eIpcRttP95Us: raw.e2e_ipc_rtt_p95_us,
+		e2eIpcOpsPerSec: raw.e2e_ipc_ops_per_sec,
+		e2eIpcStatus: raw.e2e_ipc_details.status as 'ok' | 'skipped',
+		e2eIpcSkipReason: raw.e2e_ipc_details.skip_reason,
+	};
+}
+
+const dezTauri = mapDezSide(dezTauriRaw);
+const dezVulpi = mapDezSide(dezVulpiRaw);
+const dezHostSummary = formatHostSummary(dezComparisonRaw.environment);
+const dezSharedSidecarsMib = fmtMib(dezVulpi.sharedSidecarsAndResourcesBytes);
+const dezSharedSidecarsBytes = fmtInt(dezVulpi.sharedSidecarsAndResourcesBytes);
+const dezBinaryRatioStr = fmtRatio(dezTauri.binarySizeBytes, dezVulpi.binarySizeBytes);
+
 export const DEZ_COMPARISON_METRICS: DezComparisonMetrics = {
-	generatedAt: '2026-12-14T22:18:49.127568+00:00',
-	runUrl: 'https://github.com/vulpi-apps/benchmarks/actions/runs/49405656706',
-	runId: '49405656706',
-	benchmarksSha: '5fa20b0fddf262b6d44de0db275c654b960d0527',
-	vulpiVersion: SITE_CONFIG.latestTag,
-	vulpiCommit: '7ee9135',
-	hostSummaryEn:
-		'Ubuntu 24.04 (Linux 7.0.0-1018-aws x86_64) · Intel Xeon 6975P-C (4 vCPU, 15.3 GiB RAM) · Xvfb :99 · v -prod self',
-	hostSummaryEs:
-		'Ubuntu 24.04 (Linux 7.0.0-1018-aws x86_64) · Intel Xeon 6975P-C (4 vCPU, 15.3 GiB RAM) · Xvfb :99 · v -prod self',
-	tauriBaselineCommit: '7e9f4a0',
-	vulpiMigratedCommit: 'dfa204a',
-	tauri: {
-		label: 'Dez (Tauri v2 baseline)',
-		ref: 'baseline-tauri-v0.61.0',
-		commit: '7e9f4a0',
-		cleanReleaseDevWorkspaceBytes: 2716364050,
-		devAndReleaseWorkspaceBytes: 7667610313,
-		cleanReleaseBuildCacheBytes: 2192665858,
-		combinedBuildCacheBytes: 7143912121,
-		nodeModulesBytes: 186322798,
-		sharedSidecarsAndResourcesBytes: 317229378,
-		sourcesAndDistBytes: 20146016,
-		rawBinarySizeBytes: 26134896,
-		binarySizeBytes: 17558080,
-		bundleFormat: 'deb',
-		bundleSizeBytes: 164405982,
-		cleanBuildS: 224.929,
-		incrementalRebuildS: 69.888,
-		debugBuildS: 109.023,
-		startupToVisibleMs: 605.047,
-		liveWebviewTreePssKib: 406445,
-		liveWebviewTreeRssKib: 576168,
-		peakPssKib: 407925,
-		processCount: 3,
-		e2eIpcRttP50Us: 0.0,
-		e2eIpcRttP95Us: 1000.0,
-		e2eIpcOpsPerSec: 2564.1,
-		e2eIpcStatus: 'ok',
-		e2eIpcSkipReason: null,
-	},
-	vulpi: {
-		label: 'Dez (Vulpi)',
-		ref: 'dfa204a',
-		commit: 'dfa204a',
-		cleanReleaseDevWorkspaceBytes: 524255199,
-		devAndReleaseWorkspaceBytes: 546321274,
-		cleanReleaseBuildCacheBytes: 19124032,
-		combinedBuildCacheBytes: 41190107,
-		nodeModulesBytes: 169176880,
-		sharedSidecarsAndResourcesBytes: 317229378,
-		sourcesAndDistBytes: 18724909,
-		rawBinarySizeBytes: 6381816,
-		binarySizeBytes: 6381816,
-		bundleFormat: 'deb',
-		bundleSizeBytes: 2042416,
-		cleanBuildS: 49.598,
-		incrementalRebuildS: 40.774,
-		debugBuildS: 21.46,
-		startupToVisibleMs: 533.66,
-		liveWebviewTreePssKib: 408387,
-		liveWebviewTreeRssKib: 582104,
-		peakPssKib: 416400,
-		processCount: 3,
-		e2eIpcRttP50Us: 0.0,
-		e2eIpcRttP95Us: 1000.0,
-		e2eIpcOpsPerSec: 3636.4,
-		e2eIpcStatus: 'ok',
-		e2eIpcSkipReason: null,
-	},
+	generatedAt: dezComparisonRaw.generated_at,
+	runUrl: dezComparisonRaw.environment.github_actions.run_url,
+	runId: dezComparisonRaw.environment.github_actions.run_id,
+	benchmarksSha: dezComparisonRaw.environment.github_actions.sha,
+	vulpiVersion: dezComparisonRaw.environment.versions.vulpi || SITE_CONFIG.latestTag,
+	vulpiCommit: dezComparisonRaw.environment.versions.vulpi_commit,
+	hostSummaryEn: dezHostSummary,
+	hostSummaryEs: dezHostSummary,
+	tauriBaselineCommit: dezTauri.commit,
+	vulpiMigratedCommit: dezVulpi.commit,
+	tauri: dezTauri,
+	vulpi: dezVulpi,
 	methodologyNotesEn: [
-		'Both Dez targets (baseline-tauri-v0.61.0 src-tauri/ vs main src-vulpi/) ran sequentially on the exact same ubuntu-24.04 CI runner, with V compiled in production mode (`v -prod self`) before timing `npx vulpi build --profile release`.',
-		'Both workspaces include 302.53 MiB (317,229,378 B) of identical bundled sidecars, fonts, and libraries (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps) reported separately from build caches.',
+		`Both Dez targets (${dezTauri.ref} src-tauri/ vs main src-vulpi/) ran sequentially on the exact same CI runner (${dezHostSummary}), with V compiled in production mode (\`v -prod self\`) before timing \`npx vulpi build --profile release\`.`,
+		`Both workspaces include ${dezSharedSidecarsMib} (${dezSharedSidecarsBytes} B) of identical bundled sidecars, fonts, and libraries (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps) reported separately from build caches.`,
 		'Combined dev+release workspace captures running both debug/dev and release builds (capturing Rust incremental/debug/release target/ artifacts vs Vulpi target/ + isolated VTMP/VCACHE).',
-		'Apples-to-apples native binary comparison strips symbols: 6.09 MiB (Vulpi) vs 16.74 MiB (Tauri, 2.75× larger). The .deb figures (1.95 MiB vs 156.79 MiB) reflect Tauri bundling the 302.53 MiB shared resources inside .deb whereas vulpi package --format deb currently packages the native binary and desktop metadata.',
+		`Apples-to-apples native binary comparison strips symbols: ${fmtMib(dezVulpi.binarySizeBytes)} (Vulpi) vs ${fmtMib(dezTauri.binarySizeBytes)} (Tauri, ${dezBinaryRatioStr} larger). The .deb figures (${fmtMib(dezVulpi.bundleSizeBytes)} vs ${fmtMib(dezTauri.bundleSizeBytes)}) reflect Tauri bundling the ${dezSharedSidecarsMib} shared resources inside .deb whereas vulpi package --format deb currently packages the native binary and desktop metadata.`,
 	],
 	methodologyNotesEs: [
-		'Ambas variantes de Dez (baseline-tauri-v0.61.0 src-tauri/ frente a main src-vulpi/) se compilaron y midieron secuencialmente en el mismo runner ubuntu-24.04, compilando V en modo producción (`v -prod self`) antes de medir `npx vulpi build --profile release`.',
-		'Ambos espacios de trabajo comparten 302.53 MiB (317,229,378 B) de sidecars, fuentes y librerías idénticos (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps) desglosados por separado del caché de compilación.',
+		`Ambas variantes de Dez (${dezTauri.ref} src-tauri/ frente a main src-vulpi/) se compilaron y midieron secuencialmente en el mismo runner (${dezHostSummary}), compilando V en modo producción (\`v -prod self\`) antes de medir \`npx vulpi build --profile release\`.`,
+		`Ambos espacios de trabajo comparten ${dezSharedSidecarsMib} (${dezSharedSidecarsBytes} B) de sidecars, fuentes y librerías idénticos (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps) desglosados por separado del caché de compilación.`,
 		'El modo combinado dev+release mide compilar tanto en debug/dev como en release (capturando target/ de Rust frente a target/ + VTMP/VCACHE en Vulpi).',
-		'La comparativa directa de binario nativo sin símbolos es 6.09 MiB (Vulpi) frente a 16.74 MiB (Tauri, 2.75× mayor). Los tamaños .deb (1.95 MiB vs 156.79 MiB) reflejan que Tauri empaqueta los 302.53 MiB compartidos dentro del .deb mientras que vulpi package --format deb empaqueta el binario nativo y metadatos de escritorio.',
+		`La comparativa directa de binario nativo sin símbolos es ${fmtMib(dezVulpi.binarySizeBytes)} (Vulpi) frente a ${fmtMib(dezTauri.binarySizeBytes)} (Tauri, ${dezBinaryRatioStr} mayor). Los tamaños .deb (${fmtMib(dezVulpi.bundleSizeBytes)} vs ${fmtMib(dezTauri.bundleSizeBytes)}) reflejan que Tauri empaqueta los ${dezSharedSidecarsMib} compartidos dentro del .deb mientras que vulpi package --format deb empaqueta el binario nativo y metadatos de escritorio.`,
 	],
 };
+
+// ---------------------------------------------------------------------------
+// 4. Derived KPI cards (BIG_NUMBERS), BIG_FACTS, and COMPETITOR_BASELINES
+// ---------------------------------------------------------------------------
+
+const vulpiFw = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'vulpi')!;
+const tauriFw = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'tauri')!;
+const wailsFw = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'wails')!;
+const electronFw = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'electron')!;
+const neuFw = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'neutralinojs')!;
+
+const maxBinaryStoreSpeedup = Math.max(
+	...RECORDED_BENCHMARKS.binaryAndStreaming.payloads.map((p) => p.speedupNum),
+);
+const vulpiCleanBuild = (vulpiFw.cleanBuildS ?? 0).toFixed(2);
+const vulpiIncrBuild = (vulpiFw.incrementalRebuildS ?? 0).toFixed(2);
+const tauriCleanBuild = (tauriFw.cleanBuildS ?? 0).toFixed(2);
+const tauriIncrBuild = (tauriFw.incrementalRebuildS ?? 0).toFixed(2);
+const wailsCleanBuild = (wailsFw.cleanBuildS ?? 0).toFixed(2);
+
+const cleanBuildRatioVsTauri = fmtRatio(tauriFw.cleanBuildS ?? 0, vulpiFw.cleanBuildS ?? 1);
+const dezCleanBuildRatio = fmtRatio(dezTauri.cleanBuildS, dezVulpi.cleanBuildS);
+const devDiskRatioVsTauri = fmtRatio(tauriFw.devWorkspaceBytes, vulpiFw.devWorkspaceBytes);
+const dezCombinedCacheRatio = fmtRatio(dezTauri.combinedBuildCacheBytes, dezVulpi.combinedBuildCacheBytes);
+const dezCleanCacheRatio = fmtRatio(dezTauri.cleanReleaseBuildCacheBytes, dezVulpi.cleanReleaseBuildCacheBytes);
+const dezCombinedWsRatio = fmtRatio(dezTauri.devAndReleaseWorkspaceBytes, dezVulpi.devAndReleaseWorkspaceBytes);
+const binRatioVsTauri = fmtRatio(tauriFw.binarySizeBytes, vulpiFw.binarySizeBytes);
+const distRatioVsElectronRounded = `${Math.round(electronFw.distributionSizeBytes / vulpiFw.distributionSizeBytes)}×`;
+const distRatioVsElectronExact = fmtRatio(electronFw.distributionSizeBytes, vulpiFw.distributionSizeBytes);
+const ipcRatioVsTauri = fmtRatio(vulpiFw.e2eIpcOpsPerSec ?? 0, tauriFw.e2eIpcOpsPerSec ?? 1);
+
+const vulpiIpcOps = fmtNum(vulpiFw.e2eIpcOpsPerSec ?? 0, 1);
+const vulpiIpcP50 = (vulpiFw.e2eIpcRttP50Us ?? 0).toFixed(1);
+const electronIpcOps = fmtNum(electronFw.e2eIpcOpsPerSec ?? 0, 1);
+const tauriIpcOps = fmtNum(tauriFw.e2eIpcOpsPerSec ?? 0, 1);
+const dezVulpiIpcOps = fmtNum(dezVulpi.e2eIpcOpsPerSec ?? 0, 1);
+const dezTauriIpcOps = fmtNum(dezTauri.e2eIpcOpsPerSec ?? 0, 1);
 
 export interface BigNumberCard {
 	id: string;
@@ -517,66 +526,66 @@ export const BIG_NUMBERS: BigNumberCard[] = [
 		id: 'minimal-clean-build',
 		eyebrowEn: 'Minimal clean build (v -prod self)',
 		eyebrowEs: 'Compilación limpia (v -prod self)',
-		value: '9.96 s',
-		deltaEn: '11.38× faster than Tauri (4.54× in Dez)',
-		deltaEs: '11.38× más rápida que Tauri (4.54× en Dez)',
-		captionEn: 'Minimal: 9.96 s vs 113.28 s Tauri (8.27 s vs 39.70 s incr.). Dez: 49.60 s vs 224.93 s Tauri.',
-		captionEs: 'Mínima: 9.96 s vs 113.28 s Tauri (8.27 s vs 39.70 s incr.). Dez: 49.60 s vs 224.93 s Tauri.',
+		value: `${vulpiCleanBuild} s`,
+		deltaEn: `${cleanBuildRatioVsTauri} faster than Tauri (${dezCleanBuildRatio} in Dez)`,
+		deltaEs: `${cleanBuildRatioVsTauri} más rápida que Tauri (${dezCleanBuildRatio} en Dez)`,
+		captionEn: `Minimal: ${vulpiCleanBuild} s vs ${tauriCleanBuild} s Tauri (${vulpiIncrBuild} s vs ${tauriIncrBuild} s incr.). Dez: ${dezVulpi.cleanBuildS.toFixed(2)} s vs ${dezTauri.cleanBuildS.toFixed(2)} s Tauri.`,
+		captionEs: `Mínima: ${vulpiCleanBuild} s vs ${tauriCleanBuild} s Tauri (${vulpiIncrBuild} s vs ${tauriIncrBuild} s incr.). Dez: ${dezVulpi.cleanBuildS.toFixed(2)} s vs ${dezTauri.cleanBuildS.toFixed(2)} s Tauri.`,
 		tone: 'info',
 	},
 	{
 		id: 'minimal-dev-disk',
 		eyebrowEn: 'Minimal dev workspace',
 		eyebrowEs: 'Disco dev (app mínima)',
-		value: '1.67 MiB',
-		deltaEn: '589.51× smaller than Tauri',
-		deltaEs: '589.51× menor que Tauri',
-		captionEn: '1,747,484 B total vs 982.43 MiB (Tauri), 279.88 MiB (Electron), 127.13 MiB (Wails), 42.81 MiB (Neutralino).',
-		captionEs: '1,747,484 B totales frente a 982.43 MiB (Tauri), 279.88 MiB (Electron), 127.13 MiB (Wails) y 42.81 MiB (Neutralino).',
+		value: fmtMib(vulpiFw.devWorkspaceBytes),
+		deltaEn: `${devDiskRatioVsTauri} smaller than Tauri`,
+		deltaEs: `${devDiskRatioVsTauri} menor que Tauri`,
+		captionEn: `${fmtInt(vulpiFw.devWorkspaceBytes)} B total vs ${fmtMib(tauriFw.devWorkspaceBytes)} (Tauri), ${fmtMib(electronFw.devWorkspaceBytes)} (Electron), ${fmtMib(wailsFw.devWorkspaceBytes)} (Wails), ${fmtMib(neuFw.devWorkspaceBytes)} (Neutralino).`,
+		captionEs: `${fmtInt(vulpiFw.devWorkspaceBytes)} B totales frente a ${fmtMib(tauriFw.devWorkspaceBytes)} (Tauri), ${fmtMib(electronFw.devWorkspaceBytes)} (Electron), ${fmtMib(wailsFw.devWorkspaceBytes)} (Wails) y ${fmtMib(neuFw.devWorkspaceBytes)} (Neutralino).`,
 		tone: 'fox',
 	},
 	{
 		id: 'dez-target-cache',
 		eyebrowEn: 'Dez dev+release cache',
 		eyebrowEs: 'Caché dev+release en Dez',
-		value: '39.28 MiB',
-		deltaEn: '173.44× smaller than Tauri (6.65 GiB)',
-		deltaEs: '173.44× menor que Tauri (6.65 GiB)',
-		captionEn: 'Clean release cache: 18.24 MiB vs 2.04 GiB (114.65×). Combined full workspace: 521.01 MiB vs 7.14 GiB (14.03×).',
-		captionEs: 'Caché release limpio: 18.24 MiB vs 2.04 GiB (114.65×). Workspace combinado: 521.01 MiB vs 7.14 GiB (14.03×).',
+		value: fmtBytesMibOrGib(dezVulpi.combinedBuildCacheBytes),
+		deltaEn: `${dezCombinedCacheRatio} smaller than Tauri (${fmtBytesMibOrGib(dezTauri.combinedBuildCacheBytes)})`,
+		deltaEs: `${dezCombinedCacheRatio} menor que Tauri (${fmtBytesMibOrGib(dezTauri.combinedBuildCacheBytes)})`,
+		captionEn: `Clean release cache: ${fmtBytesMibOrGib(dezVulpi.cleanReleaseBuildCacheBytes)} vs ${fmtBytesMibOrGib(dezTauri.cleanReleaseBuildCacheBytes)} (${dezCleanCacheRatio}). Combined full workspace: ${fmtBytesMibOrGib(dezVulpi.devAndReleaseWorkspaceBytes)} vs ${fmtBytesMibOrGib(dezTauri.devAndReleaseWorkspaceBytes)} (${dezCombinedWsRatio}).`,
+		captionEs: `Caché release limpio: ${fmtBytesMibOrGib(dezVulpi.cleanReleaseBuildCacheBytes)} vs ${fmtBytesMibOrGib(dezTauri.cleanReleaseBuildCacheBytes)} (${dezCleanCacheRatio}). Workspace combinado: ${fmtBytesMibOrGib(dezVulpi.devAndReleaseWorkspaceBytes)} vs ${fmtBytesMibOrGib(dezTauri.devAndReleaseWorkspaceBytes)} (${dezCombinedWsRatio}).`,
 		tone: 'fox',
 	},
 	{
 		id: 'minimal-binary',
 		eyebrowEn: 'Minimal stripped binary',
 		eyebrowEs: 'Binario mínimo sin símbolos',
-		value: '0.97 MiB',
-		deltaEn: '3.53× smaller than Tauri · 282× vs Electron',
-		deltaEs: '3.53× menor que Tauri · 282× vs Electron',
-		captionEn: '1,019,928 B shipped binary (<1 MiB) vs 3.43 MiB (Tauri), 8.12 MiB (Wails), 21.42 MiB (Neutralino), 274.43 MiB (Electron).',
-		captionEs: '1,019,928 B (<1 MiB) frente a 3.43 MiB (Tauri), 8.12 MiB (Wails), 21.42 MiB (Neutralino) y 274.43 MiB (Electron).',
+		value: fmtMib(vulpiFw.binarySizeBytes),
+		deltaEn: `${binRatioVsTauri} smaller than Tauri · ${distRatioVsElectronRounded} vs Electron`,
+		deltaEs: `${binRatioVsTauri} menor que Tauri · ${distRatioVsElectronRounded} vs Electron`,
+		captionEn: `${fmtInt(vulpiFw.binarySizeBytes)} B shipped binary vs ${fmtMib(tauriFw.binarySizeBytes)} (Tauri), ${fmtMib(wailsFw.binarySizeBytes)} (Wails), ${fmtMib(neuFw.distributionSizeBytes)} (Neutralino), ${fmtMib(electronFw.distributionSizeBytes)} (Electron).`,
+		captionEs: `${fmtInt(vulpiFw.binarySizeBytes)} B frente a ${fmtMib(tauriFw.binarySizeBytes)} (Tauri), ${fmtMib(wailsFw.binarySizeBytes)} (Wails), ${fmtMib(neuFw.distributionSizeBytes)} (Neutralino) y ${fmtMib(electronFw.distributionSizeBytes)} (Electron).`,
 		tone: 'ok',
 	},
 	{
 		id: 'live-e2e-ipc',
-		eyebrowEn: 'Live E2E IPC (fastest of 5)',
-		eyebrowEs: 'IPC E2E vivo (el más rápido de 5)',
-		value: '7,845.9 ops/s',
-		deltaEn: '124.1 µs p50 · 2.08× faster than Tauri',
-		deltaEs: '124.1 µs p50 · 2.08× más rápido que Tauri',
-		captionEn: 'Beats Electron (7,067.1 ops/s) and Tauri (3,773.7 ops/s) in 5-way CI; Dez WebDriver IPC: 3,636.4 vs 2,564.1 ops/s.',
-		captionEs: 'Supera a Electron (7,067.1 ops/s) y Tauri (3,773.7 ops/s) en CI 5-way; IPC Dez WebDriver: 3,636.4 vs 2,564.1 ops/s.',
+		eyebrowEn: `Live E2E IPC (fastest of ${HEAD_TO_HEAD_METRICS.frameworks.length})`,
+		eyebrowEs: `IPC E2E vivo (el más rápido de ${HEAD_TO_HEAD_METRICS.frameworks.length})`,
+		value: `${vulpiIpcOps} ops/s`,
+		deltaEn: `${vulpiIpcP50} µs p50 · ${ipcRatioVsTauri} faster than Tauri`,
+		deltaEs: `${vulpiIpcP50} µs p50 · ${ipcRatioVsTauri} más rápido que Tauri`,
+		captionEn: `Beats Electron (${electronIpcOps} ops/s) and Tauri (${tauriIpcOps} ops/s) in ${HEAD_TO_HEAD_METRICS.frameworks.length}-way CI; Dez WebDriver IPC: ${dezVulpiIpcOps} vs ${dezTauriIpcOps} ops/s.`,
+		captionEs: `Supera a Electron (${electronIpcOps} ops/s) y Tauri (${tauriIpcOps} ops/s) en CI ${HEAD_TO_HEAD_METRICS.frameworks.length}-way; IPC Dez WebDriver: ${dezVulpiIpcOps} vs ${dezTauriIpcOps} ops/s.`,
 		tone: 'ok',
 	},
 	{
 		id: 'dez-binary-and-io',
 		eyebrowEn: 'Dez binary & BinaryStore',
 		eyebrowEs: 'Binario Dez y BinaryStore',
-		value: '6.09 MiB',
-		deltaEn: '2.75× smaller binary · 15.97× BinaryStore',
-		deltaEs: 'Binario 2.75× menor · 15.97× BinaryStore',
-		captionEn: 'Dez stripped binary: 6.09 MiB vs 16.74 MiB Tauri; startup 533.7 ms vs 605.0 ms; 1.0 GiB Range at 1,374.8 MiB/s.',
-		captionEs: 'Binario Dez: 6.09 MiB vs 16.74 MiB Tauri; arranque 533.7 ms vs 605.0 ms; Range 1.0 GiB a 1,374.8 MiB/s.',
+		value: fmtMib(dezVulpi.binarySizeBytes),
+		deltaEn: `${dezBinaryRatioStr} smaller binary · ${maxBinaryStoreSpeedup.toFixed(2)}× BinaryStore`,
+		deltaEs: `Binario ${dezBinaryRatioStr} menor · ${maxBinaryStoreSpeedup.toFixed(2)}× BinaryStore`,
+		captionEn: `Dez stripped binary: ${fmtMib(dezVulpi.binarySizeBytes)} vs ${fmtMib(dezTauri.binarySizeBytes)} Tauri; startup ${dezVulpi.startupToVisibleMs.toFixed(1)} ms vs ${dezTauri.startupToVisibleMs.toFixed(1)} ms; ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib} Range at ${fmtNum(largeStreamRaw.throughput_mib_s, 1)} MiB/s.`,
+		captionEs: `Binario Dez: ${fmtMib(dezVulpi.binarySizeBytes)} vs ${fmtMib(dezTauri.binarySizeBytes)} Tauri; arranque ${dezVulpi.startupToVisibleMs.toFixed(1)} ms vs ${dezTauri.startupToVisibleMs.toFixed(1)} ms; Range ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib} a ${fmtNum(largeStreamRaw.throughput_mib_s, 1)} MiB/s.`,
 		tone: 'warn',
 	},
 ];
@@ -596,45 +605,37 @@ export const BIG_FACTS: BigFactCard[] = [
 		id: 'dez-target-savings',
 		pillEn: 'Real-App Disk Proof',
 		pillEs: 'Prueba en app real (Dez)',
-		titleEn: '39.28 MiB vs 6.65 GiB combined dev+release cache in Dez',
-		titleEs: '39.28 MiB frente a 6.65 GiB de caché dev+release en Dez',
-		bodyEn:
-			'Migrating Dez from Tauri v2 to Vulpi cut combined dev+release compiler artifacts by 173.44× (39.28 MiB vs 6.65 GiB) and total workspace size by 14.03× (521.01 MiB vs 7.14 GiB), even with 302.53 MiB of identical sidecars.',
-		bodyEs:
-			'Migrar Dez de Tauri v2 a Vulpi redujo los artefactos combinados dev+release 173.44× (39.28 MiB vs 6.65 GiB) y el workspace total 14.03× (521.01 MiB vs 7.14 GiB), incluso con 302.53 MiB de sidecars compartidos.',
+		titleEn: `${fmtBytesMibOrGib(dezVulpi.combinedBuildCacheBytes)} vs ${fmtBytesMibOrGib(dezTauri.combinedBuildCacheBytes)} combined dev+release cache in Dez`,
+		titleEs: `${fmtBytesMibOrGib(dezVulpi.combinedBuildCacheBytes)} frente a ${fmtBytesMibOrGib(dezTauri.combinedBuildCacheBytes)} de caché dev+release en Dez`,
+		bodyEn: `Migrating Dez from Tauri v2 to Vulpi cut combined dev+release compiler artifacts by ${dezCombinedCacheRatio} (${fmtBytesMibOrGib(dezVulpi.combinedBuildCacheBytes)} vs ${fmtBytesMibOrGib(dezTauri.combinedBuildCacheBytes)}) and total workspace size by ${dezCombinedWsRatio} (${fmtBytesMibOrGib(dezVulpi.devAndReleaseWorkspaceBytes)} vs ${fmtBytesMibOrGib(dezTauri.devAndReleaseWorkspaceBytes)}), even with ${dezSharedSidecarsMib} of identical sidecars.`,
+		bodyEs: `Migrar Dez de Tauri v2 a Vulpi redujo los artefactos combinados dev+release ${dezCombinedCacheRatio} (${fmtBytesMibOrGib(dezVulpi.combinedBuildCacheBytes)} vs ${fmtBytesMibOrGib(dezTauri.combinedBuildCacheBytes)}) y el workspace total ${dezCombinedWsRatio} (${fmtBytesMibOrGib(dezVulpi.devAndReleaseWorkspaceBytes)} vs ${fmtBytesMibOrGib(dezTauri.devAndReleaseWorkspaceBytes)}), incluso con ${dezSharedSidecarsMib} de sidecars compartidos.`,
 	},
 	{
 		id: 'fastest-e2e-ipc',
 		pillEn: 'Synchronous Bridge Replies',
 		pillEs: 'Respuestas síncronas',
-		titleEn: '7,845.9 ops/s E2E WebView IPC — fastest of all 5 frameworks',
-		titleEs: '7,845.9 ops/s en IPC E2E WebView — líder entre los 5 frameworks',
-		bodyEn:
-			`52 performance optimizations in ${SITE_CONFIG.latestTag} (synchronous native replies across WebKitGTK/WKWebView/WebView2, fast-path JSON literal reuse, single-lookup dispatch) pushed live CI E2E IPC to 7,845.9 ops/s (124.1 µs p50), surpassing Electron (7,067.1 ops/s) and Tauri (3,773.7 ops/s).`,
-		bodyEs:
-			`52 optimizaciones en ${SITE_CONFIG.latestTag} (respuestas síncronas nativas, reutilización de literales JSON y despacho en búsqueda única) llevaron el IPC E2E en CI a 7,845.9 ops/s (124.1 µs p50), superando a Electron (7,067.1 ops/s) y Tauri (3,773.7 ops/s).`,
+		titleEn: `${vulpiIpcOps} ops/s E2E WebView IPC — fastest of all ${HEAD_TO_HEAD_METRICS.frameworks.length} frameworks`,
+		titleEs: `${vulpiIpcOps} ops/s en IPC E2E WebView — líder entre los ${HEAD_TO_HEAD_METRICS.frameworks.length} frameworks`,
+		bodyEn: `Synchronous native replies across WebKitGTK/WKWebView/WebView2, fast-path JSON literal reuse, and single-lookup dispatch in ${HEAD_TO_HEAD_METRICS.vulpiVersion} pushed live CI E2E IPC to ${vulpiIpcOps} ops/s (${vulpiIpcP50} µs p50), surpassing Electron (${electronIpcOps} ops/s) and Tauri (${tauriIpcOps} ops/s).`,
+		bodyEs: `Las respuestas síncronas nativas en WebKitGTK/WKWebView/WebView2, la reutilización de literales JSON y el despacho en búsqueda única en ${HEAD_TO_HEAD_METRICS.vulpiVersion} llevaron el IPC E2E en CI a ${vulpiIpcOps} ops/s (${vulpiIpcP50} µs p50), superando a Electron (${electronIpcOps} ops/s) y Tauri (${tauriIpcOps} ops/s).`,
 	},
 	{
 		id: 'faster-compile',
 		pillEn: 'v -prod self Compile Speed',
 		pillEs: 'Velocidad con v -prod self',
-		titleEn: '9.96 s clean minimal build (11.38× vs Tauri) & 49.60 s Dez build (4.54×)',
-		titleEs: '9.96 s en app mínima (11.38× vs Tauri) y 49.60 s en Dez (4.54×)',
-		bodyEn:
-			'With production-compiled V (`v -prod self`) and -O1 Linux flags, Vulpi compiles examples/minimal in 9.96 s clean / 8.27 s incremental (vs Tauri 113.28 s / 39.70 s) and full Dez in 49.60 s clean / 40.77 s incremental (vs Tauri 224.93 s / 69.89 s).',
-		bodyEs:
-			'Con V compilado en modo producción (`v -prod self`) y -O1 en Linux, Vulpi compila examples/minimal en 9.96 s limpio / 8.27 s incremental (vs Tauri 113.28 s / 39.70 s) y Dez completo en 49.60 s / 40.77 s (vs Tauri 224.93 s / 69.89 s).',
+		titleEn: `${vulpiCleanBuild} s clean minimal build (${cleanBuildRatioVsTauri} vs Tauri) & ${dezVulpi.cleanBuildS.toFixed(2)} s Dez build (${dezCleanBuildRatio})`,
+		titleEs: `${vulpiCleanBuild} s en app mínima (${cleanBuildRatioVsTauri} vs Tauri) y ${dezVulpi.cleanBuildS.toFixed(2)} s en Dez (${dezCleanBuildRatio})`,
+		bodyEn: `With production-compiled V (\`v -prod self\`) and release size flags, Vulpi compiles examples/minimal in ${vulpiCleanBuild} s clean / ${vulpiIncrBuild} s incremental (vs Tauri ${tauriCleanBuild} s / ${tauriIncrBuild} s) and full Dez in ${dezVulpi.cleanBuildS.toFixed(2)} s clean / ${dezVulpi.incrementalRebuildS.toFixed(2)} s incremental (vs Tauri ${dezTauri.cleanBuildS.toFixed(2)} s / ${dezTauri.incrementalRebuildS.toFixed(2)} s).`,
+		bodyEs: `Con V compilado en modo producción (\`v -prod self\`) y banderas release, Vulpi compila examples/minimal en ${vulpiCleanBuild} s limpio / ${vulpiIncrBuild} s incremental (vs Tauri ${tauriCleanBuild} s / ${tauriIncrBuild} s) y Dez completo en ${dezVulpi.cleanBuildS.toFixed(2)} s / ${dezVulpi.incrementalRebuildS.toFixed(2)} s (vs Tauri ${dezTauri.cleanBuildS.toFixed(2)} s / ${dezTauri.incrementalRebuildS.toFixed(2)} s).`,
 	},
 	{
 		id: 'minimal-footprint',
-		pillEn: 'Sub-1 MiB Binary',
-		pillEs: 'Binario menor a 1 MiB',
-		titleEn: '0.97 MiB stripped binary and 1.67 MiB dev workspace',
-		titleEs: 'Binario de 0.97 MiB y workspace de desarrollo de 1.67 MiB',
-		bodyEn:
-			'Dead-section stripping (-Wl,--gc-sections) and decoupled vulpi.plugins.hosts shrink the minimal Vulpi app to 1,019,928 B (3.53× smaller than Tauri, 282.14× smaller dist than Electron) and 589.51× smaller dev disk than Tauri.',
-		bodyEs:
-			'La eliminación de secciones muertas (-Wl,--gc-sections) y vulpi.plugins.hosts desacoplado dejan la app mínima en 1,019,928 B (3.53× menor que Tauri, 282.14× menor dist que Electron) y 589.51× menos disco dev que Tauri.',
+		pillEn: `${fmtMib(vulpiFw.binarySizeBytes)} Binary`,
+		pillEs: `Binario de ${fmtMib(vulpiFw.binarySizeBytes)}`,
+		titleEn: `${fmtMib(vulpiFw.binarySizeBytes)} stripped binary and ${fmtMib(vulpiFw.devWorkspaceBytes)} dev workspace`,
+		titleEs: `Binario de ${fmtMib(vulpiFw.binarySizeBytes)} y workspace de desarrollo de ${fmtMib(vulpiFw.devWorkspaceBytes)}`,
+		bodyEn: `Dead-section stripping (-Wl,--gc-sections) and decoupled vulpi.plugins.hosts shrink the minimal Vulpi app to ${fmtInt(vulpiFw.binarySizeBytes)} B (${binRatioVsTauri} smaller than Tauri, ${distRatioVsElectronExact} smaller dist than Electron) and ${devDiskRatioVsTauri} smaller dev disk than Tauri.`,
+		bodyEs: `La eliminación de secciones muertas (-Wl,--gc-sections) y vulpi.plugins.hosts desacoplado dejan la app mínima en ${fmtInt(vulpiFw.binarySizeBytes)} B (${binRatioVsTauri} menor que Tauri, ${distRatioVsElectronExact} menor dist que Electron) y ${devDiskRatioVsTauri} menos disco dev que Tauri.`,
 	},
 	{
 		id: 'security-not-skipped',
@@ -653,88 +654,65 @@ export const BIG_FACTS: BigFactCard[] = [
 		pillEs: 'PSS de árbol completo',
 		titleEn: 'Transparent /proc/<pid>/smaps_rollup memory in minimal & Dez',
 		titleEs: 'Contabilidad transparente de memoria en app mínima y Dez',
-		bodyEn:
-			'On Linux Xvfb, shared WebKitGTK 4.1 processes set the baseline: 287.99 MiB PSS (minimal) and 398.82 MiB PSS (Dez) vs Tauri’s 283.92 MiB and 396.92 MiB, while Electron spawns 6 Chromium processes at 562.43 MiB RSS.',
-		bodyEs:
-			'En Linux Xvfb, WebKitGTK 4.1 fija la base compartida: 287.99 MiB PSS (mínima) y 398.82 MiB PSS (Dez) frente a 283.92 y 396.92 MiB en Tauri; Electron lanza 6 procesos Chromium con 562.43 MiB RSS.',
+		bodyEn: `On Linux Xvfb, shared WebKitGTK 4.1 processes set the baseline: ${fmtKibAsMib(vulpiFw.liveWebviewTreePssKib)} PSS (minimal) and ${fmtKibAsMib(dezVulpi.liveWebviewTreePssKib)} PSS (Dez) vs Tauri’s ${fmtKibAsMib(tauriFw.liveWebviewTreePssKib)} and ${fmtKibAsMib(dezTauri.liveWebviewTreePssKib)}, while Electron spawns ${electronFw.processCount} Chromium processes at ${fmtKibAsMib(electronFw.liveWebviewTreeRssKib)} RSS.`,
+		bodyEs: `En Linux Xvfb, WebKitGTK 4.1 fija la base compartida: ${fmtKibAsMib(vulpiFw.liveWebviewTreePssKib)} PSS (mínima) y ${fmtKibAsMib(dezVulpi.liveWebviewTreePssKib)} PSS (Dez) frente a ${fmtKibAsMib(tauriFw.liveWebviewTreePssKib)} y ${fmtKibAsMib(dezTauri.liveWebviewTreePssKib)} en Tauri; Electron lanza ${electronFw.processCount} procesos Chromium con ${fmtKibAsMib(electronFw.liveWebviewTreeRssKib)} RSS.`,
 	},
 ];
 
 export const COMPETITOR_BASELINES = [
 	{
 		name: 'Vulpi',
-		core: 'V 0.5.3 (v -prod self) + C / ObjC / C++ shims',
+		core: `${vulpiFw.coreLanguage} + C / ObjC / C++ shims`,
 		renderer: 'OS WebView (WebKitGTK / WKWebView / WebView2); optional CEF',
 		securityEn: 'Deny-by-default per window, command & origin + OS confinement',
 		securityEs: 'Denegación por defecto por ventana, comando y origen + confinamiento SO',
 		license: 'MIT',
-		version: `${SITE_CONFIG.latestTag} (${SITE_CONFIG.releaseStatus})`,
-		measurementStatusEn:
-			`5-way & Dez CI (${SITE_CONFIG.latestTag}): 0.97 MiB bin, 9.96 s build, 7,845.9 ops/s IPC; Dez 39.28 MiB cache vs 6.65 GiB Tauri`,
-		measurementStatusEs:
-			`CI 5-way y Dez (${SITE_CONFIG.latestTag}): 0.97 MiB bin, 9.96 s build, 7,845.9 ops/s IPC; Dez 39.28 MiB caché vs 6.65 GiB Tauri`,
+		version: `${HEAD_TO_HEAD_METRICS.vulpiVersion} (${SITE_CONFIG.releaseStatus})`,
+		measurementStatusEn: `${HEAD_TO_HEAD_METRICS.frameworks.length}-way & Dez CI (${HEAD_TO_HEAD_METRICS.vulpiVersion}): ${fmtMib(vulpiFw.binarySizeBytes)} bin, ${vulpiCleanBuild} s build, ${vulpiIpcOps} ops/s IPC; Dez ${fmtBytesMibOrGib(dezVulpi.combinedBuildCacheBytes)} cache vs ${fmtBytesMibOrGib(dezTauri.combinedBuildCacheBytes)} Tauri`,
+		measurementStatusEs: `CI ${HEAD_TO_HEAD_METRICS.frameworks.length}-way y Dez (${HEAD_TO_HEAD_METRICS.vulpiVersion}): ${fmtMib(vulpiFw.binarySizeBytes)} bin, ${vulpiCleanBuild} s build, ${vulpiIpcOps} ops/s IPC; Dez ${fmtBytesMibOrGib(dezVulpi.combinedBuildCacheBytes)} caché vs ${fmtBytesMibOrGib(dezTauri.combinedBuildCacheBytes)} Tauri`,
 	},
 	{
 		name: 'Tauri',
-		core: 'Rust (wry / tao)',
+		core: `${tauriFw.coreLanguage} (wry / tao)`,
 		renderer: 'OS WebView',
 		securityEn: 'Capability ACL manifests',
 		securityEs: 'Manifiestos ACL de capacidades',
 		license: 'Apache-2.0 OR MIT',
-		version: 'v2.13.1',
-		measurementStatusEn:
-			'Measured on ubuntu-24.04 CI: 982.43 MiB dev disk, 3.43 MiB bin, 113.28 s build, 3,773.7 ops/s IPC; Dez 6.65 GiB dev+rel cache',
-		measurementStatusEs:
-			'Medido en CI ubuntu-24.04: 982.43 MiB disco dev, 3.43 MiB bin, 113.28 s build, 3,773.7 ops/s IPC; Dez 6.65 GiB caché dev+rel',
+		version: tauriFw.version.startsWith('v') ? tauriFw.version : `v${tauriFw.version}`,
+		measurementStatusEn: `Measured on ubuntu-24.04 CI: ${fmtMib(tauriFw.devWorkspaceBytes)} dev disk, ${fmtMib(tauriFw.binarySizeBytes)} bin, ${tauriCleanBuild} s build, ${tauriIpcOps} ops/s IPC; Dez ${fmtBytesMibOrGib(dezTauri.combinedBuildCacheBytes)} dev+rel cache`,
+		measurementStatusEs: `Medido en CI ubuntu-24.04: ${fmtMib(tauriFw.devWorkspaceBytes)} disco dev, ${fmtMib(tauriFw.binarySizeBytes)} bin, ${tauriCleanBuild} s build, ${tauriIpcOps} ops/s IPC; Dez ${fmtBytesMibOrGib(dezTauri.combinedBuildCacheBytes)} caché dev+rel`,
 	},
 	{
 		name: 'Wails',
-		core: 'Go 1.24',
+		core: wailsFw.coreLanguage,
 		renderer: 'OS WebView',
 		securityEn: 'Bound Go service structs',
 		securityEs: 'Servicios Go enlazados por reflexión',
 		license: 'MIT',
-		version: 'v2.10.1',
-		measurementStatusEn:
-			'Measured on ubuntu-24.04 CI: 127.13 MiB dev disk, 8.12 MiB bin, 39.33 s build, 203.86 MiB PSS (IPC skipped)',
-		measurementStatusEs:
-			'Medido en CI ubuntu-24.04: 127.13 MiB disco dev, 8.12 MiB bin, 39.33 s build, 203.86 MiB PSS (IPC omitido)',
+		version: wailsFw.version.startsWith('v') ? wailsFw.version : `v${wailsFw.version}`,
+		measurementStatusEn: `Measured on ubuntu-24.04 CI: ${fmtMib(wailsFw.devWorkspaceBytes)} dev disk, ${fmtMib(wailsFw.binarySizeBytes)} bin, ${wailsCleanBuild} s build, ${fmtKibAsMib(wailsFw.liveWebviewTreePssKib)} PSS (IPC skipped)`,
+		measurementStatusEs: `Medido en CI ubuntu-24.04: ${fmtMib(wailsFw.devWorkspaceBytes)} disco dev, ${fmtMib(wailsFw.binarySizeBytes)} bin, ${wailsCleanBuild} s build, ${fmtKibAsMib(wailsFw.liveWebviewTreePssKib)} PSS (IPC omitido)`,
 	},
 	{
 		name: 'Electron',
-		core: 'C++ / Node.js / Chromium',
-		renderer: 'Bundled Chromium (~187 MiB runtime)',
+		core: `${electronFw.coreLanguage} / Chromium`,
+		renderer: `Bundled Chromium (${fmtMib(electronFw.binarySizeBytes)} binary)`,
 		securityEn: 'Context isolation + preload script',
 		securityEs: 'Aislamiento de contexto + script preload',
 		license: 'MIT',
-		version: 'v35.7.5',
-		measurementStatusEn:
-			'Measured on ubuntu-24.04 CI: 279.88 MiB dev disk, 274.43 MiB dist, 7,067.1 ops/s IPC, 257.79 MiB PSS / 562.43 MiB RSS (6 procs)',
-		measurementStatusEs:
-			'Medido en CI ubuntu-24.04: 279.88 MiB disco dev, 274.43 MiB dist, 7,067.1 ops/s IPC, 257.79 MiB PSS / 562.43 MiB RSS (6 procs)',
+		version: electronFw.version.startsWith('v') ? electronFw.version : `v${electronFw.version}`,
+		measurementStatusEn: `Measured on ubuntu-24.04 CI: ${fmtMib(electronFw.devWorkspaceBytes)} dev disk, ${fmtMib(electronFw.distributionSizeBytes)} dist, ${electronIpcOps} ops/s IPC, ${fmtKibAsMib(electronFw.liveWebviewTreePssKib)} PSS / ${fmtKibAsMib(electronFw.liveWebviewTreeRssKib)} RSS (${electronFw.processCount} procs)`,
+		measurementStatusEs: `Medido en CI ubuntu-24.04: ${fmtMib(electronFw.devWorkspaceBytes)} disco dev, ${fmtMib(electronFw.distributionSizeBytes)} dist, ${electronIpcOps} ops/s IPC, ${fmtKibAsMib(electronFw.liveWebviewTreePssKib)} PSS / ${fmtKibAsMib(electronFw.liveWebviewTreeRssKib)} RSS (${electronFw.processCount} procs)`,
 	},
 	{
 		name: 'Neutralinojs',
-		core: 'C++',
+		core: neuFw.coreLanguage,
 		renderer: 'OS WebView / browser mode',
 		securityEn: 'Token + native API allowlist',
 		securityEs: 'Token + lista blanca de API nativa',
 		license: 'MIT',
-		version: 'neu CLI v11.8.0',
-		measurementStatusEn:
-			'Measured on ubuntu-24.04 CI: 42.81 MiB dev disk, 2.77 MiB bin / 21.42 MiB dist, 275.68 MiB PSS (IPC skipped)',
-		measurementStatusEs:
-			'Medido en CI ubuntu-24.04: 42.81 MiB disco dev, 2.77 MiB bin / 21.42 MiB dist, 275.68 MiB PSS (IPC omitido)',
-	},
-	{
-		name: 'Electrobun',
-		core: 'Bun (TS) + Zig + ObjC/C++',
-		renderer: 'OS WebView / optional CEF',
-		securityEn: 'Typed RPC over WebView/Bun bridge',
-		securityEs: 'RPC tipado sobre puente WebView/Bun',
-		license: 'MIT',
-		version: 'v2.0.8',
-		measurementStatusEn: 'Tracked baseline; equivalent same-host CI capture pending',
-		measurementStatusEs: 'Referencia seguida; captura equivalente en CI pendiente',
+		version: neuFw.version,
+		measurementStatusEn: `Measured on ubuntu-24.04 CI: ${fmtMib(neuFw.devWorkspaceBytes)} dev disk, ${fmtMib(neuFw.binarySizeBytes)} bin / ${fmtMib(neuFw.distributionSizeBytes)} dist, ${fmtKibAsMib(neuFw.liveWebviewTreePssKib)} PSS (IPC skipped)`,
+		measurementStatusEs: `Medido en CI ubuntu-24.04: ${fmtMib(neuFw.devWorkspaceBytes)} disco dev, ${fmtMib(neuFw.binarySizeBytes)} bin / ${fmtMib(neuFw.distributionSizeBytes)} dist, ${fmtKibAsMib(neuFw.liveWebviewTreePssKib)} PSS (IPC omitido)`,
 	},
 ] as const;

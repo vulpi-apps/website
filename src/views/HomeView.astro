@@ -5,6 +5,7 @@ import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import {
 	COMPETITOR_BASELINES,
 	HEAD_TO_HEAD_METRICS,
+	RECORDED_BENCHMARKS,
 	BIG_NUMBERS,
 	BIG_FACTS,
 } from '../data/benchmarks';
@@ -20,9 +21,18 @@ const { locale } = Astro.props;
 const isEs = locale === 'es';
 
 const vulpiHero = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'vulpi')!;
+const tauriHero = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'tauri')!;
 const heroMinBinMib = `${(vulpiHero.binarySizeBytes / 1048576).toFixed(2)} MiB`;
 const heroRttP50 = `${vulpiHero.e2eIpcRttP50Us!.toFixed(1)} µs`;
 const heroCleanBuild = `${vulpiHero.cleanBuildS!.toFixed(2)} s`;
+const heroBuildRatio = `${((tauriHero.cleanBuildS ?? 0) / (vulpiHero.cleanBuildS ?? 1)).toFixed(2)}×`;
+const heroDevDiskMib = `${(vulpiHero.devWorkspaceBytes / 1048576).toFixed(2)} MiB`;
+const heroDevDiskRatio = `${(tauriHero.devWorkspaceBytes / vulpiHero.devWorkspaceBytes).toFixed(2)}×`;
+const heroIpcOps = `${(vulpiHero.e2eIpcOpsPerSec ?? 0).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ops/s`;
+const dezCacheVulpi = DEZ_BLOG_STATS.combinedCacheVulpi;
+const dezCacheTauri = DEZ_BLOG_STATS.combinedCacheTauri;
+const dezCacheRatio = DEZ_BLOG_STATS.combinedCacheRatio;
+const streamingFixtureGib = RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib;
 
 const title = isEs
 	? 'Vulpi — Interfaces web. Potencia nativa en V.'
@@ -503,8 +513,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					</h2>
 					<p>
 						{isEs
-							? 'Mediciones secuenciales en Ubuntu 24.04 CI (v -prod self) y Ryzen 9 5900X: 9.96 s compilación limpia (11.38× vs Tauri), 0.97 MiB binario mínimo, 1.67 MiB disco dev (589.51×), 7,845.9 ops/s IPC E2E, 39.28 MiB vs 6.65 GiB caché en Dez (173.44×), BinaryStore y streaming 1.0 GiB.'
-							: 'Sequential same-host runs on Ubuntu 24.04 CI (v -prod self) and Ryzen 9 5900X: 9.96 s clean build (11.38× vs Tauri), 0.97 MiB stripped minimal binary, 1.67 MiB dev disk (589.51×), 7,845.9 ops/s E2E IPC, 39.28 MiB vs 6.65 GiB Dez dev+release cache (173.44×), BinaryStore, and 1.0 GiB streaming.'}
+							? `Mediciones secuenciales en Ubuntu 24.04 CI (v -prod self) y Ryzen 9 5900X: ${heroCleanBuild} compilación limpia (${heroBuildRatio} vs Tauri), ${heroMinBinMib} binario mínimo, ${heroDevDiskMib} disco dev (${heroDevDiskRatio}), ${heroIpcOps} IPC E2E, ${dezCacheVulpi} vs ${dezCacheTauri} caché en Dez (${dezCacheRatio}), BinaryStore y streaming ${streamingFixtureGib}.`
+							: `Sequential same-host runs on Ubuntu 24.04 CI (v -prod self) and Ryzen 9 5900X: ${heroCleanBuild} clean build (${heroBuildRatio} vs Tauri), ${heroMinBinMib} stripped minimal binary, ${heroDevDiskMib} dev disk (${heroDevDiskRatio}), ${heroIpcOps} E2E IPC, ${dezCacheVulpi} vs ${dezCacheTauri} Dez dev+release cache (${dezCacheRatio}), BinaryStore, and ${streamingFixtureGib} streaming.`}
 					</p>
 				</div>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>

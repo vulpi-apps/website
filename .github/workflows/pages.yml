@@ -40,6 +40,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run sync:releases
 
+      - name: Sync benchmark artifacts (with static fallback)
+        run: npm run sync:benchmarks
+
       - name: Build static site
         run: npm run build
 
