@@ -1,11 +1,14 @@
 import { SITE_CONFIG } from '../site';
 import { CLI_COMMANDS } from '../examples';
-import { HEAD_TO_HEAD_METRICS } from '../benchmarks';
+import { HEAD_TO_HEAD_METRICS, RECORDED_BENCHMARKS } from '../benchmarks';
 import { DEZ_BLOG_STATS } from '../blog';
 import type { DocPageSpec } from '../docsTypes';
 
 const vulpiMinimalFw = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'vulpi')!;
 const vulpiMinimalMib = (vulpiMinimalFw.binarySizeBytes / (1024 * 1024)).toFixed(2);
+const peakBinaryStoreThroughput = RECORDED_BENCHMARKS.binaryAndStreaming.payloads.reduce(
+	(best, cur) => (parseFloat(cur.binaryMibS.replace(/,/g, '')) > parseFloat(best.binaryMibS.replace(/,/g, '')) ? cur : best),
+).binaryMibS;
 
 export const OVERVIEW_DOC: DocPageSpec = {
 	slug: '',
@@ -58,8 +61,8 @@ export const OVERVIEW_DOC: DocPageSpec = {
 							slug: 'docs/security/',
 						},
 						{
-							pillEn: '4,053 MiB/s',
-							pillEs: '4,053 MiB/s',
+							pillEn: peakBinaryStoreThroughput,
+							pillEs: peakBinaryStoreThroughput,
 							pillTone: 'info',
 							titleEn: 'Typed IPC & BinaryStore',
 							titleEs: 'IPC tipado y BinaryStore',

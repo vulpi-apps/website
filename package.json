@@ -9,6 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "sync:releases": "node scripts/sync-releases.mjs",
+    "sync:benchmarks": "node scripts/sync-benchmarks.mjs",
     "check:links": "node scripts/verify-site.mjs dist",
     "check:browser": "node scripts/verify-browser.mjs dist"
   },

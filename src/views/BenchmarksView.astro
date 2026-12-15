@@ -17,6 +17,13 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
+
+const frameworkVersionsLabel = HEAD_TO_HEAD_METRICS.frameworks
+	.map((f) => `${f.name} (${f.version})`)
+	.join(', ');
+const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
+	.map((p) => `${p.name} (${p.pssMib})`)
+	.join(' + ');
 ---
 
 <BaseLayout
@@ -24,8 +31,8 @@ const isEs = locale === 'es';
 		? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} y metodología — Vulpi`
 		: `${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks & Methodology — Vulpi`}
 	description={isEs
-		? `Mediciones reales en CI y mismo host (${HEAD_TO_HEAD_METRICS.vulpiVersion}): comparativa 5-way y app real Dez (disco dev/release, binario, memoria PSS, compilación e IPC E2E), BinaryStore y streaming 1.0 GiB.`
-		: `Reproducible CI & single-host benchmarks (${HEAD_TO_HEAD_METRICS.vulpiVersion}): 5-way & real-app Dez comparison (dev/release disk, binary size, live PSS, build time, E2E IPC), BinaryStore, and 1.0 GiB streaming.`}
+		? `Mediciones reales en CI y mismo host (${HEAD_TO_HEAD_METRICS.vulpiVersion}): comparativa 5-way y app real Dez (disco dev/release, binario, memoria PSS, compilación e IPC E2E), BinaryStore y streaming ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib}.`
+		: `Reproducible CI & single-host benchmarks (${HEAD_TO_HEAD_METRICS.vulpiVersion}): 5-way & real-app Dez comparison (dev/release disk, binary size, live PSS, build time, E2E IPC), BinaryStore, and ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib} streaming.`}
 	locale={locale}
 	currentSlug="benchmarks/"
 >
@@ -92,8 +99,8 @@ const isEs = locale === 'es';
 				</h2>
 				<p>
 					{isEs
-						? `Muestras exactas para Vulpi (${HEAD_TO_HEAD_METRICS.vulpiVersion}), Tauri v2 (2.13.1), Wails v2 (v2.10.1), Electron (35.7.5) y Neutralinojs (v11.8.0) sobre un mismo runner Ubuntu 24.04.`
-						: `Exact measurements for Vulpi (${HEAD_TO_HEAD_METRICS.vulpiVersion}), Tauri v2 (2.13.1), Wails v2 (v2.10.1), Electron (35.7.5), and Neutralinojs (v11.8.0) on a single Ubuntu 24.04 runner.`}
+						? `Muestras exactas para ${frameworkVersionsLabel} sobre un mismo runner Ubuntu 24.04.`
+						: `Exact measurements for ${frameworkVersionsLabel} on a single Ubuntu 24.04 runner.`}
 				</p>
 			</div>
 
@@ -171,7 +178,7 @@ const isEs = locale === 'es';
 						<tr>
 							<th scope="row"><code>examples/minimal</code> ({isEs ? 'PSS árbol WebKitGTK vivo' : 'Live WebKitGTK tree PSS'})</th>
 							<td>{RECORDED_BENCHMARKS.minimal.liveWebviewPeakPssMib} peak ({RECORDED_BENCHMARKS.minimal.liveWebviewMedianPssMib} median)</td>
-							<td>{RECORDED_BENCHMARKS.minimal.processCount} processes: host (166.7 MiB) + WebKitWebProcess (135.6 MiB) + WebKitNetworkProcess (31.6 MiB)</td>
+							<td>{RECORDED_BENCHMARKS.minimal.processCount} processes: {minimalProcessBreakdown}</td>
 						</tr>
 					</tbody>
 				</table>
@@ -181,7 +188,11 @@ const isEs = locale === 'es';
 			<p>{isEs ? RECORDED_BENCHMARKS.ipcE2eWebview.scopeEs : RECORDED_BENCHMARKS.ipcE2eWebview.scopeEn}</p>
 			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Resultados de IPC' : 'IPC benchmark results'}>
 				<table>
-					<caption>{isEs ? 'Piso en proceso vs puente WebView real (5,000 viajes)' : 'In-process floor vs live WebView round-trip (5,000 calls)'}</caption>
+					<caption>
+						{isEs
+							? `Piso en proceso vs puente WebView real (${RECORDED_BENCHMARKS.ipcE2eWebview.iterations.toLocaleString()} viajes)`
+							: `In-process floor vs live WebView round-trip (${RECORDED_BENCHMARKS.ipcE2eWebview.iterations.toLocaleString()} calls)`}
+					</caption>
 					<thead>
 						<tr>
 							<th scope="col">{isEs ? 'Escenario' : 'Scenario'}</th>
@@ -203,7 +214,7 @@ const isEs = locale === 'es';
 						}
 						<tr>
 							<th scope="row"><code>window.__vulpi__.invoke</code> (live WebKitGTK E2E)</th>
-							<td>{RECORDED_BENCHMARKS.ipcE2eWebview.iterations.toLocaleString()} (50 × 100)</td>
+							<td>{RECORDED_BENCHMARKS.ipcE2eWebview.iterations.toLocaleString()} ({RECORDED_BENCHMARKS.ipcE2eWebview.batches} × {RECORDED_BENCHMARKS.ipcE2eWebview.batchSize})</td>
 							<td>{RECORDED_BENCHMARKS.ipcE2eWebview.opsPerSec} ops/s</td>
 							<td>p50 = {RECORDED_BENCHMARKS.ipcE2eWebview.p50Us} µs · p95 = {RECORDED_BENCHMARKS.ipcE2eWebview.p95Us} µs · p99 = {RECORDED_BENCHMARKS.ipcE2eWebview.p99Us} µs</td>
 						</tr>
@@ -238,7 +249,11 @@ const isEs = locale === 'es';
 				</table>
 			</div>
 
-			<h2 style="margin-top: 2.5rem;">{isEs ? '4. Streaming 206 Range en disco (1.0 GiB)' : '4. Disk-Backed 206 Range Streaming (1.0 GiB)'}</h2>
+			<h2 style="margin-top: 2.5rem;">
+				{isEs
+					? `4. Streaming 206 Range en disco (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib})`
+					: `4. Disk-Backed 206 Range Streaming (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib})`}
+			</h2>
 			<p>{isEs ? RECORDED_BENCHMARKS.binaryAndStreaming.streaming.scopeEs : RECORDED_BENCHMARKS.binaryAndStreaming.streaming.scopeEn}</p>
 			<div class="grid-3" style="margin-bottom: 2rem;">
 				<article class="card">
