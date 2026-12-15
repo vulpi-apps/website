@@ -15,7 +15,11 @@ const { title, description, locale, currentSlug } = Astro.props;
 const enUrl = new URL(localizedHref('en', currentSlug), SITE_CONFIG.canonicalOrigin).toString();
 const esUrl = new URL(localizedHref('es', currentSlug), SITE_CONFIG.canonicalOrigin).toString();
 const canonicalUrl = locale === 'es' ? esUrl : enUrl;
-const ogImage = new URL('/brand/vulpi-logo.png', SITE_CONFIG.canonicalOrigin).toString();
+const ogImage = new URL('/brand/vulpi-og-card.png', SITE_CONFIG.canonicalOrigin).toString();
+const ogImageAlt =
+	locale === 'es'
+		? 'Vulpi — Interfaces web. Potencia nativa. Hecho en V.'
+		: 'Vulpi — Web technologies. Native power. Built with V.';
 ---
 
 <!doctype html>
@@ -60,6 +64,16 @@ const ogImage = new URL('/brand/vulpi-logo.png', SITE_CONFIG.canonicalOrigin).to
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonicalUrl} />
 		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:type" content="image/png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={ogImageAlt} />
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImage} />
+		<meta name="twitter:image:alt" content={ogImageAlt} />
 
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
