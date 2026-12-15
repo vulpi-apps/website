@@ -45,34 +45,34 @@ const quickstartModes = [
 	{
 		id: 'npm',
 		label: 'npm (@vulpi-apps/cli)',
-		code: `npm install --save-dev @vulpi-apps/cli @vulpi-apps/api\nnpx vulpi doctor`,
+		code: `npm install --save-dev @vulpi-apps/cli\nnpm install @vulpi-apps/api\nnpx vulpi doctor && npx vulpi check .`,
 		caption: isEs
-			? `En vivo en npm (${SITE_CONFIG.npmVersion} con binarios ${SITE_CONFIG.latestTag}): CLI nativo sin postinstall y SDK tipado @vulpi-apps/api para Linux, macOS y Windows.`
-			: `Live on npm (${SITE_CONFIG.npmVersion} with ${SITE_CONFIG.latestTag} binaries): zero-postinstall native CLI and typed @vulpi-apps/api SDK across Linux, macOS, and Windows.`,
+			? `En vivo en npm (${SITE_CONFIG.npmVersion} con binarios ${SITE_CONFIG.latestTag}): incluye el CLI nativo precompilado sin postinstall — npx vulpi doctor y check funcionan al instante sin instalar V.`
+			: `Live on npm (${SITE_CONFIG.npmVersion} with ${SITE_CONFIG.latestTag} binaries): ships the prebuilt native CLI with zero postinstall — npx vulpi doctor and check work immediately without V installed.`,
 	},
 	{
 		id: 'cna',
 		label: 'Create Node App',
-		code: `npx create-awesome-node-app my-app --template vulpi-vite-starter\ncd my-app && npm run dev`,
+		code: `npx create-awesome-node-app my-app --template vulpi-vite-starter\ncd my-app && npm install && npx vulpi doctor && npx vulpi dev`,
 		caption: isEs
-			? 'Flujo JS/TS + Vite: compatible con React, Vue, Svelte, Solid, Preact y Astro.'
-			: 'JS/TS + Vite workflow: works with React, Vue, Svelte, Solid, Preact, and Astro.',
+			? 'Sin instalar V ni el CLI globalmente antes: genera Vite + TS + @vulpi-apps/* (React, Vue, Svelte, Solid, Preact, Astro). npx vulpi doctor guía V 0.5.3+ si compilas código V.'
+			: 'No global V or CLI needed up front: scaffolds Vite + TS + @vulpi-apps/* (React, Vue, Svelte, Solid, Preact, Astro). npx vulpi doctor guides V 0.5.3+ setup when compiling custom V code.',
 	},
 	{
 		id: 'cva',
 		label: 'Create Vlang App',
-		code: `create-vlang-app my-app --template vulpi\ncd my-app && vulpi check .`,
+		code: `create-vlang-app my-app --template vulpi\ncd my-app && npx vulpi check .`,
 		caption: isEs
-			? 'Flujo nativo en V (create-vlang-app@0.2.4): genera app, pruebas MockBackend y validación con esquemas JSON.'
-			: 'V-native workflow (create-vlang-app@0.2.4): scaffolds desktop app, MockBackend tests, and JSON Schema checks.',
+			? 'Opción secundaria V-first (create-vlang-app@0.2.4): genera app en V puro, pruebas MockBackend y validación con esquemas JSON.'
+			: 'Secondary V-first option (create-vlang-app@0.2.4): scaffolds pure-V desktop app, MockBackend tests, and JSON Schema checks.',
 	},
 	{
 		id: 'cli',
 		label: 'Homebrew / AUR',
 		code: `brew install vulpi-apps/tap/vulpi   # macOS & Linux\nyay -S vulpi-bin                   # Arch Linux AUR`,
 		caption: isEs
-			? 'Canales nativos del sistema (además de binarios en GitHub Releases y vulpi-apps/action@v1).'
-			: 'System package channels (plus GitHub Release binaries and vulpi-apps/action@v1).',
+			? 'Canales globales secundarios (puedes omitir npx; además de binarios en GitHub Releases y vulpi-apps/action@v1).'
+			: 'Secondary global channels (omit npx when installed globally; plus GitHub Release binaries and vulpi-apps/action@v1).',
 	},
 ];
 ---
@@ -493,8 +493,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					<h3>{isEs ? 'vulpi CLI, schema, check y migrate' : 'vulpi CLI, schema, check & migrate'}</h3>
 					<p>
 						{isEs
-							? 'Esquemas Draft 2020-12 en /schemas/v1/ para VS Code, Zed, JetBrains y Neovim, distribuidos vía Homebrew, AUR (vulpi-bin), @vulpi-apps/cli en npm, GitHub Releases y vulpi-apps/action@v1.'
-							: 'Draft 2020-12 schemas at /schemas/v1/ for VS Code, Zed, JetBrains, and Neovim, distributed via Homebrew, AUR (vulpi-bin), @vulpi-apps/cli on npm, GitHub Releases, and vulpi-apps/action@v1.'}
+							? 'Esquemas Draft 2020-12 en /schemas/v1/ para VS Code, Zed, JetBrains y Neovim, distribuidos primero vía @vulpi-apps/cli en npm (npx vulpi), además de Homebrew, AUR (vulpi-bin), GitHub Releases y vulpi-apps/action@v1.'
+							: 'Draft 2020-12 schemas at /schemas/v1/ for VS Code, Zed, JetBrains, and Neovim, distributed npm-first via @vulpi-apps/cli (npx vulpi), plus Homebrew, AUR (vulpi-bin), GitHub Releases, and vulpi-apps/action@v1.'}
 					</p>
 				</article>
 
@@ -662,7 +662,7 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 			<div class="grid-4">
 				<article class="card">
 					<h3>{isEs ? 'Instalación y canales' : 'Install & Channels'}</h3>
-					<p>{isEs ? `Homebrew, Arch AUR (vulpi-bin), npm (@vulpi-apps/cli), GitHub Releases ${SITE_CONFIG.latestTag} y Action.` : `Homebrew, live AUR (vulpi-bin), npm (@vulpi-apps/cli), ${SITE_CONFIG.latestTag} tarballs, and GitHub Action.`}</p>
+					<p>{isEs ? `npm (@vulpi-apps/cli, sin postinstall), Homebrew, Arch AUR (vulpi-bin), GitHub Releases ${SITE_CONFIG.latestTag} y Action.` : `npm (@vulpi-apps/cli, zero postinstall), Homebrew, live AUR (vulpi-bin), ${SITE_CONFIG.latestTag} tarballs, and GitHub Action.`}</p>
 					<a href={localizedHref(locale, 'installation/')}>{isEs ? 'Instalar Vulpi →' : 'Install Vulpi →'}</a>
 				</article>
 				<article class="card">
@@ -672,7 +672,7 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 				</article>
 				<article class="card">
 					<h3>{isEs ? 'Guías de migración' : 'Migration Guides'}</h3>
-					<p>{isEs ? 'Equivalencias prácticas y `vulpi migrate` desde Electron, Tauri, Wails y Neutralino.' : 'Practical mapping & `vulpi migrate` from Electron, Tauri, Wails, and Neutralino.'}</p>
+					<p>{isEs ? 'Equivalencias prácticas y `npx vulpi migrate` desde Electron, Tauri, Wails y Neutralino.' : 'Practical mapping & `npx vulpi migrate` from Electron, Tauri, Wails, and Neutralino.'}</p>
 					<a href={localizedHref(locale, 'migrate/')}>{isEs ? 'Ver equivalencias →' : 'Compare concepts →'}</a>
 				</article>
 				<article class="card">

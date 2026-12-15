@@ -81,37 +81,40 @@ export const OVERVIEW_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: `The fastest way to start with Vulpi ${SITE_CONFIG.latestTag} is via npm (@vulpi-apps/cli ships pre-staged native binaries with zero postinstall scripts) or a starter template from Create Node App / Create Vlang App.`,
-					es: `La forma más rápida de empezar con Vulpi ${SITE_CONFIG.latestTag} es mediante npm (@vulpi-apps/cli incluye binarios nativos pre-empaquetados sin scripts postinstall) o una plantilla de Create Node App / Create Vlang App.`,
+					en: `The default, fastest way to start with Vulpi ${SITE_CONFIG.latestTag} is via npm: \`@vulpi-apps/cli\` ships the prebuilt native binary with zero \`postinstall\` scripts, so \`npx vulpi doctor\` and \`npx vulpi check .\` work immediately without V installed. When compiling custom V backend code (\`npx vulpi dev\` / \`npx vulpi build\`), \`npx vulpi doctor\` detects whether V 0.5.3+ and OS WebView headers are present and prints the exact install command if missing.`,
+					es: `La forma predeterminada y más rápida de empezar con Vulpi ${SITE_CONFIG.latestTag} es mediante npm: \`@vulpi-apps/cli\` incluye el binario nativo precompilado sin scripts \`postinstall\`, por lo que \`npx vulpi doctor\` y \`npx vulpi check .\` funcionan de inmediato sin instalar V. Al compilar código nativo en V (\`npx vulpi dev\` / \`npx vulpi build\`), \`npx vulpi doctor\` detecta si V 0.5.3+ y las cabeceras WebView del SO están presentes y muestra el comando exacto de instalación si falta algo.`,
 				},
 				{
 					type: 'code',
 					lang: 'bash',
-					filename: 'Quickstart via npm & Create Node App',
-					code: `# 1. Scaffold a Vite + TypeScript + Vulpi desktop app
+					filename: 'Quickstart via npm & Create Node App (Recommended)',
+					code: `# 1. Scaffold a Vite + TypeScript + Vulpi desktop app (no global V or CLI needed)
 npx create-awesome-node-app my-vulpi-app --template vulpi-vite-starter
 cd my-vulpi-app
+npm install
 
-# 2. Verify host toolchain (V, OS WebView, packaging tools)
+# 2. Verify host toolchain & manifests (or one-shot: npx @vulpi-apps/cli doctor)
 npx vulpi doctor
+npx vulpi check .
 
 # 3. Start hot-reloading dev session (Vite HMR + native WebView)
 npx vulpi dev
 
-# 4. Build stripped, dead-section-eliminated release binary
-npx vulpi build --profile release`,
+# 4. Build stripped, dead-section-eliminated release binary & bundle
+npx vulpi build --profile release
+npx vulpi bundle`,
 				},
 				{
 					type: 'code',
 					lang: 'bash',
-					filename: 'Pure V Quickstart via Create Vlang App / VPM',
+					filename: 'Secondary: Pure V Quickstart via Create Vlang App / VPM',
 					code: `# Install the Vulpi root V module
 v install --git https://github.com/vulpi-apps/vulpi
 
-# Or scaffold a pure-V desktop app
+# Or scaffold a pure-V desktop app (omit npx if vulpi is installed via Homebrew/AUR)
 create-vlang-app my-v-app --template vulpi
 cd my-v-app
-vulpi test .`,
+npx vulpi test .`,
 				},
 			],
 		},
@@ -225,21 +228,51 @@ export const INSTALLATION_DOC: DocPageSpec = {
 	shortTitleEn: 'Installation & Tooling',
 	shortTitleEs: 'Instalación y herramientas',
 	descriptionEn:
-		'Install V 0.5.3+, native OS WebView prerequisites (WebKitGTK 4.1, WKWebView, WebView2), and verify your workstation with vulpi doctor.',
+		'Install @vulpi-apps/cli and @vulpi-apps/api via npm first (zero postinstall, no V needed for doctor/check), then add V 0.5.3+ and native OS WebView headers when compiling custom V backend code.',
 	descriptionEs:
-		'Instala V 0.5.3+, los prerrequisitos WebView del SO (WebKitGTK 4.1, WKWebView, WebView2) y verifica tu entorno con vulpi doctor.',
+		'Instala primero @vulpi-apps/cli y @vulpi-apps/api vía npm (sin postinstall ni V requerido para doctor/check), y agrega V 0.5.3+ y cabeceras WebView del SO al compilar código nativo en V.',
 	keywords:
-		'installation prerequisites v 0.5.3 webkitgtk 4.1 gtk3 wkwebview xcode webview2 visual studio vulpi doctor linux macos windows',
+		'installation prerequisites npm @vulpi-apps/cli @vulpi-apps/api npx vulpi doctor v 0.5.3 webkitgtk 4.1 gtk3 wkwebview xcode webview2 visual studio linux macos windows',
 	sections: [
 		{
-			id: 'v-compiler',
-			headingEn: '1. V Compiler (0.5.3+)',
-			headingEs: '1. Compilador V (0.5.3+)',
+			id: 'npm-cli',
+			headingEn: '1. Install @vulpi-apps/cli & @vulpi-apps/api via npm (Recommended)',
+			headingEs: '1. Instala @vulpi-apps/cli y @vulpi-apps/api vía npm (Recomendado)',
 			blocks: [
 				{
 					type: 'p',
-					en: 'Vulpi compiles the native desktop host directly with the V compiler (reference toolchain: V 0.5.3). You also need a standard C compiler (gcc or clang on Linux/macOS; MSVC or MinGW-w64 g++ on Windows) for the thin OS WebView shims.',
-					es: 'Vulpi compila el anfitrión nativo directamente con el compilador V (cadena de referencia: V 0.5.3). También necesitas un compilador C estándar (gcc o clang en Linux/macOS; MSVC o MinGW-w64 g++ en Windows) para los shims nativos de WebView.',
+					en: `Start with the published npm packages — no global \`vulpi\` or \`v\` installation is required up front. \`@vulpi-apps/cli\` (${SITE_CONFIG.npmVersion}) ships the prebuilt native Vulpi binary (${SITE_CONFIG.latestTag}) with zero \`postinstall\` scripts, so \`npx vulpi doctor\`, \`npx vulpi check .\`, and \`npx vulpi migrate\` work immediately without V installed.`,
+					es: `Empieza con los paquetes publicados en npm — sin instalar \`vulpi\` ni \`v\` globalmente antes. \`@vulpi-apps/cli\` (${SITE_CONFIG.npmVersion}) distribuye el binario nativo precompilado (${SITE_CONFIG.latestTag}) sin scripts \`postinstall\`, por lo que \`npx vulpi doctor\`, \`npx vulpi check .\` y \`npx vulpi migrate\` funcionan al instante sin tener V instalado.`,
+				},
+				{
+					type: 'code',
+					lang: 'bash',
+					filename: 'Install CLI & SDK via npm (or run one-shot via npx)',
+					code: `npm install --save-dev @vulpi-apps/cli
+npm install @vulpi-apps/api
+# Optional plugin wrappers: @vulpi-apps/plugin-fs, @vulpi-apps/plugin-dialog, ...
+
+npx vulpi doctor
+npx vulpi check .
+
+# One-shot check without installing:
+# npx @vulpi-apps/cli doctor
+
+# Secondary global channels (omit npx when installed globally):
+# brew install vulpi-apps/tap/vulpi   # macOS / Linux
+# yay -S vulpi-bin                   # Arch Linux AUR`,
+				},
+			],
+		},
+		{
+			id: 'v-compiler',
+			headingEn: '2. V Compiler (0.5.3+) — Only When Compiling Custom V Backend Code',
+			headingEs: '2. Compilador V (0.5.3+) — Solo al compilar código nativo en V',
+			blocks: [
+				{
+					type: 'p',
+					en: 'When you compile custom native V backend code (`npx vulpi dev` or `npx vulpi build`), Vulpi uses the V compiler (reference toolchain: V 0.5.3) plus a standard C compiler (`gcc` or `clang` on Linux/macOS; MSVC or MinGW-w64 `g++` on Windows). Run `npx vulpi doctor` first — it checks whether V and your C toolchain are present and prints the exact install command if missing.',
+					es: 'Cuando compiles código nativo en V (`npx vulpi dev` o `npx vulpi build`), Vulpi usa el compilador V (referencia: V 0.5.3) junto a un compilador C estándar (`gcc` o `clang` en Linux/macOS; MSVC o MinGW-w64 `g++` en Windows). Ejecuta `npx vulpi doctor` primero: detecta si V y tu cadena C están presentes y muestra el comando exacto si falta algo.',
 				},
 				{
 					type: 'code',
@@ -254,8 +287,8 @@ v version   # Expect V 0.5.3 or newer`,
 		},
 		{
 			id: 'os-webviews',
-			headingEn: '2. Operating System WebView Prerequisites',
-			headingEs: '2. Prerrequisitos WebView por sistema operativo',
+			headingEn: '3. Operating System WebView Prerequisites',
+			headingEs: '3. Prerrequisitos WebView por sistema operativo',
 			blocks: [
 				{
 					type: 'p',
@@ -293,8 +326,8 @@ sudo dnf install -y gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel`,
 						{
 							leadEn: 'Windows (Edge WebView2):',
 							leadEs: 'Windows (Edge WebView2):',
-							textEn: 'Windows 11 includes the Edge WebView2 Runtime by default (Windows 10 installs it via Evergreen Bootstrapper). `vulpi build` automatically caches and SHA-256 verifies the WebView2 SDK `.nupkg` and stages `WebView2Loader.dll` beside your `.exe`.',
-							textEs: 'Windows 11 incluye Edge WebView2 Runtime por defecto (Windows 10 lo instala vía Evergreen Bootstrapper). `vulpi build` descarga y verifica por SHA-256 el SDK WebView2 y copia `WebView2Loader.dll` junto a tu `.exe`.',
+							textEn: 'Windows 11 includes the Edge WebView2 Runtime by default (Windows 10 installs it via Evergreen Bootstrapper). `npx vulpi build` automatically caches and SHA-256 verifies the WebView2 SDK `.nupkg` and stages `WebView2Loader.dll` beside your `.exe`.',
+							textEs: 'Windows 11 incluye Edge WebView2 Runtime por defecto (Windows 10 lo instala vía Evergreen Bootstrapper). `npx vulpi build` descarga y verifica por SHA-256 el SDK WebView2 y copia `WebView2Loader.dll` junto a tu `.exe`.',
 						},
 					],
 				},
@@ -302,8 +335,8 @@ sudo dnf install -y gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel`,
 		},
 		{
 			id: 'virtual-displays',
-			headingEn: '3. Linux Virtual Displays (Xvfb / Headless CI)',
-			headingEs: '3. Pantallas virtuales en Linux (Xvfb / CI sin pantalla)',
+			headingEn: '4. Linux Virtual Displays (Xvfb / Headless CI)',
+			headingEs: '4. Pantallas virtuales en Linux (Xvfb / CI sin pantalla)',
 			blocks: [
 				{
 					type: 'callout',
@@ -317,21 +350,21 @@ sudo dnf install -y gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel`,
 		},
 		{
 			id: 'verify-doctor',
-			headingEn: '4. Verify Your Environment with vulpi doctor',
-			headingEs: '4. Verifica tu entorno con vulpi doctor',
+			headingEn: '5. Verify Your Environment with npx vulpi doctor',
+			headingEs: '5. Verifica tu entorno con npx vulpi doctor',
 			blocks: [
 				{
 					type: 'p',
-					en: 'Run `vulpi doctor` (or `vulpi doctor --json` in CI) to inspect your V compiler, C toolchain, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm, and OS packaging tools (`dpkg-deb`, `appimagetool`, `rpmbuild`, `hdiutil`, `makensis`).',
-					es: 'Ejecuta `vulpi doctor` (o `vulpi doctor --json` en CI) para inspeccionar tu compilador V, cadena C, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm y herramientas de empaquetado (`dpkg-deb`, `appimagetool`, `rpmbuild`, `hdiutil`, `makensis`).',
+					en: 'Run `npx vulpi doctor` (or `npx vulpi doctor --json` in CI) to inspect your V compiler, C toolchain, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm, and OS packaging tools (`dpkg-deb`, `appimagetool`, `rpmbuild`, `hdiutil`, `makensis`).',
+					es: 'Ejecuta `npx vulpi doctor` (o `npx vulpi doctor --json` en CI) para inspeccionar tu compilador V, cadena C, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm y herramientas de empaquetado (`dpkg-deb`, `appimagetool`, `rpmbuild`, `hdiutil`, `makensis`).',
 				},
 				{
 					type: 'code',
 					lang: 'bash',
 					filename: 'Inspect workstation health',
-					code: `vulpi doctor
-vulpi doctor --json
-vulpi info --json`,
+					code: `npx vulpi doctor
+npx vulpi doctor --json
+npx vulpi info --json`,
 				},
 			],
 		},
@@ -361,8 +394,8 @@ export const CLI_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: `Every subcommand below is implemented in \`cmd/vulpi/\` and ships in the single native \`vulpi\` binary (${SITE_CONFIG.latestTag}). Most inspection and validation commands support \`--json\` for deterministic CI and agent automation.`,
-					es: `Cada subcomando está implementado en \`cmd/vulpi/\` y se distribuye en el binario nativo \`vulpi\` (${SITE_CONFIG.latestTag}). La mayoría de comandos de inspección y validación soportan \`--json\` para automatización determinista en CI.`,
+					en: `Every subcommand below is implemented in \`cmd/vulpi/\` and ships in the single native \`vulpi\` binary (${SITE_CONFIG.latestTag}), distributed npm-first via \`@vulpi-apps/cli\` (\`npx vulpi <cmd>\`, zero \`postinstall\`; Homebrew/AUR users can omit \`npx\`). Most inspection and validation commands support \`--json\` for deterministic CI and agent automation.`,
+					es: `Cada subcomando está implementado en \`cmd/vulpi/\` y se distribuye en el binario nativo \`vulpi\` (${SITE_CONFIG.latestTag}), primero vía \`@vulpi-apps/cli\` en npm (\`npx vulpi <cmd>\`, sin \`postinstall\`; los usuarios de Homebrew/AUR pueden omitir \`npx\`). La mayoría de comandos de inspección y validación soportan \`--json\` para automatización determinista en CI.`,
 				},
 				{
 					type: 'table',
@@ -386,25 +419,25 @@ export const CLI_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Running `vulpi build --profile release` builds the frontend (if configured in `vulpi.config.json`), embeds `dist/` into the `vulpi://app/` asset table via `$embed_file`, compiles the native V host with size optimizations, and strips symbols.',
-					es: 'Ejecutar `vulpi build --profile release` compila el frontend (si está configurado en `vulpi.config.json`), embebe `dist/` en la tabla de recursos `vulpi://app/` con `$embed_file`, compila el anfitrión V con optimizaciones de tamaño y elimina símbolos.',
+					en: 'Running `npx vulpi build --profile release` builds the frontend (if configured in `vulpi.config.json`), embeds `dist/` into the `vulpi://app/` asset table via `$embed_file`, compiles the native V host with size optimizations, and strips symbols.',
+					es: 'Ejecutar `npx vulpi build --profile release` compila el frontend (si está configurado en `vulpi.config.json`), embebe `dist/` en la tabla de recursos `vulpi://app/` con `$embed_file`, compila el anfitrión V con optimizaciones de tamaño y elimina símbolos.',
 				},
 				{
 					type: 'code',
 					lang: 'bash',
 					filename: 'Dev vs Release build workflows',
 					code: `# Fast development build with debug info
-vulpi build . --profile dev
+npx vulpi build . --profile dev
 
 # Size-optimized release build:
 # Applies -prod, -Os -ffunction-sections -fdata-sections -fno-lto,
 # -Wl,--gc-sections on Linux, and post-build strip --strip-all
-vulpi build . --profile release
+npx vulpi build . --profile release
 
 # Multi-file custom entry packages (e.g. "entry": "src-vulpi/main.v")
 # Automatically compiles the full package directory while keeping asset codegen aligned
-vulpi check . --json
-vulpi build . --profile release`,
+npx vulpi check . --json
+npx vulpi build . --profile release`,
 				},
 				{
 					type: 'callout',
@@ -423,14 +456,14 @@ vulpi build . --profile release`,
 			blocks: [
 				{
 					type: 'p',
-					en: '`vulpi dev` watches your V sources and coordinates with `@vulpi-apps/vite-plugin` via `.vulpi/dev-url`. Frontend edits hot-reload inside the native WebView without restarting the V process; V edits trigger an automatic rebuild and relaunch.',
-					es: '`vulpi dev` observa tus archivos V y se coordina con `@vulpi-apps/vite-plugin` mediante `.vulpi/dev-url`. Los cambios del frontend se recargan en caliente dentro del WebView nativo sin reiniciar el proceso V; los cambios en V recompilan y relanzan automáticamente.',
+					en: '`npx vulpi dev` watches your V sources and coordinates with `@vulpi-apps/vite-plugin` via `.vulpi/dev-url`. Frontend edits hot-reload inside the native WebView without restarting the V process; V edits trigger an automatic rebuild and relaunch.',
+					es: '`npx vulpi dev` observa tus archivos V y se coordina con `@vulpi-apps/vite-plugin` mediante `.vulpi/dev-url`. Los cambios del frontend se recargan en caliente dentro del WebView nativo sin reiniciar el proceso V; los cambios en V recompilan y relanzan automáticamente.',
 				},
 				{
 					type: 'code',
 					lang: 'bash',
 					filename: 'Launch dev mode with WebView DevTools enabled',
-					code: `vulpi dev . --devtools`,
+					code: `npx vulpi dev . --devtools`,
 				},
 			],
 		},
@@ -444,20 +477,20 @@ vulpi build . --profile release`,
 					lang: 'bash',
 					filename: 'Common maintenance & release commands',
 					code: `# Export all four Draft 2020-12 JSON Schemas for offline IDE use
-vulpi schema --out ./schemas-cache
+npx vulpi schema --out ./schemas-cache
 
 # Validate config, capabilities, formatting, and unit tests
-vulpi check .
-vulpi lint .
+npx vulpi check .
+npx vulpi lint .
 
 # Ed25519 updater signing & verification
-vulpi update keygen --out ./keys
-vulpi update sign ./target/package/my-app.AppImage --key ./keys/private.key
-vulpi update verify ./latest.json --pubkey ./keys/public.key
+npx vulpi update keygen --out ./keys
+npx vulpi update sign ./target/package/my-app.AppImage --key ./keys/private.key
+npx vulpi update verify ./latest.json --pubkey ./keys/public.key
 
 # Generate shell completions
-vulpi completion bash > ~/.local/share/bash-completion/completions/vulpi
-vulpi completion zsh > ~/.zfunc/_vulpi`,
+npx vulpi completion bash > ~/.local/share/bash-completion/completions/vulpi
+npx vulpi completion zsh > ~/.zfunc/_vulpi`,
 				},
 			],
 		},

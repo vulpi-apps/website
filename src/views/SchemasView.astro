@@ -211,14 +211,14 @@ const schemas = [
 			<h2 style="margin-top: 2.5rem;">{isEs ? 'Validación offline y migración desde el CLI' : 'Offline CLI Validation & Migration'}</h2>
 			<p>
 				{isEs
-					? 'El CLI nativo vulpi incluye los 4 esquemas compilados en el binario para validar y exportar sin conexión a internet:'
-					: 'The native vulpi CLI embeds all 4 Draft 2020-12 schemas directly in the binary for zero-network validation and export:'}
+					? 'El CLI nativo distribuido en @vulpi-apps/cli incluye los 4 esquemas compilados en el binario para validar y exportar sin conexión a internet y sin necesitar V instalado (los usuarios de Homebrew/AUR pueden omitir npx):'
+					: 'The native CLI shipped in @vulpi-apps/cli embeds all 4 Draft 2020-12 schemas directly in the binary for zero-network validation and export without V installed (Homebrew/AUR users can omit npx):'}
 			</p>
-			<pre><code>vulpi schema                         # {isEs ? 'Lista los 4 esquemas integrados y sus $id' : 'List embedded schemas and $id URIs'}
-vulpi schema config                  # {isEs ? 'Imprime vulpi.config.schema.json en stdout' : 'Print vulpi.config.schema.json to stdout'}
-vulpi schema --out ./schemas         # {isEs ? 'Exporta los 4 esquemas localmente para entornos sin red' : 'Export all 4 schemas locally for offline editing'}
-vulpi check . --json                 # {isEs ? 'Valida manifiestos JSON contra los esquemas, formato y pruebas' : 'Validate JSON manifests against schemas, formatting, and tests'}
-vulpi migrate --from electron --write # {isEs ? 'Genera vulpi.config.json y capacidades con "$schema"' : 'Generate typed vulpi.config.json and capabilities with "$schema"'}</code></pre>
+			<pre><code>npx vulpi schema                         # {isEs ? 'Lista los 4 esquemas integrados y sus $id' : 'List embedded schemas and $id URIs'}
+npx vulpi schema config                  # {isEs ? 'Imprime vulpi.config.schema.json en stdout' : 'Print vulpi.config.schema.json to stdout'}
+npx vulpi schema --out ./schemas         # {isEs ? 'Exporta los 4 esquemas localmente para entornos sin red' : 'Export all 4 schemas locally for offline editing'}
+npx vulpi check . --json                 # {isEs ? 'Valida manifiestos JSON contra los esquemas, formato y pruebas' : 'Validate JSON manifests against schemas, formatting, and tests'}
+npx vulpi migrate --from electron --write # {isEs ? 'Genera vulpi.config.json y capacidades con "$schema"' : 'Generate typed vulpi.config.json and capabilities with "$schema"'}</code></pre>
 
 			<div class="actions">
 				<a class="btn btn-primary" href={localizedHref(locale, 'docs/')}>
