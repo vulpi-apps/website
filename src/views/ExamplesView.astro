@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
 import { type Locale } from '../data/site';
 import { EXAMPLES, PRODUCTION_SHOWCASE } from '../data/examples';
 
@@ -64,7 +65,7 @@ const isEs = locale === 'es';
 							</div>
 							<p><strong>{isEs ? 'Enfoque:' : 'Focus:'}</strong> {isEs ? ex.modeEs : ex.modeEn}</p>
 							<p>{isEs ? ex.descEs : ex.descEn}</p>
-							<pre style="margin-bottom:0;"><code>{ex.testCmd}</code></pre>
+							<CodeBlock code={ex.testCmd} lang="bash" filename={`examples/${ex.slug}`} locale={locale} marginless />
 						</article>
 					))
 				}

@@ -257,6 +257,23 @@ function verify() {
 		}
 	}
 
+	const scorecardBadgeUrl = 'https://api.securityscorecards.dev/projects/github.com/vulpi-apps/vulpi/badge';
+	const scorecardViewerUrl = 'https://securityscorecards.dev/viewer/?uri=github.com/vulpi-apps/vulpi';
+	for (const secPage of ['index.html', 'es/index.html', 'docs/security/index.html', 'es/docs/security/index.html']) {
+		const secPath = path.join(distDir, secPage);
+		if (fs.existsSync(secPath)) {
+			const html = fs.readFileSync(secPath, 'utf8');
+			if (!html.includes(scorecardBadgeUrl) || !html.includes(scorecardViewerUrl)) {
+				errors.push(`${secPage}: missing OpenSSF Scorecard badge or viewer link`);
+			}
+			if (secPage.includes('docs/security/')) {
+				if (!html.includes('gh attestation verify') || !html.includes('cosign verify-blob')) {
+					errors.push(`${secPage}: missing gh attestation verify or cosign verify-blob commands`);
+				}
+			}
+		}
+	}
+
 	if (releasesData) {
 		for (const relPage of ['es/index.html', 'releases/index.html', 'es/releases/index.html']) {
 			const pagePath = path.join(distDir, relPage);

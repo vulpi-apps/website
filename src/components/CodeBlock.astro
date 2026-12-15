@@ -1,0 +1,43 @@
+---
+import type { Locale } from '../data/site';
+
+interface Props {
+	code: string;
+	lang?: string;
+	filename?: string;
+	locale?: Locale;
+	marginless?: boolean;
+}
+
+const { code, lang = 'bash', filename, locale = 'en', marginless = false } = Astro.props;
+const isEs = locale === 'es';
+const copyLabel = isEs ? 'Copiar' : 'Copy';
+const copiedLabel = isEs ? '¡Copiado!' : 'Copied!';
+const copyAria = filename
+	? isEs
+		? `Copiar código de ${filename}`
+		: `Copy code from ${filename}`
+	: isEs
+		? 'Copiar fragmento de código'
+		: 'Copy code snippet';
+---
+
+<div class={`docs-code-block${marginless ? ' is-marginless' : ''}`}>
+	<div class="docs-code-header">
+		<span class="docs-code-meta">
+			<span class="docs-code-lang">{lang}</span>
+			{filename && <span class="docs-code-file">{filename}</span>}
+		</span>
+		<button
+			type="button"
+			class="docs-copy-btn"
+			data-copy-code
+			data-label-copy={copyLabel}
+			data-label-copied={copiedLabel}
+			aria-label={copyAria}
+		>
+			{copyLabel}
+		</button>
+	</div>
+	<pre tabindex="0"><code>{code}</code></pre>
+</div>

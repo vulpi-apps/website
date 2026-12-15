@@ -91,11 +91,69 @@ const ogImageAlt =
 			<slot />
 		</main>
 		<SiteFooter locale={locale} />
+		<span id="vulpi-copy-announcer" class="sr-only" role="status" aria-live="polite"></span>
 		<script>
 			document.querySelectorAll('pre').forEach((pre) => {
 				if (!pre.hasAttribute('tabindex')) {
 					pre.setAttribute('tabindex', '0');
 				}
+			});
+
+			const copyAnnouncer = document.getElementById('vulpi-copy-announcer');
+
+			async function writeClipboardText(text: string): Promise<void> {
+				if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+					try {
+						await navigator.clipboard.writeText(text);
+						return;
+					} catch {
+						// Fall through to execCommand fallback
+					}
+				}
+				const ta = document.createElement('textarea');
+				ta.value = text;
+				ta.setAttribute('readonly', '');
+				ta.style.position = 'fixed';
+				ta.style.opacity = '0';
+				document.body.appendChild(ta);
+				ta.select();
+				try {
+					document.execCommand('copy');
+				} catch {
+					// Ignore restricted clipboard environments
+				} finally {
+					document.body.removeChild(ta);
+				}
+			}
+
+			const copyTimers = new WeakMap<HTMLElement, number>();
+			document.addEventListener('click', (event) => {
+				const target = event.target as HTMLElement | null;
+				const btn = target?.closest<HTMLButtonElement>('[data-copy-code]');
+				if (!btn) return;
+
+				const container = btn.closest('.docs-code-block, .code-pane');
+				const codeEl = container?.querySelector('pre code') || container?.querySelector('pre');
+				const text = btn.dataset.copyValue ?? codeEl?.textContent ?? '';
+				if (!text) return;
+
+				const origLabel = btn.dataset.labelCopy || 'Copy';
+				const copiedLabel = btn.dataset.labelCopied || 'Copied!';
+				btn.textContent = copiedLabel;
+				btn.classList.add('is-copied');
+				if (copyAnnouncer) {
+					copyAnnouncer.textContent = copiedLabel;
+				}
+
+				const prevTimer = copyTimers.get(btn);
+				if (prevTimer) window.clearTimeout(prevTimer);
+				const timerId = window.setTimeout(() => {
+					btn.textContent = origLabel;
+					btn.classList.remove('is-copied');
+				}, 1600);
+				copyTimers.set(btn, timerId);
+
+				void writeClipboardText(text);
 			});
 		</script>
 	</body>

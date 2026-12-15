@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
 import { localizedHref, type Locale } from '../data/site';
 
 interface Props {
@@ -8,6 +9,73 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
+
+const configSnippet = `{
+  "$schema": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json",
+  "app_id": "com.example.deskapp",
+  "name": "DeskApp",
+  "version": "0.1.0",
+  "entry": "main.v",
+  "dist_dir": "dist"
+}`;
+
+const capSnippet = `{
+  "$schema": "https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json",
+  "app_id": "com.example.deskapp",
+  "capabilities": {
+    "allow": [
+      { "window": "main", "command": "os.info", "origins": ["vulpi://app"] }
+    ],
+    "remote": { "allow_remote": false }
+  }
+}`;
+
+const vscodeSnippet = `{
+  "json.schemas": [
+    {
+      "fileMatch": ["vulpi.config.json"],
+      "url": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json"
+    },
+    {
+      "fileMatch": ["vulpi.capabilities.json", "capabilities/*.json"],
+      "url": "https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json"
+    }
+  ]
+}`;
+
+const zedSnippet = `{
+  "lsp": {
+    "json-language-server": {
+      "settings": {
+        "json": {
+          "schemas": [
+            {
+              "fileMatch": ["vulpi.config.json"],
+              "url": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json"
+            }
+          ]
+        }
+      }
+    }
+  }
+}`;
+
+const neovimSnippet = `vim.lsp.config('jsonls', {
+  settings = {
+    json = {
+      schemas = {
+        { fileMatch = { 'vulpi.config.json' }, url = 'https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json' },
+        { fileMatch = { 'vulpi.capabilities.json', 'capabilities/*.json' }, url = 'https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json' },
+      },
+    },
+  },
+})`;
+
+const offlineCliSnippet = `npx vulpi schema                         # ${isEs ? 'Lista los 4 esquemas integrados y sus $id' : 'List embedded schemas and $id URIs'}
+npx vulpi schema config                  # ${isEs ? 'Imprime vulpi.config.schema.json en stdout' : 'Print vulpi.config.schema.json to stdout'}
+npx vulpi schema --out ./schemas         # ${isEs ? 'Exporta los 4 esquemas localmente para entornos sin red' : 'Export all 4 schemas locally for offline editing'}
+npx vulpi check . --json                 # ${isEs ? 'Valida manifiestos JSON contra los esquemas, formato y pruebas' : 'Validate JSON manifests against schemas, formatting, and tests'}
+npx vulpi migrate --from electron --write # ${isEs ? 'Genera vulpi.config.json y capacidades con "$schema"' : 'Generate typed vulpi.config.json and capabilities with "$schema"'}`;
 
 const schemas = [
 	{
@@ -103,27 +171,11 @@ const schemas = [
 			<div class="grid-2">
 				<article class="card">
 					<h3><code>vulpi.config.json</code></h3>
-					<pre><code>{'{'}
-  "$schema": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json",
-  "app_id": "com.example.deskapp",
-  "name": "DeskApp",
-  "version": "0.1.0",
-  "entry": "main.v",
-  "dist_dir": "dist"
-{'}'}</code></pre>
+					<CodeBlock code={configSnippet} lang="json" filename="vulpi.config.json" locale={locale} marginless />
 				</article>
 				<article class="card">
 					<h3><code>vulpi.capabilities.json</code></h3>
-					<pre><code>{'{'}
-  "$schema": "https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json",
-  "app_id": "com.example.deskapp",
-  "capabilities": {'{'}
-    "allow": [
-      {'{'} "window": "main", "command": "os.info", "origins": ["vulpi://app"] {'}'}
-    ],
-    "remote": {'{'} "allow_remote": false {'}'}
-  {'}'}
-{'}'}</code></pre>
+					<CodeBlock code={capSnippet} lang="json" filename="vulpi.capabilities.json" locale={locale} marginless />
 				</article>
 			</div>
 
@@ -137,18 +189,7 @@ const schemas = [
 							? 'Además de detectar "$schema" en línea, puedes asociar automáticamente todos los archivos de capacidades en tu repositorio:'
 							: 'Beyond inline "$schema" resolution, map all Vulpi manifests workspace-wide in .vscode/settings.json:'}
 					</p>
-					<pre><code>{'{'}
-  "json.schemas": [
-    {'{'}
-      "fileMatch": ["vulpi.config.json"],
-      "url": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json"
-    {'}'},
-    {'{'}
-      "fileMatch": ["vulpi.capabilities.json", "capabilities/*.json"],
-      "url": "https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json"
-    {'}'}
-  ]
-{'}'}</code></pre>
+					<CodeBlock code={vscodeSnippet} lang="json" filename=".vscode/settings.json" locale={locale} marginless />
 				</article>
 
 				<article class="card">
@@ -159,22 +200,7 @@ const schemas = [
 							? 'Zed resuelve automáticamente la propiedad "$schema" vía vscode-json-languageservice o mediante configuración LSP:'
 							: 'Zed resolves inline "$schema" URIs automatically via its built-in JSON language server, or via workspace LSP settings:'}
 					</p>
-					<pre><code>{'{'}
-  "lsp": {'{'}
-    "json-language-server": {'{'}
-      "settings": {'{'}
-        "json": {'{'}
-          "schemas": [
-            {'{'}
-              "fileMatch": ["vulpi.config.json"],
-              "url": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json"
-            {'}'}
-          ]
-        {'}'}
-      {'}'}
-    {'}'}
-  {'}'}
-{'}'}</code></pre>
+					<CodeBlock code={zedSnippet} lang="json" filename=".zed/settings.json" locale={locale} marginless />
 				</article>
 
 				<article class="card">
@@ -195,16 +221,7 @@ const schemas = [
 							? 'Configura jsonls con los archivos de Vulpi para validación sin conexión o en línea:'
 							: 'Attach Vulpi schemas directly inside your jsonls LSP setup in Lua:'}
 					</p>
-					<pre><code>vim.lsp.config('jsonls', {'{'}
-  settings = {'{'}
-    json = {'{'}
-      schemas = {'{'}
-        {'{'} fileMatch = {'{'} 'vulpi.config.json' {'}'}, url = 'https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json' {'}'},
-        {'{'} fileMatch = {'{'} 'vulpi.capabilities.json', 'capabilities/*.json' {'}'}, url = 'https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json' {'}'},
-      {'}'},
-    {'}'},
-  {'}'},
-{'}'})</code></pre>
+					<CodeBlock code={neovimSnippet} lang="lua" filename="init.lua" locale={locale} marginless />
 				</article>
 			</div>
 
@@ -214,11 +231,7 @@ const schemas = [
 					? 'El CLI nativo distribuido en @vulpi-apps/cli incluye los 4 esquemas compilados en el binario para validar y exportar sin conexión a internet y sin necesitar V instalado (los usuarios de Homebrew/AUR pueden omitir npx):'
 					: 'The native CLI shipped in @vulpi-apps/cli embeds all 4 Draft 2020-12 schemas directly in the binary for zero-network validation and export without V installed (Homebrew/AUR users can omit npx):'}
 			</p>
-			<pre><code>npx vulpi schema                         # {isEs ? 'Lista los 4 esquemas integrados y sus $id' : 'List embedded schemas and $id URIs'}
-npx vulpi schema config                  # {isEs ? 'Imprime vulpi.config.schema.json en stdout' : 'Print vulpi.config.schema.json to stdout'}
-npx vulpi schema --out ./schemas         # {isEs ? 'Exporta los 4 esquemas localmente para entornos sin red' : 'Export all 4 schemas locally for offline editing'}
-npx vulpi check . --json                 # {isEs ? 'Valida manifiestos JSON contra los esquemas, formato y pruebas' : 'Validate JSON manifests against schemas, formatting, and tests'}
-npx vulpi migrate --from electron --write # {isEs ? 'Genera vulpi.config.json y capacidades con "$schema"' : 'Generate typed vulpi.config.json and capabilities with "$schema"'}</code></pre>
+			<CodeBlock code={offlineCliSnippet} lang="bash" filename="vulpi schema & check" locale={locale} />
 
 			<div class="actions">
 				<a class="btn btn-primary" href={localizedHref(locale, 'docs/')}>

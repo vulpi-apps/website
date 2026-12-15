@@ -1,6 +1,8 @@
 ---
-import { localizedHref, type Locale } from '../data/site';
+import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import type { DocSection } from '../data/docsTypes';
+import CodeBlock from './CodeBlock.astro';
+import ScorecardBadge from './ScorecardBadge.astro';
 
 interface Props {
 	locale: Locale;
@@ -93,24 +95,12 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 
 						if (block.type === 'code') {
 							return (
-								<div class="docs-code-block">
-									<div class="docs-code-header">
-										<span class="docs-code-meta">
-											<span class="docs-code-lang">{block.lang}</span>
-											{block.filename && <span class="docs-code-file">{block.filename}</span>}
-										</span>
-										<button
-											type="button"
-											class="docs-copy-btn"
-											data-copy-code
-											data-label-copy={isEs ? 'Copiar' : 'Copy'}
-											data-label-copied={isEs ? 'Copiado' : 'Copied!'}
-										>
-											{isEs ? 'Copiar' : 'Copy'}
-										</button>
-									</div>
-									<pre tabindex="0"><code>{block.code}</code></pre>
-								</div>
+								<CodeBlock
+									code={block.code}
+									lang={block.lang}
+									filename={block.filename}
+									locale={locale}
+								/>
 							);
 						}
 
@@ -217,6 +207,41 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 											</div>
 										);
 									})}
+								</div>
+							);
+						}
+
+						if (block.type === 'scorecard') {
+							const chips = isEs ? block.chipsEs : block.chipsEn;
+							return (
+								<div class="card security-trust-card" role="region" aria-label={isEs ? block.titleEs : block.titleEn}>
+									<div class="card-header-row">
+										<span class="pill pill-ok">{isEs ? block.eyebrowEs : block.eyebrowEn}</span>
+										<ScorecardBadge locale={locale} />
+									</div>
+									<h3>{isEs ? block.titleEs : block.titleEn}</h3>
+									<p>{isEs ? block.summaryEs : block.summaryEn}</p>
+									<div class="os-target-row" style="justify-content: flex-start;">
+										{chips.map((c) => (
+											<span class="os-chip">{c}</span>
+										))}
+									</div>
+									<div class="actions" style="margin-top: 0.45rem;">
+										<a
+											class="btn btn-primary"
+											href={SITE_CONFIG.openssfScorecardViewerUrl}
+											rel="noopener noreferrer"
+										>
+											{isEs ? 'Abrir visor OpenSSF Scorecard ↗' : 'Open OpenSSF Scorecard Viewer ↗'}
+										</a>
+										<a
+											class="btn btn-secondary"
+											href={SITE_CONFIG.securityPostureUrl}
+											rel="noopener noreferrer"
+										>
+											docs/SECURITY_POSTURE.md ↗
+										</a>
+									</div>
 								</div>
 							);
 						}

@@ -1,5 +1,6 @@
 ---
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
+import ScorecardBadge from './ScorecardBadge.astro';
 
 interface Props {
 	locale: Locale;
@@ -72,6 +73,21 @@ const isEs = locale === 'es';
 						<li><a href={localizedHref(locale === 'en' ? 'es' : 'en', '')}>{locale === 'en' ? 'Español (/es/)' : 'English (/)'}</a></li>
 					</ul>
 				</div>
+			</div>
+		</div>
+
+		<div class="footer-trust-bar" aria-label={isEs ? 'Verificación de seguridad y cadena de suministro' : 'Security and supply-chain verification'}>
+			<div class="footer-trust-badges">
+				<ScorecardBadge locale={locale} compact />
+				<a class="trust-chip" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
+					{isEs ? 'Procedencia SLSA v1 + Cosign' : 'SLSA v1 + Cosign Provenance'}
+				</a>
+				<a class="trust-chip" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
+					{isEs ? 'CodeQL SAST + Fuzzing' : 'CodeQL SAST + Fuzzing'}
+				</a>
+				<a class="trust-chip" href={localizedHref(locale, 'docs/security/')}>
+					{isEs ? 'Postura de Seguridad →' : 'Security Posture →'}
+				</a>
 			</div>
 		</div>
 

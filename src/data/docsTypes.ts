@@ -71,6 +71,17 @@ export type DocBlock =
 				slug?: string;
 				externalHref?: string;
 			}>;
+	  }
+	| {
+			type: 'scorecard';
+			eyebrowEn: string;
+			eyebrowEs: string;
+			titleEn: string;
+			titleEs: string;
+			summaryEn: string;
+			summaryEs: string;
+			chipsEn: string[];
+			chipsEs: string[];
 	  };
 
 export interface DocSection {

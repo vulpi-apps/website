@@ -388,10 +388,38 @@ async function main() {
 							failures.push(`${route.path} Quick Start tab switch to CNA failed`);
 						}
 
+						await page.click('#qs-copy-btn');
+						const expectedCopied = route.path.startsWith('/es/') ? '¡Copiado!' : 'Copied!';
+						const qsCopyText = (await page.textContent('#qs-copy-btn'))?.trim();
+						if (qsCopyText !== expectedCopied) {
+							failures.push(`${route.path} Quick Start copy feedback expected "${expectedCopied}", got "${qsCopyText}"`);
+						}
+
 						await page.click('[data-wb-tab="channel"]');
 						const channelVisible = await page.locator('[data-wb-panel="channel"]').isVisible();
 						if (!channelVisible) {
 							failures.push(`${route.path} Workbench tab switch to channel failed`);
+						}
+
+						const wbCopyBtn = page.locator('[data-wb-panel="channel"] [data-copy-code]').first();
+						await wbCopyBtn.click();
+						const wbCopyText = (await wbCopyBtn.textContent())?.trim();
+						if (wbCopyText !== expectedCopied) {
+							failures.push(`${route.path} Workbench copy feedback expected "${expectedCopied}", got "${wbCopyText}"`);
+						}
+					}
+
+					if (
+						vp.name === 'desktop' &&
+						theme === 'light' &&
+						(route.path === '/docs/security/' || route.path === '/es/docs/security/')
+					) {
+						const expectedCopied = route.path.startsWith('/es/') ? '¡Copiado!' : 'Copied!';
+						const secCopyBtn = page.locator('[data-copy-code]').first();
+						await secCopyBtn.click();
+						const secCopyText = (await secCopyBtn.textContent())?.trim();
+						if (secCopyText !== expectedCopied) {
+							failures.push(`${route.path} Security docs copy feedback expected "${expectedCopied}", got "${secCopyText}"`);
 						}
 					}
 

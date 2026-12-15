@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
 import { type Locale } from '../data/site';
 
 interface Props {
@@ -45,7 +46,7 @@ const isEs = locale === 'es';
 				<article class="card">
 					<span class="pill pill-ok">{isEs ? 'Recomendado · npm-First' : 'Recommended · npm-First'}</span>
 					<h3>Create-Node-App (CNA)</h3>
-					<pre><code>npx create-awesome-node-app my-app --template vulpi-vite-starter</code></pre>
+					<CodeBlock code="npx create-awesome-node-app my-app --template vulpi-vite-starter" lang="bash" filename="CNA" locale={locale} marginless />
 					<p>
 						{isEs
 							? 'No requiere instalar V ni el CLI globalmente antes. Incluye la categoría desktop-applications, la plantilla vulpi-vite-starter con @vulpi-apps/cli y @vulpi-apps/api, y la extensión componible vulpi-desktop para Vite y Astro.'
@@ -56,7 +57,7 @@ const isEs = locale === 'es';
 				<article class="card">
 					<span class="pill pill-info">{isEs ? 'Secundario · V-First' : 'Secondary · V-First'}</span>
 					<h3>Create-Vlang-App (CVA)</h3>
-					<pre><code>create-vlang-app my-app --template vulpi</code></pre>
+					<CodeBlock code="create-vlang-app my-app --template vulpi" lang="bash" filename="CVA" locale={locale} marginless />
 					<p>
 						{isEs
 							? 'Disponible vía create-vlang-app en cva-templates para desarrolladores V-first. Genera la aplicación en V puro, pruebas sin pantalla MockBackend y configuración lista para npx vulpi build.'

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
 import { SITE_CONFIG, type Locale } from '../data/site';
 
 interface Props {
@@ -72,7 +73,7 @@ const isEs = locale === 'es';
 							? 'Vulpi falla explícitamente si DISPLAY y WAYLAND_DISPLAY están vacíos. Usa xvfb-run para pruebas en vivo o MockBackend en pruebas unitarias.'
 							: 'Vulpi fails explicitly when DISPLAY and WAYLAND_DISPLAY are unset. Use xvfb-run for live GUI checks or MockBackend for unit tests.'}
 					</p>
-					<pre><code>xvfb-run -a v run examples/bridge-probe/</code></pre>
+					<CodeBlock code="xvfb-run -a v run examples/bridge-probe/" lang="bash" filename="Linux Xvfb" locale={locale} marginless />
 				</article>
 				<article class="card">
 					<h3>WebView2Loader.dll (Windows)</h3>
@@ -81,7 +82,7 @@ const isEs = locale === 'es';
 							? 'En Windows, el ejecutable compilado requiere WebView2Loader.dll junto al binario final. Verifica tu entorno con vulpi doctor --json.'
 							: 'On Windows, compiled binaries require WebView2Loader.dll alongside the executable. Verify your toolchain with vulpi doctor --json.'}
 					</p>
-					<pre><code>vulpi doctor --json</code></pre>
+					<CodeBlock code="vulpi doctor --json" lang="powershell" filename="Windows" locale={locale} marginless />
 				</article>
 			</div>
 		</div>

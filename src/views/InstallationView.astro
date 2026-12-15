@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
@@ -8,6 +9,25 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
+
+const npmSnippet = `npm install --save-dev @vulpi-apps/cli
+npm install @vulpi-apps/api
+npx vulpi doctor
+npx vulpi check .
+# ${isEs ? 'Un solo uso:' : 'One-shot:'} npx @vulpi-apps/cli doctor`;
+
+const brewSnippet = `brew tap vulpi-apps/tap
+brew install vulpi
+vulpi info`;
+
+const aurSnippet = `yay -S vulpi-bin   # prebuilt binary (x86_64, aarch64)
+yay -S vulpi       # source build via vlang`;
+
+const actionSnippet = `- uses: vulpi-apps/action@v1
+  with:
+    vulpi-version: ${SITE_CONFIG.latestTag}
+    mode: bundle
+    bundle-formats: deb,appimage`;
 ---
 
 <BaseLayout
@@ -37,11 +57,7 @@ const isEs = locale === 'es';
 				<article class="card">
 					<span class="pill pill-ok">{isEs ? `Recomendado · npm (${SITE_CONFIG.npmVersion})` : `Recommended · npm (${SITE_CONFIG.npmVersion})`}</span>
 					<h3><code>@vulpi-apps/cli</code> &amp; <code>@vulpi-apps/api</code></h3>
-					<pre><code>npm install --save-dev @vulpi-apps/cli
-npm install @vulpi-apps/api
-npx vulpi doctor
-npx vulpi check .
-# {isEs ? 'Un solo uso:' : 'One-shot:'} npx @vulpi-apps/cli doctor</code></pre>
+					<CodeBlock code={npmSnippet} lang="bash" filename="npm" locale={locale} marginless />
 					<p>
 						{isEs
 							? `Canal principal sin scripts postinstall (${SITE_CONFIG.npmVersion} con binarios nativos ${SITE_CONFIG.latestTag}): npx vulpi doctor y npx vulpi check funcionan al instante sin tener V instalado; probado con --ignore-scripts.`
@@ -52,9 +68,7 @@ npx vulpi check .
 				<article class="card">
 					<span class="pill pill-ok">Homebrew (macOS &amp; Linux)</span>
 					<h3>vulpi-apps/homebrew-tap</h3>
-					<pre><code>brew tap vulpi-apps/tap
-brew install vulpi
-vulpi info</code></pre>
+					<CodeBlock code={brewSnippet} lang="bash" filename="Homebrew" locale={locale} marginless />
 					<p>
 						{isEs
 							? `Fórmula oficial con sumas SHA-256 sincronizadas a ${SITE_CONFIG.latestTag} para macOS (arm64 / Intel) y Linux (x86_64 / arm64).`
@@ -65,8 +79,7 @@ vulpi info</code></pre>
 				<article class="card">
 					<span class="pill pill-ok">Arch Linux AUR (Live)</span>
 					<h3><code>vulpi-bin</code> &amp; <code>vulpi</code></h3>
-					<pre><code>yay -S vulpi-bin   # prebuilt binary (x86_64, aarch64)
-yay -S vulpi       # source build via vlang</code></pre>
+					<CodeBlock code={aurSnippet} lang="bash" filename="AUR" locale={locale} marginless />
 					<p>
 						{isEs
 							? 'Publicado directamente en aur.archlinux.org para instalación rápida sin compilador o compilación desde fuente.'
@@ -77,11 +90,7 @@ yay -S vulpi       # source build via vlang</code></pre>
 				<article class="card">
 					<span class="pill pill-fox">GitHub Actions</span>
 					<h3><code>vulpi-apps/action@v1</code></h3>
-					<pre><code>{`- uses: vulpi-apps/action@v1
-  with:
-    vulpi-version: ${SITE_CONFIG.latestTag}
-    mode: bundle
-    bundle-formats: deb,appimage`}</code></pre>
+					<CodeBlock code={actionSnippet} lang="yaml" filename=".github/workflows/release.yml" locale={locale} marginless />
 					<p>
 						{isEs
 							? 'Verifica esquemas, compila binarios, empaqueta instaladores, genera SHA256SUMS y firma manifiestos Ed25519 en CI.'
@@ -91,7 +100,7 @@ yay -S vulpi       # source build via vlang</code></pre>
 			</div>
 
 			<h2>{isEs ? 'Módulo raíz en V' : 'Root V Module'}</h2>
-			<pre><code>v install --git https://github.com/vulpi-apps/vulpi</code></pre>
+			<CodeBlock code="v install --git https://github.com/vulpi-apps/vulpi" lang="bash" filename="vpm" locale={locale} />
 			<p>
 				{isEs
 					? 'Todos los módulos se importan directamente como vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities y vulpi.plugins.*.'
@@ -112,7 +121,7 @@ yay -S vulpi       # source build via vlang</code></pre>
 							? 'Compilador C (gcc), pkg-config, GTK 3 y WebKitGTK 4.1 (referencia: V 0.5.3, gtk+-3.0 3.24+, webkit2gtk-4.1). Opcional: dpkg-deb para .deb.'
 							: 'C compiler (gcc), pkg-config, GTK 3, and WebKitGTK 4.1 (reference: V 0.5.3, gtk+-3.0 3.24+, webkit2gtk-4.1). Optional: dpkg-deb for .deb.'}
 					</p>
-					<pre><code>sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config</code></pre>
+					<CodeBlock code="sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config" lang="bash" filename="Ubuntu / Debian" locale={locale} marginless />
 				</article>
 				<article class="card">
 					<h3>macOS</h3>
@@ -121,7 +130,7 @@ yay -S vulpi       # source build via vlang</code></pre>
 							? 'Xcode Command Line Tools (clang) y SDK de macOS (Cocoa + WebKit WKWebView). Verificado en CI macos-15.'
 							: 'Xcode Command Line Tools (clang) and macOS SDK (Cocoa + WebKit WKWebView). Verified on macos-15 CI runners.'}
 					</p>
-					<pre><code>xcode-select --install</code></pre>
+					<CodeBlock code="xcode-select --install" lang="bash" filename="macOS" locale={locale} marginless />
 				</article>
 				<article class="card">
 					<h3>Windows</h3>
@@ -130,7 +139,7 @@ yay -S vulpi       # source build via vlang</code></pre>
 							? 'Compilador C++17 (GCC/MinGW o MSVC), runtime WebView2 (Evergreen) y WebView2Loader.dll junto al ejecutable final.'
 							: 'C++17 toolchain (GCC/MinGW or MSVC), Microsoft Edge WebView2 runtime, and WebView2Loader.dll distributed beside the built executable.'}
 					</p>
-					<pre><code>v -prod cmd/vulpi</code></pre>
+					<CodeBlock code="v -prod cmd/vulpi" lang="powershell" filename="Windows" locale={locale} marginless />
 				</article>
 			</div>
 

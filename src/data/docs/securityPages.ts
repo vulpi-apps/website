@@ -11,11 +11,11 @@ export const SECURITY_DOC: DocPageSpec = {
 	shortTitleEn: 'Security & Audit Posture',
 	shortTitleEs: 'Seguridad y auditoría',
 	descriptionEn:
-		'Deny-by-default vulpi.capabilities.json, sealed bridge tokens, filesystem symlink confinement, Landlock/Seccomp/Seatbelt sidecar sandboxing, Ed25519 updater, SLSA provenance, adversarial audit fixes (#63, #24), and honest external audit status.',
+		'Deny-by-default vulpi.capabilities.json, OpenSSF Scorecard & SLSA provenance, Cosign keyless verification, immutable releases, CodeQL & ClusterFuzzLite, sealed bridge tokens, Landlock/Seccomp/Seatbelt confinement, and honest external audit status.',
 	descriptionEs:
-		'Modelo denegado por defecto vulpi.capabilities.json, tokens de puente sellados, contención de symlinks, sandboxing Landlock/Seccomp/Seatbelt, actualizador Ed25519, procedencia SLSA, correcciones adversariales (#63, #24) y estado honesto de auditoría externa.',
+		'Modelo denegado por defecto vulpi.capabilities.json, OpenSSF Scorecard y procedencia SLSA, verificación sin clave con Cosign, releases inmutables, CodeQL y ClusterFuzzLite, tokens sellados, confinamiento Landlock/Seccomp/Seatbelt y estado honesto de auditoría externa.',
 	keywords:
-		'security audit posture capabilities deny-by-default bridge token origin frame openat O_NOFOLLOW symlink landlock seccomp-bpf seatbelt job objects ed25519 slsa oidc provenance codeql openssf scorecard zizmor #63 #24 external audit disclosure',
+		'security audit posture capabilities deny-by-default bridge token origin frame openat O_NOFOLLOW symlink landlock seccomp-bpf seatbelt job objects ed25519 slsa oidc provenance cosign verify-blob gh attestation verify immutable releases pinned sha github_token codeql clusterfuzzlite fuzzing openssf scorecard zizmor #63 #24 external audit disclosure',
 	sections: [
 		{
 			id: 'enforced-controls',
@@ -132,32 +132,81 @@ export const SECURITY_DOC: DocPageSpec = {
 			],
 		},
 		{
-			id: 'supply-chain',
-			headingEn: 'SAST, OpenSSF Scorecard & SLSA Provenance',
-			headingEs: 'SAST, OpenSSF Scorecard y procedencia SLSA',
+			id: 'openssf-scorecard',
+			headingEn: 'OpenSSF Scorecard & Supply-Chain Verification',
+			headingEs: 'OpenSSF Scorecard y Verificación de Cadena de Suministro',
 			blocks: [
+				{
+					type: 'p',
+					en: 'Vulpi verifies its build, dependency, and release pipeline continuously with OpenSSF Scorecard, SLSA Build Provenance attestations, Sigstore/Cosign keyless verification, CodeQL SAST, ClusterFuzzLite fuzzing, immutable GitHub Releases, full 40-character commit SHA pinning, and least-privilege `GITHUB_TOKEN` scopes.',
+					es: 'Vulpi verifica de forma continua su pipeline de compilación, dependencias y entregas mediante OpenSSF Scorecard, atestaciones SLSA Build Provenance, verificación sin claves con Sigstore/Cosign, CodeQL SAST, fuzzing con ClusterFuzzLite, GitHub Releases inmutables, fijación SHA de 40 caracteres y permisos mínimos `GITHUB_TOKEN`.',
+				},
+				{
+					type: 'scorecard',
+					eyebrowEn: `Live Supply-Chain Audit · ${SITE_CONFIG.latestTag}`,
+					eyebrowEs: `Auditoría continua de cadena de suministro · ${SITE_CONFIG.latestTag}`,
+					titleEn: 'Inspect Vulpi’s Live OpenSSF Scorecard Report',
+					titleEs: 'Inspecciona el informe en vivo de OpenSSF Scorecard de Vulpi',
+					summaryEn:
+						'Every push to `main`, branch-protection update, and weekly cron publishes fresh SARIF results to GitHub Code Scanning and updates the public OpenSSF Scorecard badge.',
+					summaryEs:
+						'Cada push a `main`, cambio de protección de rama y ejecución semanal publica resultados SARIF en GitHub Code Scanning y actualiza la insignia pública de OpenSSF Scorecard.',
+					chipsEn: [
+						'SLSA Build Provenance',
+						'Cosign Keyless OIDC',
+						'Immutable Releases',
+						'Pinned 40-char SHAs',
+						'Least-Privilege GITHUB_TOKEN',
+						'CodeQL + ClusterFuzzLite',
+					],
+					chipsEs: [
+						'SLSA Build Provenance',
+						'Cosign sin clave OIDC',
+						'Releases inmutables',
+						'SHAs de 40 caracteres',
+						'GITHUB_TOKEN mínimo privilegio',
+						'CodeQL + ClusterFuzzLite',
+					],
+				},
 				{
 					type: 'list',
 					items: [
 						{
-							leadEn: 'CodeQL SAST:',
-							leadEs: 'CodeQL SAST:',
-							textEn: 'Continuous analysis across C/C++ FFI shims (traced via V + GCC), JavaScript/TypeScript (`vulpi-apps/js`), and GitHub Actions workflows.',
-							textEs: 'Análisis continuo sobre shims FFI en C/C++ (trazados con V + GCC), JavaScript/TypeScript (`vulpi-apps/js`) y flujos GitHub Actions.',
+							leadEn: 'SLSA Build Provenance & Cosign Keyless Release Signing:',
+							leadEs: 'Procedencia SLSA y firma sin claves con Cosign:',
+							textEn: `Release archives (\`vulpi-cli-${SITE_CONFIG.latestTag}-*\`) ship with \`SHA256SUMS\`, CycloneDX 1.5 SBOMs (\`vulpi-${SITE_CONFIG.latestTag}-sbom.cdx.json\`), GitHub Artifact Attestations (\`actions/attest-build-provenance\`), and Sigstore/Cosign keyless OIDC bundles bound to \`vulpi-apps/vulpi\`. \`@vulpi-apps/*\` npm packages publish via OIDC Trusted Publishing (\`--provenance\`) with zero \`postinstall\` scripts (\`--ignore-scripts\` verified).`,
+							textEs: `Los archivos release (\`vulpi-cli-${SITE_CONFIG.latestTag}-*\`) incluyen \`SHA256SUMS\`, SBOMs CycloneDX 1.5 (\`vulpi-${SITE_CONFIG.latestTag}-sbom.cdx.json\`), atestaciones (\`actions/attest-build-provenance\`) y paquetes de firma Sigstore/Cosign OIDC sin claves vinculados a \`vulpi-apps/vulpi\`. Los paquetes npm \`@vulpi-apps/*\` se publican con OIDC Trusted Publishing (\`--provenance\`) y cero scripts \`postinstall\` (verificado con \`--ignore-scripts\`).`,
 						},
 						{
-							leadEn: 'OpenSSF Scorecard & Zizmor:',
-							leadEs: 'OpenSSF Scorecard y Zizmor:',
-							textEn: 'Automated supply-chain hygiene scoring uploaded as SARIF to GitHub Code Scanning, paired with Zizmor workflow security linting and 40-character commit SHA pinning across all Actions.',
-							textEs: 'Puntuación continua de cadena de suministro publicada en formato SARIF en GitHub Code Scanning, junto con linting Zizmor y fijación por SHA de 40 caracteres en todas las GitHub Actions.',
+							leadEn: 'Immutable GitHub Releases, Pinned SHAs & Least-Privilege GITHUB_TOKEN:',
+							leadEs: 'GitHub Releases inmutables, SHAs fijados y GITHUB_TOKEN de mínimo privilegio:',
+							textEn: 'Workflows default to `permissions: contents: read` with `persist-credentials: false`, elevating `attestations: write`, `id-token: write`, or `security-events: write` only on the single job that requires them. Every third-party Action is pinned to a 40-character commit SHA and linted by Zizmor, and releases enforce `--verify-tag` alongside GitHub Immutable Releases.',
+							textEs: 'Los workflows arrancan con `permissions: contents: read` y `persist-credentials: false`, elevando `attestations: write`, `id-token: write` o `security-events: write` solo en el job puntual necesario. Cada GitHub Action está fijada a un SHA de 40 caracteres auditado por Zizmor, y los releases exigen `--verify-tag` junto con GitHub Releases inmutables.',
 						},
 						{
-							leadEn: 'SLSA v1 OIDC Provenance & Zero postinstall:',
-							leadEs: 'Procedencia SLSA v1 OIDC y cero postinstall:',
-							textEn: 'Release archives ship with `SHA256SUMS`, CycloneDX 1.5 SBOMs, and GitHub Artifact Attestations (`actions/attest-build-provenance`). `@vulpi-apps/*` npm packages publish via OIDC Trusted Publishing with `--provenance` and are tested under `npm install --ignore-scripts`.',
-							textEs: 'Los archivos release incluyen `SHA256SUMS`, SBOMs CycloneDX 1.5 y atestaciones (`actions/attest-build-provenance`). Los paquetes npm `@vulpi-apps/*` se publican con OIDC Trusted Publishing (`--provenance`) y se verifican bajo `npm install --ignore-scripts`.',
+							leadEn: 'Continuous CodeQL SAST & ClusterFuzzLite Fuzzing:',
+							leadEs: 'CodeQL SAST continuo y fuzzing con ClusterFuzzLite:',
+							textEn: 'CodeQL scans C/C++ FFI shims (compiled via V + GCC), JavaScript/TypeScript (`vulpi-apps/js`), and GitHub Actions workflows, paired with ClusterFuzzLite continuous fuzzing and in-repo fuzz suites (`capabilities_fuzz_test.v`, `ipc_fuzz_test.v`, `fs_fuzz_test.v`, `http_fuzz_test.v`).',
+							textEs: 'CodeQL analiza shims FFI en C/C++ (compilados con V + GCC), JavaScript/TypeScript (`vulpi-apps/js`) y flujos GitHub Actions, junto con fuzzing continuo en ClusterFuzzLite y suites fuzz en el repo (`capabilities_fuzz_test.v`, `ipc_fuzz_test.v`, `fs_fuzz_test.v`, `http_fuzz_test.v`).',
 						},
 					],
+				},
+				{
+					type: 'code',
+					lang: 'bash',
+					filename: 'Verify SLSA provenance, SHA256SUMS, and Cosign keyless signature',
+					code: `# 1. Verify SLSA Build Provenance attestation with GitHub CLI
+gh attestation verify vulpi-cli-${SITE_CONFIG.latestTag}-linux-x86_64.tar.gz \\
+  --repo vulpi-apps/vulpi
+
+# 2. Verify SHA-256 checksum digest from the release assets
+sha256sum -c SHA256SUMS --ignore-missing
+
+# 3. Verify keyless Cosign / Sigstore signature bundle (GitHub Actions OIDC)
+cosign verify-blob vulpi-cli-${SITE_CONFIG.latestTag}-linux-x86_64.tar.gz \\
+  --bundle vulpi-cli-${SITE_CONFIG.latestTag}-linux-x86_64.tar.gz.sigstore.json \\
+  --certificate-identity-regexp "^https://github\\.com/vulpi-apps/vulpi/" \\
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"`,
 				},
 			],
 		},
