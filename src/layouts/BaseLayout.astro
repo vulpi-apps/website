@@ -127,7 +127,7 @@ const ogImageAlt =
 			}
 
 			const copyTimers = new WeakMap<HTMLElement, number>();
-			document.addEventListener('click', async (event) => {
+			document.addEventListener('click', (event) => {
 				const target = event.target as HTMLElement | null;
 				const btn = target?.closest<HTMLButtonElement>('[data-copy-code]');
 				if (!btn) return;
@@ -136,8 +136,6 @@ const ogImageAlt =
 				const codeEl = container?.querySelector('pre code') || container?.querySelector('pre');
 				const text = btn.dataset.copyValue ?? codeEl?.textContent ?? '';
 				if (!text) return;
-
-				await writeClipboardText(text);
 
 				const origLabel = btn.dataset.labelCopy || 'Copy';
 				const copiedLabel = btn.dataset.labelCopied || 'Copied!';
@@ -154,6 +152,8 @@ const ogImageAlt =
 					btn.classList.remove('is-copied');
 				}, 1600);
 				copyTimers.set(btn, timerId);
+
+				void writeClipboardText(text);
 			});
 		</script>
 	</body>

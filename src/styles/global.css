@@ -556,30 +556,30 @@ pre code {
 
 .qs-bar {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: space-between;
-	gap: 0.5rem;
-	padding: 0.45rem 0.65rem;
+	gap: 0.45rem;
+	padding: 0.45rem 0.6rem;
 	background: var(--bg-code-bar);
 	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-	flex-wrap: wrap;
 }
 
 .qs-tabs {
 	display: flex;
-	gap: 0.3rem;
+	gap: 0.25rem;
 	flex-wrap: wrap;
+	min-width: 0;
 }
 
 .qs-tab {
-	min-height: 34px;
-	padding: 0.25rem 0.72rem;
+	min-height: 32px;
+	padding: 0.22rem 0.56rem;
 	border: 1px solid transparent;
 	border-radius: var(--radius-sm);
 	background: transparent;
 	color: var(--ink-code-muted);
 	font-family: var(--font-mono);
-	font-size: 0.78rem;
+	font-size: 0.74rem;
 	font-weight: 600;
 	cursor: pointer;
 	transition: background-color 0.15s ease, color 0.15s ease;
@@ -597,16 +597,17 @@ pre code {
 }
 
 .qs-copy {
-	min-height: 34px;
-	padding: 0.25rem 0.72rem;
+	min-height: 32px;
+	padding: 0.22rem 0.68rem;
 	border: 1px solid rgba(255, 255, 255, 0.2);
 	border-radius: var(--radius-sm);
 	background: rgba(255, 255, 255, 0.08);
 	color: #f3f6fa;
 	font-family: var(--font-mono);
-	font-size: 0.76rem;
+	font-size: 0.74rem;
 	font-weight: 600;
 	cursor: pointer;
+	flex-shrink: 0;
 	transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -843,6 +844,16 @@ a.btn-github-hero:hover {
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.16);
 	color: #ffffff;
+	white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+	.btn-github-hero,
+	a.btn-github-hero {
+		width: 100%;
+		padding: 0.7rem 1rem;
+		font-size: 0.94rem;
+	}
 }
 
 :root[data-theme='dark'] .btn-github-hero,

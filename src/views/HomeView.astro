@@ -868,13 +868,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 
 		if (copyBtn && codeEl) {
 			let qsCopyTimer: number | undefined;
-			copyBtn.addEventListener('click', async () => {
+			copyBtn.addEventListener('click', () => {
 				const text = codeEl.textContent || '';
-				try {
-					await navigator.clipboard.writeText(text);
-				} catch {
-					// Fallback ignored if clipboard API restricted
-				}
 				const copiedLabel = copyBtn.dataset.copiedLabel || 'Copied!';
 				const origLabel = copyBtn.dataset.copyLabel || 'Copy';
 				copyBtn.textContent = copiedLabel;
@@ -885,6 +880,9 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					copyBtn.textContent = origLabel;
 					copyBtn.classList.remove('is-copied');
 				}, 1600);
+				if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+					void navigator.clipboard.writeText(text).catch(() => {});
+				}
 			});
 		}
 	}
