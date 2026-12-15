@@ -1,13 +1,27 @@
 {
-  "latest": "v0.16.10",
-  "latestVersion": "0.16.10",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.10",
-  "latestDate": "2026-12-14",
-  "npmVersion": "0.16.10",
-  "jsLatestTag": "v0.16.10",
+  "latest": "v0.17.0",
+  "latestVersion": "0.17.0",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.17.0",
+  "latestDate": "2026-12-15",
+  "npmVersion": "0.17.0",
+  "jsLatestTag": "v0.17.0",
   "status": "pre-release",
-  "syncedAt": "2026-12-14T19:43:01Z",
+  "syncedAt": "2026-12-15T23:10:26Z",
   "releases": [
+    {
+      "tag": "v0.17.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.17.0",
+      "date": "2026-12-15",
+      "summaryEn": "Ships Android (android.webkit.WebView + JNI, single @JavascriptInterface postMessage, Boehm GC thread registration, per-view frame_token sealing) and iOS (UIKit + WKWebView, WKScriptMessageHandlerWithReply, WKURLSchemeHandler) WebView backends (ADR-0009); adds Android APK/AAB (NDK clang, javac, d8, aapt2, zipalign, apksigner) and iOS Simulator .app + pure-V compress.szip .ipa bundlers (ADR-0012); introduces a zero-dependency ISO/IEC 18004 QR code encoder (cmd/vulpi/qr.v) and token-gated MobileDevServer for vulpi dev --target <android|ios|ios-sim>; updates vulpi.config.schema.json with mobile targets and formats; and adds examples/mobile-probe with mobile-android and mobile-ios CI verification.",
+      "summaryEs": "Incorpora los backends WebView móviles para Android (android.webkit.WebView + JNI, @JavascriptInterface único postMessage, registro de hilos Boehm GC y sellado frame_token) e iOS (UIKit + WKWebView, WKScriptMessageHandlerWithReply y WKURLSchemeHandler) según ADR-0009; añade empaquetado Android APK/AAB (NDK clang, javac, d8, aapt2, zipalign, apksigner) e iOS Simulator .app + .ipa puro en V con compress.szip (ADR-0012); introduce un codificador QR ISO/IEC 18004 sin dependencias (cmd/vulpi/qr.v) y el servidor LAN con token MobileDevServer para vulpi dev --target <android|ios|ios-sim>; amplía vulpi.config.schema.json con objetivos y formatos móviles; y suma examples/mobile-probe con verificación CI mobile-android y mobile-ios."
+    },
+    {
+      "tag": "v0.16.11",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.11",
+      "date": "2026-12-15",
+      "summaryEn": "Adds declarative production resource packaging, target-aware sidecars, macOS parity, and cross-platform stat/lstat (#127); adds ClusterFuzzLite continuous fuzzing, keyless Sigstore Cosign release signing (*.sigstore.json), attached SLSA build provenance (*.intoto.jsonl), SECURITY.md, and CODEOWNERS (#129, #133); and publishes official Vulpi AI Agent Skills (vulpi-migrate, vulpi-build, vulpi-security) with npm-first CLI workflows (#131, #132).",
+      "summaryEs": "Añade empaquetado declarativo de recursos de producción, sidecars conscientes de plataforma, paridad macOS y stat/lstat multiplataforma (#127); incorpora fuzzing continuo con ClusterFuzzLite, firma sin clave Sigstore Cosign (*.sigstore.json), procedencia SLSA adjunta (*.intoto.jsonl), SECURITY.md y CODEOWNERS (#129, #133); y publica las AI Agent Skills oficiales de Vulpi (vulpi-migrate, vulpi-build, vulpi-security) con flujo npm-first (#131, #132)."
+    },
     {
       "tag": "v0.16.10",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.16.10",

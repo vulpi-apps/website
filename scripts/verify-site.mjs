@@ -92,6 +92,7 @@ const SLUGS = [
 	'docs/plugins/',
 	'docs/js-sdk/',
 	'docs/bundling/',
+	'docs/mobile/',
 	'docs/testing/',
 	'docs/migration/',
 	'blog/',

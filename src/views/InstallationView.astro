@@ -147,6 +147,9 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 				<a class="btn btn-primary" href={SITE_CONFIG.latestReleaseUrl}>
 					{isEs ? `Descargar ${SITE_CONFIG.latestTag} en GitHub →` : `Download ${SITE_CONFIG.latestTag} on GitHub →`}
 				</a>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'docs/mobile/')}>
+					{isEs ? 'Guía móvil (Android / iOS + QR)' : 'Mobile Guide (Android / iOS + QR)'}
+				</a>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'schemas/')}>
 					{isEs ? 'Configurar esquemas JSON en tu IDE' : 'Set up IDE JSON Schemas'}
 				</a>

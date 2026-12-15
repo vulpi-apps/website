@@ -15,9 +15,9 @@ export const ARCHITECTURE_DOC: DocPageSpec = {
 	shortTitleEn: 'Runtime & Protocols',
 	shortTitleEs: 'Runtime y protocolos',
 	descriptionEn:
-		'App and Window lifecycle, Linux WebKitGTK 4.1 / macOS WKWebView / Windows WebView2 backends, vulpi:// and asset:// 206 Range streaming, SchemeGate, and navigation_filter.',
+		'App and Window lifecycle, Linux WebKitGTK 4.1 / macOS WKWebView / Windows WebView2 / Android WebView / iOS WKWebView backends, vulpi:// and asset:// 206 Range streaming, SchemeGate, and navigation_filter.',
 	descriptionEs:
-		'Ciclo de vida App/Window, backends Linux WebKitGTK 4.1 / macOS WKWebView / Windows WebView2, protocolos vulpi:// y asset:// Range 206, SchemeGate y navigation_filter.',
+		'Ciclo de vida App/Window, backends Linux WebKitGTK 4.1 / macOS WKWebView / Windows WebView2 / Android WebView / iOS WKWebView, protocolos vulpi:// y asset:// Range 206, SchemeGate y navigation_filter.',
 	keywords:
 		'architecture runtime app window backend webkitgtk wkwebview webview2 vulpi:// asset:// 206 range streaming schemegate navigation_filter contentrulelist multi-window positioner',
 	sections: [
@@ -59,8 +59,8 @@ fn build_app(backend runtime.Backend) !runtime.App {
 			blocks: [
 				{
 					type: 'table',
-					captionEn: 'Native WebView engines and FFI shims across desktop operating systems',
-					captionEs: 'Motores WebView nativos y shims FFI en sistemas operativos de escritorio',
+					captionEn: 'Native WebView engines and FFI shims across desktop and mobile operating systems',
+					captionEs: 'Motores WebView nativos y shims FFI en sistemas operativos de escritorio y móvil',
 					headersEn: ['OS', 'Engine', 'Native Shim & Hardening'],
 					headersEs: ['SO', 'Motor', 'Shim nativo y endurecimiento'],
 					rows: [
@@ -91,6 +91,26 @@ fn build_app(backend runtime.Backend) !runtime.App {
 								{
 									en: 'C++ shim (webview_windows_shim.cpp) with dynamic WebView2Loader.dll. Hooks both NavigationStarting and FrameNavigationStarting (subframes), guards null-origin postMessage, and ships PerMonitorV2 DPI manifest.',
 									es: 'Shim C++ (webview_windows_shim.cpp) con WebView2Loader.dll dinámico. Intercepta NavigationStarting y FrameNavigationStarting (subframes), protege postMessage de origen nulo e incluye manifiesto DPI PerMonitorV2.',
+								},
+							],
+						},
+						{
+							cells: [
+								{ en: 'Android', pill: 'ok' },
+								{ en: 'android.webkit.WebView (JNI)', code: true },
+								{
+									en: 'JNI shim (webview_android_jni.c) + VulpiActivity/VulpiBridge exposing a single @JavascriptInterface postMessage(String), Boehm GC thread registration, per-view frame_token sealing, and shouldInterceptRequest vulpi:// routing.',
+									es: 'Shim JNI (webview_android_jni.c) + VulpiActivity/VulpiBridge con un único @JavascriptInterface postMessage(String), registro de hilos Boehm GC, sellado frame_token y enrutamiento vulpi://.',
+								},
+							],
+						},
+						{
+							cells: [
+								{ en: 'iOS', pill: 'ok' },
+								{ en: 'UIKit + WKWebView', code: true },
+								{
+									en: 'Objective-C shim (webview_ios_shim.m) hosting WKWebView inside VulpiIosViewController with WKScriptMessageHandlerWithReply, WKURLSchemeHandler (206 Range streaming), and WKNavigationDelegate.',
+									es: 'Shim Objective-C (webview_ios_shim.m) con WKWebView en VulpiIosViewController, WKScriptMessageHandlerWithReply, WKURLSchemeHandler (streaming Range 206) y WKNavigationDelegate.',
 								},
 							],
 						},

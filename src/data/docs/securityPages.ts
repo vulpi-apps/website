@@ -397,6 +397,11 @@ export const SCHEMAS_DOC: DocPageSpec = {
     "width": 1100,
     "height": 740,
     "drag_drop_enabled": true
+  },
+  "mobile": {
+    "bundle_id": "io.example.myvulpiapp",
+    "android": { "min_sdk": 24, "target_sdk": 34, "abis": ["arm64-v8a"] },
+    "ios": { "deployment_target": "15.0" }
   }
 }`,
 				},

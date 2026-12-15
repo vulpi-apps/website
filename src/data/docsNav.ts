@@ -3,7 +3,7 @@ import type { DocGroup, DocPageSpec } from './docsTypes';
 import { OVERVIEW_DOC, INSTALLATION_DOC, CLI_DOC } from './docs/startPages';
 import { ARCHITECTURE_DOC, IPC_DOC, PLUGINS_DOC } from './docs/runtimePages';
 import { SECURITY_DOC, SCHEMAS_DOC, JS_SDK_DOC } from './docs/securityPages';
-import { BUNDLING_DOC, TESTING_DOC, MIGRATION_DOC } from './docs/deliveryPages';
+import { BUNDLING_DOC, MOBILE_DOC, TESTING_DOC, MIGRATION_DOC } from './docs/deliveryPages';
 
 export const DOC_GROUPS: DocGroup[] = [
 	{ id: 'start', labelEn: 'Start Here', labelEs: 'Comenzar' },
@@ -23,6 +23,7 @@ export const ALL_DOC_PAGES: DocPageSpec[] = [
 	SCHEMAS_DOC,
 	JS_SDK_DOC,
 	BUNDLING_DOC,
+	MOBILE_DOC,
 	TESTING_DOC,
 	MIGRATION_DOC,
 ];
