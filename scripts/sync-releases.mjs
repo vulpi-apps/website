@@ -149,6 +149,10 @@ async function main() {
 	publishedReleases.sort((a, b) => compareSemverDesc(a.tag_name, b.tag_name));
 	const latestGh = publishedReleases[0];
 	const latestTag = latestGh.tag_name;
+	if (compareSemverDesc(existing.latest, latestTag) < 0) {
+		console.log(`[sync-releases] Committed releases.json (${existing.latest}) is ahead of upstream (${latestTag}); preserving committed metadata.`);
+		return;
+	}
 	const latestVersion = latestTag.replace(/^v/, '');
 	const latestDate = String(latestGh.published_at || latestGh.created_at || existing.latestDate || '').slice(0, 10);
 	const latestUrl = latestGh.html_url || `https://github.com/vulpi-apps/vulpi/releases/tag/${latestTag}`;
