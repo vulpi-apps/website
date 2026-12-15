@@ -34,7 +34,7 @@ const isEs = locale === 'es';
 		<div class="wrap">
 			<div class="callout callout-fox" style="margin-top: 0;">
 				<div class="section-head-split" style="margin-bottom: 0; align-items: center;">
-					<div>
+					<div style="flex: 1 1 20rem; min-width: 0;">
 						<p class="eyebrow" style="margin-bottom: 0.25rem;">
 							{isEs ? 'Programa de Migración Open Source' : 'Open-Source Migration Program'}
 						</p>
@@ -49,7 +49,7 @@ const isEs = locale === 'es';
 								: 'Selected open-source projects receive a starter or full migration PR, a post-migration support window, and prioritized framework requests.'}
 						</p>
 					</div>
-					<div class="actions" style="margin-top: 0; flex-shrink: 0;">
+					<div class="actions" style="margin-top: 0; max-width: 100%;">
 						<a class="btn btn-primary" href={localizedHref(locale, 'oss-program/')}>
 							{isEs ? 'Ver programa OSS →' : 'Explore OSS Program →'}
 						</a>

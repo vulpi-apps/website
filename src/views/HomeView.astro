@@ -196,7 +196,7 @@ const quickstartModes = [
 		<div class="wrap">
 			<div class="callout callout-fox" style="margin-block: 0; padding: clamp(1.15rem, 2.5vw, 1.65rem);">
 				<div class="section-head-split" style="margin-bottom: 0; align-items: center;">
-					<div>
+					<div style="flex: 1 1 20rem; min-width: 0;">
 						<p class="eyebrow" style="margin-bottom: 0.25rem;">
 							{isEs ? 'Nuevo · Programa Open Source' : 'New · Open-Source Program'}
 						</p>
@@ -211,7 +211,7 @@ const quickstartModes = [
 								: 'Maintaining an open-source desktop app in Electron, Tauri, Wails, Neutralinojs, or another framework? We offer free hands-on starter or full migration PRs, post-migration support, and prioritized roadmap requests.'}
 						</p>
 					</div>
-					<div class="actions" style="margin-top: 0; flex-shrink: 0;">
+					<div class="actions" style="margin-top: 0; max-width: 100%;">
 						<a class="btn btn-primary" href={localizedHref(locale, 'oss-program/')}>
 							{isEs ? 'Cómo funciona →' : 'Learn how it works →'}
 						</a>
