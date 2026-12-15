@@ -53,6 +53,7 @@ export const SITE_CONFIG = {
 		{ slug: 'docs/security/', titleEn: 'Security Model & Audit Posture', titleEs: 'Modelo de Seguridad y Auditoría' },
 		{ slug: 'docs/ipc/', titleEn: 'Typed IPC & BinaryStore', titleEs: 'IPC Tipado y BinaryStore' },
 		{ slug: 'docs/cli/', titleEn: 'CLI Reference', titleEs: 'Referencia CLI' },
+		{ slug: 'docs/mobile/', titleEn: 'Mobile (Android & iOS) + QR Dev', titleEs: 'Móvil (Android e iOS) y Dev QR' },
 		{ slug: 'blog/', titleEn: 'Engineering Blog', titleEs: 'Blog de Ingeniería' },
 		{ slug: 'blog/migrating-dez-from-tauri-to-vulpi/', titleEn: 'Migrating Dez from Tauri v2 to Vulpi', titleEs: 'Migrando Dez de Tauri v2 a Vulpi' },
 		{ slug: 'schemas/', titleEn: 'JSON Schemas & IDE Setup', titleEs: 'Esquemas JSON e IDE' },

@@ -51,18 +51,37 @@ export const BUNDLING_DOC: DocPageSpec = {
 								{ en: 'Stages WebView2Loader.dll alongside the executable, embeds PerMonitorV2 DPI manifest and .ico resources, plus signtool signing hooks.', es: 'Incluye WebView2Loader.dll junto al ejecutable, incrusta manifiesto DPI PerMonitorV2 e íconos .ico, y ganchos para signtool.' },
 							],
 						},
+						{
+							cells: [
+								{ en: 'Android', pill: 'ok' },
+								{ en: '.apk, .aab', code: true },
+								{ en: 'Compiles V via -os android into lib/<abi>/libvulpi_app.so with NDK clang, dexes Java activity/bridge via javac + d8, packages resources with aapt2, aligns with zipalign, and signs via apksigner (ephemeral debug keystore or VULPI_ANDROID_KEYSTORE).', es: 'Compila V con -os android en lib/<abi>/libvulpi_app.so vía NDK clang, genera DEX con javac + d8, empaqueta con aapt2, alinea con zipalign y firma con apksigner (keystore debug efímero o VULPI_ANDROID_KEYSTORE).' },
+							],
+						},
+						{
+							cells: [
+								{ en: 'iOS', pill: 'info' },
+								{ en: 'ios-app (Simulator), .ipa', code: true },
+								{ en: 'Compiles -os ios Objective-C/C split against Xcode iphonesimulator / iphoneos SDKs (UIKit + WKWebView), builds Simulator .app with ad-hoc codesign + simctl support, and packages .ipa archives in pure V via compress.szip.', es: 'Compila la división Objective-C/C de -os ios contra SDKs iphonesimulator / iphoneos (UIKit + WKWebView), genera .app para Simulator con firma ad-hoc + simctl y empaqueta .ipa puro en V con compress.szip.' },
+							],
+						},
 					],
 				},
 				{
 					type: 'code',
 					lang: 'bash',
-					filename: 'Inspect bundle plan and build packages + SBOMs',
+					filename: 'Inspect bundle plan and build desktop or mobile packages + SBOMs',
 					code: `# Preview deterministic bundle plan without writing artifacts
 npx vulpi bundle . --json
 
-# Build platform installers + SHA256SUMS + CycloneDX/SPDX SBOMs
+# Build desktop platform installers + SHA256SUMS + CycloneDX/SPDX SBOMs
 npx vulpi package . --format deb
-npx vulpi package . --format appimage`,
+npx vulpi package . --format appimage
+
+# Build mobile packages (Android APK / iOS Simulator .app / unsigned .ipa)
+npx vulpi build . --target android
+npx vulpi build . --target ios-sim   # macOS + Xcode
+npx vulpi bundle . --format ipa      # macOS + Xcode`,
 				},
 			],
 		},
@@ -118,6 +137,175 @@ npx vulpi package . --format appimage`,
           vulpi-version: '${SITE_CONFIG.latestTag}'
           profile: release
           package: true`,
+				},
+			],
+		},
+	],
+};
+
+export const MOBILE_DOC: DocPageSpec = {
+	slug: 'mobile',
+	groupId: 'delivery',
+	eyebrowEn: 'Mobile Platforms',
+	eyebrowEs: 'Plataformas Móviles',
+	titleEn: 'Mobile (Android & iOS) & QR Dev Flow',
+	titleEs: 'Móvil (Android e iOS) y Flujo Dev QR',
+	shortTitleEn: 'Mobile & QR Dev',
+	shortTitleEs: 'Móvil y Dev QR',
+	descriptionEn:
+		'Build native Android (android.webkit.WebView JNI) and iOS (UIKit + WKWebView) apps in pure V, package APK/AAB/iOS Simulator .app/.ipa bundles, and install live dev builds via QR code.',
+	descriptionEs:
+		'Compila aplicaciones nativas Android (android.webkit.WebView JNI) e iOS (UIKit + WKWebView) en V puro, empaqueta APK/AAB/iOS Simulator .app/.ipa e instala compilaciones dev por código QR.',
+	keywords:
+		'mobile android ios ios-sim apk aab ipa simulator wkwebview jni ndk sdk aapt2 apksigner simctl qr code vulpi dev --target MobileDevServer',
+	sections: [
+		{
+			id: 'mobile-architecture',
+			headingEn: '1. Native Mobile WebView Backends (ADR-0009)',
+			headingEs: '1. Backends WebView móviles nativos (ADR-0009)',
+			blocks: [
+				{
+					type: 'p',
+					en: 'Vulpi extends the exact same `runtime.App`, `capabilities.PermissionSet`, and `ipc.Router` contracts to Android and iOS without bundling Chromium, Node.js, or `sokol` `NativeActivity`. Your `main.v` stays identical across Linux, macOS, Windows, Android, and iOS.',
+					es: 'Vulpi extiende exactamente los mismos contratos `runtime.App`, `capabilities.PermissionSet` e `ipc.Router` a Android e iOS sin empaquetar Chromium, Node.js ni `sokol` `NativeActivity`. Tu `main.v` se mantiene idéntico entre Linux, macOS, Windows, Android e iOS.',
+				},
+				{
+					type: 'table',
+					captionEn: 'Mobile WebView implementations and security boundaries',
+					captionEs: 'Implementaciones WebView móviles y límites de seguridad',
+					headersEn: ['Target', 'Native Host & WebView', 'Bridge & Security Model'],
+					headersEs: ['Objetivo', 'Anfitrión nativo y WebView', 'Puente y modelo de seguridad'],
+					rows: [
+						{
+							cells: [
+								{ en: 'Android', pill: 'ok' },
+								{ en: 'android.app.Activity + android.webkit.WebView (JNI)', code: true },
+								{
+									en: 'Single @JavascriptInterface postMessage(String) method, Boehm GC thread registration, per-view frame_token sealing, WebViewClient.shouldInterceptRequest for vulpi://, and shouldOverrideUrlLoading navigation filtering.',
+									es: 'Método único @JavascriptInterface postMessage(String), registro de hilos Boehm GC, sellado frame_token por vista, WebViewClient.shouldInterceptRequest para vulpi:// y filtrado de navegación shouldOverrideUrlLoading.',
+								},
+							],
+						},
+						{
+							cells: [
+								{ en: 'iOS / iOS Simulator', pill: 'ok' },
+								{ en: 'UIKit UIViewController + WKWebView', code: true },
+								{
+									en: 'Objective-C shim (webview_ios_shim.m) using WKScriptMessageHandlerWithReply, WKURLSchemeHandler (with 206 Range streaming), WKNavigationDelegate, and UIApplicationMain lifecycle seam.',
+									es: 'Shim Objective-C (webview_ios_shim.m) con WKScriptMessageHandlerWithReply, WKURLSchemeHandler (incl. streaming Range 206), WKNavigationDelegate y puente de ciclo de vida UIApplicationMain.',
+								},
+							],
+						},
+					],
+				},
+			],
+		},
+		{
+			id: 'mobile-config',
+			headingEn: '2. Configuring mobile in vulpi.config.json',
+			headingEs: '2. Configurar mobile en vulpi.config.json',
+			blocks: [
+				{
+					type: 'p',
+					en: 'Configure Android SDK levels, target ABIs, and permissions alongside iOS deployment targets directly inside `vulpi.config.json` with full Draft 2020-12 JSON Schema autocomplete:',
+					es: 'Configura niveles de SDK Android, ABIs y permisos junto con el objetivo de despliegue iOS directamente en `vulpi.config.json` con autocompletado completo del esquema JSON Draft 2020-12:',
+				},
+				{
+					type: 'code',
+					lang: 'json',
+					filename: 'vulpi.config.json — mobile configuration',
+					code: `{
+  "$schema": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json",
+  "app_id": "dev.vulpi.myapp",
+  "name": "MyVulpiApp",
+  "version": "0.1.0",
+  "entry": "main.v",
+  "dist_dir": "dist",
+  "mobile": {
+    "bundle_id": "dev.vulpi.myapp",
+    "orientation": "unspecified",
+    "android": {
+      "min_sdk": 24,
+      "target_sdk": 34,
+      "abis": ["arm64-v8a"],
+      "permissions": []
+    },
+    "ios": {
+      "deployment_target": "15.0"
+    }
+  }
+}`,
+				},
+			],
+		},
+		{
+			id: 'mobile-packaging',
+			headingEn: '3. Building APK, iOS Simulator .app & .ipa Packages (ADR-0012)',
+			headingEs: '3. Compilar paquetes APK, iOS Simulator .app e .ipa (ADR-0012)',
+			blocks: [
+				{
+					type: 'p',
+					en: 'Vulpi orchestrates standard Android SDK/NDK tools (`clang`, `javac`, `d8`, `aapt2`, `zipalign`, `apksigner`, `keytool`) and macOS Xcode (`xcrun`, `clang`, `codesign`, `simctl`) directly with zero external `vpm` dependencies. Development and CI builds work with zero private Play Store or Apple Developer credentials.',
+					es: 'Vulpi orquesta directamente las herramientas estándar de Android SDK/NDK (`clang`, `javac`, `d8`, `aapt2`, `zipalign`, `apksigner`, `keytool`) y macOS Xcode (`xcrun`, `clang`, `codesign`, `simctl`) sin dependencias `vpm` externas. Las compilaciones de desarrollo y CI funcionan sin credenciales privadas de Play Store o Apple Developer.',
+				},
+				{
+					type: 'code',
+					lang: 'bash',
+					filename: 'Build Android APK/AAB and iOS Simulator .app / .ipa',
+					code: `# Check optional mobile SDKs (Android SDK/NDK + Xcode iOS)
+npx vulpi doctor
+
+# Android debug/release APK -> target/mobile/android/<name>-<profile>.apk
+# Uses VULPI_ANDROID_KEYSTORE in release or an ephemeral debug keystore
+npx vulpi build . --target android --profile dev
+npx vulpi bundle . --format apk
+
+# Android App Bundle (requires bundletool on PATH)
+npx vulpi bundle . --format aab
+
+# iOS Simulator .app (macOS + Xcode) -> target/mobile/ios-sim/<Name>.app
+npx vulpi build . --target ios-sim
+
+# Unsigned / ad-hoc device .ipa (macOS + Xcode, packaged in pure V via compress.szip)
+npx vulpi build . --target ios
+npx vulpi bundle . --format ipa`,
+				},
+			],
+		},
+		{
+			id: 'qr-dev-flow',
+			headingEn: '4. QR-Code Mobile Dev Flow (vulpi dev --target)',
+			headingEs: '4. Flujo de desarrollo móvil por código QR (vulpi dev --target)',
+			blocks: [
+				{
+					type: 'p',
+					en: 'Run `vulpi dev --target <android|ios|ios-sim>` to build your mobile artifact, start a pure-V token-gated LAN HTTP server (`MobileDevServer`), and render an ISO/IEC 18004 QR code directly in your terminal using Vulpi’s built-in pure-V QR encoder (`cmd/vulpi/qr.v`). Scan the QR code from your phone on the same LAN to open `/install?token=<t>`, download the APK or `.ipa`, and watch `build_seq` rebuilds on file changes.',
+					es: 'Ejecuta `vulpi dev --target <android|ios|ios-sim>` para compilar tu artefacto móvil, iniciar un servidor HTTP LAN con token (`MobileDevServer`) y renderizar un código QR ISO/IEC 18004 en tu terminal con el codificador QR puro en V (`cmd/vulpi/qr.v`). Escanea el QR desde tu teléfono en la misma red para abrir `/install?token=<t>`, descargar el APK o `.ipa` y observar recompilaciones en `build_seq`.',
+				},
+				{
+					type: 'code',
+					lang: 'bash',
+					filename: 'QR-code mobile development server & plan-only inspection',
+					code: `# Build debug APK, launch LAN server, auto-install via adb if attached, and print QR code
+npx vulpi dev . --target android
+
+# Launch iOS Simulator (.app via xcrun simctl) + LAN install page
+npx vulpi dev . --target ios-sim
+
+# Override advertised LAN IP or port, or suppress terminal QR art
+npx vulpi dev . --target android --host 192.168.1.42 --port 8787
+npx vulpi dev . --target android --no-qr
+
+# Deterministic plan-only JSON output (no sockets bound, no SDK required)
+npx vulpi dev . --target android --json`,
+				},
+				{
+					type: 'callout',
+					tone: 'info',
+					titleEn: 'Honest note on iOS over-the-air (OTA) installation',
+					titleEs: 'Nota transparente sobre instalación OTA en iOS',
+					bodyEn: 'Apple’s itms-services:// OTA installer requires a trusted HTTPS URL and valid provisioning/signing. Over local LAN HTTP, /install provides direct .ipa sideload guidance alongside /manifest.plist (usable behind an HTTPS tunnel), while --target ios-sim installs and launches directly via xcrun simctl.',
+					bodyEs: 'El instalador OTA itms-services:// de Apple exige una URL HTTPS confiable y firma/aprovisionamiento válido. En HTTP local LAN, /install ofrece descarga directa de .ipa y guía de sideload junto a /manifest.plist (usable tras un túnel HTTPS), mientras --target ios-sim instala y lanza directamente vía xcrun simctl.',
 				},
 			],
 		},

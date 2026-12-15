@@ -44,11 +44,11 @@ const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DE
 		<div class="wrap">
 			<h2>{isEs ? 'Arquitectura modular acíclica' : 'Acyclic Module Dependency DAG'}</h2>
 			<pre><code>platform, capabilities, ipc, window, updater, bundler, confinement   (core leaves)
-   ├──▶ webview  (Linux WebKitGTK, macOS WKWebView, Windows WebView2)
+   ├──▶ webview  (Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView JNI, iOS WKWebView)
    ├──▶ runtime  (window + webview + ipc + GrantRegistry + AssetRegistry + SchemeGate)
    ├──▶ plugins/{'{'}fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info{'}'}
    ├──▶ plugins/adapters  (103 capability-gated IPC bridge commands + TS codegen)
-   └──▶ cmd/vulpi  (CLI: doctor, info, build, dev, check, lint, bundle, package, schema, migrate, ...)</code></pre>
+   └──▶ cmd/vulpi  (CLI: doctor, info, build --target, dev --target + QR, check, lint, bundle, package, schema, migrate, ...)</code></pre>
 
 			<h2 style="margin-top: 2rem;">{isEs ? 'Principios de seguridad y renderizado' : 'Security & Rendering Pillars'}</h2>
 			<div class="grid-2">
@@ -93,8 +93,8 @@ const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DE
 					<h3>{isEs ? 'WebView nativo, asset:// Range y SchemeGate' : 'OS WebView, asset:// Range & SchemeGate'}</h3>
 					<p>
 						{isEs
-							? 'Usa WebKitGTK 4.1, WKWebView y WebView2 sin Chromium empaquetado. AssetRegistry sirve multimedia con Range 206 en memoria constante O(1), y SchemeGate controla esquemas personalizados.'
-							: 'Uses WebKitGTK 4.1, WKWebView, and WebView2 with zero bundled Chromium. AssetRegistry serves HTTP 206 Range media with O(1) memory, alongside SchemeGate custom schemes.'}
+							? 'Usa WebKitGTK 4.1, WKWebView, WebView2, Android WebView e iOS WKWebView sin Chromium empaquetado. AssetRegistry sirve multimedia con Range 206 en memoria constante O(1), y SchemeGate controla esquemas personalizados.'
+							: 'Uses WebKitGTK 4.1, WKWebView, WebView2, Android WebView, and iOS WKWebView with zero bundled Chromium. AssetRegistry serves HTTP 206 Range media with O(1) memory, alongside SchemeGate custom schemes.'}
 					</p>
 				</article>
 				<article class="card">

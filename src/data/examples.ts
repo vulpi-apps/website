@@ -112,6 +112,16 @@ export const EXAMPLES: ExampleApp[] = [
 		testCmd: 'v test desktop-notes-studio/',
 	},
 	{
+		slug: 'mobile-probe',
+		repo: 'vulpi-apps/vulpi',
+		url: 'https://github.com/vulpi-apps/vulpi/tree/main/examples/mobile-probe',
+		modeEn: 'Mobile & Desktop WebView Probe (Android / iOS Simulator / Desktop)',
+		modeEs: 'Sonda WebView Móvil y Escritorio (Android / iOS Simulator / Escritorio)',
+		descEn: 'Verifies real WebviewBackend bridge dispatch on Android APK, iOS Simulator, and desktop: serves vulpi://app/index.html, allows granted os.info, and denies ungranted fs.read.',
+		descEs: 'Verifica el despacho real WebviewBackend en APK Android, iOS Simulator y escritorio: sirve vulpi://app/index.html, autoriza os.info y deniega fs.read.',
+		testCmd: 'vulpi build examples/mobile-probe --target ios-sim',
+	},
+	{
 		slug: 'bridge-probe',
 		repo: 'vulpi-apps/vulpi',
 		url: 'https://github.com/vulpi-apps/vulpi/tree/main/examples/bridge-probe',
@@ -184,16 +194,16 @@ export const EXAMPLES: ExampleApp[] = [
 ];
 
 export const CLI_COMMANDS = [
-	{ cmd: 'vulpi doctor [--json]', descEn: 'Inspect V compiler, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm, and packaging tools.', descEs: 'Inspecciona compilador V, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm y herramientas de empaquetado.' },
+	{ cmd: 'vulpi doctor [--json]', descEn: 'Inspect V compiler, GTK/WebKitGTK, WKWebView, WebView2, Node/npm, packaging tools, and optional Android SDK/NDK + Xcode iOS toolchains.', descEs: 'Inspecciona compilador V, GTK/WebKitGTK, WKWebView, WebView2, Node/npm, herramientas de empaquetado y SDKs opcionales Android/Xcode iOS.' },
 	{ cmd: 'vulpi info [--json]', descEn: 'Print host platform, renderer engine, and synced Vulpi CLI version metadata.', descEs: 'Muestra plataforma anfitriona, motor WebView y versión sincronizada del CLI Vulpi.' },
 	{ cmd: 'vulpi capabilities [--json]', descEn: 'Print the deny-by-default capability policy and platform capability keys.', descEs: 'Muestra la política de capacidades denegada por defecto y claves de plataforma.' },
 	{ cmd: 'vulpi init [name]', descEn: 'Delegate project scaffolding cleanly to create-vlang-app or create-node-app.', descEs: 'Delega la creación de proyectos a create-vlang-app o create-node-app.' },
-	{ cmd: 'vulpi build [path] [--profile dev|release] [--target ...]', descEn: 'Build frontend assets, embed dist/ into vulpi://app/, and compile native binary.', descEs: 'Compila el frontend, embebe dist/ en vulpi://app/ y compila el binario nativo.' },
-	{ cmd: 'vulpi dev [path] [--devtools]', descEn: 'Watch source files, coordinate .vulpi/dev-url Vite HMR, rebuild, and restart.', descEs: 'Observa archivos fuente, coordina HMR con .vulpi/dev-url, recompila y reinicia.' },
+	{ cmd: 'vulpi build [path] [--profile dev|release] [--target <target>]', descEn: 'Build frontend assets, embed dist/ into vulpi://app/, and compile native desktop binaries (linux, macos, windows) or mobile packages (android, ios, ios-sim).', descEs: 'Compila el frontend, embebe dist/ en vulpi://app/ y genera binarios nativos (linux, macos, windows) o paquetes móviles (android, ios, ios-sim).' },
+	{ cmd: 'vulpi dev [path] [--target <target>] [--devtools] [--no-qr]', descEn: 'Watch source files with Vite HMR on desktop, or serve mobile APK/IPA builds (android, ios, ios-sim) over LAN HTTP with a terminal QR code install flow.', descEs: 'Observa archivos fuente con Vite HMR en escritorio, o sirve compilaciones APK/IPA (android, ios, ios-sim) en red local HTTP con código QR de instalación en terminal.' },
 	{ cmd: 'vulpi run / test [path]', descEn: 'Run the built desktop application or execute project unit and MockBackend tests.', descEs: 'Ejecuta la aplicación de escritorio o corre las pruebas unitarias y MockBackend.' },
 	{ cmd: 'vulpi check [path] [--json]', descEn: 'Validate vulpi.config.json & capabilities JSON Schemas, formatting, and project tests.', descEs: 'Valida esquemas JSON de vulpi.config.json y capacidades, formato y pruebas.' },
 	{ cmd: 'vulpi lint [path] [--json]', descEn: 'Run v fmt, v vet, public docs audit, and capability manifest checks.', descEs: 'Ejecuta v fmt, v vet, auditoría de documentación pública y validación de manifiestos.' },
-	{ cmd: 'vulpi bundle [path] [--format ...] [--json]', descEn: 'Generate bundle plans or build .deb, AppImage, RPM, .tar.gz, .app, .dmg, .pkg, NSIS, or MSI packages.', descEs: 'Genera planes de empaquetado o construye paquetes .deb, AppImage, RPM, .tar.gz, .app, .dmg, .pkg, NSIS o MSI.' },
+	{ cmd: 'vulpi bundle [path] [--format <format>] [--json]', descEn: 'Generate bundle plans or build desktop installers (.deb, AppImage, RPM, .dmg, NSIS, MSI) and mobile packages (apk, aab, ios-app, ipa).', descEs: 'Genera planes de empaquetado o construye instaladores desktop (.deb, AppImage, RPM, .dmg, NSIS, MSI) y paquetes móviles (apk, aab, ios-app, ipa).' },
 	{ cmd: 'vulpi package [path]', descEn: 'Build OS installers along with SHA256SUMS and CycloneDX/SPDX SBOMs.', descEs: 'Construye instaladores de sistema junto con SHA256SUMS y SBOMs CycloneDX/SPDX.' },
 	{ cmd: 'vulpi inspect [path] [--json]', descEn: 'Deterministic inspection of project metadata, granted capabilities, bundle plan, and backend.', descEs: 'Inspección determinista de metadatos, capacidades otorgadas, plan de paquete y backend.' },
 	{ cmd: 'vulpi schema [name] [--out <path>] [--json]', descEn: 'Print or export embedded Draft 2020-12 JSON Schemas (config, capabilities, updater, resource-manifest).', descEs: 'Imprime o exporta los esquemas JSON Draft 2020-12 integrados (config, capabilities, updater, resource-manifest).' },

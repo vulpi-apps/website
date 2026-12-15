@@ -35,12 +35,20 @@ const milestones = [
 		descEs: 'Plantillas oficiales para V puro (create-vlang-app@0.2.4) y frameworks Vite JS/TS (React, Vue, Svelte, Solid, Preact, Astro) con @vulpi-apps/cli sin postinstall.',
 	},
 	{
+		phase: isEs ? `Disponible (${SITE_CONFIG.latestTag})` : `Shipped (${SITE_CONFIG.latestTag})`,
+		status: 'completed',
+		titleEn: 'Android & iOS Backends, APK/Simulator/IPA Bundlers & QR Dev Server',
+		titleEs: 'Backends Android e iOS, Empaquetado APK/Simulator/IPA y Servidor Dev QR',
+		descEn: 'Android android.webkit.WebView (JNI) and iOS UIKit + WKWebView runtime backends, APK/AAB + iOS Simulator .app + pure-V .ipa packaging, pure-V ISO/IEC 18004 QR encoder, and token-gated vulpi dev --target LAN install server.',
+		descEs: 'Backends Android android.webkit.WebView (JNI) e iOS UIKit + WKWebView, empaquetado APK/AAB + iOS Simulator .app + .ipa puro en V, codificador QR ISO/IEC 18004 y servidor LAN vulpi dev --target.',
+	},
+	{
 		phase: isEs ? 'En progreso' : 'In Progress',
 		status: 'active',
-		titleEn: 'Full Cross-Platform Desktop API Parity & Physical Hardware QA',
-		titleEs: 'Paridad completa de APIs de escritorio y validación física',
-		descEn: 'Completing live desktop GUI verification for system tray, native menus, dialogs, notifications, and physical macOS/Windows hardware validation.',
-		descEs: 'Completar verificación gráfica en vivo de bandeja del sistema, menús nativos, diálogos, notificaciones y pruebas en hardware físico macOS y Windows.',
+		titleEn: 'Full Desktop API Parity & Physical Mobile/Desktop Device QA',
+		titleEs: 'Paridad completa de APIs y validación en dispositivos físicos',
+		descEn: 'Completing live GUI verification for desktop system tray/menus/dialogs alongside physical Android/iOS device & App Store / Play Store signing workflows.',
+		descEs: 'Completar verificación gráfica en vivo de bandeja/menús/diálogos de escritorio junto con pruebas en dispositivos físicos Android/iOS y firmas de tienda.',
 	},
 	{
 		phase: isEs ? 'En progreso' : 'In Progress',
@@ -53,10 +61,10 @@ const milestones = [
 	{
 		phase: isEs ? 'Planificado' : 'Planned',
 		status: 'planned',
-		titleEn: 'Mobile Backends (Android & iOS) and Optional Managed CEF',
-		titleEs: 'Backends móviles (Android e iOS) y CEF gestionado opcional',
-		descEn: 'Implementing Android WebView (JNI) and iOS WKWebView (UIKit) runtime backends plus opt-in Chromium/CEF behind explicit RendererKind capability discovery.',
-		descEs: 'Implementar backends Android WebView (JNI) e iOS WKWebView (UIKit) junto al renderizador opcional Chromium/CEF detrás de descubrimiento explícito.',
+		titleEn: 'Optional Managed Chromium / CEF Renderer',
+		titleEs: 'Renderizador opcional Chromium / CEF gestionado',
+		descEn: 'Opt-in Chromium/CEF backend behind explicit RendererKind capability discovery while keeping default desktop and mobile builds zero-Chromium.',
+		descEs: 'Backend opcional Chromium/CEF detrás de descubrimiento explícito RendererKind manteniendo las compilaciones por defecto sin Chromium.',
 	},
 ];
 ---
@@ -75,8 +83,8 @@ const milestones = [
 			<h1>{isEs ? 'Hoja de ruta' : 'Roadmap'}</h1>
 			<p>
 				{isEs
-					? 'Prioridades centradas en escritorio Linux, macOS y Windows; móvil y CEF opcional avanzan sobre contratos arquitectónicos.'
-					: 'Prioritizing Linux, macOS, and Windows desktop workflows first, while keeping mobile and optional CEF cleanly layered behind renderer capabilities.'}
+					? 'Prioridades centradas en escritorio Linux, macOS y Windows junto a soporte móvil Android/iOS; CEF opcional avanza detrás de capacidades explícitas.'
+					: 'Prioritizing Linux, macOS, and Windows desktop plus Android/iOS mobile workflows, while keeping optional CEF cleanly layered behind renderer capabilities.'}
 			</p>
 		</div>
 	</section>

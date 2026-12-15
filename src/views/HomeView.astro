@@ -43,8 +43,8 @@ const title = isEs
 	? 'Vulpi — Interfaces web. Potencia nativa en V.'
 	: 'Vulpi — Web interfaces. Native V power.';
 const description = isEs
-	? 'Marco multiplataforma de escritorio escrito en V: WebView nativo del sistema operativo (WebKitGTK, WKWebView, WebView2), IPC tipado V↔TS, capacidades denegadas por defecto, BinaryStore, streaming Range, esquemas JSON y CLI.'
-	: 'Cross-platform desktop application framework built with V: OS-native webviews (WebKitGTK, WKWebView, WebView2), typed V↔TS IPC, deny-by-default capabilities, BinaryStore, Range streaming, JSON Schemas, and native CLI.';
+	? 'Marco multiplataforma de escritorio y móvil escrito en V: WebView nativo del sistema operativo (WebKitGTK, WKWebView, WebView2, Android WebView, iOS WKWebView), IPC tipado V↔TS, capacidades denegadas por defecto, BinaryStore, streaming Range, flujo dev QR, esquemas JSON y CLI.'
+	: 'Cross-platform desktop and mobile application framework built with V: OS-native webviews (WebKitGTK, WKWebView, WebView2, Android WebView, iOS WKWebView), typed V↔TS IPC, deny-by-default capabilities, BinaryStore, Range streaming, QR dev flow, JSON Schemas, and native CLI.';
 
 const quickstartModes = [
 	{
@@ -95,8 +95,8 @@ const quickstartModes = [
 				</h1>
 				<p class="lede">
 					{isEs
-						? 'Construye aplicaciones de escritorio ligeras con tu stack web favorito y el WebView nativo del sistema operativo (WebKitGTK, WKWebView, WebView2). Escrito en V, sin Chromium embebido.'
-						: 'Build lean cross-platform desktop apps with modern web UIs and OS-native webviews (WebKitGTK, WKWebView, WebView2). Built in V, no bundled Chromium.'}
+						? 'Construye aplicaciones ligeras de escritorio y móvil con tu stack web favorito y el WebView nativo del sistema operativo (WebKitGTK, WKWebView, WebView2, Android WebView, iOS WKWebView). Escrito en V, sin Chromium embebido.'
+						: 'Build lean cross-platform desktop and mobile apps with modern web UIs and OS-native webviews (WebKitGTK, WKWebView, WebView2, Android WebView, iOS WKWebView). Built in V, no bundled Chromium.'}
 				</p>
 
 				<div class="qs-box" data-qs-root>
@@ -190,6 +190,8 @@ const quickstartModes = [
 						<span class="os-chip">Linux &middot; WebKitGTK</span>
 						<span class="os-chip">macOS &middot; WKWebView</span>
 						<span class="os-chip">Windows &middot; WebView2</span>
+						<span class="os-chip">Android &middot; WebView</span>
+						<span class="os-chip">iOS &middot; WKWebView</span>
 					</div>
 					<div class="window-metrics">
 						<div class="window-metric">
@@ -378,11 +380,11 @@ const quickstartModes = [
 			<div class="grid-3">
 				<article class="card">
 					<span class="pill pill-info">{isEs ? 'Renderizado nativo' : 'Native Rendering'}</span>
-					<h3>{isEs ? 'OS WebViews + asset:// Streaming' : 'OS WebViews + asset:// Streaming'}</h3>
+					<h3>{isEs ? 'OS WebViews + Móvil + asset://' : 'OS WebViews + Mobile + asset://'}</h3>
 					<p>
 						{isEs
-							? `WebKitGTK 4.1, WKWebView y WebView2 sin Chromium empaquetado, protocolo vulpi://, asset:// HTTP 206 Range a ${streamingThroughput} y CEF opcional.`
-							: `WebKitGTK 4.1, WKWebView, and WebView2 with zero bundled Chromium, vulpi:// protocol, asset:// HTTP 206 Range at ${streamingThroughput}, and opt-in CEF.`}
+							? `WebKitGTK 4.1, WKWebView, WebView2, Android WebView JNI e iOS WKWebView sin Chromium empaquetado, protocolo vulpi://, asset:// HTTP 206 Range a ${streamingThroughput} y CEF opcional.`
+							: `WebKitGTK 4.1, WKWebView, WebView2, Android WebView JNI, and iOS WKWebView with zero bundled Chromium, vulpi:// protocol, asset:// HTTP 206 Range at ${streamingThroughput}, and opt-in CEF.`}
 					</p>
 				</article>
 
@@ -417,12 +419,12 @@ const quickstartModes = [
 				</article>
 
 				<article class="card">
-					<span class="pill pill-warn">{isEs ? 'Empaquetado y entregas' : 'Packaging & Updates'}</span>
-					<h3>{isEs ? 'Empaquetador, SBOM y Ed25519' : 'Bundler, SBOMs & Ed25519'}</h3>
+					<span class="pill pill-warn">{isEs ? 'Empaquetado, Móvil y QR' : 'Packaging, Mobile & QR'}</span>
+					<h3>{isEs ? 'Desktop, APK/.ipa, QR Dev y Ed25519' : 'Desktop, APK/.ipa, QR Dev & Ed25519'}</h3>
 					<p>
 						{isEs
-							? 'Paquetes .deb (probado en ubuntu-24.04), AppImage, RPM, .app/.dmg/.pkg, NSIS/MSI con SHA256SUMS, SBOMs CycloneDX/SPDX y actualizador Ed25519.'
-							: 'Packages for .deb (verified on ubuntu-24.04), AppImage, RPM, .app/.dmg/.pkg, NSIS/MSI with SHA256SUMS, CycloneDX/SPDX SBOMs, and Ed25519 updater.'}
+							? 'Paquetes .deb, AppImage, RPM, .app/.dmg/.pkg, NSIS/MSI, Android APK/AAB, iOS Simulator .app/.ipa, servidor LAN QR vulpi dev --target, SBOMs y actualizador Ed25519.'
+							: 'Packages for .deb, AppImage, RPM, .app/.dmg/.pkg, NSIS/MSI, Android APK/AAB, iOS Simulator .app/.ipa, QR dev LAN install via vulpi dev --target, SBOMs, and Ed25519 updater.'}
 					</p>
 				</article>
 
@@ -778,8 +780,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					</h2>
 					<p>
 						{isEs
-							? 'Linux WebKitGTK, macOS WKWebView y Windows WebView2 están verificados en plataforma (nivel 6/10); el CLI y empaquetado .deb están verificados por integración en ubuntu-24.04 (nivel 5/10).'
-							: 'Linux WebKitGTK, macOS WKWebView, and Windows WebView2 are platform-verified (level 6/10); CLI & Linux .deb installation are integration-verified on ubuntu-24.04 (level 5/10).'}
+							? 'Linux WebKitGTK, macOS WKWebView y Windows WebView2 están verificados en plataforma (nivel 6/10); el CLI y empaquetado .deb están verificados por integración en ubuntu-24.04 (nivel 5/10); Android e iOS están implementados y verificados en CI (nivel 4/10).'
+							: 'Linux WebKitGTK, macOS WKWebView, and Windows WebView2 are platform-verified (level 6/10); CLI & Linux .deb packaging are integration-verified (level 5/10); Android & iOS backends, APK/Simulator/IPA bundlers, and QR dev flow are unit & CI-verified (level 4/10).'}
 					</p>
 				</div>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'platforms/')}>

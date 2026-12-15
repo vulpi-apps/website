@@ -20,11 +20,11 @@ export const OVERVIEW_DOC: DocPageSpec = {
 	shortTitleEn: 'Overview & Quickstart',
 	shortTitleEs: 'Resumen e inicio rápido',
 	descriptionEn:
-		'Complete guide to building fast, lightweight, deny-by-default desktop applications with V and OS-native WebViews.',
+		'Complete guide to building fast, lightweight, deny-by-default desktop and mobile applications with V and OS-native WebViews.',
 	descriptionEs:
-		'Guía completa para construir aplicaciones de escritorio rápidas, ligeras y seguras por defecto con V y WebViews nativos del SO.',
+		'Guía completa para construir aplicaciones de escritorio y móvil rápidas, ligeras y seguras por defecto con V y WebViews nativos del SO.',
 	keywords:
-		'overview quickstart start architecture npm create-awesome-node-app create-vlang-app homebrew aur vlang desktop webview',
+		'overview quickstart start architecture npm create-awesome-node-app create-vlang-app homebrew aur vlang desktop mobile android ios qr webview',
 	sections: [
 		{
 			id: 'mental-model',
@@ -33,8 +33,8 @@ export const OVERVIEW_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Vulpi splits every desktop application into two clean, isolated halves: a native V host process compiled ahead of time to machine code, and a web UI rendered inside the operating system’s built-in WebView (WebKitGTK 4.1 on Linux, WKWebView on macOS, Edge WebView2 on Windows). There is no bundled Chromium binary and no Node.js runtime in the host process.',
-					es: 'Vulpi divide cada aplicación de escritorio en dos mitades aisladas: un proceso anfitrión nativo en V compilado a código máquina, y una interfaz web renderizada en el WebView del sistema operativo (WebKitGTK 4.1 en Linux, WKWebView en macOS, Edge WebView2 en Windows). No incluye Chromium empaquetado ni un runtime Node.js en el proceso anfitrión.',
+					en: 'Vulpi splits every application into two clean, isolated halves: a native V host process compiled ahead of time to machine code, and a web UI rendered inside the operating system’s built-in WebView (WebKitGTK 4.1 on Linux, WKWebView on macOS, Edge WebView2 on Windows, `android.webkit.WebView` on Android, and `UIKit` + `WKWebView` on iOS). There is no bundled Chromium binary and no Node.js runtime in the host process.',
+					es: 'Vulpi divide cada aplicación en dos mitades aisladas: un proceso anfitrión nativo en V compilado a código máquina, y una interfaz web renderizada en el WebView del sistema operativo (WebKitGTK 4.1 en Linux, WKWebView en macOS, Edge WebView2 en Windows, `android.webkit.WebView` en Android y `UIKit` + `WKWebView` en iOS). No incluye Chromium empaquetado ni un runtime Node.js en el proceso anfitrión.',
 				},
 				{
 					type: 'cards',
@@ -46,8 +46,8 @@ export const OVERVIEW_DOC: DocPageSpec = {
 							pillTone: 'fox',
 							titleEn: 'OS-Native WebViews',
 							titleEs: 'WebViews nativos del SO',
-							bodyEn: 'Delegates rendering to WebKitGTK 4.1, WKWebView, and WebView2 while serving embedded assets over vulpi://app/.',
-							bodyEs: 'Delega el renderizado a WebKitGTK 4.1, WKWebView y WebView2 sirviendo recursos embebidos por vulpi://app/.',
+							bodyEn: 'Delegates rendering to WebKitGTK 4.1, WKWebView, WebView2, Android WebView, and iOS WKWebView over vulpi://app/.',
+							bodyEs: 'Delega el renderizado a WebKitGTK 4.1, WKWebView, WebView2, Android WebView e iOS WKWebView sobre vulpi://app/.',
 							slug: 'docs/architecture/',
 						},
 						{
@@ -69,6 +69,18 @@ export const OVERVIEW_DOC: DocPageSpec = {
 							bodyEn: 'Call V handlers via @vulpi-apps/api with structured JSON, streaming Channels, and zero-copy vulpi://ipc-bin/ transfers.',
 							bodyEs: 'Invoca manejadores en V desde @vulpi-apps/api con JSON tipado, canales en streaming y transferencias vulpi://ipc-bin/.',
 							slug: 'docs/ipc/',
+						},
+						{
+							leadEn: 'Android (Optional Mobile Target):',
+							leadEs: 'Android (Objetivo móvil opcional):',
+							textEn: 'Android SDK (`platforms;android-34`, `build-tools;34.0.0`, `aapt2`, `d8`, `zipalign`, `apksigner`, `adb`), Android NDK (`clang`), and JDK `javac`/`keytool`. Checked as optional by `npx vulpi doctor`.',
+							textEs: 'Android SDK (`platforms;android-34`, `build-tools;34.0.0`, `aapt2`, `d8`, `zipalign`, `apksigner`, `adb`), Android NDK (`clang`) y JDK `javac`/`keytool`. Verificado como opcional por `npx vulpi doctor`.',
+						},
+						{
+							leadEn: 'iOS / iOS Simulator (Optional on macOS):',
+							leadEs: 'iOS / iOS Simulator (Opcional en macOS):',
+							textEn: 'Full Xcode installation on macOS (`iphoneos` + `iphonesimulator` SDKs and `xcrun simctl`). Checked as optional by `npx vulpi doctor`.',
+							textEs: 'Instalación completa de Xcode en macOS (SDKs `iphoneos` + `iphonesimulator` y `xcrun simctl`). Verificado como opcional por `npx vulpi doctor`.',
 						},
 					],
 				},
@@ -202,6 +214,16 @@ npx vulpi test .`,
 							slug: 'docs/schemas/',
 						},
 						{
+							pillEn: 'Mobile + QR Dev',
+							pillEs: 'Móvil + Dev QR',
+							pillTone: 'info',
+							titleEn: 'Android, iOS & QR Dev Flow',
+							titleEs: 'Android, iOS y Flujo Dev QR',
+							bodyEn: 'Build Android APKs, iOS Simulator .app bundles, and .ipa packages, and install live dev builds on your phone via vulpi dev --target QR codes.',
+							bodyEs: 'Compila APKs Android, bundles .app de iOS Simulator y paquetes .ipa, e instala builds dev en tu teléfono con códigos QR en vulpi dev --target.',
+							slug: 'docs/mobile/',
+						},
+						{
 							pillEn: 'Real-World Proof',
 							pillEs: 'Caso real',
 							pillTone: 'warn',
@@ -210,6 +232,18 @@ npx vulpi test .`,
 							bodyEn: `Concrete API mappings plus verified Dez migration metrics: ${DEZ_BLOG_STATS.combinedCacheVulpi} vs ${DEZ_BLOG_STATS.combinedCacheTauri} build cache and ${DEZ_BLOG_STATS.binaryVulpi} vs ${DEZ_BLOG_STATS.binaryTauri} binary.`,
 							bodyEs: `Equivalencias concretas de API y métricas verificadas en Dez: ${DEZ_BLOG_STATS.combinedCacheVulpi} vs ${DEZ_BLOG_STATS.combinedCacheTauri} de caché y ${DEZ_BLOG_STATS.binaryVulpi} vs ${DEZ_BLOG_STATS.binaryTauri} de binario.`,
 							slug: 'docs/migration/',
+						},
+						{
+							leadEn: 'Android (Optional Mobile Target):',
+							leadEs: 'Android (Objetivo móvil opcional):',
+							textEn: 'Android SDK (`platforms;android-34`, `build-tools;34.0.0`, `aapt2`, `d8`, `zipalign`, `apksigner`, `adb`), Android NDK (`clang`), and JDK `javac`/`keytool`. Checked as optional by `npx vulpi doctor`.',
+							textEs: 'Android SDK (`platforms;android-34`, `build-tools;34.0.0`, `aapt2`, `d8`, `zipalign`, `apksigner`, `adb`), Android NDK (`clang`) y JDK `javac`/`keytool`. Verificado como opcional por `npx vulpi doctor`.',
+						},
+						{
+							leadEn: 'iOS / iOS Simulator (Optional on macOS):',
+							leadEs: 'iOS / iOS Simulator (Opcional en macOS):',
+							textEn: 'Full Xcode installation on macOS (`iphoneos` + `iphonesimulator` SDKs and `xcrun simctl`). Checked as optional by `npx vulpi doctor`.',
+							textEs: 'Instalación completa de Xcode en macOS (SDKs `iphoneos` + `iphonesimulator` y `xcrun simctl`). Verificado como opcional por `npx vulpi doctor`.',
 						},
 					],
 				},
@@ -329,6 +363,18 @@ sudo dnf install -y gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel`,
 							textEn: 'Windows 11 includes the Edge WebView2 Runtime by default (Windows 10 installs it via Evergreen Bootstrapper). `npx vulpi build` automatically caches and SHA-256 verifies the WebView2 SDK `.nupkg` and stages `WebView2Loader.dll` beside your `.exe`.',
 							textEs: 'Windows 11 incluye Edge WebView2 Runtime por defecto (Windows 10 lo instala vía Evergreen Bootstrapper). `npx vulpi build` descarga y verifica por SHA-256 el SDK WebView2 y copia `WebView2Loader.dll` junto a tu `.exe`.',
 						},
+						{
+							leadEn: 'Android (Optional Mobile Target):',
+							leadEs: 'Android (Objetivo móvil opcional):',
+							textEn: 'Android SDK (`platforms;android-34`, `build-tools;34.0.0`, `aapt2`, `d8`, `zipalign`, `apksigner`, `adb`), Android NDK (`clang`), and JDK `javac`/`keytool`. Checked as optional by `npx vulpi doctor`.',
+							textEs: 'Android SDK (`platforms;android-34`, `build-tools;34.0.0`, `aapt2`, `d8`, `zipalign`, `apksigner`, `adb`), Android NDK (`clang`) y JDK `javac`/`keytool`. Verificado como opcional por `npx vulpi doctor`.',
+						},
+						{
+							leadEn: 'iOS / iOS Simulator (Optional on macOS):',
+							leadEs: 'iOS / iOS Simulator (Opcional en macOS):',
+							textEn: 'Full Xcode installation on macOS (`iphoneos` + `iphonesimulator` SDKs and `xcrun simctl`). Checked as optional by `npx vulpi doctor`.',
+							textEs: 'Instalación completa de Xcode en macOS (SDKs `iphoneos` + `iphonesimulator` y `xcrun simctl`). Verificado como opcional por `npx vulpi doctor`.',
+						},
 					],
 				},
 			],
@@ -355,8 +401,8 @@ sudo dnf install -y gcc pkgconf-pkg-config gtk3-devel webkit2gtk4.1-devel`,
 			blocks: [
 				{
 					type: 'p',
-					en: 'Run `npx vulpi doctor` (or `npx vulpi doctor --json` in CI) to inspect your V compiler, C toolchain, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm, and OS packaging tools (`dpkg-deb`, `appimagetool`, `rpmbuild`, `hdiutil`, `makensis`).',
-					es: 'Ejecuta `npx vulpi doctor` (o `npx vulpi doctor --json` en CI) para inspeccionar tu compilador V, cadena C, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm y herramientas de empaquetado (`dpkg-deb`, `appimagetool`, `rpmbuild`, `hdiutil`, `makensis`).',
+					en: 'Run `npx vulpi doctor` (or `npx vulpi doctor --json` in CI) to inspect your V compiler, C toolchain, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm, OS packaging tools (`dpkg-deb`, `appimagetool`, `rpmbuild`, `hdiutil`, `makensis`), and optional mobile SDKs (`android_sdk`, `android_ndk`, `adb`, `ios_sdk`, `simctl`).',
+					es: 'Ejecuta `npx vulpi doctor` (o `npx vulpi doctor --json` en CI) para inspeccionar tu compilador V, cadena C, GTK/WebKitGTK (Wayland/X11), WKWebView, WebView2, Node/npm, herramientas de empaquetado (`dpkg-deb`, `appimagetool`, `rpmbuild`, `hdiutil`, `makensis`) y SDKs móviles opcionales (`android_sdk`, `android_ndk`, `adb`, `ios_sdk`, `simctl`).',
 				},
 				{
 					type: 'code',
@@ -463,7 +509,11 @@ npx vulpi build . --profile release`,
 					type: 'code',
 					lang: 'bash',
 					filename: 'Launch dev mode with WebView DevTools enabled',
-					code: `npx vulpi dev . --devtools`,
+					code: `npx vulpi dev . --devtools
+
+# Mobile dev LAN server + terminal QR code install flow
+npx vulpi dev . --target android
+npx vulpi dev . --target ios-sim`,
 				},
 			],
 		},

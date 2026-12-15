@@ -1095,6 +1095,7 @@ a.header-github-btn:hover {
 	gap: 0.55rem;
 	min-width: 0;
 	max-width: 100%;
+	overflow-wrap: anywhere;
 }
 
 .card p:last-child {
