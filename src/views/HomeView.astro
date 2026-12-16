@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BenchmarkCharts from '../components/BenchmarkCharts.astro';
 import CodeBlock from '../components/CodeBlock.astro';
-import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
 import ScorecardBadge from '../components/ScorecardBadge.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import {
@@ -178,15 +177,20 @@ const quickstartModes = [
 					<span class="window-title">vulpi://app &middot; {SITE_CONFIG.latestTag}</span>
 				</div>
 				<div class="window-body">
-					<img
-						class="mascot-stage-img"
-						src="/brand/vulpi-mascot.svg"
-						alt={isEs
-							? 'Veasel, la mascota de V, con capucha y cola de zorro naranja sobre fondo limpio'
-							: 'Veasel, the V mascot, wearing an orange fox hoodie costume with pointy ears and fluffy tail'}
-						width="230"
-						height="230"
-					/>
+					<div class="hero-banner-canvas">
+						<img
+							class="hero-banner-img"
+							src="/brand/vulpi-platforms-banner.jpg"
+							alt={isEs
+								? 'Vulpi Veasel canónico con capucha y capa de zorro naranja frente a una ventana de escritorio con el logotipo de V, rodeado de emblemas circulares de Linux, macOS, Windows, Android e iOS'
+								: 'Canonical Vulpi Veasel in an orange fox hood and cape standing in front of a desktop window with the V logo, surrounded by circular emblems for Linux, macOS, Windows, Android, and iOS'}
+							width="1344"
+							height="756"
+							loading="eager"
+							decoding="sync"
+							fetchpriority="high"
+						/>
+					</div>
 					<div class="os-target-row" aria-label={isEs ? 'Motores WebView nativos' : 'Native WebView engines'}>
 						<span class="os-chip">Linux &middot; WebKitGTK</span>
 						<span class="os-chip">macOS &middot; WKWebView</span>
@@ -235,8 +239,6 @@ const quickstartModes = [
 					{isEs ? 'Matriz completa de plataformas →' : 'Full platform matrix →'}
 				</a>
 			</div>
-
-			<PlatformsBannerFrame locale={locale} />
 
 			<div class="platforms-showcase-grid">
 				<article class="card platform-card platform-card--desktop">
