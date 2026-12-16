@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShaderBackdrop from '../components/ShaderBackdrop.astro';
-import ArchScene3D from '../components/ArchScene3D.astro';
+import ArchStackDiagram from '../components/ArchStackDiagram.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ScorecardBadge from '../components/ScorecardBadge.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
@@ -40,7 +40,7 @@ const description = isEs
 					: 'Minimal pure-V native surface with deny-by-default permissions, per-window origin isolation, and OS-level confinement.'}
 			</p>
 			<nav class="studio-jump-nav" aria-label={isEs ? 'Saltar a sección' : 'Jump to section'}>
-				<a href="#module-dag">{isEs ? 'DAG modular 3D' : '3D Module DAG'}</a>
+				<a href="#module-dag">{isEs ? 'DAG modular y sandbox' : 'Module DAG & Sandbox'}</a>
 				<a href="#security-pillars">{isEs ? 'Pilares de seguridad' : 'Security Pillars'}</a>
 				<a href="#security-posture">{isEs ? 'Postura y auditoría' : 'Audit Posture'}</a>
 			</nav>
@@ -54,7 +54,7 @@ const description = isEs
 			</SectionHeading>
 
 			<div style="margin-bottom: 1.25rem;">
-				<ArchScene3D locale={locale} />
+				<ArchStackDiagram locale={locale} />
 			</div>
 
 			<pre><code>platform, capabilities, ipc, window, updater, bundler, confinement   (core leaves)

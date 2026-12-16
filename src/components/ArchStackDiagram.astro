@@ -1,0 +1,480 @@
+---
+import { type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+
+interface ArchLayerSpec {
+	id: string;
+	num: string;
+	shortLabel: string;
+	title: string;
+	contract: string;
+	modules: string;
+	summary: string;
+}
+
+const layers: ArchLayerSpec[] = [
+	{
+		id: 'cli',
+		num: '05',
+		shortLabel: isEs ? 'CLI Nativo (cmd/vulpi)' : 'Native CLI (cmd/vulpi)',
+		title: isEs ? 'Capa 5: CLI nativo (cmd/vulpi)' : 'Layer 5: Native CLI (cmd/vulpi)',
+		contract: isEs ? 'Orquestación + QR Dev' : 'Orchestration + QR Dev',
+		modules: 'doctor · check · dev --target + QR · build --target · bundle · package · schema',
+		summary: isEs
+			? 'Orquesta compilación multiplataforma, validación de esquemas Draft 2020-12, servidor QR móvil y empaquetadores.'
+			: 'Drives cross-platform builds, Draft 2020-12 schema validation, mobile QR dev server, and native packaging.',
+	},
+	{
+		id: 'plugins',
+		num: '04',
+		shortLabel: isEs ? 'Plugins + Jaula de Confinamiento' : 'Plugins & Sidecar Cage',
+		title: isEs ? 'Capa 4: Plugins y jaula de confinamiento' : 'Layer 4: Plugins & Sidecar Cage',
+		contract: isEs ? '103 Comandos · Sandboxed' : '103 Commands · Sandboxed',
+		modules: '103 commands · Landlock + Seccomp-BPF · Seatbelt SBPL · Win32 Job Objects',
+		summary: isEs
+			? '15 plugins oficiales y adaptadores con validación de rutas multiraíz, protección SSRF y confinamiento de procesos.'
+			: '15 official plugins and typed TS adapters guarded by multi-root path checks, SSRF blocks, and OS confinement.',
+	},
+	{
+		id: 'runtime',
+		num: '03',
+		shortLabel: isEs ? 'Runtime, IPC y GrantRegistry' : 'Runtime, IPC & GrantRegistry',
+		title: isEs ? 'Capa 3: Runtime, IPC y GrantRegistry' : 'Layer 3: Runtime, IPC & GrantRegistry',
+		contract: isEs ? 'Token + Origen Verificado' : 'Origin + Token Gated',
+		modules: 'ipc.Router · GrantRegistry · AssetRegistry (206 Range) · SchemeGate · BinaryStore',
+		summary: isEs
+			? 'Verifica origen y token de puente por ventana, emite permisos dinámicos temporales y transmite carga binaria sin copia.'
+			: 'Enforces per-window origin and bridge tokens, scoped dynamic grants, O(1) Range assets, and zero-copy BinaryStore.',
+	},
+	{
+		id: 'webview',
+		num: '02',
+		shortLabel: isEs ? 'Shims WebView del SO' : 'OS WebView Shims',
+		title: isEs ? 'Capa 2: Shims WebView del sistema' : 'Layer 2: OS WebView Shims',
+		contract: isEs ? 'Cero Chromium Empaquetado' : 'Zero Bundled Chromium',
+		modules: 'WebKitGTK 4.1 · WKWebView (macOS/iOS) · WebView2 (Win32) · Android JNI',
+		summary: isEs
+			? 'Adaptadores C, Objective-C y C++17 hacia el motor web del sistema operativo, sin empaquetar Chromium.'
+			: 'Thin C, Objective-C, and C++17 shims targeting the host OS WebView engine with zero bundled Chromium.',
+	},
+	{
+		id: 'core',
+		num: '01',
+		shortLabel: isEs ? 'Hojas Núcleo en V Puro' : 'Core Leaves (Pure V)',
+		title: isEs ? 'Capa 1: Hojas núcleo en V puro' : 'Layer 1: Core Leaves (Pure V)',
+		contract: isEs ? 'Sin Ciclos · Deny-by-Default' : 'Zero-Cycle · Deny-by-Default',
+		modules: 'platform · capabilities · ipc · window · updater · bundler · confinement',
+		summary: isEs
+			? 'Primitivas base sin ciclos de dependencia ni runtime JS. Define permisos por defecto denegados y confinamiento SO.'
+			: 'Zero-cycle foundation primitives with deny-by-default permissions, binary IPC framing, and OS confinement.',
+	},
+];
+
+const defaultLayer = layers[layers.length - 1];
+
+const labels = isEs
+	? {
+			stageLabel: 'Diagrama interactivo de arquitectura V, WebView nativo y jaula de confinamiento',
+			eyebrow: 'V ↔ WebView Nativo ↔ Sandbox SO',
+			hint: 'Selecciona una capa para inspeccionar',
+			cageTitle: 'Jaula de Confinamiento SO · Landlock · Seccomp · Seatbelt · Job Objects',
+			flowLabel: 'Flujo tipado: UI Web (TS) ↔ WebView SO ↔ ipc.Router + GrantRegistry ↔ Núcleo V',
+			selectorGroup: 'Capas de la arquitectura Vulpi',
+			modulesLabel: 'Módulos y contratos',
+	  }
+	: {
+			stageLabel: 'Interactive V, Native WebView, and OS Capability Sandbox architecture diagram',
+			eyebrow: 'V ↔ Native WebView ↔ OS Sandbox',
+			hint: 'Select any layer to inspect',
+			cageTitle: 'OS Confinement Sandbox · Landlock · Seccomp · Seatbelt · Job Objects',
+			flowLabel: 'Typed flow: Web UI (TS) ↔ OS WebView ↔ ipc.Router + GrantRegistry ↔ V Core',
+			selectorGroup: 'Vulpi architecture layers',
+			modulesLabel: 'Modules & boundaries',
+	  };
+---
+
+<section
+	class="arch-diagram"
+	data-arch-diagram
+	data-layers={JSON.stringify(layers)}
+	aria-label={labels.stageLabel}
+>
+	<div class="arch-head">
+		<span class="arch-eyebrow">{labels.eyebrow}</span>
+		<span class="arch-hint">{labels.hint}</span>
+	</div>
+
+	<div class="arch-body">
+		<div class="arch-cage">
+			<div class="arch-cage-label">
+				<span class="arch-cage-dot" aria-hidden="true"></span>
+				<span>{labels.cageTitle}</span>
+			</div>
+
+			<div class="arch-flow-strip" aria-hidden="true">
+				<span>Web UI (TS)</span>
+				<span class="arch-flow-pulse">↔</span>
+				<span>OS WebView</span>
+				<span class="arch-flow-pulse">↔</span>
+				<span>GrantRegistry</span>
+				<span class="arch-flow-pulse">↔</span>
+				<span>V Core</span>
+			</div>
+			<p class="sr-only">{labels.flowLabel}</p>
+
+			<div class="arch-stack" role="group" aria-label={labels.selectorGroup}>
+				{
+					layers.map((layer) => {
+						const isDefault = layer.id === defaultLayer.id;
+						return (
+							<button
+								type="button"
+								class:list={['arch-layer-node', isDefault && 'is-active']}
+								data-arch-layer={layer.id}
+								aria-pressed={isDefault ? 'true' : 'false'}
+							>
+								<span class="arch-layer-num">{layer.num}</span>
+								<span class="arch-layer-label">{layer.shortLabel}</span>
+								<span class="arch-layer-contract">{layer.contract}</span>
+							</button>
+						);
+					})
+				}
+			</div>
+		</div>
+
+		<div class="arch-inspector" data-arch-readout aria-live="polite">
+			<div class="arch-inspector-top">
+				<span class="pill pill-info" data-readout-contract>{defaultLayer.contract}</span>
+				<strong data-readout-title>{defaultLayer.title}</strong>
+			</div>
+			<div class="arch-inspector-modules-wrap">
+				<span class="arch-inspector-kicker">{labels.modulesLabel}</span>
+				<code class="arch-readout-modules" data-readout-modules>{defaultLayer.modules}</code>
+			</div>
+			<p class="arch-readout-summary" data-readout-summary>{defaultLayer.summary}</p>
+		</div>
+	</div>
+</section>
+
+<script>
+	interface ArchLayerSpec {
+		id: string;
+		num: string;
+		shortLabel: string;
+		title: string;
+		contract: string;
+		modules: string;
+		summary: string;
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-arch-diagram]').forEach((root) => {
+		if (root.dataset.archMounted === '1') return;
+		root.dataset.archMounted = '1';
+
+		let layers: ArchLayerSpec[] = [];
+		try {
+			layers = JSON.parse(root.dataset.layers || '[]');
+		} catch {
+			return;
+		}
+		if (!layers.length) return;
+
+		const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-arch-layer]'));
+		const titleEl = root.querySelector<HTMLElement>('[data-readout-title]');
+		const contractEl = root.querySelector<HTMLElement>('[data-readout-contract]');
+		const modulesEl = root.querySelector<HTMLElement>('[data-readout-modules]');
+		const summaryEl = root.querySelector<HTMLElement>('[data-readout-summary]');
+
+		const selectById = (id: string) => {
+			const layer = layers.find((l) => l.id === id);
+			if (!layer) return;
+			if (titleEl) titleEl.textContent = layer.title;
+			if (contractEl) contractEl.textContent = layer.contract;
+			if (modulesEl) modulesEl.textContent = layer.modules;
+			if (summaryEl) summaryEl.textContent = layer.summary;
+
+			buttons.forEach((btn) => {
+				const active = btn.dataset.archLayer === id;
+				btn.classList.toggle('is-active', active);
+				btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+			});
+		};
+
+		buttons.forEach((btn, idx) => {
+			btn.addEventListener('click', () => {
+				if (btn.dataset.archLayer) selectById(btn.dataset.archLayer);
+			});
+			btn.addEventListener('keydown', (e) => {
+				if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+					e.preventDefault();
+					const next = buttons[(idx + 1) % buttons.length];
+					if (next?.dataset.archLayer) {
+						selectById(next.dataset.archLayer);
+						next.focus();
+					}
+				} else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+					e.preventDefault();
+					const prev = buttons[(idx - 1 + buttons.length) % buttons.length];
+					if (prev?.dataset.archLayer) {
+						selectById(prev.dataset.archLayer);
+						prev.focus();
+					}
+				}
+			});
+		});
+	});
+</script>
+
+<style>
+	.arch-diagram {
+		background: var(--bg-surface);
+		border: 1px solid var(--border-hairline);
+		border-top: 2px solid var(--accent-v);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-md);
+		overflow: hidden;
+	}
+
+	.arch-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding: 0.65rem 0.95rem;
+		background: var(--bg-muted);
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.arch-eyebrow {
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		color: var(--ink-primary);
+	}
+
+	.arch-hint {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		color: var(--ink-secondary);
+	}
+
+	.arch-body {
+		display: grid;
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+	}
+
+	@media (max-width: 820px) {
+		.arch-body {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.arch-cage {
+		padding: 1rem;
+		background:
+			radial-gradient(circle at 20% 15%, var(--accent-v-soft), transparent 55%),
+			var(--bg-canvas);
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.arch-cage-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 700;
+		color: var(--ink-secondary);
+		padding: 0.3rem 0.55rem;
+		border: 1px dashed var(--border-strong);
+		border-radius: var(--radius-sm);
+		background: var(--bg-surface);
+	}
+
+	.arch-cage-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--accent-fox);
+		flex-shrink: 0;
+	}
+
+	.arch-flow-strip {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+		padding: 0.4rem 0.65rem;
+		border-radius: var(--radius-sm);
+		background: var(--bg-surface);
+		border: 1px solid var(--border-hairline);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		color: var(--ink-primary);
+	}
+
+	.arch-flow-pulse {
+		color: var(--accent-fox-text);
+		font-weight: 700;
+		animation: arch-pulse 2.2s ease-in-out infinite;
+	}
+
+	@keyframes arch-pulse {
+		0%,
+		100% {
+			opacity: 0.45;
+		}
+		50% {
+			opacity: 1;
+		}
+	}
+
+	.arch-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+	}
+
+	.arch-layer-node {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.65rem;
+		width: 100%;
+		min-height: 44px;
+		padding: 0.55rem 0.75rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border-hairline);
+		background: var(--bg-surface);
+		color: var(--ink-primary);
+		text-align: left;
+		cursor: pointer;
+		transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+	}
+
+	.arch-layer-node:hover {
+		border-color: var(--accent-fox);
+	}
+
+	.arch-layer-node.is-active,
+	.arch-layer-node[aria-pressed='true'] {
+		background: var(--accent-fox);
+		border-color: var(--accent-fox);
+		color: var(--accent-fox-ink);
+	}
+
+	.arch-layer-num {
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 700;
+		opacity: 0.85;
+	}
+
+	.arch-layer-label {
+		font-family: var(--font-display);
+		font-size: 0.88rem;
+		font-weight: 700;
+	}
+
+	.arch-layer-contract {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
+		opacity: 0.9;
+	}
+
+	@media (max-width: 520px) {
+		.arch-layer-node {
+			grid-template-columns: auto minmax(0, 1fr);
+		}
+		.arch-layer-contract {
+			display: none;
+		}
+	}
+
+	.arch-inspector {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 0.85rem;
+		padding: 1.1rem;
+		background: var(--bg-surface);
+		border-left: 1px solid var(--border-hairline);
+	}
+
+	@media (max-width: 820px) {
+		.arch-inspector {
+			border-left: 0;
+			border-top: 1px solid var(--border-hairline);
+		}
+	}
+
+	.arch-inspector-top {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.45rem;
+	}
+
+	.arch-inspector-top strong {
+		font-family: var(--font-display);
+		font-size: 1.08rem;
+		color: var(--ink-primary);
+	}
+
+	.arch-inspector-modules-wrap {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+
+	.arch-inspector-kicker {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.03em;
+		color: var(--ink-secondary);
+	}
+
+	.arch-readout-modules {
+		display: block;
+		padding: 0.45rem 0.6rem;
+		font-size: 0.78rem;
+		line-height: 1.45;
+		background: var(--bg-muted);
+		color: var(--accent-fox-text);
+		border: 1px solid var(--border-hairline);
+		border-radius: var(--radius-sm);
+		word-break: break-word;
+	}
+
+	.arch-readout-summary {
+		margin: 0;
+		font-size: 0.9rem;
+		line-height: 1.55;
+		color: var(--ink-secondary);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.arch-flow-pulse,
+		.arch-layer-node {
+			animation: none !important;
+			transition: none !important;
+		}
+	}
+</style>

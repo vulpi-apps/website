@@ -1,0 +1,1091 @@
+---
+import { ECOSYSTEM_NUMBERS } from '../data/benchmarks';
+import { type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+const d = ECOSYSTEM_NUMBERS.desktop;
+const m = ECOSYSTEM_NUMBERS.mobile;
+
+interface LivePlatformSpec {
+	id: 'linux' | 'macos' | 'windows' | 'android' | 'ios';
+	formFactor: 'desktop' | 'mobile';
+	shortLabel: string;
+	title: string;
+	engine: string;
+	chromeUrl: string;
+	metricPrimary: string;
+	metricSecondary: string;
+	pingPayload: string;
+	mobileBadgeTitle: string;
+	mobileBadgeCmd: string;
+	summary: string;
+}
+
+const platforms: LivePlatformSpec[] = [
+	{
+		id: 'linux',
+		formFactor: 'desktop',
+		shortLabel: 'Linux',
+		title: 'Linux · WebKitGTK 4.1',
+		engine: 'WebKitGTK 4.1',
+		chromeUrl: 'vulpi://app',
+		metricPrimary: `${d.vulpiBinaryMib} ${isEs ? 'binario' : 'binary'}`,
+		metricSecondary: `${d.vulpiIpcOps} (${d.vulpiIpcP50Us} p50)`,
+		pingPayload: `TS → V → TS · ${d.vulpiIpcP50Us} p50 · ${d.vulpiBinaryMib}`,
+		mobileBadgeTitle: '',
+		mobileBadgeCmd: '',
+		summary: isEs
+			? `Compilación limpia en ${d.vulpiCleanBuildS} y espacio dev de ${d.vulpiDevDiskMib} con WebKitGTK del sistema.`
+			: `Clean build in ${d.vulpiCleanBuildS} and ${d.vulpiDevDiskMib} dev workspace over system WebKitGTK.`,
+	},
+	{
+		id: 'macos',
+		formFactor: 'desktop',
+		shortLabel: 'macOS',
+		title: 'macOS · WKWebView',
+		engine: 'WKWebView',
+		chromeUrl: 'vulpi://app',
+		metricPrimary: `${d.vulpiBinaryMib} ${isEs ? 'núcleo V' : 'V core'}`,
+		metricSecondary: `BinaryStore ${d.binaryStoreMaxSpeedup}`,
+		pingPayload: `TS → V → TS · WKWebView · BinaryStore ${d.binaryStoreMaxSpeedup}`,
+		mobileBadgeTitle: '',
+		mobileBadgeCmd: '',
+		summary: isEs
+			? 'Shim Objective-C Cocoa con WKWebView nativo, soporte NSStatusItem y empaquetado .app / .dmg / .pkg.'
+			: 'Objective-C Cocoa shim over native WKWebView, NSStatusItem tray support, and .app / .dmg / .pkg bundling.',
+	},
+	{
+		id: 'windows',
+		formFactor: 'desktop',
+		shortLabel: 'Windows',
+		title: 'Windows · WebView2',
+		engine: 'WebView2',
+		chromeUrl: 'vulpi://app',
+		metricPrimary: `${d.streamingThroughput} Range I/O`,
+		metricSecondary: 'Job Objects + Win32',
+		pingPayload: `TS → V → TS · WebView2 · ${d.streamingThroughput} Range`,
+		mobileBadgeTitle: '',
+		mobileBadgeCmd: '',
+		summary: isEs
+			? 'Carga dinámica de WebView2Loader.dll, filtro de navegación por frame y confinamiento con Job Objects.'
+			: 'Dynamic WebView2Loader.dll loading, per-frame navigation filter, and Win32 Job Object confinement.',
+	},
+	{
+		id: 'android',
+		formFactor: 'mobile',
+		shortLabel: 'Android',
+		title: 'Android · WebView JNI',
+		engine: 'Android WebView',
+		chromeUrl: 'QR Dev',
+		metricPrimary: `${m.androidApkMib} APK`,
+		metricSecondary: `${m.androidCleanBuildS} · ${m.androidDevDiskMib} dev`,
+		pingPayload: `TS → V → TS · ${m.androidApkMib} APK · ${m.androidCleanBuildS}`,
+		mobileBadgeTitle: 'QR Dev',
+		mobileBadgeCmd: 'vulpi dev --target android',
+		summary: isEs
+			? `APK arm64 de ${m.androidApkMib}, ${m.androidTauriBuildRatio} más rápido en build que Tauri y desarrollo en vivo por QR.`
+			: `${m.androidApkMib} arm64 APK, ${m.androidTauriBuildRatio} faster build than Tauri, with live QR device dev.`,
+	},
+	{
+		id: 'ios',
+		formFactor: 'mobile',
+		shortLabel: 'iOS',
+		title: 'iOS · WKWebView',
+		engine: 'UIKit · WKWebView',
+		chromeUrl: 'QR Dev',
+		metricPrimary: `${m.iosIpaMib} .ipa (${m.iosAppMib} .app)`,
+		metricSecondary: `${m.iosFootprintMib} ${isEs ? 'huella' : 'footprint'} · ${m.iosLaunchMs}`,
+		pingPayload: `TS → V → TS · ${m.iosIpaMib} .ipa · ${m.iosLaunchMs}`,
+		mobileBadgeTitle: 'Simulator / .ipa · QR Dev',
+		mobileBadgeCmd: 'vulpi dev --target ios',
+		summary: isEs
+			? `Build limpio en ${m.iosCleanBuildS}, empaquetado .ipa en V puro y arranque en frío de ${m.iosLaunchMs}.`
+			: `Clean build in ${m.iosCleanBuildS}, pure-V .ipa packaging, and ${m.iosLaunchMs} cold launch median.`,
+	},
+];
+
+const labels = isEs
+	? {
+			stageLabel: 'Escenario interactivo de 5 plataformas nativas de Vulpi',
+			eyebrow: 'Shell Vivo Vulpi · 5 Plataformas',
+			hint: 'Cambia de SO o prueba invoke()',
+			pingBtn: 'Ping V Host',
+			pingReady: 'V 0.5.3 · puente tipado listo',
+			selectorGroup: 'Seleccionar plataforma objetivo',
+			bannerAlt: 'Vulpi Veasel con capucha de zorro naranja frente a una ventana nativa con el logotipo de V y emblemas de 5 plataformas',
+			mascotAlt: 'Mascota oficial Vulpi Veasel ejecutándose en un shell móvil nativo',
+	  }
+	: {
+			stageLabel: 'Interactive 5-target native Vulpi device stage',
+			eyebrow: 'Vulpi Live Shell · 5 Targets',
+			hint: 'Switch OS or test invoke()',
+			pingBtn: 'Ping V Host',
+			pingReady: 'V 0.5.3 · typed bridge ready',
+			selectorGroup: 'Select target platform',
+			bannerAlt: 'Vulpi Veasel in an orange fox hood standing before a native window with the V logo and 5 platform emblems',
+			mascotAlt: 'Official Vulpi Veasel mascot running inside a native mobile shell',
+	  };
+---
+
+<section
+	class="vls-stage"
+	data-vulpi-live-stage
+	data-active-target="linux"
+	data-motion="reduced"
+	data-platforms={JSON.stringify(platforms)}
+	aria-label={labels.stageLabel}
+>
+	<div class="vls-head">
+		<span class="vls-eyebrow">
+			<img src="/brand/vulpi-icon.svg" alt="" width="16" height="16" aria-hidden="true" />
+			<span>{labels.eyebrow}</span>
+		</span>
+		<span class="vls-hint">{labels.hint}</span>
+	</div>
+
+	<div class="vls-arena" data-vls-arena>
+		<div class="vls-device" data-vls-device data-device-shell="linux" data-form-factor="desktop">
+			<div class="vls-glare" aria-hidden="true"></div>
+
+			<!-- Desktop Chrome: Linux GNOME / Adwaita -->
+			<div class="vls-chrome vls-chrome-linux" data-chrome-for="linux">
+				<span class="vls-chrome-app">
+					<img src="/brand/vulpi-icon.svg" alt="" width="14" height="14" aria-hidden="true" />
+					<span>Vulpi</span>
+				</span>
+				<span class="vls-url-pill">vulpi://app</span>
+				<span class="vls-adwaita-btns" aria-hidden="true">
+					<span class="vls-adwaita-close">&times;</span>
+				</span>
+			</div>
+
+			<!-- Desktop Chrome: macOS WKWebView -->
+			<div class="vls-chrome vls-chrome-macos" data-chrome-for="macos" hidden>
+				<span class="vls-traffic-lights" aria-hidden="true">
+					<span class="vls-tl vls-tl-red"></span>
+					<span class="vls-tl vls-tl-yellow"></span>
+					<span class="vls-tl vls-tl-green"></span>
+				</span>
+				<span class="vls-url-pill">vulpi://app</span>
+				<span class="vls-chrome-tag">Cocoa</span>
+			</div>
+
+			<!-- Desktop Chrome: Windows WebView2 -->
+			<div class="vls-chrome vls-chrome-windows" data-chrome-for="windows" hidden>
+				<span class="vls-chrome-app">
+					<img src="/brand/vulpi-icon.svg" alt="" width="14" height="14" aria-hidden="true" />
+					<span>vulpi://app</span>
+				</span>
+				<span class="vls-win-btns" aria-hidden="true">
+					<span>&#x2014;</span>
+					<span>&#x25A1;</span>
+					<span class="vls-win-close">&times;</span>
+				</span>
+			</div>
+
+			<!-- Mobile Chrome: Android Punch-Hole -->
+			<div class="vls-chrome vls-chrome-android" data-chrome-for="android" hidden>
+				<span class="vls-status-time">9:41</span>
+				<span class="vls-punch-hole" aria-hidden="true"></span>
+				<span class="vls-status-icons" aria-hidden="true">
+					<span>5G</span>
+					<svg width="16" height="10" viewBox="0 0 18 11" fill="none">
+						<rect x="0.75" y="1" width="13.5" height="9" rx="2" stroke="currentColor" stroke-width="1.4" />
+						<rect x="2.6" y="2.8" width="9.2" height="5.4" rx="1" fill="currentColor" />
+						<rect x="15.2" y="3.5" width="1.8" height="4" rx="0.8" fill="currentColor" />
+					</svg>
+				</span>
+			</div>
+
+			<!-- Mobile Chrome: iOS Dynamic Island -->
+			<div class="vls-chrome vls-chrome-ios" data-chrome-for="ios" hidden>
+				<span class="vls-status-time">9:41</span>
+				<span class="vls-dynamic-island" aria-hidden="true">
+					<span class="vls-island-cam"></span>
+				</span>
+				<span class="vls-status-icons" aria-hidden="true">
+					<svg width="16" height="10" viewBox="0 0 18 11" fill="none">
+						<rect x="0.75" y="1" width="13.5" height="9" rx="2" stroke="currentColor" stroke-width="1.4" />
+						<rect x="2.6" y="2.8" width="9.8" height="5.4" rx="1" fill="currentColor" />
+						<rect x="15.2" y="3.5" width="1.8" height="4" rx="0.8" fill="currentColor" />
+					</svg>
+				</span>
+			</div>
+
+			<!-- Live Screen Viewport -->
+			<div class="vls-screen">
+				<!-- Desktop Artwork Showcase -->
+				<div class="vls-desktop-view" data-view-for="desktop">
+					<div class="vls-artwork-frame">
+						<img
+							src="/brand/vulpi-platforms-banner.jpg"
+							alt={labels.bannerAlt}
+							width="1344"
+							height="756"
+							decoding="sync"
+							fetchpriority="high"
+						/>
+						<span class="vls-engine-badge" data-vls-engine-badge>WebKitGTK 4.1</span>
+					</div>
+				</div>
+
+				<!-- Mobile Artwork Showcase -->
+				<div class="vls-mobile-view" data-view-for="mobile" hidden>
+					<div class="vls-mascot-card">
+						<img
+							src="/brand/vulpi-mascot.svg"
+							alt={labels.mascotAlt}
+							width="88"
+							height="88"
+						/>
+						<span class="vls-mobile-engine-pill" data-vls-mobile-engine>Android WebView</span>
+					</div>
+					<div class="vls-qr-badge" data-vls-qr-badge>
+						<svg class="vls-qr-svg" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h3v3h-3v-3zm4 0h3v2h-3v-2zm-4 4h2v3h-2v-3zm3 1h4v2h-4v-2zm2-3h2v2h-2v-2z" />
+						</svg>
+						<div class="vls-qr-copy">
+							<strong data-vls-qr-title>QR Dev</strong>
+							<code data-vls-qr-cmd>vulpi dev --target android</code>
+						</div>
+					</div>
+				</div>
+
+				<!-- Interactive IPC Bridge Bar inside the simulated Vulpi App -->
+				<div class="vls-ipc-bar">
+					<button type="button" class="vls-ping-btn" data-vls-ping>
+						<span class="vls-ping-dot" aria-hidden="true"></span>
+						<span>{labels.pingBtn}</span>
+						<code class="vls-ping-fn">invoke('app.ping')</code>
+					</button>
+					<div class="vls-ping-pill" data-vls-ping-result aria-live="polite" data-ready-label={labels.pingReady}>
+						{labels.pingReady}
+					</div>
+				</div>
+			</div>
+
+			<!-- Mobile Bottom Indicator -->
+			<div class="vls-mobile-bar" data-mobile-bar hidden aria-hidden="true">
+				<span class="vls-home-pill"></span>
+			</div>
+		</div>
+	</div>
+
+	<!-- 5 Platform Switcher Tabs -->
+	<div class="vls-controls" role="group" aria-label={labels.selectorGroup}>
+		{
+			platforms.map((p, idx) => (
+				<button
+					type="button"
+					class:list={['vls-target-btn', idx === 0 && 'is-active']}
+					data-vls-target={p.id}
+					aria-pressed={idx === 0 ? 'true' : 'false'}
+				>
+					<span class="vls-os-icon" aria-hidden="true">
+						{p.id === 'linux' && (
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+								<rect x="3" y="4" width="18" height="15" rx="2" />
+								<path d="m7 9 3 2.5L7 14" />
+								<line x1="12" y1="14" x2="16" y2="14" />
+							</svg>
+						)}
+						{p.id === 'macos' && (
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+								<rect x="4" y="4" width="16" height="12" rx="2" />
+								<path d="M2 19h20" />
+							</svg>
+						)}
+						{p.id === 'windows' && (
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+								<rect x="3" y="3" width="8" height="8" rx="1.2" />
+								<rect x="13" y="3" width="8" height="8" rx="1.2" />
+								<rect x="3" y="13" width="8" height="8" rx="1.2" />
+								<rect x="13" y="13" width="8" height="8" rx="1.2" />
+							</svg>
+						)}
+						{p.id === 'android' && (
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M5 16a7 7 0 0 1 14 0v2H5v-2Z" />
+								<path d="m8 9-1.5-2.5" />
+								<path d="m16 9 1.5-2.5" />
+							</svg>
+						)}
+						{p.id === 'ios' && (
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+								<rect x="6" y="2" width="12" height="20" rx="2.5" />
+								<line x1="10" y1="5.5" x2="14" y2="5.5" />
+							</svg>
+						)}
+					</span>
+					<span>{p.shortLabel}</span>
+				</button>
+			))
+		}
+	</div>
+
+	<!-- Dynamic Metrics Footer -->
+	<div class="vls-readout" data-vls-readout aria-live="polite">
+		<div class="vls-readout-top">
+			<strong data-readout-title>{platforms[0].title}</strong>
+			<span class="vls-readout-metrics" data-readout-metrics>
+				{platforms[0].metricPrimary} &middot; {platforms[0].metricSecondary}
+			</span>
+		</div>
+		<p class="vls-readout-detail" data-readout-detail>{platforms[0].summary}</p>
+	</div>
+</section>
+
+<script>
+	interface LivePlatformSpec {
+		id: 'linux' | 'macos' | 'windows' | 'android' | 'ios';
+		formFactor: 'desktop' | 'mobile';
+		shortLabel: string;
+		title: string;
+		engine: string;
+		chromeUrl: string;
+		metricPrimary: string;
+		metricSecondary: string;
+		pingPayload: string;
+		mobileBadgeTitle: string;
+		mobileBadgeCmd: string;
+		summary: string;
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-vulpi-live-stage]').forEach((root) => {
+		if (root.dataset.vlsMounted === '1') return;
+		root.dataset.vlsMounted = '1';
+
+		let platforms: LivePlatformSpec[] = [];
+		try {
+			platforms = JSON.parse(root.dataset.platforms || '[]');
+		} catch {
+			return;
+		}
+		if (!platforms.length) return;
+
+		const arena = root.querySelector<HTMLElement>('[data-vls-arena]');
+		const device = root.querySelector<HTMLElement>('[data-vls-device]');
+		const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-vls-target]'));
+		const chromeEls = Array.from(root.querySelectorAll<HTMLElement>('[data-chrome-for]'));
+		const desktopView = root.querySelector<HTMLElement>('[data-view-for="desktop"]');
+		const mobileView = root.querySelector<HTMLElement>('[data-view-for="mobile"]');
+		const mobileBar = root.querySelector<HTMLElement>('[data-mobile-bar]');
+		const engineBadge = root.querySelector<HTMLElement>('[data-vls-engine-badge]');
+		const mobileEngine = root.querySelector<HTMLElement>('[data-vls-mobile-engine]');
+		const qrTitle = root.querySelector<HTMLElement>('[data-vls-qr-title]');
+		const qrCmd = root.querySelector<HTMLElement>('[data-vls-qr-cmd]');
+		const pingBtn = root.querySelector<HTMLButtonElement>('[data-vls-ping]');
+		const pingResult = root.querySelector<HTMLElement>('[data-vls-ping-result]');
+		const readoutTitle = root.querySelector<HTMLElement>('[data-readout-title]');
+		const readoutMetrics = root.querySelector<HTMLElement>('[data-readout-metrics]');
+		const readoutDetail = root.querySelector<HTMLElement>('[data-readout-detail]');
+
+		const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const syncMotion = () => {
+			root.dataset.motion = reducedMq.matches ? 'reduced' : 'active';
+			if (reducedMq.matches && device) {
+				device.style.setProperty('--tilt-x', '0deg');
+				device.style.setProperty('--tilt-y', '0deg');
+			}
+		};
+		syncMotion();
+		reducedMq.addEventListener?.('change', syncMotion);
+
+		let activeIdx = 0;
+		let pingCount = 0;
+
+		const selectPlatform = (idx: number) => {
+			activeIdx = ((idx % platforms.length) + platforms.length) % platforms.length;
+			const spec = platforms[activeIdx];
+			root.dataset.activeTarget = spec.id;
+
+			if (device) {
+				device.dataset.deviceShell = spec.id;
+				device.dataset.formFactor = spec.formFactor;
+			}
+
+			chromeEls.forEach((el) => {
+				el.hidden = el.dataset.chromeFor !== spec.id;
+			});
+
+			const isMobile = spec.formFactor === 'mobile';
+			if (desktopView) desktopView.hidden = isMobile;
+			if (mobileView) mobileView.hidden = !isMobile;
+			if (mobileBar) mobileBar.hidden = !isMobile;
+
+			if (engineBadge) engineBadge.textContent = spec.engine;
+			if (mobileEngine) mobileEngine.textContent = spec.engine;
+			if (qrTitle && spec.mobileBadgeTitle) qrTitle.textContent = spec.mobileBadgeTitle;
+			if (qrCmd && spec.mobileBadgeCmd) qrCmd.textContent = spec.mobileBadgeCmd;
+
+			if (readoutTitle) readoutTitle.textContent = spec.title;
+			if (readoutMetrics) readoutMetrics.textContent = `${spec.metricPrimary} · ${spec.metricSecondary}`;
+			if (readoutDetail) readoutDetail.textContent = spec.summary;
+
+			if (pingResult) {
+				pingResult.classList.remove('is-pong');
+				pingResult.textContent = pingResult.dataset.readyLabel || 'V 0.5.3 · ready';
+			}
+
+			buttons.forEach((btn, bIdx) => {
+				const active = bIdx === activeIdx;
+				btn.classList.toggle('is-active', active);
+				btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+			});
+		};
+
+		buttons.forEach((btn, idx) => {
+			btn.addEventListener('click', () => selectPlatform(idx));
+			btn.addEventListener('keydown', (e) => {
+				if (e.key === 'ArrowRight') {
+					e.preventDefault();
+					selectPlatform(idx + 1);
+					buttons[(idx + 1) % buttons.length]?.focus();
+				} else if (e.key === 'ArrowLeft') {
+					e.preventDefault();
+					selectPlatform(idx - 1);
+					buttons[(idx - 1 + buttons.length) % buttons.length]?.focus();
+				} else if (e.key === 'Home') {
+					e.preventDefault();
+					selectPlatform(0);
+					buttons[0]?.focus();
+				} else if (e.key === 'End') {
+					e.preventDefault();
+					selectPlatform(platforms.length - 1);
+					buttons[platforms.length - 1]?.focus();
+				}
+			});
+		});
+
+		if (pingBtn && pingResult) {
+			pingBtn.addEventListener('click', () => {
+				pingCount += 1;
+				const spec = platforms[activeIdx];
+				pingResult.textContent = `#${pingCount} ${spec.pingPayload}`;
+				pingResult.classList.remove('is-pong');
+				// Trigger reflow for subtle pulse animation when motion is allowed
+				void pingResult.offsetWidth;
+				pingResult.classList.add('is-pong');
+			});
+		}
+
+		if (arena && device) {
+			arena.addEventListener('pointermove', (e) => {
+				if (reducedMq.matches || e.pointerType === 'touch') return;
+				const rect = arena.getBoundingClientRect();
+				if (rect.width <= 0 || rect.height <= 0) return;
+				const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+				const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+				const tiltY = Math.max(-7, Math.min(7, nx * 6.5));
+				const tiltX = Math.max(-6, Math.min(6, -ny * 5.5));
+				device.style.setProperty('--tilt-x', `${tiltX.toFixed(2)}deg`);
+				device.style.setProperty('--tilt-y', `${tiltY.toFixed(2)}deg`);
+				device.style.setProperty('--glare-x', `${((nx * 0.5 + 0.5) * 100).toFixed(1)}%`);
+				device.style.setProperty('--glare-y', `${((ny * 0.5 + 0.5) * 100).toFixed(1)}%`);
+			});
+
+			arena.addEventListener('pointerleave', () => {
+				device.style.setProperty('--tilt-x', '0deg');
+				device.style.setProperty('--tilt-y', '0deg');
+				device.style.setProperty('--glare-x', '50%');
+				device.style.setProperty('--glare-y', '20%');
+			});
+		}
+
+		selectPlatform(0);
+	});
+</script>
+
+<style>
+	.vls-stage {
+		position: relative;
+		width: 100%;
+		max-width: 100%;
+		background: var(--bg-surface);
+		border: 1px solid var(--border-hairline);
+		border-top: 2px solid var(--accent-fox);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-md);
+		overflow: hidden;
+	}
+
+	.vls-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding: 0.65rem 0.9rem;
+		background: var(--bg-muted);
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.vls-eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		color: var(--ink-primary);
+	}
+
+	.vls-hint {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		color: var(--ink-secondary);
+	}
+
+	@media (max-width: 480px) {
+		.vls-hint {
+			display: none;
+		}
+	}
+
+	.vls-arena {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 332px;
+		padding: 1.15rem 1rem;
+		perspective: 1100px;
+		background:
+			radial-gradient(circle at 75% 22%, var(--accent-fox-soft), transparent 55%),
+			radial-gradient(circle at 22% 82%, var(--accent-v-soft), transparent 58%),
+			var(--bg-canvas);
+		overflow: hidden;
+	}
+
+	.vls-device {
+		--tilt-x: 0deg;
+		--tilt-y: 0deg;
+		--glare-x: 50%;
+		--glare-y: 20%;
+		position: relative;
+		width: 100%;
+		max-width: 446px;
+		background: #0d131d;
+		color: #f1f4f9;
+		border: 1px solid #263347;
+		border-radius: 12px;
+		box-shadow:
+			0 22px 44px rgba(8, 12, 20, 0.28),
+			0 4px 12px rgba(8, 12, 20, 0.16),
+			inset 0 1px 0 rgba(255, 255, 255, 0.09);
+		transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+		transform-style: preserve-3d;
+		transition:
+			max-width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+			border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
+			border-width 280ms ease,
+			padding 280ms ease,
+			transform 180ms ease-out;
+		overflow: hidden;
+	}
+
+	.vls-device[data-device-shell='windows'] {
+		border-radius: 8px;
+	}
+
+	.vls-device[data-device-shell='macos'] {
+		border-radius: 13px;
+	}
+
+	.vls-device[data-form-factor='mobile'] {
+		max-width: 248px;
+		border-radius: 28px;
+		border: 4px solid #1c2635;
+		box-shadow:
+			0 24px 48px rgba(8, 12, 20, 0.34),
+			0 0 0 1px rgba(255, 255, 255, 0.08),
+			inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+	}
+
+	.vls-device[data-device-shell='ios'] {
+		border-radius: 32px;
+	}
+
+	.vls-glare {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		z-index: 4;
+		background: radial-gradient(
+			circle at var(--glare-x) var(--glare-y),
+			rgba(255, 255, 255, 0.11),
+			transparent 56%
+		);
+	}
+
+	/* Native OS Titlebars & Phone Status Bars */
+	.vls-chrome {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding: 0.45rem 0.7rem;
+		background: #141c29;
+		border-bottom: 1px solid #243145;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: #d7e1ef;
+	}
+
+	.vls-chrome-app {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-weight: 700;
+		color: #f1f4f9;
+	}
+
+	.vls-url-pill {
+		padding: 0.12rem 0.55rem;
+		border-radius: 999px;
+		background: #0b1018;
+		border: 1px solid #28364a;
+		color: #d7e1ef;
+		font-size: 0.68rem;
+	}
+
+	.vls-adwaita-btns {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.vls-adwaita-close {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		background: #232f42;
+		color: #f1f4f9;
+		font-size: 0.85rem;
+		line-height: 1;
+	}
+
+	.vls-traffic-lights {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.vls-tl {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		display: inline-block;
+	}
+
+	.vls-tl-red { background: #ff5f57; }
+	.vls-tl-yellow { background: #febc2e; }
+	.vls-tl-green { background: #28c840; }
+
+	.vls-chrome-tag {
+		font-size: 0.66rem;
+		color: #aebfd4;
+	}
+
+	.vls-win-btns {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		font-size: 0.75rem;
+		color: #d7e1ef;
+	}
+
+	.vls-win-close {
+		font-size: 0.9rem;
+		font-weight: 700;
+	}
+
+	/* Mobile Status Bars */
+	.vls-chrome-android,
+	.vls-chrome-ios {
+		padding: 0.5rem 0.85rem 0.4rem;
+		background: #0b1018;
+		border-bottom: 1px solid #1c2738;
+	}
+
+	.vls-status-time {
+		font-weight: 700;
+		font-size: 0.68rem;
+		color: #f1f4f9;
+	}
+
+	.vls-punch-hole {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: #04060a;
+		border: 1px solid #2b3a4f;
+	}
+
+	.vls-dynamic-island {
+		display: inline-flex;
+		align-items: center;
+		justify-content: flex-end;
+		width: 58px;
+		height: 16px;
+		padding-right: 5px;
+		border-radius: 999px;
+		background: #04060a;
+		border: 1px solid #263347;
+	}
+
+	.vls-island-cam {
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: #1e3352;
+	}
+
+	.vls-status-icons {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 0.64rem;
+		font-weight: 700;
+		color: #f1f4f9;
+	}
+
+	/* Screen Content */
+	.vls-screen {
+		padding: 0.65rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		background: #0d131d;
+	}
+
+	.vls-artwork-frame {
+		position: relative;
+		border-radius: 7px;
+		overflow: hidden;
+		border: 1px solid #243247;
+		background: #090d14;
+		aspect-ratio: 16 / 9;
+	}
+
+	.vls-artwork-frame img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.vls-engine-badge {
+		position: absolute;
+		left: 0.5rem;
+		bottom: 0.5rem;
+		padding: 0.18rem 0.5rem;
+		border-radius: 4px;
+		background: rgba(8, 11, 16, 0.88);
+		border: 1px solid rgba(255, 122, 69, 0.55);
+		color: #f8fafc;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 700;
+	}
+
+	/* Mobile Screen Content */
+	.vls-mobile-view {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.vls-mascot-card {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		padding: 0.85rem 0.6rem;
+		border-radius: 12px;
+		background:
+			radial-gradient(circle at 50% 35%, rgba(255, 122, 69, 0.24), transparent 72%),
+			#121a27;
+		border: 1px solid #26344a;
+	}
+
+	.vls-mascot-card img {
+		display: block;
+		width: 74px;
+		height: 74px;
+		object-fit: contain;
+	}
+
+	.vls-mobile-engine-pill {
+		padding: 0.14rem 0.5rem;
+		border-radius: 999px;
+		background: #090d14;
+		border: 1px solid #30425c;
+		color: #f1f4f9;
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		font-weight: 700;
+	}
+
+	.vls-qr-badge {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.42rem 0.55rem;
+		border-radius: 8px;
+		background: #131c2b;
+		border: 1px solid #2a3950;
+	}
+
+	.vls-qr-svg {
+		flex-shrink: 0;
+		color: #ff966b;
+	}
+
+	.vls-qr-copy {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		gap: 0.08rem;
+	}
+
+	.vls-qr-copy strong {
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		color: #f1f4f9;
+	}
+
+	.vls-qr-copy code {
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+		color: #c7d6ea;
+		background: transparent;
+		border: 0;
+		padding: 0;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* Interactive IPC Bar */
+	.vls-ipc-bar {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.vls-ping-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		width: 100%;
+		min-height: 36px;
+		padding: 0.35rem 0.65rem;
+		border-radius: 6px;
+		border: 1px solid #ff7a45;
+		background: #c23806;
+		color: #ffffff;
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 700;
+		cursor: pointer;
+		transition: background-color 140ms ease, transform 120ms ease;
+	}
+
+	.vls-ping-btn:hover {
+		background: #a93005;
+	}
+
+	.vls-ping-btn:active {
+		transform: scale(0.985);
+	}
+
+	.vls-ping-btn:focus-visible {
+		outline: 3px solid #ff966b;
+		outline-offset: 2px;
+	}
+
+	.vls-ping-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #7cf0b8;
+		flex-shrink: 0;
+	}
+
+	.vls-ping-fn {
+		padding: 0.08rem 0.35rem;
+		border-radius: 4px;
+		background: rgba(8, 11, 16, 0.36);
+		color: #ffffff;
+		border: 0;
+		font-size: 0.68rem;
+		font-weight: 600;
+	}
+
+	.vls-device[data-form-factor='mobile'] .vls-ping-fn {
+		display: none;
+	}
+
+	.vls-ping-pill {
+		padding: 0.3rem 0.55rem;
+		border-radius: 5px;
+		background: #141d2b;
+		border: 1px solid #29384e;
+		color: #d7e4f5;
+		font-family: var(--font-mono);
+		font-size: 0.69rem;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.vls-ping-pill.is-pong {
+		background: #0d291e;
+		border-color: #2f8f63;
+		color: #8df0be;
+		animation: vls-pong-flash 260ms ease-out;
+	}
+
+	@keyframes vls-pong-flash {
+		0% {
+			transform: scale(0.98);
+		}
+		100% {
+			transform: scale(1);
+		}
+	}
+
+	.vls-mobile-bar {
+		display: flex;
+		justify-content: center;
+		padding: 0.25rem 0 0.45rem;
+		background: #0d131d;
+	}
+
+	.vls-home-pill {
+		width: 74px;
+		height: 4px;
+		border-radius: 999px;
+		background: #44556d;
+	}
+
+	/* 5 Platform Switcher Controls */
+	.vls-controls {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 0.35rem;
+		padding: 0.6rem 0.8rem;
+		background: var(--bg-surface);
+		border-top: 1px solid var(--border-hairline);
+	}
+
+	.vls-target-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.35rem;
+		min-height: 40px;
+		padding: 0.35rem 0.4rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border-hairline);
+		background: var(--bg-surface);
+		color: var(--ink-primary);
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 600;
+		white-space: nowrap;
+		cursor: pointer;
+		transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+	}
+
+	.vls-target-btn:hover {
+		border-color: var(--accent-fox);
+		color: var(--accent-fox-text);
+	}
+
+	.vls-target-btn.is-active,
+	.vls-target-btn[aria-pressed='true'] {
+		background: var(--accent-fox);
+		border-color: var(--accent-fox);
+		color: var(--accent-fox-ink);
+	}
+
+	.vls-os-icon {
+		display: inline-flex;
+		align-items: center;
+		flex-shrink: 0;
+	}
+
+	@media (max-width: 480px) {
+		.vls-controls {
+			gap: 0.22rem;
+			padding: 0.5rem 0.5rem;
+		}
+
+		.vls-target-btn {
+			flex-direction: column;
+			gap: 0.16rem;
+			padding: 0.32rem 0.2rem;
+			font-size: 0.66rem;
+		}
+	}
+
+	/* Dynamic Metrics Footer */
+	.vls-readout {
+		padding: 0.7rem 0.9rem 0.85rem;
+		background: var(--bg-muted);
+		border-top: 1px solid var(--border-hairline);
+	}
+
+	.vls-readout-top {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.3rem 0.75rem;
+		margin-bottom: 0.25rem;
+	}
+
+	.vls-readout-top strong {
+		font-family: var(--font-display);
+		font-size: 0.96rem;
+		color: var(--ink-primary);
+	}
+
+	.vls-readout-metrics {
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: var(--accent-fox-text);
+	}
+
+	.vls-readout-detail {
+		margin: 0;
+		font-size: 0.85rem;
+		line-height: 1.45;
+		color: var(--ink-secondary);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.vls-device,
+		.vls-ping-btn,
+		.vls-ping-pill {
+			transition: none !important;
+			animation: none !important;
+			transform: none !important;
+		}
+	}
+</style>
