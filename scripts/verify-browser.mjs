@@ -717,6 +717,12 @@ async function main() {
 							`${route.path} [${vp.name}/${theme}] desktop .table-scroll clips table: ${metrics.clippedTables.join(', ')}`,
 						);
 					}
+					if (route.path === '/' || route.path === '/es/') {
+						const vlsMotion = await page.locator('[data-vulpi-live-stage]').getAttribute('data-motion');
+						if (vlsMotion !== 'reduced') {
+							failures.push(`${route.path} [${vp.name}/${theme}] VulpiLiveStage expected data-motion="reduced", got "${vlsMotion}"`);
+						}
+					}
 					if (EXPECT_3D_STAGE_PATHS.has(route.path) && metrics.stageCanvases.length === 0) {
 						failures.push(`${route.path} [${vp.name}/${theme}] expected [data-3d-stage] [data-3d-canvas], found 0`);
 					}
@@ -901,44 +907,81 @@ async function main() {
 							path.join(screenshotDir, `${route.name}-full-${vp.name}-${theme}.png`),
 						);
 
-						// Interactive 3D stage controls & non-docs deep-link verification on desktop light
+						// Interactive VulpiLiveStage, ArchStackDiagram, BenchInteractiveCompare & deep-link checks
 						if (vp.name === 'desktop' && theme === 'light') {
 							if (route.path === '/') {
-								const kernelStage = activePage.locator('[data-3d-stage="kernel-stage"]');
-								const beforeTitle = (await kernelStage.locator('[data-readout-title]').textContent())?.trim() || '';
-								await kernelStage.locator('[data-kernel-target="android"]').click();
-								await activePage.waitForTimeout(80);
-								const afterTitle = (await kernelStage.locator('[data-readout-title]').textContent())?.trim() || '';
-								const afterMetrics = (await kernelStage.locator('[data-readout-metrics]').textContent())?.trim() || '';
-								const androidPressed = await kernelStage.locator('[data-kernel-target="android"]').getAttribute('aria-pressed');
-								if (!afterTitle || afterTitle === beforeTitle || !afterTitle.includes('Android') || !afterMetrics || androidPressed !== 'true') {
-									failures.push(
-										`${route.path} [active3d] KernelStage3D target switch failed (before="${beforeTitle}", after="${afterTitle}", pressed="${androidPressed}")`,
-									);
+								const liveStage = activePage.locator('[data-vulpi-live-stage]');
+								const liveMotion = await liveStage.getAttribute('data-motion');
+								if (liveMotion !== 'active') {
+									failures.push(`${route.path} [active] VulpiLiveStage expected data-motion="active", got "${liveMotion}"`);
 								}
 
-								const toggleBtn = kernelStage.locator('[data-stage-toggle]');
-								await toggleBtn.click();
-								await activePage.waitForTimeout(60);
-								const motionAfterPause = await kernelStage.locator('[data-3d-canvas]').getAttribute('data-motion');
-								const togglePressedAfterPause = await toggleBtn.getAttribute('aria-pressed');
-								if (motionAfterPause !== 'reduced' || togglePressedAfterPause !== 'true') {
-									failures.push(
-										`${route.path} [active3d] KernelStage3D pause toggle failed (motion="${motionAfterPause}", pressed="${togglePressedAfterPause}")`,
-									);
+								const device = liveStage.locator('[data-vls-device]');
+								const targetChecks = [
+									{ id: 'macos', formFactor: 'desktop', titleToken: 'macOS' },
+									{ id: 'windows', formFactor: 'desktop', titleToken: 'Windows' },
+									{ id: 'android', formFactor: 'mobile', titleToken: 'Android' },
+									{ id: 'ios', formFactor: 'mobile', titleToken: 'iOS' },
+								];
+
+								for (const t of targetChecks) {
+									await liveStage.locator(`[data-vls-target="${t.id}"]`).click();
+									await activePage.waitForTimeout(80);
+									const shellAttr = await device.getAttribute('data-device-shell');
+									const ffAttr = await device.getAttribute('data-form-factor');
+									const titleNow = (await liveStage.locator('[data-readout-title]').textContent())?.trim() || '';
+									const metricsNow = (await liveStage.locator('[data-readout-metrics]').textContent())?.trim() || '';
+									const pressed = await liveStage.locator(`[data-vls-target="${t.id}"]`).getAttribute('aria-pressed');
+									if (
+										shellAttr !== t.id ||
+										ffAttr !== t.formFactor ||
+										!titleNow.includes(t.titleToken) ||
+										!metricsNow ||
+										pressed !== 'true'
+									) {
+										failures.push(
+											`${route.path} [active] VulpiLiveStage switch to ${t.id} failed (shell="${shellAttr}", ff="${ffAttr}", title="${titleNow}", pressed="${pressed}")`,
+										);
+									}
+									if (t.formFactor === 'mobile') {
+										const qrVisible = await liveStage.locator('[data-vls-qr-badge]').isVisible();
+										if (!qrVisible) {
+											failures.push(`${route.path} [active] VulpiLiveStage mobile target ${t.id} missing visible QR Dev badge`);
+										}
+									}
+									if (t.id === 'android') {
+										await liveStage.locator('[data-vls-ping]').click();
+										await activePage.waitForTimeout(80);
+										const pingText = (await liveStage.locator('[data-vls-ping-result]').textContent())?.trim() || '';
+										if (!pingText.includes('TS → V → TS') || !pingText.includes('APK')) {
+											failures.push(`${route.path} [active] VulpiLiveStage Ping V Host on android failed (got "${pingText}")`);
+										}
+										await activePage.screenshot({
+											path: path.join(screenshotDir, 'en-home-hero-android-desktop-light.png'),
+										});
+									}
 								}
-								await toggleBtn.click();
-								await activePage.waitForTimeout(60);
-								const motionAfterPlay = await kernelStage.locator('[data-3d-canvas]').getAttribute('data-motion');
-								if (motionAfterPlay !== 'active') {
-									failures.push(
-										`${route.path} [active3d] KernelStage3D resume toggle failed (motion="${motionAfterPlay}")`,
-									);
+
+								// Keyboard ArrowRight wraps from iOS back to Linux
+								await liveStage.locator('[data-vls-target="ios"]').focus();
+								await activePage.keyboard.press('ArrowRight');
+								await activePage.waitForTimeout(80);
+								const shellAfterKey = await device.getAttribute('data-device-shell');
+								if (shellAfterKey !== 'linux') {
+									failures.push(`${route.path} [active] VulpiLiveStage ArrowRight wrap expected linux, got "${shellAfterKey}"`);
+								}
+
+								// Test Ping V Host on desktop Linux
+								await liveStage.locator('[data-vls-ping]').click();
+								await activePage.waitForTimeout(80);
+								const linuxPingText = (await liveStage.locator('[data-vls-ping-result]').textContent())?.trim() || '';
+								if (!linuxPingText.includes('TS → V → TS')) {
+									failures.push(`${route.path} [active] VulpiLiveStage Ping V Host on linux failed (got "${linuxPingText}")`);
 								}
 							}
 
 							if (route.path === '/architecture/') {
-								const archStage = activePage.locator('[data-3d-stage="arch-scene"]');
+								const archStage = activePage.locator('[data-arch-diagram]');
 								const beforeArchTitle = (await archStage.locator('[data-readout-title]').textContent())?.trim() || '';
 								await archStage.locator('[data-arch-layer="runtime"]').click();
 								await activePage.waitForTimeout(80);
@@ -947,14 +990,14 @@ async function main() {
 								const runtimePressed = await archStage.locator('[data-arch-layer="runtime"]').getAttribute('aria-pressed');
 								if (!afterArchTitle || afterArchTitle === beforeArchTitle || !afterModules.includes('GrantRegistry') || runtimePressed !== 'true') {
 									failures.push(
-										`${route.path} [active3d] ArchScene3D layer switch failed (before="${beforeArchTitle}", after="${afterArchTitle}", modules="${afterModules}", pressed="${runtimePressed}")`,
+										`${route.path} [active] ArchStackDiagram layer switch failed (before="${beforeArchTitle}", after="${afterArchTitle}", modules="${afterModules}", pressed="${runtimePressed}")`,
 									);
 								}
 
 								const archAnchor = activePage.locator('main h2[id] a.heading-anchor[data-copy-anchor]').first();
 								const archAnchorHref = (await archAnchor.getAttribute('href')) || '';
 								if (!archAnchorHref.startsWith('#')) {
-									failures.push(`${route.path} [active3d] missing .heading-anchor[data-copy-anchor] href="#..."`);
+									failures.push(`${route.path} [active] missing .heading-anchor[data-copy-anchor] href="#..."`);
 								} else {
 									await archAnchor.click();
 									await activePage.waitForTimeout(100);
@@ -962,19 +1005,19 @@ async function main() {
 									const announcerNow = (await activePage.locator('#vulpi-copy-announcer').textContent())?.trim() || '';
 									if (hashNow !== archAnchorHref) {
 										failures.push(
-											`${route.path} [active3d] clicking .heading-anchor set hash "${hashNow}", expected "${archAnchorHref}"`,
+											`${route.path} [active] clicking .heading-anchor set hash "${hashNow}", expected "${archAnchorHref}"`,
 										);
 									}
 									if (announcerNow !== 'Link copied!') {
 										failures.push(
-											`${route.path} [active3d] #vulpi-copy-announcer expected "Link copied!", got "${announcerNow}"`,
+											`${route.path} [active] #vulpi-copy-announcer expected "Link copied!", got "${announcerNow}"`,
 										);
 									}
 								}
 							}
 
 							if (route.path === '/benchmarks/') {
-								const benchStage = activePage.locator('[data-3d-stage="bench-stage"]');
+								const benchStage = activePage.locator('[data-bench-compare]');
 								const beforeBenchTitle = (await benchStage.locator('[data-readout-title]').textContent())?.trim() || '';
 								const beforeBenchVal = (await benchStage.locator('[data-readout-value]').textContent())?.trim() || '';
 								await benchStage.locator('[data-bench-metric="binarySize"]').click();
@@ -994,7 +1037,7 @@ async function main() {
 									fwPressed !== 'true'
 								) {
 									failures.push(
-										`${route.path} [active3d] BenchStage3D switch failed (before="${beforeBenchTitle}/${beforeBenchVal}", after="${afterBenchTitle}/${afterBenchVal}")`,
+										`${route.path} [active] BenchInteractiveCompare switch failed (before="${beforeBenchTitle}/${beforeBenchVal}", after="${afterBenchTitle}/${afterBenchVal}")`,
 									);
 								}
 							}

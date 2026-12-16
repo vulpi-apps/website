@@ -82,12 +82,24 @@ void main() {
 	float foxGlow = exp(-dot(v_uv - vec2(0.84, 0.78), v_uv - vec2(0.84, 0.78)) * 3.4);
 	float cobGlow = exp(-dot(v_uv - vec2(0.14, 0.22), v_uv - vec2(0.14, 0.22)) * 3.0);
 
-	vec3 causticColor = u_fox * (cFox * 0.55 + foxGlow * 0.45) + u_cobalt * (cCob * 0.55 + cobGlow * 0.45);
-	float causticStrength = mix(0.055, 0.115, u_isDark) * u_intensity;
-	float lineStrength = mix(0.085, 0.155, u_isDark) * u_intensity;
+	// Subtle retrofuturistic floating cyan/amber energy particles
+	vec2 pGrid = v_uv * vec2(18.0 * aspect, 18.0) - vec2(0.0, u_time * 0.24);
+	vec2 pCell = floor(pGrid);
+	vec2 pFrac = fract(pGrid) - 0.5;
+	vec2 pSeed = hash22(pCell);
+	vec2 pOff = pSeed * 0.32;
+	float pDist = length(pFrac - pOff);
+	float pPulse = 0.55 + 0.45 * sin(u_time * 1.4 + pSeed.x * 6.2831);
+	float pDot = smoothstep(0.085, 0.012, pDist) * step(0.42, fract(pSeed.y * 19.37)) * pPulse;
+	vec3 pColor = mix(u_fox, u_cobalt, step(0.0, pSeed.x));
 
-	vec3 color = u_gridInk * (gridAlpha * lineStrength) + causticColor * causticStrength;
-	float alpha = clamp(gridAlpha * lineStrength + (cFox + cCob + foxGlow + cobGlow) * 0.25 * causticStrength, 0.0, 0.22);
+	vec3 causticColor = u_fox * (cFox * 0.55 + foxGlow * 0.45) + u_cobalt * (cCob * 0.55 + cobGlow * 0.45);
+	float causticStrength = mix(0.055, 0.12, u_isDark) * u_intensity;
+	float lineStrength = mix(0.085, 0.16, u_isDark) * u_intensity;
+	float particleStrength = mix(0.12, 0.26, u_isDark) * u_intensity * verticalMask;
+
+	vec3 color = u_gridInk * (gridAlpha * lineStrength) + causticColor * causticStrength + pColor * (pDot * particleStrength);
+	float alpha = clamp(gridAlpha * lineStrength + (cFox + cCob + foxGlow + cobGlow) * 0.25 * causticStrength + pDot * particleStrength * 0.85, 0.0, 0.24);
 
 	outColor = vec4(color, alpha);
 }`;

@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShaderBackdrop from '../components/ShaderBackdrop.astro';
-import KernelStage3D from '../components/KernelStage3D.astro';
+import VulpiLiveStage from '../components/VulpiLiveStage.astro';
+import ArchStackDiagram from '../components/ArchStackDiagram.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
 import BenchmarkCharts from '../components/BenchmarkCharts.astro';
@@ -187,18 +188,18 @@ const telemetrySlots = [
 				</div>
 			</div>
 
-			<KernelStage3D locale={locale} />
+			<VulpiLiveStage locale={locale} />
 		</div>
 	</section>
 
 	<section class="section" style="padding-block: 1.5rem 0;" aria-label={isEs ? 'Resumen de telemetría medida en CI' : 'Measured CI telemetry summary'}>
 		<div class="wrap">
-			<div class="telemetry-strip">
+			<div class="telemetry-strip" data-spotlight-card>
 				{
 					telemetrySlots.map((slot) => (
 						<div class="telemetry-cell">
 							<span class="telemetry-label">{slot.label}</span>
-							<strong class="telemetry-value">{slot.value}</strong>
+							<strong class="telemetry-value" data-count-value>{slot.value}</strong>
 							<span class="telemetry-delta">{slot.delta}</span>
 						</div>
 					))
@@ -498,7 +499,11 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 				</div>
 			</div>
 
-			<article class="studio-panel security-trust-card" aria-labelledby="security-trust-heading" style="margin-top: 1.25rem;">
+			<div style="margin-top: 1.35rem;">
+				<ArchStackDiagram locale={locale} compact />
+			</div>
+
+			<article class="studio-panel security-trust-card" data-spotlight-card aria-labelledby="security-trust-heading" style="margin-top: 1.25rem;">
 				<div class="card-header-row">
 					<span class="pill pill-ok">
 						{isEs ? `Seguridad y cadena de suministro · ${SITE_CONFIG.latestTag}` : `Security & Supply-Chain Posture · ${SITE_CONFIG.latestTag}`}
@@ -606,7 +611,7 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 			</div>
 
 			<div class="case-ledger">
-				<article class="studio-panel dez-case-card">
+				<article class="studio-panel dez-case-card" data-spotlight-card>
 					<div class="card-header-row">
 						<span class="pill pill-fox">{isEs ? 'Caso de Estudio · Blog' : 'Case Study · Engineering Blog'}</span>
 						<span class="pill pill-ok">6 / 6 WebKitWebDriver E2E</span>
@@ -703,7 +708,7 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					</div>
 				</div>
 
-				<article class="studio-panel skills-showcase-card" aria-labelledby="skills-heading">
+				<article class="studio-panel skills-showcase-card" data-spotlight-card aria-labelledby="skills-heading">
 					<div class="card-header-row">
 						<span class="pill pill-info">{isEs ? 'AI Agent Skills' : 'Official AI Agent Skills'}</span>
 						<span class="pill pill-ok">vulpi-migrate · build · security</span>

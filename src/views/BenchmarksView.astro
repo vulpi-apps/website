@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShaderBackdrop from '../components/ShaderBackdrop.astro';
-import BenchStage3D from '../components/BenchStage3D.astro';
+import BenchInteractiveCompare from '../components/BenchInteractiveCompare.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import BenchmarkCharts from '../components/BenchmarkCharts.astro';
 import { type Locale } from '../data/site';
@@ -122,7 +122,7 @@ const telemetrySlots = [
 	<section class="section" aria-labelledby="big-numbers-heading">
 		<div class="wrap">
 			<div class="section-head">
-				<p class="eyebrow eyebrow-v">{isEs ? 'Escena 3D y telemetría CI' : '3D Stage & CI Telemetry'}</p>
+				<p class="eyebrow eyebrow-v">{isEs ? 'Comparativa interactiva y telemetría CI' : 'Interactive Compare & CI Telemetry'}</p>
 				<SectionHeading id="big-numbers-heading" locale={locale}>
 					{isEs ? 'Escritorio y móvil en el mismo host' : 'Desktop & Mobile on the Same CI Host'}
 				</SectionHeading>
@@ -133,19 +133,19 @@ const telemetrySlots = [
 				</p>
 			</div>
 
-			<div class="telemetry-strip" style="margin-bottom: 1.5rem;">
+			<div class="telemetry-strip" data-spotlight-card style="margin-bottom: 1.5rem;">
 				{
 					telemetrySlots.map((slot) => (
 						<div class="telemetry-cell">
 							<span class="telemetry-label">{slot.label}</span>
-							<strong class="telemetry-value">{slot.value}</strong>
+							<strong class="telemetry-value" data-count-value>{slot.value}</strong>
 							<span class="telemetry-delta">{slot.delta}</span>
 						</div>
 					))
 				}
 			</div>
 
-			<BenchStage3D locale={locale} />
+			<BenchInteractiveCompare locale={locale} />
 		</div>
 	</section>
 

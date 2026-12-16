@@ -1,0 +1,578 @@
+---
+import { DEZ_COMPARISON_METRICS, HEAD_TO_HEAD_METRICS, MOBILE_BENCHMARK_METRICS } from '../data/benchmarks';
+import { type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+
+const MiB = 1024 * 1024;
+const GiB = 1024 * 1024 * 1024;
+
+function fmtBytes(bytes: number): string {
+	return bytes >= GiB
+		? `${(bytes / GiB).toFixed(2)} GiB`
+		: `${(bytes / MiB).toFixed(2)} MiB`;
+}
+
+function fmtRatio(val: number, base: number): string {
+	if (!base || !val) return '';
+	return `${(val / base).toFixed(2)}×`;
+}
+
+type BenchMetricKey = 'devWorkspace' | 'binarySize' | 'cleanBuild' | 'dezCache' | 'androidApk' | 'iosIpa';
+
+interface BenchFrameworkEntry {
+	id: string;
+	name: string;
+	values: Record<BenchMetricKey, number | null>;
+	labels: Record<BenchMetricKey, string>;
+	notes: Record<BenchMetricKey, string>;
+}
+
+const h2h = HEAD_TO_HEAD_METRICS.frameworks;
+const vulpiH2H = h2h.find((f) => f.id === 'vulpi')!;
+const dez = DEZ_COMPARISON_METRICS;
+const mobAnd = MOBILE_BENCHMARK_METRICS.android.frameworks;
+const mobIos = MOBILE_BENCHMARK_METRICS.ios.frameworks;
+const vulpiAnd = mobAnd.find((f) => f.id === 'vulpi')!;
+const vulpiIos = mobIos.find((f) => f.id === 'vulpi')!;
+
+const fwEntries: BenchFrameworkEntry[] = h2h.map((fw) => {
+	const devMib = Number((fw.devWorkspaceBytes / MiB).toFixed(2));
+	const binMib = Number((fw.binarySizeBytes / MiB).toFixed(2));
+	const cleanS = fw.cleanBuildS !== null ? Number(fw.cleanBuildS.toFixed(2)) : null;
+
+	const dezBytes =
+		fw.id === 'vulpi'
+			? dez.vulpi.combinedBuildCacheBytes
+			: fw.id === 'tauri'
+				? dez.tauri.combinedBuildCacheBytes
+				: null;
+	const dezMib = dezBytes !== null ? Number((dezBytes / MiB).toFixed(2)) : null;
+
+	const andMatch = mobAnd.find((m) => m.id === fw.id);
+	const iosMatch = mobIos.find((m) => m.id === fw.id);
+	const andBytes = andMatch?.artifactSizeBytes ?? null;
+	const iosBytes = iosMatch?.artifactSizeBytes ?? null;
+	const andMib = andBytes !== null ? Number((andBytes / MiB).toFixed(2)) : null;
+	const iosMib = iosBytes !== null ? Number((iosBytes / MiB).toFixed(2)) : null;
+
+	const devNote =
+		fw.id === 'vulpi'
+			? isEs
+				? 'Referencia mínima en el mismo host CI.'
+				: 'Baseline minimal workspace on same CI host.'
+			: isEs
+				? `${fmtRatio(fw.devWorkspaceBytes, vulpiH2H.devWorkspaceBytes)} mayor que Vulpi (${fmtBytes(vulpiH2H.devWorkspaceBytes)}).`
+				: `${fmtRatio(fw.devWorkspaceBytes, vulpiH2H.devWorkspaceBytes)} larger than Vulpi (${fmtBytes(vulpiH2H.devWorkspaceBytes)}).`;
+
+	const binNote =
+		fw.id === 'vulpi'
+			? isEs
+				? 'Binario sin símbolos con WebView del sistema.'
+				: 'Stripped binary over OS-native WebView.'
+			: isEs
+				? `${fmtRatio(fw.binarySizeBytes, vulpiH2H.binarySizeBytes)} mayor que Vulpi (${fmtBytes(vulpiH2H.binarySizeBytes)}).`
+				: `${fmtRatio(fw.binarySizeBytes, vulpiH2H.binarySizeBytes)} larger than Vulpi (${fmtBytes(vulpiH2H.binarySizeBytes)}).`;
+
+	const cleanNote =
+		cleanS === null
+			? isEs
+				? 'Omitido en sonda headless (solo plantilla CLI).'
+				: 'Skipped in headless CI probe (CLI template only).'
+			: fw.id === 'vulpi'
+				? isEs
+					? 'Compilación release con v -prod self.'
+					: 'Release compile using v -prod self.'
+				: isEs
+					? `${fmtRatio(cleanS, vulpiH2H.cleanBuildS ?? 1)} más lento que Vulpi (${(vulpiH2H.cleanBuildS ?? 0).toFixed(2)} s).`
+					: `${fmtRatio(cleanS, vulpiH2H.cleanBuildS ?? 1)} slower than Vulpi (${(vulpiH2H.cleanBuildS ?? 0).toFixed(2)} s).`;
+
+	const dezNote =
+		dezBytes === null
+			? isEs
+				? 'Comparativa Dez aplica a Tauri v2 vs Vulpi.'
+				: 'Dez migration benchmark compares Tauri v2 vs Vulpi.'
+			: fw.id === 'vulpi'
+				? isEs
+					? `Caché combinado dev+release en Dez (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} menor que Tauri).`
+					: `Dez combined dev+release cache (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} smaller than Tauri).`
+				: isEs
+					? `Caché combinado dev+release en Dez (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} mayor que Vulpi).`
+					: `Dez combined dev+release cache (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} larger than Vulpi).`;
+
+	const andNote =
+		andBytes === null
+			? isEs
+				? 'Sin objetivo Android nativo en este framework de escritorio.'
+				: 'No native Android mobile target in this desktop framework.'
+			: fw.id === 'vulpi'
+				? isEs
+					? `APK arm64 mínimo en CI (${fmtBytes(andBytes)}).`
+					: `Minimal arm64 CI release APK (${fmtBytes(andBytes)}).`
+				: isEs
+					? `${fmtRatio(andBytes, vulpiAnd.artifactSizeBytes ?? 1)} mayor que el APK de Vulpi (${fmtBytes(vulpiAnd.artifactSizeBytes ?? 0)}).`
+					: `${fmtRatio(andBytes, vulpiAnd.artifactSizeBytes ?? 1)} larger than Vulpi APK (${fmtBytes(vulpiAnd.artifactSizeBytes ?? 0)}).`;
+
+	const iosNote =
+		iosBytes === null
+			? isEs
+				? 'Sin objetivo iOS .ipa en este framework de escritorio (ver tabla móvil abajo).'
+				: 'No iOS .ipa target in this desktop framework (see full mobile charts below).'
+			: fw.id === 'vulpi'
+				? isEs
+					? `Empaquetado .ipa en V puro (${fmtBytes(iosBytes)}).`
+					: `Pure-V .ipa archive (${fmtBytes(iosBytes)}).`
+				: isEs
+					? `${fmtRatio(iosBytes, vulpiIos.artifactSizeBytes ?? 1)} mayor que el .ipa de Vulpi (${fmtBytes(vulpiIos.artifactSizeBytes ?? 0)}).`
+					: `${fmtRatio(iosBytes, vulpiIos.artifactSizeBytes ?? 1)} larger than Vulpi .ipa (${fmtBytes(vulpiIos.artifactSizeBytes ?? 0)}).`;
+
+	return {
+		id: fw.id,
+		name: fw.name,
+		values: {
+			devWorkspace: devMib,
+			binarySize: binMib,
+			cleanBuild: cleanS,
+			dezCache: dezMib,
+			androidApk: andMib,
+			iosIpa: iosMib,
+		},
+		labels: {
+			devWorkspace: fmtBytes(fw.devWorkspaceBytes),
+			binarySize: fmtBytes(fw.binarySizeBytes),
+			cleanBuild: cleanS !== null ? `${cleanS.toFixed(2)} s` : isEs ? 'Omitido' : 'Skipped',
+			dezCache: dezBytes !== null ? fmtBytes(dezBytes) : 'N/A (Dez)',
+			androidApk: andBytes !== null ? fmtBytes(andBytes) : isEs ? 'Solo Desktop' : 'Desktop-only',
+			iosIpa: iosBytes !== null ? fmtBytes(iosBytes) : isEs ? 'Solo Desktop' : 'Desktop-only',
+		},
+		notes: {
+			devWorkspace: devNote,
+			binarySize: binNote,
+			cleanBuild: cleanNote,
+			dezCache: dezNote,
+			androidApk: andNote,
+			iosIpa: iosNote,
+		},
+	};
+});
+
+const metrics: { key: BenchMetricKey; label: string; unitNote: string }[] = [
+	{
+		key: 'devWorkspace',
+		label: isEs ? 'Disco Dev (MiB)' : 'Dev Workspace (MiB)',
+		unitNote: isEs ? 'Menor es mejor · app mínima tras build release.' : 'Lower is better · minimal app after clean release build.',
+	},
+	{
+		key: 'binarySize',
+		label: isEs ? 'Binario (MiB)' : 'Binary Size (MiB)',
+		unitNote: isEs ? 'Menor es mejor · binario nativo sin símbolos.' : 'Lower is better · stripped native executable.',
+	},
+	{
+		key: 'cleanBuild',
+		label: isEs ? 'Build Limpio (s)' : 'Clean Build (s)',
+		unitNote: isEs ? 'Menor es mejor · compilación secuencial en el mismo host.' : 'Lower is better · sequential compile on same CI host.',
+	},
+	{
+		key: 'dezCache',
+		label: isEs ? 'Caché Dez' : 'Dez Cache',
+		unitNote: isEs ? 'Menor es mejor · caché combinado dev+release en Dez.' : 'Lower is better · combined dev+release compiler cache in Dez.',
+	},
+	{
+		key: 'androidApk',
+		label: 'Android APK',
+		unitNote: isEs ? 'Menor es mejor · APK arm64 release en CI.' : 'Lower is better · release arm64 APK on CI.',
+	},
+	{
+		key: 'iosIpa',
+		label: 'iOS .ipa',
+		unitNote: isEs ? 'Menor es mejor · archivo .ipa release en CI.' : 'Lower is better · release .ipa archive on CI.',
+	},
+];
+
+const payload = { metrics, frameworks: fwEntries };
+
+const maxDev = Math.max(...fwEntries.map((f) => f.values.devWorkspace ?? 0), 1);
+
+const labels = isEs
+	? {
+			stageLabel: 'Explorador interactivo de benchmarks en el mismo host CI',
+			eyebrow: 'Comparativa Interactiva · Mismo Host CI',
+			hint: 'Cambia métrica o selecciona un framework',
+			metricGroup: 'Métrica de comparación',
+			fwGroup: 'Frameworks comparados',
+	  }
+	: {
+			stageLabel: 'Interactive same-host CI benchmark explorer',
+			eyebrow: 'Interactive Compare · Same-Host CI',
+			hint: 'Switch metric or select any framework',
+			metricGroup: 'Comparison metric',
+			fwGroup: 'Compared frameworks',
+	  };
+---
+
+<section
+	class="bench-compare"
+	data-bench-compare
+	data-spotlight-card
+	data-metrics={JSON.stringify(payload)}
+	aria-label={labels.stageLabel}
+>
+	<div class="bc-head">
+		<span class="bc-eyebrow">{labels.eyebrow}</span>
+		<span class="bc-hint">{labels.hint}</span>
+	</div>
+
+	<div class="bc-metric-bar" role="group" aria-label={labels.metricGroup}>
+		{
+			metrics.map((m, idx) => (
+				<button
+					type="button"
+					class:list={['bc-chip-btn', idx === 0 && 'is-active']}
+					data-bench-metric={m.key}
+					aria-pressed={idx === 0 ? 'true' : 'false'}
+				>
+					{m.label}
+				</button>
+			))
+		}
+	</div>
+
+	<div class="bc-bars" role="group" aria-label={labels.fwGroup}>
+		{
+			fwEntries.map((fw, idx) => {
+				const rawVal = fw.values.devWorkspace;
+				const pct = rawVal !== null ? Math.max(4, Math.min(100, (rawVal / maxDev) * 100)) : 0;
+				return (
+					<button
+						type="button"
+						class:list={['bc-row', fw.id === 'vulpi' && 'is-vulpi', idx === 0 && 'is-active']}
+						data-bench-fw={fw.id}
+						aria-pressed={idx === 0 ? 'true' : 'false'}
+					>
+						<span class="bc-row-name">{fw.name}</span>
+						<span class="bc-track" aria-hidden="true">
+							<span class="bc-fill" data-bench-fill style={`width: ${pct.toFixed(1)}%`}></span>
+						</span>
+						<span class="bc-row-val" data-bench-val>{fw.labels.devWorkspace}</span>
+					</button>
+				);
+			})
+		}
+	</div>
+
+	<div class="bc-readout" data-bench-readout aria-live="polite">
+		<div class="bc-readout-top">
+			<strong data-readout-title>{fwEntries[0].name} &middot; {metrics[0].label}</strong>
+			<span class="bc-readout-value" data-readout-value>{fwEntries[0].labels.devWorkspace}</span>
+		</div>
+		<p class="bc-readout-detail" data-readout-note>{fwEntries[0].notes.devWorkspace}</p>
+	</div>
+</section>
+
+<script>
+	type BenchMetricKey = 'devWorkspace' | 'binarySize' | 'cleanBuild' | 'dezCache' | 'androidApk' | 'iosIpa';
+
+	interface BenchFrameworkEntry {
+		id: string;
+		name: string;
+		values: Record<BenchMetricKey, number | null>;
+		labels: Record<BenchMetricKey, string>;
+		notes: Record<BenchMetricKey, string>;
+	}
+
+	interface BenchPayload {
+		metrics: { key: BenchMetricKey; label: string; unitNote: string }[];
+		frameworks: BenchFrameworkEntry[];
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-bench-compare]').forEach((root) => {
+		if (root.dataset.bcMounted === '1') return;
+		root.dataset.bcMounted = '1';
+
+		let payload: BenchPayload | null = null;
+		try {
+			payload = JSON.parse(root.dataset.metrics || 'null');
+		} catch {
+			return;
+		}
+		if (!payload) return;
+
+		const metricBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bench-metric]'));
+		const fwBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bench-fw]'));
+		const titleEl = root.querySelector<HTMLElement>('[data-readout-title]');
+		const valueEl = root.querySelector<HTMLElement>('[data-readout-value]');
+		const noteEl = root.querySelector<HTMLElement>('[data-readout-note]');
+
+		let activeMetric: BenchMetricKey = 'devWorkspace';
+		let activeFwId = payload.frameworks[0]?.id || 'vulpi';
+
+		const render = () => {
+			if (!payload) return;
+			const metricObj = payload.metrics.find((m) => m.key === activeMetric) || payload.metrics[0];
+			const maxVal = Math.max(
+				...payload.frameworks.map((f) => f.values[activeMetric] ?? 0),
+				0.01,
+			);
+
+			fwBtns.forEach((btn) => {
+				const fw = payload!.frameworks.find((f) => f.id === btn.dataset.benchFw);
+				if (!fw) return;
+				const v = fw.values[activeMetric];
+				const pct = v !== null ? Math.max(4, Math.min(100, (v / maxVal) * 100)) : 0;
+				const fill = btn.querySelector<HTMLElement>('[data-bench-fill]');
+				const valLabel = btn.querySelector<HTMLElement>('[data-bench-val]');
+				if (fill) fill.style.width = `${pct.toFixed(1)}%`;
+				if (valLabel) valLabel.textContent = fw.labels[activeMetric];
+
+				const isSelected = fw.id === activeFwId;
+				btn.classList.toggle('is-active', isSelected);
+				btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+			});
+
+			metricBtns.forEach((btn) => {
+				const isSelected = btn.dataset.benchMetric === activeMetric;
+				btn.classList.toggle('is-active', isSelected);
+				btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+			});
+
+			const selectedFw =
+				payload.frameworks.find((f) => f.id === activeFwId) || payload.frameworks[0];
+			if (selectedFw && metricObj) {
+				if (titleEl) titleEl.textContent = `${selectedFw.name} · ${metricObj.label}`;
+				if (valueEl) valueEl.textContent = selectedFw.labels[activeMetric];
+				if (noteEl) noteEl.textContent = selectedFw.notes[activeMetric];
+			}
+		};
+
+		metricBtns.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const key = btn.dataset.benchMetric as BenchMetricKey | undefined;
+				if (!key) return;
+				activeMetric = key;
+				render();
+			});
+		});
+
+		fwBtns.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				if (!btn.dataset.benchFw) return;
+				activeFwId = btn.dataset.benchFw;
+				render();
+			});
+		});
+
+		render();
+	});
+</script>
+
+<style>
+	.bench-compare {
+		background: var(--bg-surface);
+		border: 1px solid var(--border-hairline);
+		border-top: 2px solid var(--accent-fox);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-md);
+		overflow: hidden;
+	}
+
+	.bc-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding: 0.65rem 0.95rem;
+		background: var(--bg-muted);
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.bc-eyebrow {
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+		color: var(--ink-primary);
+	}
+
+	.bc-hint {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		color: var(--ink-secondary);
+	}
+
+	.bc-metric-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		padding: 0.65rem 0.95rem;
+		background: var(--bg-surface);
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.bc-chip-btn {
+		min-height: 36px;
+		padding: 0.35rem 0.75rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border-hairline);
+		background: var(--bg-surface);
+		color: var(--ink-primary);
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: background-color 140ms ease, border-color 140ms ease;
+	}
+
+	.bc-chip-btn:hover {
+		border-color: var(--accent-fox);
+		color: var(--accent-fox-text);
+	}
+
+	.bc-chip-btn.is-active,
+	.bc-chip-btn[aria-pressed='true'] {
+		background: var(--accent-fox);
+		border-color: var(--accent-fox);
+		color: var(--accent-fox-ink);
+	}
+
+	.bc-bars {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		padding: 0.95rem;
+		background: var(--bg-canvas);
+	}
+
+	.bc-row {
+		display: grid;
+		grid-template-columns: minmax(108px, 140px) minmax(0, 1fr) minmax(76px, auto);
+		align-items: center;
+		gap: 0.75rem;
+		width: 100%;
+		min-height: 44px;
+		padding: 0.5rem 0.75rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border-hairline);
+		background: var(--bg-surface);
+		color: var(--ink-primary);
+		text-align: left;
+		cursor: pointer;
+		transition: border-color 140ms ease, box-shadow 140ms ease;
+	}
+
+	.bc-row:hover {
+		border-color: var(--accent-fox);
+	}
+
+	.bc-row.is-active {
+		border-color: var(--accent-fox);
+		box-shadow: inset 3px 0 0 var(--accent-fox);
+	}
+
+	.bc-row-name {
+		font-family: var(--font-display);
+		font-size: 0.88rem;
+		font-weight: 700;
+		color: var(--ink-primary);
+	}
+
+	.bc-row.is-vulpi .bc-row-name {
+		color: var(--accent-fox-text);
+	}
+
+	.bc-track {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 12px;
+		border-radius: 999px;
+		background: var(--bg-muted);
+		overflow: hidden;
+	}
+
+	.bc-fill {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		background: var(--accent-v);
+		transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.bc-row.is-vulpi .bc-fill {
+		background: var(--accent-fox);
+	}
+
+	.bc-row-val {
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: var(--ink-primary);
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	@media (max-width: 520px) {
+		.bc-row {
+			grid-template-columns: minmax(84px, 100px) minmax(0, 1fr) auto;
+			gap: 0.45rem;
+			padding: 0.45rem 0.55rem;
+		}
+		.bc-row-name {
+			font-size: 0.8rem;
+		}
+		.bc-row-val {
+			font-size: 0.72rem;
+		}
+	}
+
+	.bc-readout {
+		padding: 0.75rem 0.95rem 0.85rem;
+		background: var(--bg-muted);
+		border-top: 1px solid var(--border-hairline);
+	}
+
+	.bc-readout-top {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.35rem 0.75rem;
+		margin-bottom: 0.25rem;
+	}
+
+	.bc-readout-top strong {
+		font-family: var(--font-display);
+		font-size: 0.96rem;
+		color: var(--ink-primary);
+	}
+
+	.bc-readout-value {
+		font-family: var(--font-mono);
+		font-size: 0.84rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: var(--accent-fox-text);
+	}
+
+	.bc-readout-detail {
+		margin: 0;
+		font-size: 0.86rem;
+		line-height: 1.45;
+		color: var(--ink-secondary);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.bc-fill,
+		.bc-row,
+		.bc-chip-btn {
+			transition: none !important;
+		}
+	}
+</style>
