@@ -272,6 +272,35 @@ function verify() {
 				if (!html.includes('gh attestation verify') || !html.includes('cosign verify-blob')) {
 					errors.push(`${secPage}: missing gh attestation verify or cosign verify-blob commands`);
 				}
+				if (!html.includes('data-copy-anchor') || !html.includes('heading-anchor')) {
+					errors.push(`${secPage}: missing universal deep-link .heading-anchor attributes`);
+				}
+			}
+		}
+	}
+
+	// Verify key stable deep-link IDs are preserved in static HTML across EN & ES pages
+	const requiredPageIds = [
+		['index.html', ['bench-heading', 'pillars-heading', 'security-trust-heading', 'workbench-heading']],
+		['es/index.html', ['bench-heading', 'pillars-heading', 'security-trust-heading', 'workbench-heading']],
+		['benchmarks/index.html', ['charts-heading', 'bench-mobile', 'mobile-benchmarks', 'workstation-baseline']],
+		['es/benchmarks/index.html', ['charts-heading', 'bench-mobile', 'mobile-benchmarks', 'workstation-baseline']],
+		['docs/security/index.html', ['openssf-scorecard', 'known-limitations']],
+		['es/docs/security/index.html', ['openssf-scorecard', 'known-limitations']],
+		['docs/installation/index.html', ['os-webviews']],
+		['es/docs/installation/index.html', ['os-webviews']],
+		['architecture/index.html', ['security-posture', 'module-dag', 'security-pillars']],
+		['migrate/index.html', ['ai-agent-skills', 'from-electron', 'from-tauri']],
+		['platforms/index.html', ['maturity-matrix']],
+	];
+	for (const [relPage, expectedIds] of requiredPageIds) {
+		const pagePath = path.join(distDir, relPage);
+		if (fs.existsSync(pagePath)) {
+			const pageIds = getHtmlIds(pagePath);
+			for (const expectedId of expectedIds) {
+				if (!pageIds.has(expectedId)) {
+					errors.push(`${relPage}: missing required stable deep-link id="${expectedId}"`);
+				}
 			}
 		}
 	}

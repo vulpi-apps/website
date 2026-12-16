@@ -33,7 +33,7 @@ const isEs = locale === 'es';
 
 	<section class="section">
 		<div class="wrap">
-			<h2>{isEs ? 'Estructura de proyecto generada' : 'Canonical Generated App Layout'}</h2>
+			<h2 id="generated-app-layout">{isEs ? 'Estructura de proyecto generada' : 'Canonical Generated App Layout'}</h2>
 			<pre><code>my-vulpi-app/
 ├── v.mod              # name: 'my_vulpi_app', dependencies: ['https://github.com/vulpi-apps/vulpi']
 ├── vulpi.config.json  # app id, window bounds, distDir/devUrl, deny-by-default grants
@@ -45,7 +45,7 @@ const isEs = locale === 'es';
 			<div class="grid-2" style="margin-top: 1.5rem;">
 				<article class="card">
 					<span class="pill pill-ok">{isEs ? 'Recomendado · npm-First' : 'Recommended · npm-First'}</span>
-					<h3>Create-Node-App (CNA)</h3>
+					<h3 id="cna-template">Create-Node-App (CNA)</h3>
 					<CodeBlock code="npx create-awesome-node-app my-app --template vulpi-vite-starter" lang="bash" filename="CNA" locale={locale} marginless />
 					<p>
 						{isEs
@@ -56,7 +56,7 @@ const isEs = locale === 'es';
 				</article>
 				<article class="card">
 					<span class="pill pill-info">{isEs ? 'Secundario · V-First' : 'Secondary · V-First'}</span>
-					<h3>Create-Vlang-App (CVA)</h3>
+					<h3 id="cva-template">Create-Vlang-App (CVA)</h3>
 					<CodeBlock code="create-vlang-app my-app --template vulpi" lang="bash" filename="CVA" locale={locale} marginless />
 					<p>
 						{isEs

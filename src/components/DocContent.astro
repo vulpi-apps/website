@@ -35,11 +35,14 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 					<h2 id={sec.id} class="docs-h2">
 						<span>{heading}</span>
 						<a
-							class="docs-anchor"
+							class="heading-anchor docs-anchor"
 							href={`#${sec.id}`}
-							aria-label={isEs ? `Enlace a ${heading}` : `Permalink to ${heading}`}
+							data-copy-anchor
+							data-anchor-title={heading}
+							aria-label={isEs ? `Copiar enlace a la sección: ${heading}` : `Copy link to section: ${heading}`}
+							title={isEs ? 'Copiar enlace a esta sección' : 'Copy link to this section'}
 						>
-							#
+							<span class="heading-anchor-glyph" aria-hidden="true">#</span>
 						</a>
 					</h2>
 

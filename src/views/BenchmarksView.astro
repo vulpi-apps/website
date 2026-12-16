@@ -190,7 +190,7 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 				}
 			</div>
 
-			<h2 style="margin-top: 2.5rem;">
+			<h2 id="workstation-baseline" style="margin-top: 2.5rem;">
 				{isEs
 					? `1. Baseline detallado en estación de trabajo (${RECORDED_BENCHMARKS.version})`
 					: `1. Detailed Workstation Baseline (${RECORDED_BENCHMARKS.version})`}
@@ -231,7 +231,7 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 				</table>
 			</div>
 
-			<h2 style="margin-top: 2.5rem;">{isEs ? '2. Despacho IPC en proceso y RTT E2E en WebKitGTK vivo' : '2. In-Process IPC & Live WebKitGTK E2E RTT'}</h2>
+			<h2 id="in-process-ipc" style="margin-top: 2.5rem;">{isEs ? '2. Despacho IPC en proceso y RTT E2E en WebKitGTK vivo' : '2. In-Process IPC & Live WebKitGTK E2E RTT'}</h2>
 			<p>{isEs ? RECORDED_BENCHMARKS.ipcE2eWebview.scopeEs : RECORDED_BENCHMARKS.ipcE2eWebview.scopeEn}</p>
 			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Resultados de IPC' : 'IPC benchmark results'}>
 				<table>
@@ -269,7 +269,7 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 				</table>
 			</div>
 
-			<h2 style="margin-top: 2.5rem;">{isEs ? '3. BinaryStore (vulpi://ipc-bin/) vs JSON+Base64' : '3. BinaryStore (vulpi://ipc-bin/) vs JSON+Base64'}</h2>
+			<h2 id="binarystore-vs-json" style="margin-top: 2.5rem;">{isEs ? '3. BinaryStore (vulpi://ipc-bin/) vs JSON+Base64' : '3. BinaryStore (vulpi://ipc-bin/) vs JSON+Base64'}</h2>
 			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Comparativa BinaryStore' : 'BinaryStore comparison'}>
 				<table>
 					<caption>{isEs ? 'Transferencia directa []u8 sin expansión Base64' : 'Raw []u8 transfer without Base64 expansion'}</caption>
@@ -296,7 +296,7 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 				</table>
 			</div>
 
-			<h2 style="margin-top: 2.5rem;">
+			<h2 id="range-streaming" style="margin-top: 2.5rem;">
 				{isEs
 					? `4. Streaming 206 Range en disco (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib})`
 					: `4. Disk-Backed 206 Range Streaming (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib})`}
@@ -320,7 +320,7 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 				</article>
 			</div>
 
-			<h2>{isEs ? 'Comparativa arquitectónica de referencia' : 'Reference Architecture Comparison'}</h2>
+			<h2 id="architecture-comparison">{isEs ? 'Comparativa arquitectónica de referencia' : 'Reference Architecture Comparison'}</h2>
 			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla de plataformas comparadas' : 'Framework comparison table'}>
 				<table>
 					<caption>{isEs ? 'Versiones y arquitecturas de escritorio comparadas' : 'Tracked desktop framework architectures'}</caption>

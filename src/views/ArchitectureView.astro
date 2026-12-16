@@ -42,7 +42,7 @@ const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DE
 
 	<section class="section">
 		<div class="wrap">
-			<h2>{isEs ? 'Arquitectura modular acíclica' : 'Acyclic Module Dependency DAG'}</h2>
+			<h2 id="module-dag">{isEs ? 'Arquitectura modular acíclica' : 'Acyclic Module Dependency DAG'}</h2>
 			<pre><code>platform, capabilities, ipc, window, updater, bundler, confinement   (core leaves)
    ├──▶ webview  (Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView JNI, iOS WKWebView)
    ├──▶ runtime  (window + webview + ipc + GrantRegistry + AssetRegistry + SchemeGate)
@@ -50,7 +50,7 @@ const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DE
    ├──▶ plugins/adapters  (103 capability-gated IPC bridge commands + TS codegen)
    └──▶ cmd/vulpi  (CLI: doctor, info, build --target, dev --target + QR, check, lint, bundle, package, schema, migrate, ...)</code></pre>
 
-			<h2 style="margin-top: 2rem;">{isEs ? 'Principios de seguridad y renderizado' : 'Security & Rendering Pillars'}</h2>
+			<h2 id="security-pillars" style="margin-top: 2rem;">{isEs ? 'Principios de seguridad y renderizado' : 'Security & Rendering Pillars'}</h2>
 			<div class="grid-2">
 				<article class="card">
 					<span class="pill pill-ok">{isEs ? 'Permisos' : 'Permissions'}</span>

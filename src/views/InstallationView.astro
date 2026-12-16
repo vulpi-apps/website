@@ -53,11 +53,11 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 
 	<section class="section">
 		<div class="wrap">
-			<h2>{isEs ? 'Canales de distribución del CLI' : 'CLI Distribution Channels'}</h2>
+			<h2 id="cli-channels">{isEs ? 'Canales de distribución del CLI' : 'CLI Distribution Channels'}</h2>
 			<div class="grid-2" style="margin-bottom: 2rem;">
 				<article class="card">
 					<span class="pill pill-ok">{isEs ? `Recomendado · npm (${SITE_CONFIG.npmVersion})` : `Recommended · npm (${SITE_CONFIG.npmVersion})`}</span>
-					<h3><code>@vulpi-apps/cli</code> &amp; <code>@vulpi-apps/api</code></h3>
+					<h3 id="npm-channel"><code>@vulpi-apps/cli</code> &amp; <code>@vulpi-apps/api</code></h3>
 					<CodeBlock code={npmSnippet} lang="bash" filename="npm" locale={locale} marginless />
 					<p>
 						{isEs
@@ -68,7 +68,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 
 				<article class="card">
 					<span class="pill pill-ok">Homebrew (macOS &amp; Linux)</span>
-					<h3>vulpi-apps/homebrew-tap</h3>
+					<h3 id="homebrew-channel">vulpi-apps/homebrew-tap</h3>
 					<CodeBlock code={brewSnippet} lang="bash" filename="Homebrew" locale={locale} marginless />
 					<p>
 						{isEs
@@ -79,7 +79,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 
 				<article class="card">
 					<span class="pill pill-ok">Arch Linux AUR (Live)</span>
-					<h3><code>vulpi-bin</code> &amp; <code>vulpi</code></h3>
+					<h3 id="aur-channel"><code>vulpi-bin</code> &amp; <code>vulpi</code></h3>
 					<CodeBlock code={aurSnippet} lang="bash" filename="AUR" locale={locale} marginless />
 					<p>
 						{isEs
@@ -90,7 +90,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 
 				<article class="card">
 					<span class="pill pill-fox">GitHub Actions</span>
-					<h3><code>vulpi-apps/action@v1</code></h3>
+					<h3 id="github-actions-channel"><code>vulpi-apps/action@v1</code></h3>
 					<CodeBlock code={actionSnippet} lang="yaml" filename=".github/workflows/release.yml" locale={locale} marginless />
 					<p>
 						{isEs
@@ -100,7 +100,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 				</article>
 			</div>
 
-			<h2>{isEs ? 'Módulo raíz en V' : 'Root V Module'}</h2>
+			<h2 id="root-v-module">{isEs ? 'Módulo raíz en V' : 'Root V Module'}</h2>
 			<CodeBlock code="v install --git https://github.com/vulpi-apps/vulpi" lang="bash" filename="vpm" locale={locale} />
 			<p>
 				{isEs
@@ -118,7 +118,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 				/>
 			</div>
 
-			<h2>{isEs ? 'Requisitos nativos por sistema operativo (solo al compilar código V)' : 'Native OS Prerequisites (Only When Compiling Custom V Code)'}</h2>
+			<h2 id="os-prerequisites">{isEs ? 'Requisitos nativos por sistema operativo (solo al compilar código V)' : 'Native OS Prerequisites (Only When Compiling Custom V Code)'}</h2>
 			<p>
 				{isEs
 					? 'No necesitas V ni cabeceras WebView para ejecutar npx vulpi doctor, npx vulpi check . o npx vulpi migrate mediante @vulpi-apps/cli. Instala V 0.5.3+ y las cabeceras de tu SO cuando vayas a compilar código nativo en V (npx vulpi dev o npx vulpi build); npx vulpi doctor te indicará el comando exacto si falta algo.'
@@ -126,7 +126,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 			</p>
 			<div class="grid-3">
 				<article class="card">
-					<h3>Linux</h3>
+					<h3 id="linux-prerequisites">Linux</h3>
 					<p>
 						{isEs
 							? 'Compilador C (gcc), pkg-config, GTK 3 y WebKitGTK 4.1 (referencia: V 0.5.3, gtk+-3.0 3.24+, webkit2gtk-4.1). Opcional: dpkg-deb para .deb.'
@@ -135,7 +135,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					<CodeBlock code="sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config" lang="bash" filename="Ubuntu / Debian" locale={locale} marginless />
 				</article>
 				<article class="card">
-					<h3>macOS</h3>
+					<h3 id="macos-prerequisites">macOS</h3>
 					<p>
 						{isEs
 							? 'Xcode Command Line Tools (clang) y SDK de macOS (Cocoa + WebKit WKWebView). Verificado en CI macos-15.'
@@ -144,7 +144,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					<CodeBlock code="xcode-select --install" lang="bash" filename="macOS" locale={locale} marginless />
 				</article>
 				<article class="card">
-					<h3>Windows</h3>
+					<h3 id="windows-prerequisites">Windows</h3>
 					<p>
 						{isEs
 							? 'Compilador C++17 (GCC/MinGW o MSVC), runtime WebView2 (Evergreen) y WebView2Loader.dll junto al ejecutable final.'

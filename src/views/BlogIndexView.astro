@@ -36,7 +36,7 @@ const isEs = locale === 'es';
 			<div class="blog-list">
 				{
 					BLOG_POSTS.map((post) => (
-						<article class="blog-card">
+						<article class="blog-card" id={`post-${post.slug}`}>
 							<div class="blog-card-meta">
 								<span class="pill pill-fox">{isEs ? post.categoryEs : post.categoryEn}</span>
 								<time datetime={post.date}>{post.date}</time>

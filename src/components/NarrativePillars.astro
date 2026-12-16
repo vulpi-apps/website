@@ -188,7 +188,7 @@ const pillars = [
 							</span>
 						</div>
 
-						<h3>{isEs ? p.titleEs : p.titleEn}</h3>
+						<h3 id={`pillar-${p.id}`}>{isEs ? p.titleEs : p.titleEn}</h3>
 
 						<div class="pillar-stat-row">
 							{p.stats.map((st) => (

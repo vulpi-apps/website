@@ -33,7 +33,7 @@ const isEs = locale === 'es';
 
 	<section class="section">
 		<div class="wrap">
-			<h2>{isEs ? 'Repositorios principales' : 'Core Repositories'}</h2>
+			<h2 id="core-repositories">{isEs ? 'Repositorios principales' : 'Core Repositories'}</h2>
 			<div class="grid-2">
 				{
 					REPOS.map((repo) => (
@@ -53,7 +53,7 @@ const isEs = locale === 'es';
 				}
 			</div>
 
-			<h2 style="margin-top: 2.25rem;">{isEs ? 'Integraciones oficiales de plantillas' : 'Official Scaffolding Integrations'}</h2>
+			<h2 id="scaffolding-integrations" style="margin-top: 2.25rem;">{isEs ? 'Integraciones oficiales de plantillas' : 'Official Scaffolding Integrations'}</h2>
 			<div class="grid-2">
 				{
 					EXTERNAL_SCAFFOLDING.map((ext) => (
