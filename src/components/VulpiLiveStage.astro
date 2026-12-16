@@ -21,6 +21,7 @@ interface LivePlatformSpec {
 	metricPrimary: string;
 	metricSecondary: string;
 	pingPayload: string;
+	vBinding: string;
 	mobileBadgeTitle: string;
 	mobileBadgeCmd: string;
 	summary: string;
@@ -37,6 +38,7 @@ const platforms: LivePlatformSpec[] = [
 		metricPrimary: `${d.vulpiBinaryMib} ${isEs ? 'binario' : 'binary'}`,
 		metricSecondary: `${d.vulpiIpcOps} (${d.vulpiIpcP50Us} p50)`,
 		pingPayload: `TS → V → TS · ${d.vulpiIpcP50Us} p50 · ${d.vulpiBinaryMib}`,
+		vBinding: 'main.v → webview.webkitgtk41',
 		mobileBadgeTitle: '',
 		mobileBadgeCmd: '',
 		summary: isEs
@@ -53,6 +55,7 @@ const platforms: LivePlatformSpec[] = [
 		metricPrimary: `${d.vulpiBinaryMib} ${isEs ? 'núcleo V' : 'V core'}`,
 		metricSecondary: `BinaryStore ${d.binaryStoreMaxSpeedup}`,
 		pingPayload: `TS → V → TS · WKWebView · BinaryStore ${d.binaryStoreMaxSpeedup}`,
+		vBinding: 'main.v → webview.cocoa_wk',
 		mobileBadgeTitle: '',
 		mobileBadgeCmd: '',
 		summary: isEs
@@ -69,6 +72,7 @@ const platforms: LivePlatformSpec[] = [
 		metricPrimary: `${d.streamingThroughput} Range I/O`,
 		metricSecondary: 'Job Objects + Win32',
 		pingPayload: `TS → V → TS · WebView2 · ${d.streamingThroughput} Range`,
+		vBinding: 'main.v → webview.win32_com',
 		mobileBadgeTitle: '',
 		mobileBadgeCmd: '',
 		summary: isEs
@@ -85,6 +89,7 @@ const platforms: LivePlatformSpec[] = [
 		metricPrimary: `${m.androidApkMib} APK`,
 		metricSecondary: `${m.androidCleanBuildS} · ${m.androidDevDiskMib} dev`,
 		pingPayload: `TS → V → TS · ${m.androidApkMib} APK · ${m.androidCleanBuildS}`,
+		vBinding: 'main.v → jni.android_webview',
 		mobileBadgeTitle: 'QR Dev',
 		mobileBadgeCmd: 'vulpi dev --target android',
 		summary: isEs
@@ -101,6 +106,7 @@ const platforms: LivePlatformSpec[] = [
 		metricPrimary: `${m.iosIpaMib} .ipa (${m.iosAppMib} .app)`,
 		metricSecondary: `${m.iosFootprintMib} ${isEs ? 'huella' : 'footprint'} · ${m.iosLaunchMs}`,
 		pingPayload: `TS → V → TS · ${m.iosIpaMib} .ipa · ${m.iosLaunchMs}`,
+		vBinding: 'main.v → uikit.ios_wk',
 		mobileBadgeTitle: 'Simulator / .ipa · QR Dev',
 		mobileBadgeCmd: 'vulpi dev --target ios',
 		summary: isEs
@@ -117,7 +123,7 @@ const labels = isEs
 			pingBtn: 'Ping V Host',
 			pingReady: 'V 0.5.3 · puente tipado listo',
 			selectorGroup: 'Seleccionar plataforma objetivo',
-			bannerAlt: 'Vulpi Veasel con capucha de zorro naranja frente a una ventana nativa con el logotipo de V y emblemas de 5 plataformas',
+			bannerAlt: 'Renderizado 3D estilo estudio de Vulpi Veasel sobre pedestal de obsidiana con emblema V cristalino y cinco dispositivos nativos en órbita',
 			mascotAlt: 'Mascota oficial Vulpi Veasel ejecutándose en un shell móvil nativo',
 	  }
 	: {
@@ -127,7 +133,7 @@ const labels = isEs
 			pingBtn: 'Ping V Host',
 			pingReady: 'V 0.5.3 · typed bridge ready',
 			selectorGroup: 'Select target platform',
-			bannerAlt: 'Vulpi Veasel in an orange fox hood standing before a native window with the V logo and 5 platform emblems',
+			bannerAlt: 'Stylized 3D studio render of Vulpi Veasel on an obsidian and cyan pedestal with a crystalline V emblem and five orbiting native OS devices',
 			mascotAlt: 'Official Vulpi Veasel mascot running inside a native mobile shell',
 	  };
 ---
@@ -135,6 +141,7 @@ const labels = isEs
 <section
 	class="vls-stage"
 	data-vulpi-live-stage
+	data-spotlight-card
 	data-active-target="linux"
 	data-motion="reduced"
 	data-platforms={JSON.stringify(platforms)}
@@ -223,10 +230,10 @@ const labels = isEs
 				<div class="vls-desktop-view" data-view-for="desktop">
 					<div class="vls-artwork-frame">
 						<img
-							src="/brand/vulpi-platforms-banner.jpg"
+							src="/brand/vulpi-3d-hero.jpg"
 							alt={labels.bannerAlt}
-							width="1344"
-							height="756"
+							width="1408"
+							height="768"
 							decoding="sync"
 							fetchpriority="high"
 						/>
@@ -258,6 +265,7 @@ const labels = isEs
 
 				<!-- Interactive IPC Bridge Bar inside the simulated Vulpi App -->
 				<div class="vls-ipc-bar">
+					<div class="vls-ipc-beam" data-vls-beam aria-hidden="true"></div>
 					<button type="button" class="vls-ping-btn" data-vls-ping>
 						<span class="vls-ping-dot" aria-hidden="true"></span>
 						<span>{labels.pingBtn}</span>
@@ -265,6 +273,10 @@ const labels = isEs
 					</button>
 					<div class="vls-ping-pill" data-vls-ping-result aria-live="polite" data-ready-label={labels.pingReady}>
 						{labels.pingReady}
+					</div>
+					<div class="vls-inspect-strip">
+						<span class="vls-inspect-key">V HOST</span>
+						<code class="vls-inspect-val" data-vls-v-binding>{platforms[0].vBinding}</code>
 					</div>
 				</div>
 			</div>
@@ -351,6 +363,7 @@ const labels = isEs
 		metricPrimary: string;
 		metricSecondary: string;
 		pingPayload: string;
+		vBinding: string;
 		mobileBadgeTitle: string;
 		mobileBadgeCmd: string;
 		summary: string;
@@ -380,7 +393,9 @@ const labels = isEs
 		const qrTitle = root.querySelector<HTMLElement>('[data-vls-qr-title]');
 		const qrCmd = root.querySelector<HTMLElement>('[data-vls-qr-cmd]');
 		const pingBtn = root.querySelector<HTMLButtonElement>('[data-vls-ping]');
+		const pingBeam = root.querySelector<HTMLElement>('[data-vls-beam]');
 		const pingResult = root.querySelector<HTMLElement>('[data-vls-ping-result]');
+		const vBindingEl = root.querySelector<HTMLElement>('[data-vls-v-binding]');
 		const readoutTitle = root.querySelector<HTMLElement>('[data-readout-title]');
 		const readoutMetrics = root.querySelector<HTMLElement>('[data-readout-metrics]');
 		const readoutDetail = root.querySelector<HTMLElement>('[data-readout-detail]');
@@ -422,6 +437,7 @@ const labels = isEs
 			if (mobileEngine) mobileEngine.textContent = spec.engine;
 			if (qrTitle && spec.mobileBadgeTitle) qrTitle.textContent = spec.mobileBadgeTitle;
 			if (qrCmd && spec.mobileBadgeCmd) qrCmd.textContent = spec.mobileBadgeCmd;
+			if (vBindingEl) vBindingEl.textContent = spec.vBinding;
 
 			if (readoutTitle) readoutTitle.textContent = spec.title;
 			if (readoutMetrics) readoutMetrics.textContent = `${spec.metricPrimary} · ${spec.metricSecondary}`;
@@ -468,9 +484,13 @@ const labels = isEs
 				const spec = platforms[activeIdx];
 				pingResult.textContent = `#${pingCount} ${spec.pingPayload}`;
 				pingResult.classList.remove('is-pong');
-				// Trigger reflow for subtle pulse animation when motion is allowed
 				void pingResult.offsetWidth;
 				pingResult.classList.add('is-pong');
+				if (pingBeam) {
+					pingBeam.classList.remove('is-firing');
+					void pingBeam.offsetWidth;
+					pingBeam.classList.add('is-firing');
+				}
 			});
 		}
 
@@ -879,9 +899,44 @@ const labels = isEs
 
 	/* Interactive IPC Bar */
 	.vls-ipc-bar {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: 0.4rem;
+	}
+
+	.vls-ipc-beam {
+		position: relative;
+		height: 2px;
+		width: 100%;
+		border-radius: 999px;
+		background: #1b2638;
+		overflow: hidden;
+	}
+
+	.vls-ipc-beam::after {
+		content: '';
+		position: absolute;
+		inset: 0 auto 0 -45%;
+		width: 45%;
+		background: linear-gradient(90deg, transparent, #ff7a45, #6eb2ff, transparent);
+		opacity: 0;
+	}
+
+	.vls-ipc-beam.is-firing::after {
+		opacity: 1;
+		animation: vls-beam-sweep 420ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	@keyframes vls-beam-sweep {
+		0% {
+			transform: translateX(0%);
+			opacity: 1;
+		}
+		100% {
+			transform: translateX(340%);
+			opacity: 0.15;
+		}
 	}
 
 	.vls-ping-btn {
@@ -956,6 +1011,37 @@ const labels = isEs
 		border-color: #2f8f63;
 		color: #8df0be;
 		animation: vls-pong-flash 260ms ease-out;
+	}
+
+	.vls-inspect-strip {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.45rem;
+		padding: 0.22rem 0.5rem;
+		border-radius: 4px;
+		background: #0a0f18;
+		border: 1px solid #1e2b3e;
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+	}
+
+	.vls-inspect-key {
+		color: #84c0ff;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		flex-shrink: 0;
+	}
+
+	.vls-inspect-val {
+		color: #d7e4f5;
+		background: transparent;
+		border: 0;
+		padding: 0;
+		font-size: 0.66rem;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	@keyframes vls-pong-flash {

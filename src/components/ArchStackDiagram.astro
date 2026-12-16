@@ -3,9 +3,10 @@ import { type Locale } from '../data/site';
 
 interface Props {
 	locale: Locale;
+	compact?: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, compact = false } = Astro.props;
 const isEs = locale === 'es';
 
 interface ArchLayerSpec {
@@ -33,7 +34,7 @@ const layers: ArchLayerSpec[] = [
 	{
 		id: 'plugins',
 		num: '04',
-		shortLabel: isEs ? 'Plugins + Jaula de Confinamiento' : 'Plugins & Sidecar Cage',
+		shortLabel: isEs ? 'Plugins + Jaula SO' : 'Plugins & OS Sandbox',
 		title: isEs ? 'Capa 4: Plugins y jaula de confinamiento' : 'Layer 4: Plugins & Sidecar Cage',
 		contract: isEs ? '103 Comandos · Sandboxed' : '103 Commands · Sandboxed',
 		modules: '103 commands · Landlock + Seccomp-BPF · Seatbelt SBPL · Win32 Job Objects',
@@ -55,7 +56,7 @@ const layers: ArchLayerSpec[] = [
 	{
 		id: 'webview',
 		num: '02',
-		shortLabel: isEs ? 'Shims WebView del SO' : 'OS WebView Shims',
+		shortLabel: isEs ? '5 WebViews Nativos del SO' : '5 OS-Native WebViews',
 		title: isEs ? 'Capa 2: Shims WebView del sistema' : 'Layer 2: OS WebView Shims',
 		contract: isEs ? 'Cero Chromium Empaquetado' : 'Zero Bundled Chromium',
 		modules: 'WebKitGTK 4.1 · WKWebView (macOS/iOS) · WebView2 (Win32) · Android JNI',
@@ -66,7 +67,7 @@ const layers: ArchLayerSpec[] = [
 	{
 		id: 'core',
 		num: '01',
-		shortLabel: isEs ? 'Hojas Núcleo en V Puro' : 'Core Leaves (Pure V)',
+		shortLabel: isEs ? 'Núcleo Nativo en V' : 'V Native Core',
 		title: isEs ? 'Capa 1: Hojas núcleo en V puro' : 'Layer 1: Core Leaves (Pure V)',
 		contract: isEs ? 'Sin Ciclos · Deny-by-Default' : 'Zero-Cycle · Deny-by-Default',
 		modules: 'platform · capabilities · ipc · window · updater · bundler · confinement',
@@ -80,28 +81,29 @@ const defaultLayer = layers[layers.length - 1];
 
 const labels = isEs
 	? {
-			stageLabel: 'Diagrama interactivo de arquitectura V, WebView nativo y jaula de confinamiento',
-			eyebrow: 'V ↔ WebView Nativo ↔ Sandbox SO',
-			hint: 'Selecciona una capa para inspeccionar',
-			cageTitle: 'Jaula de Confinamiento SO · Landlock · Seccomp · Seatbelt · Job Objects',
-			flowLabel: 'Flujo tipado: UI Web (TS) ↔ WebView SO ↔ ipc.Router + GrantRegistry ↔ Núcleo V',
+			stageLabel: 'Diorama 3D interactivo de arquitectura V, WebView nativo y sandbox de capacidades SO',
+			eyebrow: 'Diorama de Arquitectura · V ↔ WebView ↔ Sandbox SO',
+			hint: 'Inspecciona las 5 capas acíclicas',
+			dioramaAlt: 'Diorama isométrico 3D de hardware con microprocesador de titanio, cristal V luminoso, trazas naranjas y cinco puentes ópticos hacia Linux, macOS, Windows, Android e iOS',
+			dioramaBadge: '1 Núcleo V · 5 Puentes Nativos · 0 Chromium',
 			selectorGroup: 'Capas de la arquitectura Vulpi',
 			modulesLabel: 'Módulos y contratos',
 	  }
 	: {
-			stageLabel: 'Interactive V, Native WebView, and OS Capability Sandbox architecture diagram',
-			eyebrow: 'V ↔ Native WebView ↔ OS Sandbox',
-			hint: 'Select any layer to inspect',
-			cageTitle: 'OS Confinement Sandbox · Landlock · Seccomp · Seatbelt · Job Objects',
-			flowLabel: 'Typed flow: Web UI (TS) ↔ OS WebView ↔ ipc.Router + GrantRegistry ↔ V Core',
+			stageLabel: 'Interactive 3D hardware diorama of Vulpi V core, native WebViews, and OS capability sandbox',
+			eyebrow: 'Architecture Diorama · V ↔ WebView ↔ OS Sandbox',
+			hint: 'Inspect all 5 acyclic layers',
+			dioramaAlt: '3D isometric titanium and glass hardware diorama showing a luminous V microprocessor core connected by five optical light bridges to Linux, macOS, Windows, Android, and iOS devices',
+			dioramaBadge: '1 V Core · 5 Native Bridges · 0 Chromium',
 			selectorGroup: 'Vulpi architecture layers',
 			modulesLabel: 'Modules & boundaries',
 	  };
 ---
 
 <section
-	class="arch-diagram"
+	class:list={['arch-diagram', compact && 'is-compact']}
 	data-arch-diagram
+	data-spotlight-card
 	data-layers={JSON.stringify(layers)}
 	aria-label={labels.stageLabel}
 >
@@ -111,23 +113,24 @@ const labels = isEs
 	</div>
 
 	<div class="arch-body">
-		<div class="arch-cage">
-			<div class="arch-cage-label">
-				<span class="arch-cage-dot" aria-hidden="true"></span>
-				<span>{labels.cageTitle}</span>
-			</div>
+		<div class="arch-diorama-col" data-arch-arena>
+			<figure class="arch-diorama-frame" data-arch-tilt>
+				<img
+					src="/brand/vulpi-3d-architecture.jpg"
+					alt={labels.dioramaAlt}
+					width="1408"
+					height="768"
+					loading="lazy"
+					decoding="async"
+				/>
+				<figcaption class="arch-diorama-caption">
+					<span class="arch-diorama-dot" aria-hidden="true"></span>
+					<span>{labels.dioramaBadge}</span>
+				</figcaption>
+			</figure>
+		</div>
 
-			<div class="arch-flow-strip" aria-hidden="true">
-				<span>Web UI (TS)</span>
-				<span class="arch-flow-pulse">↔</span>
-				<span>OS WebView</span>
-				<span class="arch-flow-pulse">↔</span>
-				<span>GrantRegistry</span>
-				<span class="arch-flow-pulse">↔</span>
-				<span>V Core</span>
-			</div>
-			<p class="sr-only">{labels.flowLabel}</p>
-
+		<div class="arch-sidebar">
 			<div class="arch-stack" role="group" aria-label={labels.selectorGroup}>
 				{
 					layers.map((layer) => {
@@ -147,18 +150,18 @@ const labels = isEs
 					})
 				}
 			</div>
-		</div>
 
-		<div class="arch-inspector" data-arch-readout aria-live="polite">
-			<div class="arch-inspector-top">
-				<span class="pill pill-info" data-readout-contract>{defaultLayer.contract}</span>
-				<strong data-readout-title>{defaultLayer.title}</strong>
+			<div class="arch-inspector" data-arch-readout aria-live="polite">
+				<div class="arch-inspector-top">
+					<span class="pill pill-info" data-readout-contract>{defaultLayer.contract}</span>
+					<strong data-readout-title>{defaultLayer.title}</strong>
+				</div>
+				<div class="arch-inspector-modules-wrap">
+					<span class="arch-inspector-kicker">{labels.modulesLabel}</span>
+					<code class="arch-readout-modules" data-readout-modules>{defaultLayer.modules}</code>
+				</div>
+				<p class="arch-readout-summary" data-readout-summary>{defaultLayer.summary}</p>
 			</div>
-			<div class="arch-inspector-modules-wrap">
-				<span class="arch-inspector-kicker">{labels.modulesLabel}</span>
-				<code class="arch-readout-modules" data-readout-modules>{defaultLayer.modules}</code>
-			</div>
-			<p class="arch-readout-summary" data-readout-summary>{defaultLayer.summary}</p>
 		</div>
 	</div>
 </section>
@@ -191,6 +194,8 @@ const labels = isEs
 		const contractEl = root.querySelector<HTMLElement>('[data-readout-contract]');
 		const modulesEl = root.querySelector<HTMLElement>('[data-readout-modules]');
 		const summaryEl = root.querySelector<HTMLElement>('[data-readout-summary]');
+		const arena = root.querySelector<HTMLElement>('[data-arch-arena]');
+		const tiltEl = root.querySelector<HTMLElement>('[data-arch-tilt]');
 
 		const selectById = (id: string) => {
 			const layer = layers.find((l) => l.id === id);
@@ -229,6 +234,23 @@ const labels = isEs
 				}
 			});
 		});
+
+		const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+		if (arena && tiltEl && !reducedMq.matches) {
+			arena.addEventListener('pointermove', (e) => {
+				if (e.pointerType === 'touch') return;
+				const rect = arena.getBoundingClientRect();
+				if (rect.width <= 0 || rect.height <= 0) return;
+				const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+				const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+				tiltEl.style.setProperty('--tilt-y', `${(nx * 4.5).toFixed(2)}deg`);
+				tiltEl.style.setProperty('--tilt-x', `${(-ny * 4.0).toFixed(2)}deg`);
+			});
+			arena.addEventListener('pointerleave', () => {
+				tiltEl.style.setProperty('--tilt-x', '0deg');
+				tiltEl.style.setProperty('--tilt-y', '0deg');
+			});
+		}
 	});
 </script>
 
@@ -270,100 +292,110 @@ const labels = isEs
 
 	.arch-body {
 		display: grid;
-		grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+		grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.95fr);
+		align-items: stretch;
 	}
 
-	@media (max-width: 820px) {
+	@media (max-width: 880px) {
 		.arch-body {
 			grid-template-columns: 1fr;
 		}
 	}
 
-	.arch-cage {
-		padding: 1rem;
-		background:
-			radial-gradient(circle at 20% 15%, var(--accent-v-soft), transparent 55%),
-			var(--bg-canvas);
+	.arch-diorama-col {
 		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+		align-items: center;
+		justify-content: center;
+		padding: 1rem;
+		perspective: 1100px;
+		background:
+			radial-gradient(circle at 25% 20%, var(--accent-v-soft), transparent 55%),
+			radial-gradient(circle at 80% 80%, var(--accent-fox-soft), transparent 55%),
+			var(--bg-canvas);
 	}
 
-	.arch-cage-label {
-		display: inline-flex;
+	.arch-diorama-frame {
+		--tilt-x: 0deg;
+		--tilt-y: 0deg;
+		margin: 0;
+		width: 100%;
+		border-radius: 10px;
+		overflow: hidden;
+		background: #0a0f18;
+		border: 1px solid #243348;
+		box-shadow:
+			0 20px 44px rgba(8, 12, 20, 0.28),
+			0 0 0 1px rgba(110, 178, 255, 0.14);
+		transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+		transition: transform 180ms ease-out;
+	}
+
+	.arch-diorama-frame img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+	}
+
+	.arch-diorama-caption {
+		display: flex;
 		align-items: center;
 		gap: 0.45rem;
-		font-family: var(--font-mono);
-		font-size: 0.7rem;
-		font-weight: 700;
-		color: var(--ink-secondary);
-		padding: 0.3rem 0.55rem;
-		border: 1px dashed var(--border-strong);
-		border-radius: var(--radius-sm);
-		background: var(--bg-surface);
-	}
-
-	.arch-cage-dot {
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: var(--accent-fox);
-		flex-shrink: 0;
-	}
-
-	.arch-flow-strip {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		flex-wrap: wrap;
-		gap: 0.3rem;
-		padding: 0.4rem 0.65rem;
-		border-radius: var(--radius-sm);
-		background: var(--bg-surface);
-		border: 1px solid var(--border-hairline);
+		padding: 0.55rem 0.75rem;
+		background: #0e1522;
+		border-top: 1px solid #223044;
+		color: #e6eef8;
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
 		font-weight: 600;
-		color: var(--ink-primary);
 	}
 
-	.arch-flow-pulse {
-		color: var(--accent-fox-text);
-		font-weight: 700;
-		animation: arch-pulse 2.2s ease-in-out infinite;
+	.arch-diorama-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #ff7a45;
+		flex-shrink: 0;
 	}
 
-	@keyframes arch-pulse {
-		0%,
-		100% {
-			opacity: 0.45;
-		}
-		50% {
-			opacity: 1;
+	.arch-sidebar {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		background: var(--bg-surface);
+		border-left: 1px solid var(--border-hairline);
+	}
+
+	@media (max-width: 880px) {
+		.arch-sidebar {
+			border-left: 0;
+			border-top: 1px solid var(--border-hairline);
 		}
 	}
 
 	.arch-stack {
 		display: flex;
 		flex-direction: column;
-		gap: 0.45rem;
+		gap: 0.4rem;
+		padding: 0.85rem 0.95rem;
 	}
 
 	.arch-layer-node {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr) auto;
 		align-items: center;
-		gap: 0.65rem;
+		gap: 0.55rem;
 		width: 100%;
-		min-height: 44px;
-		padding: 0.55rem 0.75rem;
+		min-height: 40px;
+		padding: 0.45rem 0.7rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--border-hairline);
 		background: var(--bg-surface);
 		color: var(--ink-primary);
 		text-align: left;
 		cursor: pointer;
-		transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+		transition: border-color 140ms ease, background-color 140ms ease;
 	}
 
 	.arch-layer-node:hover {
@@ -381,20 +413,20 @@ const labels = isEs
 		font-family: var(--font-mono);
 		font-size: 0.74rem;
 		font-weight: 700;
-		opacity: 0.85;
+		opacity: 1;
 	}
 
 	.arch-layer-label {
 		font-family: var(--font-display);
-		font-size: 0.88rem;
+		font-size: 0.86rem;
 		font-weight: 700;
 	}
 
 	.arch-layer-contract {
 		font-family: var(--font-mono);
-		font-size: 0.7rem;
+		font-size: 0.68rem;
 		font-weight: 600;
-		opacity: 0.9;
+		opacity: 1;
 	}
 
 	@media (max-width: 520px) {
@@ -409,42 +441,34 @@ const labels = isEs
 	.arch-inspector {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
-		gap: 0.85rem;
-		padding: 1.1rem;
-		background: var(--bg-surface);
-		border-left: 1px solid var(--border-hairline);
-	}
-
-	@media (max-width: 820px) {
-		.arch-inspector {
-			border-left: 0;
-			border-top: 1px solid var(--border-hairline);
-		}
+		gap: 0.55rem;
+		padding: 0.9rem 0.95rem 1rem;
+		background: var(--bg-muted);
+		border-top: 1px solid var(--border-hairline);
 	}
 
 	.arch-inspector-top {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.45rem;
+		gap: 0.35rem;
 	}
 
 	.arch-inspector-top strong {
 		font-family: var(--font-display);
-		font-size: 1.08rem;
+		font-size: 0.98rem;
 		color: var(--ink-primary);
 	}
 
 	.arch-inspector-modules-wrap {
 		display: flex;
 		flex-direction: column;
-		gap: 0.3rem;
+		gap: 0.25rem;
 	}
 
 	.arch-inspector-kicker {
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
+		font-size: 0.7rem;
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
@@ -453,10 +477,10 @@ const labels = isEs
 
 	.arch-readout-modules {
 		display: block;
-		padding: 0.45rem 0.6rem;
-		font-size: 0.78rem;
+		padding: 0.4rem 0.55rem;
+		font-size: 0.76rem;
 		line-height: 1.45;
-		background: var(--bg-muted);
+		background: var(--bg-surface);
 		color: var(--accent-fox-text);
 		border: 1px solid var(--border-hairline);
 		border-radius: var(--radius-sm);
@@ -465,15 +489,15 @@ const labels = isEs
 
 	.arch-readout-summary {
 		margin: 0;
-		font-size: 0.9rem;
-		line-height: 1.55;
+		font-size: 0.86rem;
+		line-height: 1.5;
 		color: var(--ink-secondary);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.arch-flow-pulse,
+		.arch-diorama-frame,
 		.arch-layer-node {
-			animation: none !important;
+			transform: none !important;
 			transition: none !important;
 		}
 	}

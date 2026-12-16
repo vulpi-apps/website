@@ -133,12 +133,12 @@ const telemetrySlots = [
 				</p>
 			</div>
 
-			<div class="telemetry-strip" style="margin-bottom: 1.5rem;">
+			<div class="telemetry-strip" data-spotlight-card style="margin-bottom: 1.5rem;">
 				{
 					telemetrySlots.map((slot) => (
 						<div class="telemetry-cell">
 							<span class="telemetry-label">{slot.label}</span>
-							<strong class="telemetry-value">{slot.value}</strong>
+							<strong class="telemetry-value" data-count-value>{slot.value}</strong>
 							<span class="telemetry-delta">{slot.delta}</span>
 						</div>
 					))

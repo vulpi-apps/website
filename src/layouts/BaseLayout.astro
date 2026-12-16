@@ -485,11 +485,87 @@ const ogImageAlt =
 				});
 			}
 
+			function initCyberAtelierEffects(): void {
+				const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+				// Magnetic spotlight glass border tracking (--mx / --my)
+				if (!reduced) {
+					document.querySelectorAll<HTMLElement>('[data-spotlight-card]').forEach((card) => {
+						if (card.dataset.spotlightMounted === '1') return;
+						card.dataset.spotlightMounted = '1';
+						card.addEventListener('pointermove', (e) => {
+							if (e.pointerType === 'touch') return;
+							const rect = card.getBoundingClientRect();
+							if (rect.width <= 0 || rect.height <= 0) return;
+							card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+							card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+						});
+					});
+				}
+
+				// Scroll-triggered animated counters reading verbatim rendered benchmarks.json text
+				const counters = Array.from(document.querySelectorAll<HTMLElement>('[data-count-value]'));
+				if (reduced || counters.length === 0 || typeof IntersectionObserver === 'undefined') return;
+
+				const animateCounter = (el: HTMLElement) => {
+					if (el.dataset.counted === '1') return;
+					el.dataset.counted = '1';
+					const finalText = (el.textContent || '').trim();
+					const match = finalText.match(/^(\d[\d,]*(?:\.\d+)?)(.*)$/);
+					if (!match) return;
+					const rawNum = match[1];
+					const suffix = match[2] || '';
+					const target = Number(rawNum.replace(/,/g, ''));
+					if (!Number.isFinite(target) || target <= 0) return;
+					const hasCommas = rawNum.includes(',');
+					const decPart = rawNum.split('.')[1];
+					const decimals = decPart ? decPart.length : 0;
+					const durationMs = 680;
+					const startTs = performance.now();
+
+					const tick = (now: number) => {
+						const p = Math.min(1, (now - startTs) / durationMs);
+						const eased = 1 - Math.pow(1 - p, 3);
+						const cur = target * eased;
+						const formatted = hasCommas
+							? cur.toLocaleString('en-US', {
+									minimumFractionDigits: decimals,
+									maximumFractionDigits: decimals,
+								})
+							: cur.toFixed(decimals);
+						el.textContent = p >= 1 ? finalText : `${formatted}${suffix}`;
+						if (p < 1) window.requestAnimationFrame(tick);
+					};
+					window.requestAnimationFrame(tick);
+				};
+
+				const observer = new IntersectionObserver(
+					(entries) => {
+						for (const entry of entries) {
+							if (entry.isIntersecting) {
+								animateCounter(entry.target as HTMLElement);
+								observer.unobserve(entry.target);
+							}
+						}
+					},
+					{ threshold: 0.25 },
+				);
+				counters.forEach((el) => observer.observe(el));
+			}
+
 			initUniversalSectionAnchors();
 			if (document.readyState === 'loading') {
-				document.addEventListener('DOMContentLoaded', initResponsiveStudioTables, { once: true });
+				document.addEventListener(
+					'DOMContentLoaded',
+					() => {
+						initResponsiveStudioTables();
+						initCyberAtelierEffects();
+					},
+					{ once: true },
+				);
 			} else {
 				initResponsiveStudioTables();
+				initCyberAtelierEffects();
 			}
 		</script>
 	</body>

@@ -1,5 +1,5 @@
 ---
-import { DEZ_COMPARISON_METRICS, HEAD_TO_HEAD_METRICS } from '../data/benchmarks';
+import { DEZ_COMPARISON_METRICS, HEAD_TO_HEAD_METRICS, MOBILE_BENCHMARK_METRICS } from '../data/benchmarks';
 import { type Locale } from '../data/site';
 
 interface Props {
@@ -23,7 +23,7 @@ function fmtRatio(val: number, base: number): string {
 	return `${(val / base).toFixed(2)}×`;
 }
 
-type BenchMetricKey = 'devWorkspace' | 'binarySize' | 'cleanBuild' | 'dezCache';
+type BenchMetricKey = 'devWorkspace' | 'binarySize' | 'cleanBuild' | 'dezCache' | 'androidApk' | 'iosIpa';
 
 interface BenchFrameworkEntry {
 	id: string;
@@ -36,6 +36,10 @@ interface BenchFrameworkEntry {
 const h2h = HEAD_TO_HEAD_METRICS.frameworks;
 const vulpiH2H = h2h.find((f) => f.id === 'vulpi')!;
 const dez = DEZ_COMPARISON_METRICS;
+const mobAnd = MOBILE_BENCHMARK_METRICS.android.frameworks;
+const mobIos = MOBILE_BENCHMARK_METRICS.ios.frameworks;
+const vulpiAnd = mobAnd.find((f) => f.id === 'vulpi')!;
+const vulpiIos = mobIos.find((f) => f.id === 'vulpi')!;
 
 const fwEntries: BenchFrameworkEntry[] = h2h.map((fw) => {
 	const devMib = Number((fw.devWorkspaceBytes / MiB).toFixed(2));
@@ -49,6 +53,13 @@ const fwEntries: BenchFrameworkEntry[] = h2h.map((fw) => {
 				? dez.tauri.combinedBuildCacheBytes
 				: null;
 	const dezMib = dezBytes !== null ? Number((dezBytes / MiB).toFixed(2)) : null;
+
+	const andMatch = mobAnd.find((m) => m.id === fw.id);
+	const iosMatch = mobIos.find((m) => m.id === fw.id);
+	const andBytes = andMatch?.artifactSizeBytes ?? null;
+	const iosBytes = iosMatch?.artifactSizeBytes ?? null;
+	const andMib = andBytes !== null ? Number((andBytes / MiB).toFixed(2)) : null;
+	const iosMib = iosBytes !== null ? Number((iosBytes / MiB).toFixed(2)) : null;
 
 	const devNote =
 		fw.id === 'vulpi'
@@ -94,6 +105,32 @@ const fwEntries: BenchFrameworkEntry[] = h2h.map((fw) => {
 					? `Caché combinado dev+release en Dez (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} mayor que Vulpi).`
 					: `Dez combined dev+release cache (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} larger than Vulpi).`;
 
+	const andNote =
+		andBytes === null
+			? isEs
+				? 'Sin objetivo Android nativo en este framework de escritorio.'
+				: 'No native Android mobile target in this desktop framework.'
+			: fw.id === 'vulpi'
+				? isEs
+					? `APK arm64 mínimo en CI (${fmtBytes(andBytes)}).`
+					: `Minimal arm64 CI release APK (${fmtBytes(andBytes)}).`
+				: isEs
+					? `${fmtRatio(andBytes, vulpiAnd.artifactSizeBytes ?? 1)} mayor que el APK de Vulpi (${fmtBytes(vulpiAnd.artifactSizeBytes ?? 0)}).`
+					: `${fmtRatio(andBytes, vulpiAnd.artifactSizeBytes ?? 1)} larger than Vulpi APK (${fmtBytes(vulpiAnd.artifactSizeBytes ?? 0)}).`;
+
+	const iosNote =
+		iosBytes === null
+			? isEs
+				? 'Sin objetivo iOS .ipa en este framework de escritorio (ver tabla móvil abajo).'
+				: 'No iOS .ipa target in this desktop framework (see full mobile charts below).'
+			: fw.id === 'vulpi'
+				? isEs
+					? `Empaquetado .ipa en V puro (${fmtBytes(iosBytes)}).`
+					: `Pure-V .ipa archive (${fmtBytes(iosBytes)}).`
+				: isEs
+					? `${fmtRatio(iosBytes, vulpiIos.artifactSizeBytes ?? 1)} mayor que el .ipa de Vulpi (${fmtBytes(vulpiIos.artifactSizeBytes ?? 0)}).`
+					: `${fmtRatio(iosBytes, vulpiIos.artifactSizeBytes ?? 1)} larger than Vulpi .ipa (${fmtBytes(vulpiIos.artifactSizeBytes ?? 0)}).`;
+
 	return {
 		id: fw.id,
 		name: fw.name,
@@ -102,18 +139,24 @@ const fwEntries: BenchFrameworkEntry[] = h2h.map((fw) => {
 			binarySize: binMib,
 			cleanBuild: cleanS,
 			dezCache: dezMib,
+			androidApk: andMib,
+			iosIpa: iosMib,
 		},
 		labels: {
 			devWorkspace: fmtBytes(fw.devWorkspaceBytes),
 			binarySize: fmtBytes(fw.binarySizeBytes),
 			cleanBuild: cleanS !== null ? `${cleanS.toFixed(2)} s` : isEs ? 'Omitido' : 'Skipped',
 			dezCache: dezBytes !== null ? fmtBytes(dezBytes) : 'N/A (Dez)',
+			androidApk: andBytes !== null ? fmtBytes(andBytes) : isEs ? 'Solo Desktop' : 'Desktop-only',
+			iosIpa: iosBytes !== null ? fmtBytes(iosBytes) : isEs ? 'Solo Desktop' : 'Desktop-only',
 		},
 		notes: {
 			devWorkspace: devNote,
 			binarySize: binNote,
 			cleanBuild: cleanNote,
 			dezCache: dezNote,
+			androidApk: andNote,
+			iosIpa: iosNote,
 		},
 	};
 });
@@ -138,6 +181,16 @@ const metrics: { key: BenchMetricKey; label: string; unitNote: string }[] = [
 		key: 'dezCache',
 		label: isEs ? 'Caché Dez' : 'Dez Cache',
 		unitNote: isEs ? 'Menor es mejor · caché combinado dev+release en Dez.' : 'Lower is better · combined dev+release compiler cache in Dez.',
+	},
+	{
+		key: 'androidApk',
+		label: 'Android APK',
+		unitNote: isEs ? 'Menor es mejor · APK arm64 release en CI.' : 'Lower is better · release arm64 APK on CI.',
+	},
+	{
+		key: 'iosIpa',
+		label: 'iOS .ipa',
+		unitNote: isEs ? 'Menor es mejor · archivo .ipa release en CI.' : 'Lower is better · release .ipa archive on CI.',
 	},
 ];
 
@@ -165,6 +218,7 @@ const labels = isEs
 <section
 	class="bench-compare"
 	data-bench-compare
+	data-spotlight-card
 	data-metrics={JSON.stringify(payload)}
 	aria-label={labels.stageLabel}
 >
@@ -221,7 +275,7 @@ const labels = isEs
 </section>
 
 <script>
-	type BenchMetricKey = 'devWorkspace' | 'binarySize' | 'cleanBuild' | 'dezCache';
+	type BenchMetricKey = 'devWorkspace' | 'binarySize' | 'cleanBuild' | 'dezCache' | 'androidApk' | 'iosIpa';
 
 	interface BenchFrameworkEntry {
 		id: string;
