@@ -48,10 +48,30 @@ export const SECURITY_DOC: DocPageSpec = {
 							cells: [
 								{ en: 'Sealed bridge & frame-token verification', es: 'Puente sellado y verificación de token' },
 								{
-									en: 'CSPRNG per-webview bridge token; primitive-only envelope serialization (immune to Object.prototype.toJSON hijacking); rejects opaque-origin iframes and subframe spoofing (Linux subframe navigation classification is a known limitation).',
-									es: 'Token CSPRNG por WebView; serialización primitiva inmune a Object.prototype.toJSON; rechaza iframes de origen opaco y suplantación desde subframes (la clasificación de navegación de subframes en Linux es una limitación conocida).',
+									en: 'CSPRNG per-webview bridge token; primitive-only envelope serialization (immune to Object.prototype.toJSON hijacking); rejects opaque-origin iframes and subframe spoofing; on Linux, unproven WebKitGTK frames are evaluated as both main-frame and sub-frame and enforced in the response phase via is_main_frame_main_resource.',
+									es: 'Token CSPRNG por WebView; serialización primitiva inmune a Object.prototype.toJSON; rechaza iframes de origen opaco y suplantación desde subframes; en Linux, los marcos WebKitGTK no probados se evalúan como marco principal y subframe y se aplican en fase de respuesta mediante is_main_frame_main_resource.',
 								},
-								{ en: 'bridge_test.v, ipc_fuzz_test.v, isolation_adversarial_test.v', code: true },
+								{ en: 'bridge_test.v, ipc_fuzz_test.v, isolation_adversarial_test.v, subframe_test.v', code: true },
+							],
+						},
+						{
+							cells: [
+								{ en: 'Strict default CSP & release DevTools stripping', es: 'CSP estricta por defecto y eliminación de DevTools en release' },
+								{
+									en: "default_csp_header enforces script-src 'self' vulpi: (no 'unsafe-inline' scripts); Config.trusted_origins installs top-frame meta CSP and child-frame block rules; -prod / -d vulpi_release strips DevTools at compile time (-DVULPI_RELEASE=1).",
+									es: "default_csp_header aplica script-src 'self' vulpi: (sin scripts 'unsafe-inline'); Config.trusted_origins instala CSP meta en marco superior y bloqueo de subframes; -prod / -d vulpi_release elimina DevTools en compilación (-DVULPI_RELEASE=1).",
+								},
+								{ en: 'webview_test.v, protocol_test.v', code: true },
+							],
+						},
+						{
+							cells: [
+								{ en: 'WebKit sandbox, permissions & engine version gate', es: 'Sandbox WebKit, permisos y control de versión del motor' },
+								{
+									en: 'webview.sandbox_status() detects disabled WebKitGTK sandboxes (Config.require_sandbox fails closed); web permissions (camera, microphone, geolocation) are denied unless granted via webview.permission.<kind>; Config.min_engine_version + engine_policy (warn/block_remote/refuse) enforce platform engine floors (WebKitGTK 2.44.0, WebView2 120.0.0.0, macOS 12.0.0).',
+									es: 'webview.sandbox_status() detecta sandboxes WebKitGTK desactivados (Config.require_sandbox falla cerrado); los permisos web se deniegan por defecto salvo webview.permission.<kind>; Config.min_engine_version + engine_policy (warn/block_remote/refuse) aplican mínimos del motor (WebKitGTK 2.44.0, WebView2 120.0.0.0, macOS 12.0.0).',
+								},
+								{ en: 'sandbox_test.v, permissions_test.v, engine_version_test.v', code: true },
 							],
 						},
 						{
@@ -88,8 +108,8 @@ export const SECURITY_DOC: DocPageSpec = {
 							cells: [
 								{ en: 'Ed25519 signed updater', es: 'Actualizador firmado con Ed25519' },
 								{
-									en: 'RFC 8032 Ed25519 manifest signature verification over version, SHA-256 digest, and channel; SemVer anti-downgrade check, HTTPS-only URLs, SHA-256 artifact digest, and atomic swap with crash rollback. Platform, architecture, URL, and expiry are not signed yet (see Known limitations).',
-									es: 'Verificación de firma Ed25519 (RFC 8032) sobre versión, digest SHA-256 y canal; protección anti-downgrade SemVer, URLs HTTPS obligatorias, digest SHA-256 e intercambio atómico con rollback. Plataforma, arquitectura, URL y expiración aún no se firman (ver Limitaciones conocidas).',
+									en: 'RFC 8032 Ed25519 manifest signature verification: format v2 signs version, SHA-256 digest, channel, url, platform, arch, issued_at, and expires_at (rejecting expired, future-dated, and wrong-target manifests); SemVer anti-downgrade check, HTTPS-only URLs, SHA-256 artifact digest, and atomic swap with crash rollback.',
+									es: 'Verificación de firma Ed25519 (RFC 8032): el formato v2 firma versión, digest SHA-256, canal, url, plataforma, arquitectura, issued_at y expires_at (rechazando manifiestos expirados, futuros o de otro destino); protección anti-downgrade SemVer, URLs HTTPS obligatorias, digest SHA-256 e intercambio atómico con rollback.',
 								},
 								{ en: 'updater/updater_test.v', code: true },
 							],
@@ -287,54 +307,12 @@ cosign verify-blob vulpi-cli-${SITE_CONFIG.latestTag}-linux-x86_64.tar.gz \\
 			blocks: [
 				{
 					type: 'p',
-					en: 'The controls above are real, but some guarantees are weaker than they may appear. Each gap below is tracked in a public issue and is being addressed; entries are removed once fixed.',
-					es: 'Los controles anteriores son reales, pero algunas garantías son más débiles de lo que podría parecer. Cada brecha siguiente tiene un issue público y está en proceso de corrección; las entradas se eliminan al resolverse.',
+					en: 'The controls above are real, and entries here are removed as fixes ship. Seven previously tracked gaps (`vulpi#135` Linux subframe classification via `#148`, `vulpi#136` strict default CSP via `#147`, `vulpi#137` system web engine version gate via `#154`, `vulpi#138` WebKit sandbox detection & default-deny web permissions via `#149`, `vulpi#139` compile-time DevTools stripping in release builds via `#153`, `vulpi#140` OS URL-scheme registration & single-instance deep-link forwarding via `#152`, and `vulpi#141` updater manifest v2 binding `url`, `platform`, `arch`, `issued_at`, and `expires_at` via `#151`) are now resolved in ' + SITE_CONFIG.latestTag + '.',
+					es: 'Los controles anteriores son reales y cada entrada se elimina al publicarse su corrección. Siete brechas previas (`vulpi#135` clasificación de subframes en Linux mediante `#148`, `vulpi#136` CSP estricta por defecto mediante `#147`, `vulpi#137` control de versión mínima del motor web mediante `#154`, `vulpi#138` detección del sandbox de WebKit y denegación por defecto de permisos web mediante `#149`, `vulpi#139` eliminación de DevTools en compilación release mediante `#153`, `vulpi#140` registro de esquemas URL y reenvío de deep links en instancia única mediante `#152`, y `vulpi#141` manifiestos v2 firmados del actualizador con `url`, `platform`, `arch`, `issued_at` y `expires_at` mediante `#151`) ya están resueltas en ' + SITE_CONFIG.latestTag + '.',
 				},
 				{
 					type: 'list',
 					items: [
-						{
-							leadEn: 'Linux subframe navigation classification:',
-							leadEs: 'Clasificación de navegación de subframes en Linux:',
-							textEn: 'The WebKitGTK policy handler can report subframe navigations as main-frame, so subframe-specific rules are not reliably applied on Linux. Tracking: vulpi#135 (https://github.com/vulpi-apps/vulpi/issues/135).',
-							textEs: 'El manejador de políticas de WebKitGTK puede reportar navegaciones de subframes como marco principal, por lo que las reglas específicas de subframes no se aplican de forma fiable en Linux. Seguimiento: vulpi#135 (https://github.com/vulpi-apps/vulpi/issues/135).',
-						},
-						{
-							leadEn: 'Default CSP:',
-							leadEs: 'CSP por defecto:',
-							textEn: 'The default policy allows inline scripts and is only attached to `vulpi://` responses; other origins do not receive it. Tracking: vulpi#136 (https://github.com/vulpi-apps/vulpi/issues/136).',
-							textEs: 'La política por defecto permite scripts en línea y solo se adjunta a respuestas `vulpi://`; otros orígenes no la reciben. Seguimiento: vulpi#136 (https://github.com/vulpi-apps/vulpi/issues/136).',
-						},
-						{
-							leadEn: 'No engine-version floor:',
-							leadEs: 'Sin versión mínima del motor:',
-							textEn: 'No minimum WebKitGTK / WKWebView / WebView2 version is enforced; the patch level depends on the distribution or OS. Tracking: vulpi#137 (https://github.com/vulpi-apps/vulpi/issues/137).',
-							textEs: 'No se exige una versión mínima de WebKitGTK / WKWebView / WebView2; el nivel de parches depende de la distribución o el SO. Seguimiento: vulpi#137 (https://github.com/vulpi-apps/vulpi/issues/137).',
-						},
-						{
-							leadEn: 'WebKit sandbox state:',
-							leadEs: 'Estado del sandbox de WebKit:',
-							textEn: 'The runtime does not verify whether the WebKit web-process sandbox is active. Tracking: vulpi#138 (https://github.com/vulpi-apps/vulpi/issues/138).',
-							textEs: 'El runtime no verifica si el sandbox del proceso web de WebKit está activo. Seguimiento: vulpi#138 (https://github.com/vulpi-apps/vulpi/issues/138).',
-						},
-						{
-							leadEn: 'DevTools:',
-							leadEs: 'DevTools:',
-							textEn: 'DevTools are gated by a runtime flag only; they are not removed at compile time. Tracking: vulpi#139 (https://github.com/vulpi-apps/vulpi/issues/139).',
-							textEs: 'DevTools se controla solo mediante un flag en tiempo de ejecución; no se eliminan en compilación. Seguimiento: vulpi#139 (https://github.com/vulpi-apps/vulpi/issues/139).',
-						},
-						{
-							leadEn: 'Deep links:',
-							leadEs: 'Deep links:',
-							textEn: 'Deep links are validation-only: the framework validates and delivers launch URLs but does not register protocol handlers or forward URLs between running instances. Tracking: vulpi#140 (https://github.com/vulpi-apps/vulpi/issues/140).',
-							textEs: 'Los deep links son solo de validación: el framework valida y entrega URLs de arranque pero no registra manejadores de protocolo ni reenvía URLs entre instancias en ejecución. Seguimiento: vulpi#140 (https://github.com/vulpi-apps/vulpi/issues/140).',
-						},
-						{
-							leadEn: 'Updater manifest coverage:',
-							leadEs: 'Cobertura del manifiesto del actualizador:',
-							textEn: 'The signature covers version, digest, and channel; platform, architecture, URL, and expiry are not signed. Tracking: vulpi#141 (https://github.com/vulpi-apps/vulpi/issues/141).',
-							textEs: 'La firma cubre versión, digest y canal; plataforma, arquitectura, URL y expiración no se firman. Seguimiento: vulpi#141 (https://github.com/vulpi-apps/vulpi/issues/141).',
-						},
 						{
 							leadEn: 'External audit:',
 							leadEs: 'Auditoría externa:',
@@ -355,8 +333,8 @@ cosign verify-blob vulpi-cli-${SITE_CONFIG.latestTag}-linux-x86_64.tar.gz \\
 					tone: 'warn',
 					titleEn: `Third-party security audit status (${SITE_CONFIG.latestTag})`,
 					titleEs: `Estado de auditoría externa (${SITE_CONFIG.latestTag})`,
-					bodyEn: 'Vulpi has NOT yet undergone a paid third-party security firm audit. Current assurance rests on open-source inspection, automated unit/adversarial/fuzz tests in CI, CodeQL, OpenSSF Scorecard, Zizmor, and SLSA OIDC build provenance. Offline updater signing key custody remains the consuming application’s responsibility, and OS WebView CVE patching follows the host OS update channel, with no engine-version floor enforced yet.',
-					bodyEs: 'Vulpi TODAVÍA NO ha pasado por una auditoría pagada de una firma externa de seguridad. La garantía actual se apoya en inspección de código abierto, pruebas unitarias/adversariales/fuzz en CI, CodeQL, OpenSSF Scorecard, Zizmor y procedencia SLSA OIDC. La custodia de claves de firma del actualizador corresponde a cada app y los parches del motor WebView siguen el canal de actualizaciones del SO, sin un mínimo de versión del motor por ahora.',
+					bodyEn: 'Vulpi has NOT yet undergone a paid third-party security firm audit. Current assurance rests on open-source inspection, automated unit/adversarial/fuzz tests in CI, CodeQL, OpenSSF Scorecard, Zizmor, and SLSA OIDC build provenance. Offline updater signing key custody remains the consuming application’s responsibility, and OS WebView CVE patching depends on the host OS update channel (with configurable engine-version floors enforced via Config.min_engine_version and engine_policy).',
+					bodyEs: 'Vulpi TODAVÍA NO ha pasado por una auditoría pagada de una firma externa de seguridad. La garantía actual se apoya en inspección de código abierto, pruebas unitarias/adversariales/fuzz en CI, CodeQL, OpenSSF Scorecard, Zizmor y procedencia SLSA OIDC. La custodia de claves de firma del actualizador corresponde a cada app y los parches de CVE del motor WebView dependen del canal de actualizaciones del SO (con mínimos configurables mediante Config.min_engine_version y engine_policy).',
 					linkHref: 'https://github.com/vulpi-apps/vulpi/blob/main/docs/SECURITY_POSTURE.md',
 					linkLabelEn: 'Read full docs/SECURITY_POSTURE.md on GitHub →',
 					linkLabelEs: 'Leer docs/SECURITY_POSTURE.md completo en GitHub →',
