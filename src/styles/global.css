@@ -331,6 +331,11 @@ main h3 a:not(.heading-anchor) {
 	display: inline;
 }
 
+.heading-anchor-keep {
+	white-space: nowrap;
+	display: inline;
+}
+
 .heading-anchor {
 	display: inline-flex;
 	align-items: center;
@@ -1946,6 +1951,16 @@ th code {
 	word-break: break-word;
 }
 
+.table-scroll-cue {
+	display: none;
+}
+
+@media (min-width: 641px) {
+	.docs-article .docs-table td:last-child a {
+		white-space: nowrap;
+	}
+}
+
 @media (max-width: 640px) {
 	.studio-table table,
 	.table-scroll table,
@@ -1957,6 +1972,91 @@ th code {
 	.studio-table.skills-matrix-table table,
 	.skills-matrix-table table {
 		min-width: 0;
+	}
+
+	.is-mobile-stack table {
+		min-width: 0 !important;
+	}
+
+	.is-mobile-stack thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+	}
+
+	.is-mobile-stack caption {
+		display: block;
+		width: 100%;
+		max-width: 100%;
+		white-space: normal;
+		box-sizing: border-box;
+	}
+
+	.is-mobile-stack tbody,
+	.is-mobile-stack tr {
+		display: block;
+		width: 100%;
+	}
+
+	.is-mobile-stack tr {
+		padding: 0.72rem 0.85rem;
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.is-mobile-stack tr:last-child {
+		border-bottom: 0;
+	}
+
+	.is-mobile-stack tbody th,
+	.is-mobile-stack tbody td {
+		display: block;
+		width: 100%;
+		padding: 0.28rem 0;
+		border-bottom: 0;
+	}
+
+	.is-mobile-stack [data-col-label]::before {
+		content: attr(data-col-label);
+		display: block;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--ink-muted);
+		margin-bottom: 0.16rem;
+	}
+
+	.is-wide-matrix caption {
+		display: block;
+		position: sticky;
+		left: 0;
+		max-width: calc(100vw - 2.6rem);
+		white-space: normal;
+		box-sizing: border-box;
+	}
+
+	.table-scroll-cue {
+		display: block;
+		position: sticky;
+		left: 0;
+		padding: 0.32rem 0.85rem;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
+		color: var(--accent-fox-text);
+		background: var(--bg-muted);
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.docs-code-block pre,
+	.studio-code-block pre {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		word-break: break-word;
 	}
 }
 

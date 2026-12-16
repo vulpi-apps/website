@@ -194,6 +194,83 @@ const ogImageAlt =
 					return Boolean(heading.closest('a, button, .sr-only, [aria-hidden="true"]'));
 				}
 
+				function glueAnchorToLastWord(heading: HTMLElement, anchor: HTMLAnchorElement): void {
+					if (anchor.closest('.heading-anchor-keep')) return;
+
+					// Trim whitespace-only text nodes immediately before anchor
+					while (anchor.previousSibling && anchor.previousSibling.nodeType === Node.TEXT_NODE) {
+						const txt = anchor.previousSibling.textContent || '';
+						const trimmed = txt.replace(/\s+$/, '');
+						if (!trimmed) {
+							anchor.previousSibling.remove();
+						} else {
+							anchor.previousSibling.textContent = trimmed;
+							break;
+						}
+					}
+
+					const wrapTrailingText = (textNode: Text): boolean => {
+						const text = (textNode.textContent || '').replace(/\s+$/, '');
+						textNode.textContent = text;
+						const match = text.match(/(\S+)$/);
+						if (!match) return false;
+						const lastWord = match[1];
+						const splitAt = text.length - lastWord.length;
+						const tailNode = splitAt > 0 ? textNode.splitText(splitAt) : textNode;
+						const keep = document.createElement('span');
+						keep.className = 'heading-anchor-keep';
+						anchor.parentNode?.insertBefore(keep, anchor);
+						keep.appendChild(tailNode);
+						keep.appendChild(anchor);
+						return true;
+					};
+
+					const prev = anchor.previousSibling;
+					if (!prev) return;
+
+					if (prev.nodeType === Node.TEXT_NODE) {
+						wrapTrailingText(prev as Text);
+						return;
+					}
+
+					if (prev.nodeType === Node.ELEMENT_NODE) {
+						const prevEl = prev as HTMLElement;
+						if (prevEl.classList.contains('section-heading-text')) {
+							while (prevEl.lastChild && prevEl.lastChild.nodeType === Node.TEXT_NODE) {
+								const txt = prevEl.lastChild.textContent || '';
+								const trimmed = txt.replace(/\s+$/, '');
+								if (!trimmed) {
+									prevEl.lastChild.remove();
+								} else {
+									prevEl.lastChild.textContent = trimmed;
+									break;
+								}
+							}
+							const innerLast = prevEl.lastChild;
+							if (innerLast && innerLast.nodeType === Node.TEXT_NODE) {
+								if (wrapTrailingText(innerLast as Text)) {
+									return;
+								}
+							} else if (innerLast && innerLast.nodeType === Node.ELEMENT_NODE) {
+								const innerEl = innerLast as HTMLElement;
+								if (innerEl.tagName !== 'A' || !/\s/.test(innerEl.textContent || '')) {
+									const keep = document.createElement('span');
+									keep.className = 'heading-anchor-keep';
+									anchor.parentNode?.insertBefore(keep, anchor);
+									keep.appendChild(innerEl);
+									keep.appendChild(anchor);
+								}
+							}
+						} else if (prevEl.tagName !== 'A' || !/\s/.test(prevEl.textContent || '')) {
+							const keep = document.createElement('span');
+							keep.className = 'heading-anchor-keep';
+							anchor.parentNode?.insertBefore(keep, anchor);
+							keep.appendChild(prevEl);
+							keep.appendChild(anchor);
+						}
+					}
+				}
+
 				const mainEl = document.querySelector('main');
 				if (mainEl) {
 					mainEl.querySelectorAll<HTMLElement>('h2, h3').forEach((heading) => {
@@ -234,6 +311,7 @@ const ogImageAlt =
 						anchor.setAttribute('data-anchor-title', title);
 						anchor.setAttribute('aria-label', ariaLabel);
 						anchor.setAttribute('title', copySectionTitleAttr);
+						glueAnchorToLastWord(heading, anchor);
 					});
 				}
 
@@ -253,13 +331,14 @@ const ogImageAlt =
 				const anchorFeedbackTimers = new WeakMap<HTMLElement, number>();
 				function showAnchorCopiedFeedback(anchor: HTMLAnchorElement): void {
 					anchor.classList.add('is-copied');
-					const parent = anchor.parentElement;
-					let badge = parent?.querySelector<HTMLElement>('.heading-copy-feedback') || null;
-					if (parent && !badge) {
+					const headingParent = anchor.closest('h2, h3') || anchor.parentElement;
+					const insertRef = anchor.closest('.heading-anchor-keep') || anchor;
+					let badge = headingParent?.querySelector<HTMLElement>('.heading-copy-feedback') || null;
+					if (headingParent && !badge) {
 						badge = document.createElement('span');
 						badge.className = 'heading-copy-feedback';
 						badge.setAttribute('aria-hidden', 'true');
-						anchor.insertAdjacentElement('afterend', badge);
+						insertRef.insertAdjacentElement('afterend', badge);
 					}
 					if (badge) {
 						badge.textContent = copiedSectionLabel;
@@ -365,7 +444,53 @@ const ogImageAlt =
 				});
 			}
 
+			function initResponsiveStudioTables(): void {
+				const isEsDoc = document.documentElement.lang === 'es';
+				const scrollCueText = isEsDoc ? 'Desliza horizontalmente →' : 'Scroll horizontally →';
+				const wrappers = document.querySelectorAll<HTMLElement>(
+					'.studio-table, .table-scroll, .table-wrap, .docs-table',
+				);
+				wrappers.forEach((wrapper) => {
+					const table = wrapper.querySelector('table');
+					if (!table) return;
+					const headerCells = Array.from(table.querySelectorAll('thead tr:first-child th'));
+					const headers = headerCells.map((th) => (th.textContent || '').replace(/\s+/g, ' ').trim());
+					if (
+						headers.length >= 2 &&
+						headers.length <= 3 &&
+						!wrapper.classList.contains('skills-matrix-table')
+					) {
+						wrapper.classList.add('is-mobile-stack');
+						table.querySelectorAll('tbody tr').forEach((row) => {
+							const cells = Array.from(row.children).filter(
+								(el): el is HTMLElement => el.tagName === 'TH' || el.tagName === 'TD',
+							);
+							cells.forEach((cell, idx) => {
+								const label = headers[idx];
+								if (label) {
+									cell.setAttribute('data-col-label', label);
+								}
+							});
+						});
+					} else if (headers.length >= 4) {
+						wrapper.classList.add('is-wide-matrix');
+						if (!wrapper.querySelector('.table-scroll-cue')) {
+							const cue = document.createElement('div');
+							cue.className = 'table-scroll-cue';
+							cue.setAttribute('aria-hidden', 'true');
+							cue.textContent = scrollCueText;
+							wrapper.insertBefore(cue, table);
+						}
+					}
+				});
+			}
+
 			initUniversalSectionAnchors();
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', initResponsiveStudioTables, { once: true });
+			} else {
+				initResponsiveStudioTables();
+			}
 		</script>
 	</body>
 </html>
