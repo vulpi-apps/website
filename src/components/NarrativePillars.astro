@@ -1,4 +1,5 @@
 ---
+import SectionHeading from './SectionHeading.astro';
 import { ECOSYSTEM_NUMBERS, HEAD_TO_HEAD_METRICS } from '../data/benchmarks';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
@@ -16,15 +17,15 @@ const pillars = [
 		id: 'why-created',
 		num: '01',
 		tone: 'fox' as const,
-		badgeEn: 'Origin · Zero Bloat',
-		badgeEs: 'Origen · Cero Lastre',
+		badgeEn: 'Origin · Zero Chromium',
+		badgeEs: 'Origen · Cero Chromium',
 		titleEn: 'Why Vulpi Was Created',
-		titleEs: '¿Por qué se creó Vulpi?',
+		titleEs: 'Por qué se creó Vulpi',
 		stats: [
 			{
 				value: d.distRatioVsElectronRounded,
-				labelEn: `smaller than Electron (${d.electronDistMib})`,
-				labelEs: `menor que Electron (${d.electronDistMib})`,
+				labelEn: `smaller dist than Electron (${d.electronDistMib})`,
+				labelEs: `menor dist que Electron (${d.electronDistMib})`,
 			},
 			{
 				value: d.devDiskRatioVsTauri,
@@ -32,8 +33,8 @@ const pillars = [
 				labelEs: `menos disco desktop vs Tauri (${d.tauriDevDiskMib})`,
 			},
 		],
-		bodyEn: `Electron ships ${d.electronDistMib} Chromium bundles, while Rust WebView stacks inflate workspaces to ${d.tauriDevDiskMib} on desktop and ${m.androidTauriDevDisk} on Android. Vulpi lets desktop and mobile apps share OS-native WebViews, strict security, and instant builds.`,
-		bodyEs: `Electron distribuye ${d.electronDistMib} de Chromium y Rust infla workspaces a ${d.tauriDevDiskMib} en escritorio y ${m.androidTauriDevDisk} en Android. Vulpi unifica WebViews nativos del SO, seguridad estricta y compilación instantánea.`,
+		bodyEn: `Electron ships ${d.electronDistMib} Chromium bundles, and Rust WebView stacks grow to ${d.tauriDevDiskMib} on desktop and ${m.androidTauriDevDisk} on Android. Vulpi runs desktop and mobile apps on OS-native WebViews with strict permissions and fast native builds.`,
+		bodyEs: `Electron distribuye paquetes Chromium de ${d.electronDistMib}, y las pilas Rust crecen a ${d.tauriDevDiskMib} en escritorio y ${m.androidTauriDevDisk} en Android. Vulpi ejecuta escritorio y móvil sobre WebViews del sistema operativo con permisos estrictos.`,
 		icon: 'sparkle',
 	},
 	{
@@ -43,12 +44,12 @@ const pillars = [
 		badgeEn: '5 Targets · 1 Codebase',
 		badgeEs: '5 Plataformas · 1 Código',
 		titleEn: 'Why Choose Vulpi',
-		titleEs: '¿Por qué elegir Vulpi?',
+		titleEs: 'Por qué elegir Vulpi',
 		stats: [
 			{
-				value: d.vulpiIpcOps,
-				labelEn: `E2E IPC (${d.vulpiIpcP50Us} p50)`,
-				labelEs: `IPC E2E (${d.vulpiIpcP50Us} p50)`,
+				value: d.ipcRatioVsTauri,
+				labelEn: `faster E2E IPC than Tauri (${d.vulpiIpcP50Us} p50)`,
+				labelEs: `IPC E2E más rápido que Tauri (${d.vulpiIpcP50Us} p50)`,
 			},
 			{
 				value: m.androidApkMib,
@@ -56,8 +57,8 @@ const pillars = [
 				labelEs: `APK Android · ${m.iosIpaMib} iOS .ipa`,
 			},
 		],
-		bodyEn: `One V codebase ships Linux, macOS, Windows, Android, and iOS with ${d.vulpiBinaryMib} desktop binaries, ${d.binaryStoreMaxSpeedup} BinaryStore, 103 capability-gated commands, QR mobile dev, and a zero-postinstall npm CLI.`,
-		bodyEs: `Un código en V compila Linux, macOS, Windows, Android e iOS con binarios de ${d.vulpiBinaryMib}, BinaryStore ${d.binaryStoreMaxSpeedup}, 103 comandos con permisos, dev QR móvil y CLI npm sin postinstall.`,
+		bodyEn: `One V codebase targets Linux, macOS, Windows, Android, and iOS with ${d.binaryStoreMaxSpeedup} BinaryStore transfers, 103 capability-gated commands, QR mobile dev, and a zero-postinstall npm CLI.`,
+		bodyEs: `Un código en V compila para Linux, macOS, Windows, Android e iOS con transferencias BinaryStore de ${d.binaryStoreMaxSpeedup}, 103 comandos con permisos, desarrollo QR móvil y CLI npm sin postinstall.`,
 		icon: 'paw',
 	},
 	{
@@ -66,22 +67,22 @@ const pillars = [
 		tone: 'info' as const,
 		badgeEn: 'V vs Rust & C++',
 		badgeEs: 'V frente a Rust y C++',
-		titleEn: 'Why V Beats Rust & C++ Here',
-		titleEs: '¿Por qué V supera a Rust y C++ aquí?',
+		titleEn: 'Why V Fits Native UI',
+		titleEs: 'Por qué V encaja en UI nativa',
 		stats: [
 			{
 				value: d.cleanBuildRatioVsTauri,
-				labelEn: `faster build (${d.vulpiCleanBuildS} vs ${d.tauriCleanBuildS})`,
-				labelEs: `más rápido (${d.vulpiCleanBuildS} vs ${d.tauriCleanBuildS})`,
+				labelEn: `faster clean build than Tauri (${d.tauriCleanBuildS})`,
+				labelEs: `compilación más rápida que Tauri (${d.tauriCleanBuildS})`,
 			},
 			{
 				value: d.dezCombinedCacheRatio,
-				labelEn: `less Dez cache (${d.dezCombinedCacheVulpi} vs ${d.dezCombinedCacheTauri})`,
-				labelEs: `menos caché Dez (${d.dezCombinedCacheVulpi} vs ${d.dezCombinedCacheTauri})`,
+				labelEn: `smaller Dez cache (${d.dezCombinedCacheVulpi} vs ${d.dezCombinedCacheTauri})`,
+				labelEs: `menor caché Dez (${d.dezCombinedCacheVulpi} vs ${d.dezCombinedCacheTauri})`,
 			},
 		],
-		bodyEn: `Get C-level native speed without Rust’s proc-macro walls, UI callback borrow-checker friction, or multi-GB target/ caches (${m.androidTauriBuildRatio} faster on Android too)—and without C++ CMake sprawl or memory footguns.`,
-		bodyEs: `Velocidad nativa C sin muros de proc-macros, fricción de borrow-checker en callbacks UI ni cachés target/ de gigabytes (${m.androidTauriBuildRatio} más rápido en Android), y sin el caos de CMake ni fallos de memoria en C++.`,
+		bodyEn: `Compile to native machine code without Rust proc-macro bottlenecks, callback lifetime friction, or multi-GB target/ caches (${m.androidTauriBuildRatio} faster on Android). You also avoid C++ CMake sprawl and manual memory hazards.`,
+		bodyEs: `Compila a código máquina nativo sin cuellos de proc-macros, fricción de lifetimes en callbacks ni cachés target/ de gigabytes (${m.androidTauriBuildRatio} más rápido en Android), evitando además el mantenimiento de CMake y errores de memoria en C++.`,
 		icon: 'bolt',
 	},
 	{
@@ -90,46 +91,48 @@ const pillars = [
 		tone: 'warn' as const,
 		badgeEn: 'V Core Stewardship',
 		badgeEs: 'Equipo Core de V',
-		titleEn: 'Why V Core Team Authorship Matters',
+		titleEn: 'Why V Core Stewardship Matters',
 		titleEs: 'Por qué importa el equipo core de V',
 		stats: [
 			{
 				value: SITE_CONFIG.latestTag,
-				labelEn: `co-authored by @ulises-jeremias & @medvednikov`,
-				labelEs: `por @ulises-jeremias y @medvednikov`,
+				labelEn: 'co-authored by @ulises-jeremias & @medvednikov',
+				labelEs: 'por @ulises-jeremias y @medvednikov',
 			},
 			{
 				value: `${d.frameworkCount}-way + Mobile`,
-				labelEn: `verified across ${HEAD_TO_HEAD_METRICS.vulpiVersion} CI`,
+				labelEn: `verified in ${HEAD_TO_HEAD_METRICS.vulpiVersion} CI`,
 				labelEs: `verificado en CI ${HEAD_TO_HEAD_METRICS.vulpiVersion}`,
 			},
 		],
-		bodyEn: `Built directly by @ulises-jeremias and @medvednikov (creator of V). Compiler flags (-prod -Os), -os android / -os ios codegen, vlib (compress.szip, net.http), and OS WebView shims co-evolve with zero impedance mismatch.`,
-		bodyEs: `Creado por @ulises-jeremias y @medvednikov (creador de V). Banderas del compilador (-prod -Os), codegen -os android / -os ios, vlib (compress.szip, net.http) y shims WebView evolucionan juntos sin fricción.`,
+		bodyEn: `Built by @ulises-jeremias and @medvednikov (creator of V). Compiler flags (-prod -Os), -os android / -os ios codegen, vlib modules, and OS WebView shims evolve together in lockstep.`,
+		bodyEs: `Desarrollado por @ulises-jeremias y @medvednikov (creador de V). Las banderas (-prod -Os), codegen -os android / -os ios, módulos vlib y shims WebView evolucionan juntos sin fricción.`,
 		icon: 'crown',
 	},
 ];
+
+const initialPillar = pillars[0];
 ---
 
-<section class="section cozy-pillars-section" aria-labelledby="pillars-heading" data-narrative-pillars>
+<section class="section pillars-studio" aria-labelledby="pillars-heading" data-narrative-pillars>
 	<div class="wrap">
-		<div class="cozy-pillars-head">
+		<div class="pillars-studio-head">
 			<div class="section-head" style="margin-bottom: 0;">
 				<p class="eyebrow">
-					<svg class="kawaii-inline-svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+					<svg class="studio-inline-svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 						<path d="M12 2l2.2 6.6L21 10.8l-6.8 2.2L12 20l-2.2-7L3 10.8l6.8-2.2L12 2z" />
 					</svg>
-					{isEs ? '4 Pilares · Números reales, cero humo' : '4 Pillars · Real Numbers, Zero Fluff'}
+					{isEs ? '4 Pilares · Inspector de Evidencia' : '4 Pillars · Studio Proof Outliner'}
 				</p>
-				<h2 id="pillars-heading">
+				<SectionHeading id="pillars-heading" locale={locale}>
 					{isEs
 						? 'Por qué Vulpi y V ganan en escritorio y móvil'
-						: 'Why Vulpi & V win on desktop and mobile'}
-				</h2>
+						: 'Why Vulpi and V win on desktop and mobile'}
+				</SectionHeading>
 				<p class="lede">
 					{isEs
-						? 'Cada afirmación está respaldada por mediciones continuas en GitHub Actions y co-evolución directa con el compilador V.'
-						: 'Every claim is backed by reproducible GitHub Actions runs and direct co-evolution with the V compiler.'}
+						? 'Medido en runners de GitHub Actions y co-desarrollado junto al compilador V.'
+						: 'Measured on GitHub Actions runners and co-developed with the V compiler.'}
 				</p>
 			</div>
 
@@ -143,77 +146,358 @@ const pillars = [
 				<div class="mascot-sticker-copy">
 					<span class="pill pill-fox">{SITE_CONFIG.latestTag} · MIT</span>
 					<strong>{isEs ? 'Ligero como un zorro.' : 'Quick like a fox.'}</strong>
-					<span>
+					<span class="tabular-nums">
 						{isEs
-							? `${d.vulpiBinaryMib} desktop · ${m.androidApkMib} APK · ${m.iosIpaMib} .ipa`
+							? `${d.vulpiBinaryMib} escritorio · ${m.androidApkMib} APK · ${m.iosIpaMib} .ipa`
 							: `${d.vulpiBinaryMib} desktop · ${m.androidApkMib} APK · ${m.iosIpaMib} .ipa`}
 					</span>
 				</div>
 			</div>
 		</div>
 
-		<div class="grid-2 pillars-grid">
-			{
-				pillars.map((p) => (
-					<article class={`card pillar-card kpi-tone-${p.tone}`} data-narrative-pillar={p.id}>
-						<div class="pillar-top">
-							<span class={`pill pill-${p.tone}`}>
-								<span class="pillar-num">{p.num}</span>
-								{isEs ? p.badgeEs : p.badgeEn}
-							</span>
-							<span class={`pillar-kawaii-badge pillar-icon-${p.tone}`} aria-hidden="true">
-								{p.icon === 'sparkle' && (
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-										<path d="M12 2l2.1 6.3L20.5 10.5l-6.4 2.2L12 19l-2.1-6.3L3.5 10.5l6.4-2.2L12 2zm7 13l1.1 3.1L23 19.2l-2.9 1.1L19 23l-1.1-2.7L15 19.2l2.9-1.1L19 15z" />
-									</svg>
-								)}
-								{p.icon === 'paw' && (
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-										<circle cx="7" cy="8" r="2" />
-										<circle cx="12" cy="6.5" r="2" />
-										<circle cx="17" cy="8" r="2" />
-										<path d="M12 11.5c-3.2 0-5.5 2.4-5.5 4.8 0 1.6 1.2 2.7 2.8 2.7 1 0 1.8-.4 2.7-.4s1.7.4 2.7.4c1.6 0 2.8-1.1 2.8-2.7 0-2.4-2.3-4.8-5.5-4.8z" />
-									</svg>
-								)}
-								{p.icon === 'bolt' && (
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-										<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
-									</svg>
-								)}
-								{p.icon === 'crown' && (
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-										<path d="M3 18h18v2H3v-2zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3z" />
-									</svg>
-								)}
-							</span>
-						</div>
-
-						<h3 id={`pillar-${p.id}`}>{isEs ? p.titleEs : p.titleEn}</h3>
-
-						<div class="pillar-stat-row">
-							{p.stats.map((st) => (
-								<div class="pillar-stat-chip">
-									<strong>{st.value}</strong>
-									<span>{isEs ? st.labelEs : st.labelEn}</span>
-								</div>
-							))}
-						</div>
-
-						<p class="pillar-body">{isEs ? p.bodyEs : p.bodyEn}</p>
-					</article>
-				))
-			}
-		</div>
-
-		<div class="pillars-footer-bar">
-			<div class="pillars-author-chips">
-				<a class="trust-chip" href="https://github.com/ulises-jeremias" rel="noopener noreferrer">@ulises-jeremias</a>
-				<a class="trust-chip" href="https://github.com/medvednikov" rel="noopener noreferrer">@medvednikov ({isEs ? 'Creador de V' : 'Creator of V'})</a>
-				<a class="trust-chip" href="https://github.com/vlang/v" rel="noopener noreferrer">vlang/v</a>
+		<div class="outliner-layout" data-pillar-outliner>
+			<div class="outliner-list" role="region" aria-label={isEs ? 'Índice de pilares técnicos' : 'Technical pillars outliner'}>
+				{
+					pillars.map((p, idx) => (
+						<article
+							class={`outliner-row kpi-tone-${p.tone}`}
+							data-narrative-pillar={p.id}
+							data-active={idx === 0 ? 'true' : 'false'}
+							data-payload={JSON.stringify({
+								id: p.id,
+								num: p.num,
+								tone: p.tone,
+								badge: isEs ? p.badgeEs : p.badgeEn,
+								title: isEs ? p.titleEs : p.titleEn,
+								stats: p.stats.map((st) => ({
+									value: st.value,
+									label: isEs ? st.labelEs : st.labelEn,
+								})),
+								body: isEs ? p.bodyEs : p.bodyEn,
+							})}
+						>
+							<div class="outliner-row-top">
+								<span class={`pill pill-${p.tone}`}>
+									<span class="pillar-num">{p.num}</span>
+									{isEs ? p.badgeEs : p.badgeEn}
+								</span>
+								<strong class="outliner-stat-preview tabular-nums">{p.stats[0].value}</strong>
+							</div>
+							<div class="outliner-row-main">
+								<SectionHeading id={`pillar-${p.id}`} level="h3" locale={locale}>
+									{isEs ? p.titleEs : p.titleEn}
+								</SectionHeading>
+								<button
+									type="button"
+									class="outliner-inspect-btn"
+									data-pillar-select={p.id}
+									aria-pressed={idx === 0 ? 'true' : 'false'}
+									aria-label={isEs ? `Inspeccionar pilar ${p.num}: ${p.titleEs}` : `Inspect pillar ${p.num}: ${p.titleEn}`}
+								>
+									{isEs ? 'Inspeccionar' : 'Inspect'}
+								</button>
+							</div>
+							<p class="outliner-row-snippet">{isEs ? p.bodyEs : p.bodyEn}</p>
+						</article>
+					))
+				}
 			</div>
-			<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
-				{isEs ? 'Explorar todos los benchmarks Desktop y Móvil →' : 'Explore all Desktop & Mobile benchmarks →'}
-			</a>
+
+			<aside
+				class="studio-panel proof-inspector reticle-box"
+				data-pillar-inspector
+				aria-live="polite"
+				aria-label={isEs ? 'Panel de evidencia activa' : 'Active proof inspector'}
+			>
+				<div class="inspector-chrome">
+					<span class="inspector-path">
+						<span class="viewport-status-dot" aria-hidden="true"></span>
+						<span>vulpi://proof/<span data-inspector-id>{initialPillar.id}</span></span>
+					</span>
+					<span class="pill pill-fox" data-inspector-badge>
+						{initialPillar.num} · {isEs ? initialPillar.badgeEs : initialPillar.badgeEn}
+					</span>
+				</div>
+
+				<div class="inspector-body-wrap">
+					<p class="inspector-title" data-inspector-title>
+						{isEs ? initialPillar.titleEs : initialPillar.titleEn}
+					</p>
+
+					<div class="pillar-stat-row inspector-stats">
+						<div class="pillar-stat-chip">
+							<strong class="tabular-nums" data-inspector-stat-val-0>{initialPillar.stats[0].value}</strong>
+							<span data-inspector-stat-lbl-0>
+								{isEs ? initialPillar.stats[0].labelEs : initialPillar.stats[0].labelEn}
+							</span>
+						</div>
+						<div class="pillar-stat-chip">
+							<strong class="tabular-nums" data-inspector-stat-val-1>{initialPillar.stats[1].value}</strong>
+							<span data-inspector-stat-lbl-1>
+								{isEs ? initialPillar.stats[1].labelEs : initialPillar.stats[1].labelEn}
+							</span>
+						</div>
+					</div>
+
+					<p class="inspector-copy" data-inspector-body>
+						{isEs ? initialPillar.bodyEs : initialPillar.bodyEn}
+					</p>
+				</div>
+
+				<div class="inspector-footer">
+					<div class="pillars-author-chips">
+						<a class="trust-chip" href="https://github.com/ulises-jeremias" rel="noopener noreferrer">@ulises-jeremias</a>
+						<a class="trust-chip" href="https://github.com/medvednikov" rel="noopener noreferrer">@medvednikov ({isEs ? 'Creador de V' : 'Creator of V'})</a>
+						<a class="trust-chip" href="https://github.com/vlang/v" rel="noopener noreferrer">vlang/v</a>
+					</div>
+					<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
+						{isEs ? 'Ver benchmarks Desktop y Móvil →' : 'View Desktop & Mobile benchmarks →'}
+					</a>
+				</div>
+			</aside>
 		</div>
 	</div>
 </section>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-pillar-outliner]').forEach((root) => {
+		const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-narrative-pillar]'));
+		const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pillar-select]'));
+		const idEl = root.querySelector<HTMLElement>('[data-inspector-id]');
+		const badgeEl = root.querySelector<HTMLElement>('[data-inspector-badge]');
+		const titleEl = root.querySelector<HTMLElement>('[data-inspector-title]');
+		const bodyEl = root.querySelector<HTMLElement>('[data-inspector-body]');
+		const val0 = root.querySelector<HTMLElement>('[data-inspector-stat-val-0]');
+		const lbl0 = root.querySelector<HTMLElement>('[data-inspector-stat-lbl-0]');
+		const val1 = root.querySelector<HTMLElement>('[data-inspector-stat-val-1]');
+		const lbl1 = root.querySelector<HTMLElement>('[data-inspector-stat-lbl-1]');
+
+		const selectPillar = (targetId: string) => {
+			const row = rows.find((r) => r.dataset.narrativePillar === targetId);
+			if (!row) return;
+			rows.forEach((r) => r.setAttribute('data-active', String(r === row)));
+			buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pillarSelect === targetId)));
+
+			try {
+				const payload = JSON.parse(row.dataset.payload || '{}');
+				if (idEl && payload.id) idEl.textContent = payload.id;
+				if (badgeEl && payload.badge) badgeEl.textContent = `${payload.num} · ${payload.badge}`;
+				if (titleEl && payload.title) titleEl.textContent = payload.title;
+				if (bodyEl && payload.body) bodyEl.textContent = payload.body;
+				if (payload.stats?.[0]) {
+					if (val0) val0.textContent = payload.stats[0].value;
+					if (lbl0) lbl0.textContent = payload.stats[0].label;
+				}
+				if (payload.stats?.[1]) {
+					if (val1) val1.textContent = payload.stats[1].value;
+					if (lbl1) lbl1.textContent = payload.stats[1].label;
+				}
+			} catch {
+				// Ignore invalid payload
+			}
+		};
+
+		rows.forEach((row) => {
+			row.addEventListener('click', (event) => {
+				const target = event.target as HTMLElement | null;
+				if (target?.closest('a')) return;
+				const id = row.dataset.narrativePillar;
+				if (id) selectPillar(id);
+			});
+		});
+
+		buttons.forEach((btn, idx) => {
+			btn.addEventListener('keydown', (e) => {
+				if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+					e.preventDefault();
+					const next = buttons[(idx + 1) % buttons.length];
+					if (next.dataset.pillarSelect) selectPillar(next.dataset.pillarSelect);
+					next.focus();
+				} else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+					e.preventDefault();
+					const prev = buttons[(idx - 1 + buttons.length) % buttons.length];
+					if (prev.dataset.pillarSelect) selectPillar(prev.dataset.pillarSelect);
+					prev.focus();
+				}
+			});
+		});
+	});
+</script>
+
+<style>
+	.outliner-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+		gap: 1.15rem;
+		align-items: stretch;
+	}
+
+	@media (max-width: 900px) {
+		.outliner-layout {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.outliner-list {
+		display: grid;
+		gap: 0.65rem;
+		min-width: 0;
+	}
+
+	.outliner-row {
+		padding: 0.85rem 1rem;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--border-hairline);
+		border-left: 3px solid var(--border-strong);
+		background: var(--bg-surface);
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		gap: 0.38rem;
+		min-width: 0;
+		transition: border-color var(--ease-studio), background-color var(--ease-studio);
+	}
+
+	.outliner-row:hover {
+		border-color: var(--accent-fox);
+	}
+
+	.outliner-row[data-active='true'] {
+		background: var(--bg-muted);
+		border-color: var(--accent-fox);
+		border-left-color: var(--accent-fox);
+		box-shadow: var(--shadow-sm);
+	}
+
+	.outliner-row-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+
+	.outliner-stat-preview {
+		font-family: var(--font-mono);
+		font-size: 0.84rem;
+		color: var(--ink-primary);
+	}
+
+	.outliner-row-main {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		flex-wrap: wrap;
+	}
+
+	.outliner-row-main :global(h3) {
+		margin: 0;
+		font-size: 1.04rem;
+	}
+
+	.outliner-inspect-btn {
+		min-height: 28px;
+		padding: 0.16rem 0.58rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border-strong);
+		background: var(--bg-surface);
+		color: var(--ink-primary);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+
+	.outliner-inspect-btn:hover {
+		border-color: var(--accent-fox);
+		color: var(--accent-fox-text);
+	}
+
+	.outliner-inspect-btn[aria-pressed='true'] {
+		background: var(--accent-fox);
+		border-color: var(--accent-fox);
+		color: var(--accent-fox-ink);
+	}
+
+	.outliner-row-snippet {
+		margin: 0;
+		font-size: 0.84rem;
+		line-height: 1.42;
+		color: var(--ink-secondary);
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.proof-inspector {
+		padding: 0;
+		gap: 0;
+		justify-content: space-between;
+		border-top: 2px solid var(--accent-fox);
+	}
+
+	.inspector-chrome {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding: 0.7rem 1rem;
+		background: var(--bg-muted);
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.inspector-path {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 600;
+		color: var(--ink-primary);
+	}
+
+	.inspector-body-wrap {
+		padding: 1.15rem 1.15rem 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.95rem;
+		flex: 1;
+	}
+
+	.inspector-title {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.28rem, 2.2vw, 1.65rem);
+		font-weight: 700;
+		line-height: 1.18;
+		color: var(--ink-primary);
+	}
+
+	.inspector-stats .pillar-stat-chip strong {
+		font-size: clamp(1.25rem, 2vw, 1.55rem);
+	}
+
+	.inspector-copy {
+		margin: 0;
+		font-size: 0.97rem;
+		line-height: 1.6;
+		color: var(--ink-secondary);
+	}
+
+	.inspector-footer {
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+		padding: 0.9rem 1.15rem 1.05rem;
+		border-top: 1px solid var(--border-hairline);
+		background: var(--bg-muted);
+	}
+
+	.inspector-footer .btn {
+		width: fit-content;
+	}
+</style>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, RELEASE_HISTORY, type Locale } from '../data/site';
 
 interface Props {
@@ -11,21 +12,21 @@ const isEs = locale === 'es';
 ---
 
 <BaseLayout
-	title={isEs ? 'Notas de lanzamiento — Vulpi' : 'Release Notes — Vulpi'}
+	title={isEs ? 'Notas de lanzamiento · Vulpi' : 'Release Notes · Vulpi'}
 	description={isEs
 		? `Historial de prelanzamientos de Vulpi desde ${SITE_CONFIG.oldestTrackedTag} hasta ${SITE_CONFIG.latestTag}.`
 		: `Vulpi pre-release changelog history from ${SITE_CONFIG.oldestTrackedTag} through ${SITE_CONFIG.latestTag}.`}
 	locale={locale}
 	currentSlug="releases/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head" aria-labelledby="releases-title">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Historial de versiones' : 'Release History'}</p>
-			<h1>{isEs ? 'Notas de lanzamiento' : 'Release Notes'}</h1>
+			<p class="eyebrow studio-eyebrow">{isEs ? 'Historial de versiones' : 'Release History'}</p>
+			<h1 id="releases-title">{isEs ? 'Notas de lanzamiento' : 'Release Notes'}</h1>
 			<p>
 				{isEs
-					? `Todos los lanzamientos v0.1.0–${SITE_CONFIG.latestTag} son prelanzamientos alfa. Última etiqueta:`
-					: `All v0.1.0–${SITE_CONFIG.latestTag} tags are pre-release builds. Latest tag:`}{' '}
+					? `Etiquetas de prelanzamiento v0.1.0 a ${SITE_CONFIG.latestTag}. Última versión:`
+					: `Pre-release tags v0.1.0 through ${SITE_CONFIG.latestTag}. Latest tag:`}{' '}
 				<a href={SITE_CONFIG.latestReleaseUrl}>{SITE_CONFIG.latestTag}</a>.
 			</p>
 		</div>
@@ -33,21 +34,54 @@ const isEs = locale === 'es';
 
 	<section class="section">
 		<div class="wrap">
-			<div style="display:grid;gap:1.1rem;">
+			<ol class="release-rail">
 				{
-					RELEASE_HISTORY.map((rel) => (
-						<article class="card" id={rel.tag}>
-							<div class="card-header-row">
-								<h2 style="font-size:1.25rem;margin:0;">
-									<a href={rel.url}>{rel.tag}</a>
-								</h2>
-								<span class="pill pill-info">{rel.date}</span>
-							</div>
-							<p>{isEs ? rel.summaryEs : rel.summaryEn}</p>
-						</article>
+					RELEASE_HISTORY.map((rel, idx) => (
+						<li class="release-rail-item" id={rel.tag}>
+							<article class={`studio-panel ${idx === 0 ? 'studio-panel-fox reticle-box' : 'studio-panel-v'}`}>
+								<div class="card-header-row">
+									<SectionHeading id={`release-${rel.tag.replace(/\./g, '-')}`} level="h2" locale={locale}>
+										<a href={rel.url} rel="noopener noreferrer">{rel.tag}</a>
+									</SectionHeading>
+									<div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+										{idx === 0 && (
+											<span class="pill pill-fox">{isEs ? 'Última' : 'Latest'}</span>
+										)}
+										<span class="pill pill-info" style="font-variant-numeric:tabular-nums;">{rel.date}</span>
+									</div>
+								</div>
+								<p>{isEs ? rel.summaryEs : rel.summaryEn}</p>
+							</article>
+						</li>
 					))
 				}
-			</div>
+			</ol>
 		</div>
 	</section>
 </BaseLayout>
+
+<style>
+	.release-rail {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 0 1.4rem;
+		border-left: 2px solid var(--border-hairline);
+		display: grid;
+		gap: 1.05rem;
+	}
+	.release-rail-item {
+		position: relative;
+		scroll-margin-top: 5.5rem;
+	}
+	.release-rail-item::before {
+		content: '';
+		position: absolute;
+		left: -1.78rem;
+		top: 1.35rem;
+		width: 10px;
+		height: 10px;
+		border-radius: 2px;
+		background: var(--accent-fox);
+		border: 2px solid var(--bg-canvas);
+	}
+</style>

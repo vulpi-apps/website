@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { localizedHref, type Locale } from '../data/site';
 import { BLOG_POSTS, DEZ_BLOG_STATS } from '../data/blog';
 
@@ -12,21 +14,22 @@ const isEs = locale === 'es';
 ---
 
 <BaseLayout
-	title={isEs ? 'Blog de Ingeniería — Vulpi' : 'Engineering Blog — Vulpi'}
+	title={isEs ? 'Blog de Ingeniería: Vulpi' : 'Engineering Blog: Vulpi'}
 	description={isEs
 		? 'Casos de estudio reales, análisis de rendimiento reproducibles, arquitectura y seguridad de Vulpi.'
 		: 'Real-world migration case studies, reproducible benchmark deep dives, architecture notes, and security engineering from the Vulpi team.'}
 	locale={locale}
 	currentSlug="blog/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Blog de Ingeniería' : 'Engineering Blog'}</p>
+			<p class="studio-eyebrow">{isEs ? 'Blog de Ingeniería' : 'Engineering Blog'}</p>
 			<h1>{isEs ? 'Ingeniería, Migraciones y Benchmarks' : 'Engineering, Migrations & Benchmarks'}</h1>
 			<p>
 				{isEs
 					? 'Artículos técnicos respaldados por código, pruebas E2E reales y mediciones reproducibles en CI.'
-					: 'Deep technical writeups backed by real codebases, live E2E test suites, and reproducible same-host CI measurements.'}
+					: 'Technical writeups backed by real codebases, live E2E test suites, and reproducible same-host CI measurements.'}
 			</p>
 		</div>
 	</section>
@@ -36,18 +39,18 @@ const isEs = locale === 'es';
 			<div class="blog-list">
 				{
 					BLOG_POSTS.map((post) => (
-						<article class="blog-card" id={`post-${post.slug}`}>
+						<article class="blog-card studio-panel studio-panel-fox" id={`post-${post.slug}`}>
 							<div class="blog-card-meta">
 								<span class="pill pill-fox">{isEs ? post.categoryEs : post.categoryEn}</span>
 								<time datetime={post.date}>{post.date}</time>
 								<span aria-hidden="true">·</span>
 								<span>{isEs ? post.readTimeEs : post.readTimeEn}</span>
 							</div>
-							<h2>
+							<SectionHeading id={`post-${post.slug}-heading`} locale={locale}>
 								<a href={localizedHref(locale, `blog/${post.slug}/`)}>
 									{isEs ? post.titleEs : post.titleEn}
 								</a>
-							</h2>
+							</SectionHeading>
 							<p class="blog-card-summary">{isEs ? post.summaryEs : post.summaryEn}</p>
 							<div class="blog-card-metrics">
 								<div class="blog-mini-stat">
@@ -69,7 +72,7 @@ const isEs = locale === 'es';
 							</div>
 							<div class="actions">
 								<a class="btn btn-primary" href={localizedHref(locale, `blog/${post.slug}/`)}>
-									{isEs ? 'Leer caso de estudio completo →' : 'Read full case study →'}
+									{isEs ? 'Leer caso de estudio →' : 'Read case study →'}
 								</a>
 								<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
 									{isEs ? 'Ver benchmarks interactivos' : 'View interactive benchmarks'}

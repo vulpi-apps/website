@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CodeBlock from '../components/CodeBlock.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { type Locale } from '../data/site';
 
 interface Props {
@@ -9,62 +10,84 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
+
+const layoutSnippet = `my-vulpi-app/
+├── v.mod              # name: 'my_vulpi_app', dependencies: ['https://github.com/vulpi-apps/vulpi']
+├── vulpi.config.json  # app id, window bounds, distDir/devUrl, deny-by-default grants
+├── package.json       # @vulpi-apps/cli, @vulpi-apps/api, @vulpi-apps/vite-plugin
+├── main.v             # build_app(backend runtime.Backend) + real vulpi.webview desktop host
+├── main_test.v        # headless unit tests using runtime.MockBackend + capability denial
+└── frontend/          # Web UI (Vanilla TS, React, Vue, Svelte, Solid, Preact, Astro)`;
 ---
 
 <BaseLayout
-	title={isEs ? 'Plantillas CVA y CNA — Vulpi' : 'Templates (CVA & CNA) — Vulpi'}
+	title={isEs ? 'Plantillas CVA y CNA · Vulpi' : 'Templates (CVA & CNA) · Vulpi'}
 	description={isEs
 		? 'Integración oficial de plantillas Vulpi en Create-Vlang-App y Create-Node-App.'
 		: 'Official Vulpi scaffolding integration inside Create-Vlang-App and Create-Node-App.'}
 	locale={locale}
 	currentSlug="templates/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head" aria-labelledby="templates-title">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Plantillas oficiales' : 'Official Starters'}</p>
-			<h1>{isEs ? 'Catálogo de plantillas: CVA y CNA' : 'Template Catalog: CVA & CNA'}</h1>
+			<p class="eyebrow studio-eyebrow">{isEs ? 'Plantillas oficiales' : 'Official Starters'}</p>
+			<h1 id="templates-title">{isEs ? 'Catálogo de plantillas: CVA y CNA' : 'Template Catalog: CVA & CNA'}</h1>
 			<p>
 				{isEs
-					? 'Vulpi se integra directamente en Create-Vlang-App para desarrolladores V y Create-Node-App para aplicaciones React, Vue, Svelte, Solid, Preact y Astro.'
-					: 'Vulpi integrates directly into Create-Vlang-App for V developers and Create-Node-App for Vite, React, Vue, Svelte, Solid, Preact, and Astro.'}
+					? 'Plantillas listas para producción en Create-Node-App (JS/TS con Vite) y Create-Vlang-App (V puro).'
+					: 'Production starters in Create-Node-App (JS/TS with Vite) and Create-Vlang-App (pure V).'}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Secciones de plantillas' : 'Template sections'}>
+				<a href="#generated-app-layout">{isEs ? 'Estructura generada' : 'Generated layout'}</a>
+				<a href="#cna-template">Create-Node-App</a>
+				<a href="#cva-template">Create-Vlang-App</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<h2 id="generated-app-layout">{isEs ? 'Estructura de proyecto generada' : 'Canonical Generated App Layout'}</h2>
-			<pre><code>my-vulpi-app/
-├── v.mod              # name: 'my_vulpi_app', dependencies: ['https://github.com/vulpi-apps/vulpi']
-├── vulpi.config.json  # app id, window bounds, distDir/devUrl, deny-by-default grants
-├── package.json       # @vulpi-apps/cli, @vulpi-apps/api, @vulpi-apps/vite-plugin
-├── main.v             # build_app(backend runtime.Backend) + real vulpi.webview desktop host
-├── main_test.v        # headless unit tests using runtime.MockBackend + capability denial
-└── frontend/          # Web UI (Vanilla TS, React, Vue, Svelte, Solid, Preact, Astro)</code></pre>
+			<div class="case-ledger">
+				<div class="studio-panel studio-panel-v">
+					<SectionHeading id="generated-app-layout" level="h2" locale={locale}>
+						{isEs ? 'Estructura de proyecto generada' : 'Canonical generated app layout'}
+					</SectionHeading>
+					<CodeBlock code={layoutSnippet} lang="text" filename="my-vulpi-app/" locale={locale} marginless />
+				</div>
 
-			<div class="grid-2" style="margin-top: 1.5rem;">
-				<article class="card">
-					<span class="pill pill-ok">{isEs ? 'Recomendado · npm-First' : 'Recommended · npm-First'}</span>
-					<h3 id="cna-template">Create-Node-App (CNA)</h3>
-					<CodeBlock code="npx create-awesome-node-app my-app --template vulpi-vite-starter" lang="bash" filename="CNA" locale={locale} marginless />
-					<p>
-						{isEs
-							? 'No requiere instalar V ni el CLI globalmente antes. Incluye la categoría desktop-applications, la plantilla vulpi-vite-starter con @vulpi-apps/cli y @vulpi-apps/api, y la extensión componible vulpi-desktop para Vite y Astro.'
-							: 'No global V or CLI install needed up front. Provides the desktop-applications category, vulpi-vite-starter prewired with @vulpi-apps/cli and @vulpi-apps/api, and the composable vulpi-desktop extension for Vite and Astro.'}
-					</p>
-					<a href="https://github.com/Create-Node-App/cna-templates">Create-Node-App/cna-templates →</a>
-				</article>
-				<article class="card">
-					<span class="pill pill-info">{isEs ? 'Secundario · V-First' : 'Secondary · V-First'}</span>
-					<h3 id="cva-template">Create-Vlang-App (CVA)</h3>
-					<CodeBlock code="create-vlang-app my-app --template vulpi" lang="bash" filename="CVA" locale={locale} marginless />
-					<p>
-						{isEs
-							? 'Disponible vía create-vlang-app en cva-templates para desarrolladores V-first. Genera la aplicación en V puro, pruebas sin pantalla MockBackend y configuración lista para npx vulpi build.'
-							: 'Available via create-vlang-app in cva-templates for V-first developers. Scaffolds pure-V backend wiring, headless MockBackend unit tests, and build metadata.'}
-					</p>
-					<a href="https://github.com/Create-Vlang-App/cva-templates">Create-Vlang-App/cva-templates →</a>
-				</article>
+				<div class="case-ledger-list">
+					<article class="studio-panel studio-panel-fox">
+						<div class="card-header-row">
+							<SectionHeading id="cna-template" level="h3" locale={locale}>
+								Create-Node-App (CNA)
+							</SectionHeading>
+							<span class="pill pill-ok">{isEs ? 'Recomendado · npm-First' : 'Recommended · npm-First'}</span>
+						</div>
+						<CodeBlock code="npx create-awesome-node-app my-app --template vulpi-vite-starter" lang="bash" filename="CNA" locale={locale} marginless />
+						<p>
+							{isEs
+								? 'Incluye la categoría desktop-applications, vulpi-vite-starter con @vulpi-apps/cli y @vulpi-apps/api, y la extensión vulpi-desktop para Vite y Astro.'
+								: 'Provides desktop-applications, vulpi-vite-starter prewired with @vulpi-apps/cli and @vulpi-apps/api, and the vulpi-desktop addon for Vite and Astro.'}
+						</p>
+						<a href="https://github.com/Create-Node-App/cna-templates" rel="noopener noreferrer">Create-Node-App/cna-templates →</a>
+					</article>
+
+					<article class="studio-panel studio-panel-v">
+						<div class="card-header-row">
+							<SectionHeading id="cva-template" level="h3" locale={locale}>
+								Create-Vlang-App (CVA)
+							</SectionHeading>
+							<span class="pill pill-info">{isEs ? 'Secundario · V-First' : 'Secondary · V-First'}</span>
+						</div>
+						<CodeBlock code="create-vlang-app my-app --template vulpi" lang="bash" filename="CVA" locale={locale} marginless />
+						<p>
+							{isEs
+								? 'Para equipos V-first: genera el proyecto en V puro, pruebas MockBackend sin pantalla y configuración lista para npx vulpi build.'
+								: 'For V-first teams: scaffolds pure-V backend wiring, headless MockBackend unit tests, and build metadata.'}
+						</p>
+						<a href="https://github.com/Create-Vlang-App/cva-templates" rel="noopener noreferrer">Create-Vlang-App/cva-templates →</a>
+					</article>
+				</div>
 			</div>
 		</div>
 	</section>

@@ -1,0 +1,36 @@
+---
+import type { Locale } from '../data/site';
+
+interface Props {
+	id: string;
+	level?: 'h2' | 'h3';
+	class?: string;
+	locale: Locale;
+}
+
+const { id, level = 'h2', class: className = '', locale } = Astro.props;
+const isEs = locale === 'es';
+const classes = ['section-anchor-heading', className].filter(Boolean).join(' ');
+const anchorLabel = isEs ? 'Copiar enlace a esta sección' : 'Copy link to this section';
+const anchorTitle = isEs ? 'Copiar enlace a esta sección' : 'Copy link to this section';
+---
+
+{
+	level === 'h3' ? (
+		<h3 id={id} class={classes}><span class="section-heading-text"><slot /></span><a
+				class="heading-anchor"
+				href={`#${id}`}
+				data-copy-anchor
+				aria-label={anchorLabel}
+				title={anchorTitle}
+			><span class="heading-anchor-glyph" aria-hidden="true">#</span></a></h3>
+	) : (
+		<h2 id={id} class={classes}><span class="section-heading-text"><slot /></span><a
+				class="heading-anchor"
+				href={`#${id}`}
+				data-copy-anchor
+				aria-label={anchorLabel}
+				title={anchorTitle}
+			><span class="heading-anchor-glyph" aria-hidden="true">#</span></a></h2>
+	)
+}

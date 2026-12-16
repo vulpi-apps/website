@@ -11,6 +11,8 @@ interface Props {
 
 const { code, lang = 'bash', filename, locale = 'en', marginless = false } = Astro.props;
 const isEs = locale === 'es';
+const normalizedLang = lang.trim().toLowerCase();
+const isPrompt = normalizedLang === 'prompt';
 const copyLabel = isEs ? 'Copiar' : 'Copy';
 const copiedLabel = isEs ? '¡Copiado!' : 'Copied!';
 const copyAria = filename
@@ -22,7 +24,10 @@ const copyAria = filename
 		: 'Copy code snippet';
 ---
 
-<div class={`docs-code-block${marginless ? ' is-marginless' : ''}`}>
+<div
+	class={`docs-code-block studio-code-block${marginless ? ' is-marginless' : ''}${isPrompt ? ' is-prompt' : ''}`}
+	data-lang={normalizedLang}
+>
 	<div class="docs-code-header">
 		<span class="docs-code-meta">
 			<span class="docs-code-lang">{lang}</span>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CodeBlock from '../components/CodeBlock.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
@@ -19,14 +20,14 @@ npx vulpi dev`;
 
 const existingJsSnippet = `npm install --save-dev @vulpi-apps/cli
 npm install @vulpi-apps/api
-# ${isEs ? 'Plugins opcionales según necesidad: @vulpi-apps/plugin-fs, @vulpi-apps/plugin-dialog, ...' : 'Optional plugin packages as needed: @vulpi-apps/plugin-fs, @vulpi-apps/plugin-dialog, ...'}
+# ${isEs ? 'Plugins opcionales: @vulpi-apps/plugin-fs, @vulpi-apps/plugin-dialog, ...' : 'Optional plugins: @vulpi-apps/plugin-fs, @vulpi-apps/plugin-dialog, ...'}
 
 npx vulpi doctor
 npx vulpi check .
 npx vulpi build --profile release
 npx vulpi bundle
 
-# ${isEs ? 'Verificación rápida en un solo comando sin instalar nada:' : 'One-shot environment check without installing anything:'}
+# ${isEs ? 'Chequeo rápido sin instalar:' : 'One-shot check without installing:'}
 # npx @vulpi-apps/cli doctor`;
 
 const secondarySnippet = `# ${isEs ? 'Flujo V-first con Create-Vlang-App (0.2.4):' : 'V-first workflow with Create-Vlang-App (0.2.4):'}
@@ -35,7 +36,7 @@ cd my-vulpi-app
 v install
 npx vulpi check .
 
-# ${isEs ? 'Instalación global del CLI (permite omitir npx):' : 'Global CLI install (allows omitting npx):'}
+# ${isEs ? 'CLI global (permite omitir npx):' : 'Global CLI install (allows omitting npx):'}
 # brew install vulpi-apps/tap/vulpi   # macOS / Linux
 # yay -S vulpi-bin                   # Arch Linux AUR`;
 
@@ -45,61 +46,128 @@ v run examples/bridge-probe/`;
 ---
 
 <BaseLayout
-	title={isEs ? 'Primeros pasos — Vulpi' : 'Getting Started — Vulpi'}
+	title={isEs ? 'Primeros pasos · Vulpi' : 'Getting Started · Vulpi'}
 	description={isEs
-		? 'Cómo iniciar un proyecto Vulpi con npm (@vulpi-apps/cli y @vulpi-apps/api), Create-Node-App, Create-Vlang-App y esquemas JSON.'
-		: 'How to start a Vulpi application with npm (@vulpi-apps/cli and @vulpi-apps/api), Create-Node-App, Create-Vlang-App, and JSON Schemas.'}
+		? 'Inicia un proyecto Vulpi con npm (@vulpi-apps/cli y @vulpi-apps/api), Create-Node-App, Create-Vlang-App y esquemas JSON.'
+		: 'Start a Vulpi application with npm (@vulpi-apps/cli and @vulpi-apps/api), Create-Node-App, Create-Vlang-App, and JSON Schemas.'}
 	locale={locale}
 	currentSlug="getting-started/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head" aria-labelledby="getting-started-title">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Guía de inicio · npm-First' : 'Quick Start · npm-First'}</p>
-			<h1>{isEs ? 'Primeros pasos con Vulpi' : 'Getting Started with Vulpi'}</h1>
+			<p class="eyebrow studio-eyebrow">{isEs ? 'Inicio rápido · npm-First' : 'Quick Start · npm-First'}</p>
+			<h1 id="getting-started-title">{isEs ? 'Primeros pasos con Vulpi' : 'Getting Started with Vulpi'}</h1>
 			<p>
 				{isEs
-					? 'Empieza en segundos con npm (@vulpi-apps/cli y @vulpi-apps/api) y Create-Node-App — sin instalar V ni el CLI globalmente antes. Create-Vlang-App y Homebrew/AUR siguen disponibles como opciones secundarias.'
-					: 'Start in seconds with npm (@vulpi-apps/cli and @vulpi-apps/api) and Create-Node-App — no global V or CLI installation required up front. Create-Vlang-App and Homebrew/AUR remain available as secondary options.'}
+					? 'Empieza con @vulpi-apps/cli y @vulpi-apps/api en npm, sin instalar V ni el CLI globalmente antes.'
+					: 'Start with @vulpi-apps/cli and @vulpi-apps/api on npm, with zero global V or CLI setup required up front.'}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Secciones de inicio rápido' : 'Quick start sections'}>
+				<a href="#scaffold-npm">{isEs ? 'Nueva app npm' : 'Scaffold npm app'}</a>
+				<a href="#add-to-existing-project">{isEs ? 'Proyecto existente' : 'Existing project'}</a>
+				<a href="#secondary-options">{isEs ? 'V-first y global' : 'V-first & global'}</a>
+				<a href="#live-bridge-probe">{isEs ? 'Sonda en vivo' : 'Live bridge probe'}</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<h2 id="scaffold-npm">{isEs ? '1. Genera una app nueva con npm (recomendado)' : '1. Scaffold a New App with npm (Recommended)'}</h2>
+			<ol class="step-rail" style="list-style:none;margin:0 0 2.25rem;padding:0;">
+				<li class="step-rail-item">
+					<div class="step-rail-head">
+						<span class="step-rail-index">01</span>
+						<span class="pill pill-fox">{isEs ? 'Plantilla' : 'Scaffold'}</span>
+					</div>
+					<SectionHeading id="step-scaffold" level="h2" locale={locale}>
+						{isEs ? 'Genera o conecta' : 'Scaffold or wire'}
+					</SectionHeading>
+					<p>
+						{isEs
+							? 'Usa create-awesome-node-app o agrega @vulpi-apps/cli y @vulpi-apps/api a tu proyecto Vite.'
+							: 'Run create-awesome-node-app or add @vulpi-apps/cli and @vulpi-apps/api to an existing Vite app.'}
+					</p>
+				</li>
+				<li class="step-rail-item">
+					<div class="step-rail-head">
+						<span class="step-rail-index">02</span>
+						<span class="pill pill-info">{isEs ? 'Verificar' : 'Verify'}</span>
+					</div>
+					<SectionHeading id="step-verify" level="h2" locale={locale}>
+						{isEs ? 'Valida entorno y esquemas' : 'Check host & schemas'}
+					</SectionHeading>
+					<p>
+						{isEs
+							? 'npx vulpi doctor y npx vulpi check . inspeccionan cabeceras nativas, capacidades y manifiestos.'
+							: 'npx vulpi doctor and npx vulpi check . verify native headers, capabilities, and manifests.'}
+					</p>
+				</li>
+				<li class="step-rail-item">
+					<div class="step-rail-head">
+						<span class="step-rail-index">03</span>
+						<span class="pill pill-ok">{isEs ? 'Compilar' : 'Ship'}</span>
+					</div>
+					<SectionHeading id="step-ship" level="h2" locale={locale}>
+						{isEs ? 'HMR y binario release' : 'HMR dev & release'}
+					</SectionHeading>
+					<p>
+						{isEs
+							? 'npx vulpi dev lanza HMR sobre WebView del SO; --profile release elimina secciones muertas y símbolos.'
+							: 'npx vulpi dev runs HMR inside the OS WebView; --profile release strips dead code and symbols.'}
+					</p>
+				</li>
+			</ol>
+
+			<SectionHeading id="scaffold-npm" level="h2" locale={locale}>
+				{isEs ? '1. Genera una app nueva con npm (recomendado)' : '1. Scaffold a new app with npm (recommended)'}
+			</SectionHeading>
 			<CodeBlock code={cnaSnippet} lang="bash" filename="Create Node App (vulpi-vite-starter)" locale={locale} />
 			<p>
 				{isEs
-					? `Las aplicaciones JS/TS consumen @vulpi-apps/cli, @vulpi-apps/api y @vulpi-apps/vite-plugin (publicados en npm en versión ${SITE_CONFIG.npmVersion} con binarios nativos ${SITE_CONFIG.latestTag}) sobre React, Vue, Svelte, Solid, Preact o Astro.`
-					: `JS/TS applications use @vulpi-apps/cli, @vulpi-apps/api, and @vulpi-apps/vite-plugin (live on npm at ${SITE_CONFIG.npmVersion} with ${SITE_CONFIG.latestTag} native binaries) across React, Vue, Svelte, Solid, Preact, or Astro.`}
+					? `Los paquetes @vulpi-apps/cli, @vulpi-apps/api y @vulpi-apps/vite-plugin (${SITE_CONFIG.npmVersion}, binarios ${SITE_CONFIG.latestTag}) funcionan con React, Vue, Svelte, Solid, Preact y Astro.`
+					: `@vulpi-apps/cli, @vulpi-apps/api, and @vulpi-apps/vite-plugin (${SITE_CONFIG.npmVersion}, ${SITE_CONFIG.latestTag} binaries) work with React, Vue, Svelte, Solid, Preact, and Astro.`}
 			</p>
 
-			<h2 id="add-to-existing-project">{isEs ? '2. O agrega Vulpi a un proyecto JS/TS existente' : '2. Or Add Vulpi to an Existing JS/TS Project'}</h2>
+			<div style="margin-top: 2rem;">
+				<SectionHeading id="add-to-existing-project" level="h2" locale={locale}>
+					{isEs ? '2. Agrega Vulpi a un proyecto JS/TS existente' : '2. Add Vulpi to an existing JS/TS project'}
+				</SectionHeading>
+			</div>
 			<CodeBlock code={existingJsSnippet} lang="bash" filename="npm (@vulpi-apps/cli + @vulpi-apps/api)" locale={locale} />
 			<div class="callout callout-v">
 				<p style="margin: 0;">
-					<strong>{isEs ? 'Transparencia sobre la cadena V:' : 'Toolchain transparency:'}</strong>{' '}
+					<strong>{isEs ? 'Cadena de compilación:' : 'Toolchain note:'}</strong>{' '}
 					{isEs
-						? '@vulpi-apps/cli distribuye el binario nativo precompilado de Vulpi sin scripts postinstall, por lo que npx vulpi doctor y npx vulpi check . funcionan de inmediato sin tener V instalado. Al compilar código nativo en V (npx vulpi dev o npx vulpi build), npx vulpi doctor detecta si V 0.5.3+ y las cabeceras WebView del SO están presentes y muestra el comando exacto de instalación si falta algo.'
-						: '@vulpi-apps/cli ships the prebuilt native Vulpi binary with zero postinstall scripts, so npx vulpi doctor and npx vulpi check . work immediately without V installed. When compiling custom native V backend code (npx vulpi dev or npx vulpi build), npx vulpi doctor checks whether V 0.5.3+ and OS WebView dev headers are present and prints the exact install command if anything is missing.'}
+						? '@vulpi-apps/cli incluye el binario precompilado sin scripts postinstall, así npx vulpi doctor y npx vulpi check . corren sin V instalado. Para compilar código V propio (dev/build), npx vulpi doctor verifica V 0.5.3+ y las cabeceras WebView del SO e imprime el comando de instalación si falta algo.'
+						: '@vulpi-apps/cli ships the prebuilt binary with zero postinstall scripts, so npx vulpi doctor and npx vulpi check . run without V installed. When compiling custom V code (dev/build), npx vulpi doctor checks for V 0.5.3+ and OS WebView headers and prints the install command if missing.'}
 				</p>
 			</div>
 
-			<h2 id="secondary-options">{isEs ? '3. Opciones secundarias: Create-Vlang-App, Homebrew y AUR' : '3. Secondary Options: Create-Vlang-App, Homebrew & AUR'}</h2>
-			<CodeBlock code={secondarySnippet} lang="bash" filename="Create Vlang App / Homebrew / AUR" locale={locale} />
-			<p>
-				{isEs
-					? 'La plantilla oficial en Create-Vlang-App/cva-templates genera un proyecto V puro listo con pruebas MockBackend, configuración con "$schema" y enlace al módulo vulpi.'
-					: 'The official template in Create-Vlang-App/cva-templates scaffolds a pure-V project wired to vulpi.runtime, schema-validated config, and headless MockBackend unit tests.'}
-			</p>
+			<div class="dispatch-split" style="margin-top: 2rem;">
+				<article class="studio-panel studio-panel-v">
+					<SectionHeading id="secondary-options" level="h2" locale={locale}>
+						{isEs ? '3. Opciones V-first y globales' : '3. V-first & global CLI'}
+					</SectionHeading>
+					<CodeBlock code={secondarySnippet} lang="bash" filename="Create Vlang App / Homebrew / AUR" locale={locale} marginless />
+					<p>
+						{isEs
+							? 'Create-Vlang-App/cva-templates genera un proyecto en V puro con pruebas MockBackend y configuración con "$schema".'
+							: 'Create-Vlang-App/cva-templates scaffolds a pure-V project with MockBackend unit tests and schema-validated config.'}
+					</p>
+				</article>
 
-			<h2 id="live-bridge-probe">{isEs ? '4. Sonda en vivo desde el repositorio central' : '4. Run the Live Bridge Probe from Core'}</h2>
-			<CodeBlock code={probeSnippet} lang="bash" filename="examples/bridge-probe" locale={locale} />
-			<p>
-				{isEs
-					? 'La sonda abre una ventana nativa del sistema operativo, ejecuta os.info (permitido) y verifica que fs.read sea denegado por defecto.'
-					: 'The probe opens a real OS webview window, dispatches granted os.info, and confirms ungranted fs.read fails closed.'}
-			</p>
+				<article class="studio-panel studio-panel-fox">
+					<SectionHeading id="live-bridge-probe" level="h2" locale={locale}>
+						{isEs ? '4. Sonda en vivo del núcleo' : '4. Live core bridge probe'}
+					</SectionHeading>
+					<CodeBlock code={probeSnippet} lang="bash" filename="examples/bridge-probe" locale={locale} marginless />
+					<p>
+						{isEs
+							? 'Abre una ventana nativa del SO, ejecuta os.info (permitido) y verifica que fs.read falle cerrado por defecto.'
+							: 'Opens a real OS webview window, runs granted os.info, and confirms ungranted fs.read fails closed.'}
+					</p>
+				</article>
+			</div>
 
 			<div class="actions">
 				<a class="btn btn-primary" href={localizedHref(locale, 'installation/')}>

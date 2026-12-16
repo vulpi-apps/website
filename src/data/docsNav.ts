@@ -89,9 +89,7 @@ export function buildDocsSearchIndex(locale: Locale): DocsSearchEntry[] {
 			const snippet =
 				firstP && firstP.type === 'p'
 					? (isEs ? firstP.es : firstP.en).slice(0, 140)
-					: isEs
-						? `${pageTitle} — ${secHeading}`
-						: `${pageTitle} — ${secHeading}`;
+					: `${pageTitle}: ${secHeading}`;
 
 			entries.push({
 				title: secHeading,

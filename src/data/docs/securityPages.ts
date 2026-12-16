@@ -24,13 +24,13 @@ export const SECURITY_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Vulpi’s small binaries and fast compile times come from OS-native WebViews and ahead-of-time V compilation — never from stripping security boundaries. Every control below is enforced in both default and `-prod` builds and verified on every pull request and push to `main` via `bin/test` and GitHub Actions. Known gaps are listed under Known Limitations below.',
-					es: 'El reducido tamaño de los binarios de Vulpi proviene de usar WebViews nativos del SO y compilación anticipada en V — nunca de desactivar controles de seguridad. Cada control siguiente se aplica tanto en compilaciones de desarrollo como en `-prod` y se verifica en cada PR y push a `main`. Las brechas conocidas se listan en Limitaciones conocidas más abajo.',
+					en: 'OS WebViews and ahead-of-time V compilation keep binaries small without stripping security checks. Every control below runs in both debug and `-prod` builds and is verified per PR and push to `main` via `bin/test` and GitHub Actions.',
+					es: 'El uso de WebViews del SO y compilación anticipada en V mantiene los binarios compactos sin desactivar controles de seguridad. Cada control siguiente se ejecuta en compilaciones de desarrollo y `-prod`, y se verifica en cada PR y push a `main` mediante `bin/test` y GitHub Actions.',
 				},
 				{
 					type: 'table',
-					captionEn: 'Runtime & framework security controls documented in docs/SECURITY_POSTURE.md',
-					captionEs: 'Controles de seguridad del runtime documentados en docs/SECURITY_POSTURE.md',
+					captionEn: 'Runtime & framework security controls (docs/SECURITY_POSTURE.md)',
+					captionEs: 'Controles de seguridad del runtime (docs/SECURITY_POSTURE.md)',
 					headersEn: ['Control Area', 'Enforcement Model', 'CI Test Coverage'],
 					headersEs: ['Área de control', 'Modelo de aplicación', 'Cobertura en CI'],
 					rows: [
@@ -38,8 +38,8 @@ export const SECURITY_DOC: DocPageSpec = {
 							cells: [
 								{ en: 'Deny-by-default capabilities', es: 'Capacidades denegadas por defecto' },
 								{
-									en: 'Per-window, per-command, and per-origin checks in vulpi.capabilities.json; explicit deny overrides allow; TTL expiry; scoped paths; per-webview dynamic GrantRegistry.',
-									es: 'Validación por ventana, comando y origen en vulpi.capabilities.json; deny prevalece sobre allow; expiración TTL; rutas acotadas; GrantRegistry dinámico por WebView.',
+									en: 'Per-window, per-command, per-origin checks in vulpi.capabilities.json; deny overrides allow; TTL expiry; GrantRegistry.',
+									es: 'Validación por ventana, comando y origen en vulpi.capabilities.json; deny prevalece sobre allow; expiración TTL; GrantRegistry.',
 								},
 								{ en: 'capabilities_test.v, grants_test.v, capabilities_fuzz_test.v', code: true },
 							],
@@ -48,38 +48,38 @@ export const SECURITY_DOC: DocPageSpec = {
 							cells: [
 								{ en: 'Sealed bridge & frame-token verification', es: 'Puente sellado y verificación de token' },
 								{
-									en: 'CSPRNG per-webview bridge token; primitive-only envelope serialization (immune to Object.prototype.toJSON hijacking); rejects opaque-origin iframes and subframe spoofing; on Linux, unproven WebKitGTK frames are evaluated as both main-frame and sub-frame and enforced in the response phase via is_main_frame_main_resource.',
-									es: 'Token CSPRNG por WebView; serialización primitiva inmune a Object.prototype.toJSON; rechaza iframes de origen opaco y suplantación desde subframes; en Linux, los marcos WebKitGTK no probados se evalúan como marco principal y subframe y se aplican en fase de respuesta mediante is_main_frame_main_resource.',
+									en: 'CSPRNG per-webview token; primitive-only serialization (blocks Object.prototype.toJSON); rejects opaque iframes; Linux unproven frames checked via is_main_frame_main_resource.',
+									es: 'Token CSPRNG por WebView; serialización primitiva (bloquea Object.prototype.toJSON); rechaza iframes opacos; marcos Linux no probados validados con is_main_frame_main_resource.',
 								},
 								{ en: 'bridge_test.v, ipc_fuzz_test.v, isolation_adversarial_test.v, subframe_test.v', code: true },
 							],
 						},
 						{
 							cells: [
-								{ en: 'Strict default CSP & release DevTools stripping', es: 'CSP estricta por defecto y eliminación de DevTools en release' },
+								{ en: 'Default CSP & release DevTools strip', es: 'CSP por defecto y eliminación de DevTools' },
 								{
-									en: "default_csp_header enforces script-src 'self' vulpi: (no 'unsafe-inline' scripts); Config.trusted_origins installs top-frame meta CSP and child-frame block rules; -prod / -d vulpi_release strips DevTools at compile time (-DVULPI_RELEASE=1).",
-									es: "default_csp_header aplica script-src 'self' vulpi: (sin scripts 'unsafe-inline'); Config.trusted_origins instala CSP meta en marco superior y bloqueo de subframes; -prod / -d vulpi_release elimina DevTools en compilación (-DVULPI_RELEASE=1).",
+									en: "default_csp_header enforces script-src 'self' vulpi:; Config.trusted_origins sets top-frame CSP and child-frame blocks; -prod / -DVULPI_RELEASE=1 strips DevTools.",
+									es: "default_csp_header aplica script-src 'self' vulpi:; Config.trusted_origins fija CSP y bloquea subframes; -prod / -DVULPI_RELEASE=1 elimina DevTools.",
 								},
 								{ en: 'webview_test.v, protocol_test.v', code: true },
 							],
 						},
 						{
 							cells: [
-								{ en: 'WebKit sandbox, permissions & engine version gate', es: 'Sandbox WebKit, permisos y control de versión del motor' },
+								{ en: 'WebKit sandbox, permissions & engine floor', es: 'Sandbox WebKit, permisos y versión mínima' },
 								{
-									en: 'webview.sandbox_status() detects disabled WebKitGTK sandboxes (Config.require_sandbox fails closed); web permissions (camera, microphone, geolocation) are denied unless granted via webview.permission.<kind>; Config.min_engine_version + engine_policy (warn/block_remote/refuse) enforce platform engine floors (WebKitGTK 2.44.0, WebView2 120.0.0.0, macOS 12.0.0).',
-									es: 'webview.sandbox_status() detecta sandboxes WebKitGTK desactivados (Config.require_sandbox falla cerrado); los permisos web se deniegan por defecto salvo webview.permission.<kind>; Config.min_engine_version + engine_policy (warn/block_remote/refuse) aplican mínimos del motor (WebKitGTK 2.44.0, WebView2 120.0.0.0, macOS 12.0.0).',
+									en: 'webview.sandbox_status() + Config.require_sandbox fail closed; webview.permission.<kind> defaults to deny; Config.min_engine_version + engine_policy (warn/block_remote/refuse) enforce WebKitGTK 2.44.0, WebView2 120.0.0.0, macOS 12.0.0.',
+									es: 'webview.sandbox_status() + Config.require_sandbox fallan cerrados; webview.permission.<kind> deniega por defecto; Config.min_engine_version + engine_policy exigen WebKitGTK 2.44.0, WebView2 120.0.0.0, macOS 12.0.0.',
 								},
 								{ en: 'sandbox_test.v, permissions_test.v, engine_version_test.v', code: true },
 							],
 						},
 						{
 							cells: [
-								{ en: 'Scoped filesystem & symlink confinement', es: 'Filesystem acotado y contención de symlinks' },
+								{ en: 'Scoped filesystem & symlink containment', es: 'Filesystem acotado y contención de symlinks' },
 								{
-									en: 'Multi-root ScopedFs rejects empty roots, .. traversal, and symlink escapes outside allowed roots using canonical resolution and non-following checks (O_NOFOLLOW / openat patterns).',
-									es: 'ScopedFs multiraíz rechaza raíces vacías, traversal .. y escapes por enlaces simbólicos fuera de las raíces permitidas mediante resolución canónica y apertura sin seguimiento (O_NOFOLLOW / openat).',
+									en: 'ScopedFs rejects empty roots, .. traversal, and symlink escapes via canonical resolution and O_NOFOLLOW / openat checks.',
+									es: 'ScopedFs rechaza raíces vacías, traversal .. y escapes por symlinks con resolución canónica y O_NOFOLLOW / openat.',
 								},
 								{ en: 'plugins/fs/fs_test.v, fs_fuzz_test.v', code: true },
 							],
@@ -88,8 +88,8 @@ export const SECURITY_DOC: DocPageSpec = {
 							cells: [
 								{ en: 'OS-level sidecar confinement', es: 'Confinamiento de sidecars por el SO' },
 								{
-									en: 'Fail-closed Landlock LSM + Seccomp-BPF + close_range + setrlimit on Linux; Seatbelt SBPL on macOS; CreateRestrictedToken + Win32 Job Objects on Windows.',
-									es: 'Política fail-closed con Landlock LSM + Seccomp-BPF + close_range + setrlimit en Linux; Seatbelt SBPL en macOS; CreateRestrictedToken + Win32 Job Objects en Windows.',
+									en: 'Fail-closed Landlock LSM + Seccomp-BPF + close_range + setrlimit (Linux); Seatbelt SBPL (macOS); CreateRestrictedToken + Win32 Job Objects (Windows).',
+									es: 'Fail-closed con Landlock LSM + Seccomp-BPF + close_range + setrlimit (Linux); Seatbelt SBPL (macOS); CreateRestrictedToken + Job Objects (Windows).',
 								},
 								{ en: 'confinement_test.v, sidecar_test.v', code: true },
 							],
@@ -98,8 +98,8 @@ export const SECURITY_DOC: DocPageSpec = {
 							cells: [
 								{ en: 'HTTP SSRF & DNS-rebinding guards', es: 'Protección HTTP SSRF y DNS-rebinding' },
 								{
-									en: 'Empty host allowlist denies all; HTTPS required outside localhost; rejects embedded credentials and fragments; streaming byte caps; header redaction.',
-									es: 'Lista vacía deniega todo; HTTPS obligatorio fuera de localhost; rechaza credenciales embebidas y fragmentos; límites de bytes en streaming y redacción de cabeceras.',
+									en: 'Empty allowlist denies all; HTTPS required outside localhost; rejects embedded creds and fragments; streaming caps; header redaction.',
+									es: 'Lista vacía deniega todo; HTTPS fuera de localhost; rechaza credenciales y fragmentos; límites de streaming y redacción de cabeceras.',
 								},
 								{ en: 'plugins/http/http_test.v, http_fuzz_test.v', code: true },
 							],
@@ -108,8 +108,8 @@ export const SECURITY_DOC: DocPageSpec = {
 							cells: [
 								{ en: 'Ed25519 signed updater', es: 'Actualizador firmado con Ed25519' },
 								{
-									en: 'RFC 8032 Ed25519 manifest signature verification: format v2 signs version, SHA-256 digest, channel, url, platform, arch, issued_at, and expires_at (rejecting expired, future-dated, and wrong-target manifests); SemVer anti-downgrade check, HTTPS-only URLs, SHA-256 artifact digest, and atomic swap with crash rollback.',
-									es: 'Verificación de firma Ed25519 (RFC 8032): el formato v2 firma versión, digest SHA-256, canal, url, plataforma, arquitectura, issued_at y expires_at (rechazando manifiestos expirados, futuros o de otro destino); protección anti-downgrade SemVer, URLs HTTPS obligatorias, digest SHA-256 e intercambio atómico con rollback.',
+									en: 'RFC 8032 Ed25519 v2 manifest binds version, sha256, channel, url, platform, arch, issued_at, expires_at; SemVer anti-downgrade, HTTPS URLs, atomic swap + rollback.',
+									es: 'Manifiesto v2 RFC 8032 Ed25519 firma version, sha256, channel, url, platform, arch, issued_at, expires_at; anti-downgrade SemVer, HTTPS, intercambio atómico con rollback.',
 								},
 								{ en: 'updater/updater_test.v', code: true },
 							],
@@ -158,19 +158,19 @@ export const SECURITY_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Vulpi verifies its build, dependency, and release pipeline continuously with OpenSSF Scorecard, SLSA Build Provenance attestations, Sigstore/Cosign keyless verification, CodeQL SAST, ClusterFuzzLite fuzzing, immutable GitHub Releases, full 40-character commit SHA pinning, and least-privilege `GITHUB_TOKEN` scopes.',
-					es: 'Vulpi verifica de forma continua su pipeline de compilación, dependencias y entregas mediante OpenSSF Scorecard, atestaciones SLSA Build Provenance, verificación sin claves con Sigstore/Cosign, CodeQL SAST, fuzzing con ClusterFuzzLite, GitHub Releases inmutables, fijación SHA de 40 caracteres y permisos mínimos `GITHUB_TOKEN`.',
+					en: 'GitHub Actions continuously runs OpenSSF Scorecard, SLSA Build Provenance, Sigstore/Cosign keyless signing, CodeQL SAST, ClusterFuzzLite, 40-char SHA pinning, and immutable releases.',
+					es: 'GitHub Actions ejecuta de forma continua OpenSSF Scorecard, SLSA Build Provenance, firma sin claves Sigstore/Cosign, CodeQL SAST, ClusterFuzzLite, SHAs de 40 caracteres y releases inmutables.',
 				},
 				{
 					type: 'scorecard',
 					eyebrowEn: `Live Supply-Chain Audit · ${SITE_CONFIG.latestTag}`,
 					eyebrowEs: `Auditoría continua de cadena de suministro · ${SITE_CONFIG.latestTag}`,
-					titleEn: 'Inspect Vulpi’s Live OpenSSF Scorecard Report',
-					titleEs: 'Inspecciona el informe en vivo de OpenSSF Scorecard de Vulpi',
+					titleEn: 'Inspect Vulpi Live OpenSSF Scorecard Report',
+					titleEs: 'Informe en vivo de OpenSSF Scorecard de Vulpi',
 					summaryEn:
-						'Every push to `main`, branch-protection update, and weekly cron publishes fresh SARIF results to GitHub Code Scanning and updates the public OpenSSF Scorecard badge.',
+						'Every push to `main` and weekly cron uploads SARIF results to GitHub Code Scanning and refreshes the public OpenSSF Scorecard badge.',
 					summaryEs:
-						'Cada push a `main`, cambio de protección de rama y ejecución semanal publica resultados SARIF en GitHub Code Scanning y actualiza la insignia pública de OpenSSF Scorecard.',
+						'Cada push a `main` y la tarea semanal suben resultados SARIF a GitHub Code Scanning y actualizan la insignia OpenSSF Scorecard.',
 					chipsEn: [
 						'SLSA Build Provenance',
 						'Cosign Keyless OIDC',
@@ -192,22 +192,22 @@ export const SECURITY_DOC: DocPageSpec = {
 					type: 'list',
 					items: [
 						{
-							leadEn: 'SLSA Build Provenance & Cosign Keyless Release Signing:',
-							leadEs: 'Procedencia SLSA y firma sin claves con Cosign:',
-							textEn: `Release archives (\`vulpi-cli-${SITE_CONFIG.latestTag}-*\`) ship with \`SHA256SUMS\`, CycloneDX 1.5 SBOMs (\`vulpi-${SITE_CONFIG.latestTag}-sbom.cdx.json\`), GitHub Artifact Attestations (\`actions/attest-build-provenance\`), and Sigstore/Cosign keyless OIDC bundles bound to \`vulpi-apps/vulpi\`. \`@vulpi-apps/*\` npm packages publish via OIDC Trusted Publishing (\`--provenance\`) with zero \`postinstall\` scripts (\`--ignore-scripts\` verified).`,
-							textEs: `Los archivos release (\`vulpi-cli-${SITE_CONFIG.latestTag}-*\`) incluyen \`SHA256SUMS\`, SBOMs CycloneDX 1.5 (\`vulpi-${SITE_CONFIG.latestTag}-sbom.cdx.json\`), atestaciones (\`actions/attest-build-provenance\`) y paquetes de firma Sigstore/Cosign OIDC sin claves vinculados a \`vulpi-apps/vulpi\`. Los paquetes npm \`@vulpi-apps/*\` se publican con OIDC Trusted Publishing (\`--provenance\`) y cero scripts \`postinstall\` (verificado con \`--ignore-scripts\`).`,
+							leadEn: 'SLSA Provenance & Cosign Signing:',
+							leadEs: 'Procedencia SLSA y firma Cosign:',
+							textEn: `Release archives (\`vulpi-cli-${SITE_CONFIG.latestTag}-*\`) ship \`SHA256SUMS\`, CycloneDX 1.5 SBOMs (\`vulpi-${SITE_CONFIG.latestTag}-sbom.cdx.json\`), \`actions/attest-build-provenance\` attestations, and Cosign OIDC bundles bound to \`vulpi-apps/vulpi\`. \`@vulpi-apps/*\` npm packages publish via OIDC Trusted Publishing (\`--provenance\`) without \`postinstall\` scripts.`,
+							textEs: `Los archivos release (\`vulpi-cli-${SITE_CONFIG.latestTag}-*\`) incluyen \`SHA256SUMS\`, SBOMs CycloneDX 1.5 (\`vulpi-${SITE_CONFIG.latestTag}-sbom.cdx.json\`), atestaciones \`actions/attest-build-provenance\` y firmas Cosign OIDC vinculadas a \`vulpi-apps/vulpi\`. Los paquetes npm \`@vulpi-apps/*\` usan OIDC Trusted Publishing (\`--provenance\`) sin \`postinstall\`.`,
 						},
 						{
-							leadEn: 'Immutable GitHub Releases, Pinned SHAs & Least-Privilege GITHUB_TOKEN:',
-							leadEs: 'GitHub Releases inmutables, SHAs fijados y GITHUB_TOKEN de mínimo privilegio:',
-							textEn: 'Workflows default to `permissions: contents: read` with `persist-credentials: false`, elevating `attestations: write`, `id-token: write`, or `security-events: write` only on the single job that requires them. Every third-party Action is pinned to a 40-character commit SHA and linted by Zizmor, and releases enforce `--verify-tag` alongside GitHub Immutable Releases.',
-							textEs: 'Los workflows arrancan con `permissions: contents: read` y `persist-credentials: false`, elevando `attestations: write`, `id-token: write` o `security-events: write` solo en el job puntual necesario. Cada GitHub Action está fijada a un SHA de 40 caracteres auditado por Zizmor, y los releases exigen `--verify-tag` junto con GitHub Releases inmutables.',
+							leadEn: 'Immutable Releases, Pinned SHAs & GITHUB_TOKEN:',
+							leadEs: 'Releases inmutables, SHAs fijados y GITHUB_TOKEN:',
+							textEn: 'Workflows default to `permissions: contents: read` with `persist-credentials: false`, elevating write scopes per job. Actions pin 40-char SHAs linted by Zizmor, and releases enforce `--verify-tag` with Immutable Releases.',
+							textEs: 'Los workflows arrancan con `permissions: contents: read` y `persist-credentials: false`, elevando permisos por job. Cada Action fija un SHA de 40 caracteres auditado por Zizmor y los releases exigen `--verify-tag`.',
 						},
 						{
-							leadEn: 'Continuous CodeQL SAST & ClusterFuzzLite Fuzzing:',
-							leadEs: 'CodeQL SAST continuo y fuzzing con ClusterFuzzLite:',
-							textEn: 'CodeQL scans C/C++ FFI shims (compiled via V + GCC), JavaScript/TypeScript (`vulpi-apps/js`), and GitHub Actions workflows, paired with ClusterFuzzLite continuous fuzzing and in-repo fuzz suites (`capabilities_fuzz_test.v`, `ipc_fuzz_test.v`, `fs_fuzz_test.v`, `http_fuzz_test.v`).',
-							textEs: 'CodeQL analiza shims FFI en C/C++ (compilados con V + GCC), JavaScript/TypeScript (`vulpi-apps/js`) y flujos GitHub Actions, junto con fuzzing continuo en ClusterFuzzLite y suites fuzz en el repo (`capabilities_fuzz_test.v`, `ipc_fuzz_test.v`, `fs_fuzz_test.v`, `http_fuzz_test.v`).',
+							leadEn: 'CodeQL SAST & ClusterFuzzLite:',
+							leadEs: 'CodeQL SAST y ClusterFuzzLite:',
+							textEn: 'CodeQL scans C/C++ FFI shims, JS/TS (`vulpi-apps/js`), and workflows alongside ClusterFuzzLite and in-repo fuzz suites (`capabilities_fuzz_test.v`, `ipc_fuzz_test.v`, `fs_fuzz_test.v`, `http_fuzz_test.v`).',
+							textEs: 'CodeQL analiza shims C/C++, JS/TS (`vulpi-apps/js`) y workflows junto a ClusterFuzzLite y las suites fuzz del repo (`capabilities_fuzz_test.v`, `ipc_fuzz_test.v`, `fs_fuzz_test.v`, `http_fuzz_test.v`).',
 						},
 					],
 				},
@@ -237,8 +237,8 @@ cosign verify-blob vulpi-cli-${SITE_CONFIG.latestTag}-linux-x86_64.tar.gz \\
 			blocks: [
 				{
 					type: 'p',
-					en: 'Ahead of external firm audits, an internal adversarial review audited the bridge, custom protocols, opener, directory grants, and npm CLI launcher — remediating every finding with dedicated CI regression tests:',
-					es: 'Antes de auditorías externas, una revisión adversarial interna auditó el puente IPC, protocolos personalizados, opener, permisos de directorio y lanzador npm CLI — remediando cada hallazgo con pruebas de regresión en CI:',
+					en: 'An internal adversarial review audited the bridge, custom protocols, opener, directory grants, and npm CLI launcher, adding CI regression tests for each finding:',
+					es: 'Una revisión adversarial interna auditó el puente IPC, protocolos personalizados, opener, permisos de directorio y lanzador npm CLI, añadiendo pruebas de regresión en CI para cada hallazgo:',
 				},
 				{
 					type: 'table',
@@ -307,19 +307,20 @@ cosign verify-blob vulpi-cli-${SITE_CONFIG.latestTag}-linux-x86_64.tar.gz \\
 			blocks: [
 				{
 					type: 'p',
-					en: 'The controls above are real, and entries here are removed as fixes ship. Seven previously tracked gaps (`vulpi#135` Linux subframe classification via `#148`, `vulpi#136` strict default CSP via `#147`, `vulpi#137` system web engine version gate via `#154`, `vulpi#138` WebKit sandbox detection & default-deny web permissions via `#149`, `vulpi#139` compile-time DevTools stripping in release builds via `#153`, `vulpi#140` OS URL-scheme registration & single-instance deep-link forwarding via `#152`, and `vulpi#141` updater manifest v2 binding `url`, `platform`, `arch`, `issued_at`, and `expires_at` via `#151`) are now resolved in ' + SITE_CONFIG.latestTag + '.',
-					es: 'Los controles anteriores son reales y cada entrada se elimina al publicarse su corrección. Siete brechas previas (`vulpi#135` clasificación de subframes en Linux mediante `#148`, `vulpi#136` CSP estricta por defecto mediante `#147`, `vulpi#137` control de versión mínima del motor web mediante `#154`, `vulpi#138` detección del sandbox de WebKit y denegación por defecto de permisos web mediante `#149`, `vulpi#139` eliminación de DevTools en compilación release mediante `#153`, `vulpi#140` registro de esquemas URL y reenvío de deep links en instancia única mediante `#152`, y `vulpi#141` manifiestos v2 firmados del actualizador con `url`, `platform`, `arch`, `issued_at` y `expires_at` mediante `#151`) ya están resueltas en ' + SITE_CONFIG.latestTag + '.',
+					en: 'Resolved in ' + SITE_CONFIG.latestTag + ': `vulpi#135` (`#148`), `vulpi#136` (`#147`), `vulpi#137` (`#154`), `vulpi#138` (`#149`), `vulpi#139` (`#153`), `vulpi#140` (`#152`), and `vulpi#141` (`#151`).',
+					es: 'Resueltas en ' + SITE_CONFIG.latestTag + ': `vulpi#135` (`#148`), `vulpi#136` (`#147`), `vulpi#137` (`#154`), `vulpi#138` (`#149`), `vulpi#139` (`#153`), `vulpi#140` (`#152`) y `vulpi#141` (`#151`).',
 				},
 				{
-					type: 'list',
-					items: [
-						{
-							leadEn: 'External audit:',
-							leadEs: 'Auditoría externa:',
-							textEn: 'No third-party security audit has been performed. Tracking: vulpi#142 (https://github.com/vulpi-apps/vulpi/issues/142).',
-							textEs: 'No se ha realizado ninguna auditoría de seguridad de terceros. Seguimiento: vulpi#142 (https://github.com/vulpi-apps/vulpi/issues/142).',
-						},
-					],
+					type: 'callout',
+					tone: 'v',
+					titleEn: 'External audit',
+					titleEs: 'Auditoría externa',
+					bodyEn: 'No third-party security audit has been performed yet.',
+					bodyEs: 'Todavía no se ha realizado ninguna auditoría de seguridad de terceros.',
+					linkHref: 'https://github.com/vulpi-apps/vulpi/issues/142',
+					linkLabelEn: 'Track vulpi#142 →',
+					linkLabelEs: 'Seguir vulpi#142 →',
+					external: true,
 				},
 			],
 		},
@@ -333,8 +334,8 @@ cosign verify-blob vulpi-cli-${SITE_CONFIG.latestTag}-linux-x86_64.tar.gz \\
 					tone: 'warn',
 					titleEn: `Third-party security audit status (${SITE_CONFIG.latestTag})`,
 					titleEs: `Estado de auditoría externa (${SITE_CONFIG.latestTag})`,
-					bodyEn: 'Vulpi has NOT yet undergone a paid third-party security firm audit. Current assurance rests on open-source inspection, automated unit/adversarial/fuzz tests in CI, CodeQL, OpenSSF Scorecard, Zizmor, and SLSA OIDC build provenance. Offline updater signing key custody remains the consuming application’s responsibility, and OS WebView CVE patching depends on the host OS update channel (with configurable engine-version floors enforced via Config.min_engine_version and engine_policy).',
-					bodyEs: 'Vulpi TODAVÍA NO ha pasado por una auditoría pagada de una firma externa de seguridad. La garantía actual se apoya en inspección de código abierto, pruebas unitarias/adversariales/fuzz en CI, CodeQL, OpenSSF Scorecard, Zizmor y procedencia SLSA OIDC. La custodia de claves de firma del actualizador corresponde a cada app y los parches de CVE del motor WebView dependen del canal de actualizaciones del SO (con mínimos configurables mediante Config.min_engine_version y engine_policy).',
+					bodyEn: 'Vulpi has NOT yet undergone a paid third-party security firm audit. Assurance relies on open-source inspection, unit/adversarial/fuzz CI suites, CodeQL, OpenSSF Scorecard, Zizmor, and SLSA OIDC provenance. Signing key custody stays with each app, and OS WebView CVE patching follows the host OS update channel (bounded by Config.min_engine_version and engine_policy).',
+					bodyEs: 'Vulpi TODAVÍA NO ha pasado por una auditoría pagada de una firma externa de seguridad. La garantía actual se apoya en inspección abierta, suites unitarias/adversariales/fuzz en CI, CodeQL, OpenSSF Scorecard, Zizmor y procedencia SLSA OIDC. Cada app custodia sus claves de firma y los parches de CVE del motor WebView dependen del SO (acotados con Config.min_engine_version y engine_policy).',
 					linkHref: 'https://github.com/vulpi-apps/vulpi/blob/main/docs/SECURITY_POSTURE.md',
 					linkLabelEn: 'Read full docs/SECURITY_POSTURE.md on GitHub →',
 					linkLabelEs: 'Leer docs/SECURITY_POSTURE.md completo en GitHub →',

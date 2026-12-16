@@ -1,0 +1,48 @@
+---
+interface Props {
+	variant?: 'hero' | 'subpage';
+	class?: string;
+}
+
+const { variant = 'hero', class: className = '' } = Astro.props;
+---
+
+<div
+	class:list={['shader-backdrop', `shader-backdrop--${variant}`, className]}
+	data-3d-stage="shader-backdrop"
+	data-variant={variant}
+	aria-hidden="true"
+>
+	<canvas
+		class="shader-backdrop-canvas"
+		data-3d-canvas
+		data-render-mode="canvas2d-fallback"
+		data-motion="reduced"
+	></canvas>
+</div>
+
+<script>
+	import { mountShaderBackdrop } from '../lib/gl/shaderBackdrop';
+
+	document.querySelectorAll<HTMLElement>('[data-3d-stage="shader-backdrop"]').forEach((el) => {
+		if (el.dataset.stageMounted === '1') return;
+		el.dataset.stageMounted = '1';
+		mountShaderBackdrop(el);
+	});
+</script>
+
+<style>
+	.shader-backdrop {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		overflow: hidden;
+	}
+
+	.shader-backdrop-canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+</style>

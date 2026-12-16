@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
@@ -32,80 +33,150 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 ---
 
 <BaseLayout
-	title={isEs ? 'Instalación — Vulpi' : 'Installation — Vulpi'}
+	title={isEs ? 'Instalación · Vulpi' : 'Installation · Vulpi'}
 	description={isEs
-		? `Instala el CLI nativo de Vulpi (${SITE_CONFIG.latestTag}) vía npm (@vulpi-apps/cli), Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action o módulo V.`
-		: `Install the native Vulpi CLI (${SITE_CONFIG.latestTag}) via npm (@vulpi-apps/cli), Homebrew, Arch Linux AUR (vulpi / vulpi-bin), GitHub Releases, GitHub Action, or the V root module.`}
+		? `Instala el CLI nativo de Vulpi (${SITE_CONFIG.latestTag}) vía npm (@vulpi-apps/cli), Homebrew, Arch Linux AUR, GitHub Releases, GitHub Action o módulo V.`
+		: `Install the native Vulpi CLI (${SITE_CONFIG.latestTag}) via npm (@vulpi-apps/cli), Homebrew, Arch Linux AUR, GitHub Releases, GitHub Action, or V module.`}
 	locale={locale}
 	currentSlug="installation/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head" aria-labelledby="installation-title">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? `Instalación y canales · ${SITE_CONFIG.latestTag}` : `Setup & Distribution · ${SITE_CONFIG.latestTag}`}</p>
-			<h1>{isEs ? 'Instalación de Vulpi' : 'Installing Vulpi'}</h1>
+			<p class="eyebrow studio-eyebrow">{isEs ? `Instalación y canales · ${SITE_CONFIG.latestTag}` : `Setup & Distribution · ${SITE_CONFIG.latestTag}`}</p>
+			<h1 id="installation-title">{isEs ? 'Instalación de Vulpi' : 'Installing Vulpi'}</h1>
 			<p>
 				{isEs
-					? `Elige tu canal preferido: @vulpi-apps/cli en npm, Homebrew, Arch Linux AUR (vulpi / vulpi-bin), binarios ${SITE_CONFIG.latestTag} en GitHub Releases, GitHub Action o módulo raíz en V.`
-					: `Choose your preferred channel: @vulpi-apps/cli on npm, Homebrew, Arch Linux AUR (vulpi / vulpi-bin), ${SITE_CONFIG.latestTag} release archives, GitHub Action, or the root V module.`}
+					? `Canales oficiales para el binario ${SITE_CONFIG.latestTag}: npm, Homebrew, Arch Linux AUR, GitHub Action y módulo raíz en V.`
+					: `Official distribution channels for ${SITE_CONFIG.latestTag}: npm, Homebrew, Arch Linux AUR, GitHub Action, and the root V module.`}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Secciones de instalación' : 'Installation sections'}>
+				<a href="#cli-channels">{isEs ? 'Canales CLI' : 'CLI channels'}</a>
+				<a href="#root-v-module">{isEs ? 'Módulo V' : 'V module'}</a>
+				<a href="#os-prerequisites">{isEs ? 'Requisitos por SO' : 'OS prerequisites'}</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<h2 id="cli-channels">{isEs ? 'Canales de distribución del CLI' : 'CLI Distribution Channels'}</h2>
+			<ol class="step-rail" style="list-style:none;margin:0 0 2.25rem;padding:0;">
+				<li class="step-rail-item">
+					<div class="step-rail-head">
+						<span class="step-rail-index">01</span>
+						<span class="pill pill-ok">npm</span>
+					</div>
+					<SectionHeading id="install-step-1" level="h2" locale={locale}>
+						{isEs ? 'Instala @vulpi-apps/cli' : 'Install @vulpi-apps/cli'}
+					</SectionHeading>
+					<p>
+						{isEs
+							? `@vulpi-apps/cli (${SITE_CONFIG.npmVersion}) incluye el binario nativo sin scripts postinstall; doctor y check funcionan sin V instalado.`
+							: `@vulpi-apps/cli (${SITE_CONFIG.npmVersion}) ships the native binary with zero postinstall scripts; doctor and check run without V.`}
+					</p>
+				</li>
+				<li class="step-rail-item">
+					<div class="step-rail-head">
+						<span class="step-rail-index">02</span>
+						<span class="pill pill-info">doctor</span>
+					</div>
+					<SectionHeading id="install-step-2" level="h2" locale={locale}>
+						{isEs ? 'Inspecciona el host' : 'Inspect host tooling'}
+					</SectionHeading>
+					<p>
+						{isEs
+							? 'npx vulpi doctor verifica compilador V 0.5.3+, C/C++, cabeceras WebView y SDKs móviles opcionales.'
+							: 'npx vulpi doctor inspects V 0.5.3+, C/C++ toolchains, WebView headers, and optional mobile SDKs.'}
+					</p>
+				</li>
+				<li class="step-rail-item">
+					<div class="step-rail-head">
+						<span class="step-rail-index">03</span>
+						<span class="pill pill-fox">V 0.5.3+</span>
+					</div>
+					<SectionHeading id="install-step-3" level="h2" locale={locale}>
+						{isEs ? 'Compila código V propio' : 'Build custom V code'}
+					</SectionHeading>
+					<p>
+						{isEs
+							? 'Agrega V 0.5.3+ y las cabeceras WebView del SO cuando ejecutes dev o build sobre código nativo.'
+							: 'Add V 0.5.3+ and OS WebView headers when running dev or build against custom native V code.'}
+					</p>
+				</li>
+			</ol>
+
+			<SectionHeading id="cli-channels" level="h2" locale={locale}>
+				{isEs ? 'Canales de distribución del CLI' : 'CLI Distribution Channels'}
+			</SectionHeading>
 			<div class="grid-2" style="margin-bottom: 2rem;">
-				<article class="card">
-					<span class="pill pill-ok">{isEs ? `Recomendado · npm (${SITE_CONFIG.npmVersion})` : `Recommended · npm (${SITE_CONFIG.npmVersion})`}</span>
-					<h3 id="npm-channel"><code>@vulpi-apps/cli</code> &amp; <code>@vulpi-apps/api</code></h3>
+				<article class="studio-panel studio-panel-ok">
+					<div class="card-header-row">
+						<SectionHeading id="npm-channel" level="h3" locale={locale}>
+							<code>@vulpi-apps/cli</code> &amp; <code>@vulpi-apps/api</code>
+						</SectionHeading>
+						<span class="pill pill-ok">{isEs ? `Recomendado · ${SITE_CONFIG.npmVersion}` : `Recommended · ${SITE_CONFIG.npmVersion}`}</span>
+					</div>
 					<CodeBlock code={npmSnippet} lang="bash" filename="npm" locale={locale} marginless />
 					<p>
 						{isEs
-							? `Canal principal sin scripts postinstall (${SITE_CONFIG.npmVersion} con binarios nativos ${SITE_CONFIG.latestTag}): npx vulpi doctor y npx vulpi check funcionan al instante sin tener V instalado; probado con --ignore-scripts.`
-							: `Primary zero-postinstall npm channel (${SITE_CONFIG.npmVersion} with prebuilt ${SITE_CONFIG.latestTag} native binaries): npx vulpi doctor and npx vulpi check work immediately with zero V setup; tested under --ignore-scripts.`}
+							? `Publicación OIDC Trusted con procedencia SLSA y binarios ${SITE_CONFIG.latestTag}, probada bajo --ignore-scripts.`
+							: `OIDC Trusted Publishing with SLSA provenance and ${SITE_CONFIG.latestTag} binaries, tested under --ignore-scripts.`}
 					</p>
 				</article>
 
-				<article class="card">
-					<span class="pill pill-ok">Homebrew (macOS &amp; Linux)</span>
-					<h3 id="homebrew-channel">vulpi-apps/homebrew-tap</h3>
+				<article class="studio-panel studio-panel-v">
+					<div class="card-header-row">
+						<SectionHeading id="homebrew-channel" level="h3" locale={locale}>
+							vulpi-apps/homebrew-tap
+						</SectionHeading>
+						<span class="pill pill-info">Homebrew (macOS &amp; Linux)</span>
+					</div>
 					<CodeBlock code={brewSnippet} lang="bash" filename="Homebrew" locale={locale} marginless />
 					<p>
 						{isEs
-							? `Fórmula oficial con sumas SHA-256 sincronizadas a ${SITE_CONFIG.latestTag} para macOS (arm64 / Intel) y Linux (x86_64 / arm64).`
-							: `Official Homebrew formula synced to ${SITE_CONFIG.latestTag} SHA-256 digests for macOS (arm64 / Intel) and Linux (x86_64 / arm64).`}
+							? `Fórmula oficial sincronizada con sumas SHA-256 de ${SITE_CONFIG.latestTag} para macOS (arm64/Intel) y Linux (x86_64/arm64).`
+							: `Official formula synced to ${SITE_CONFIG.latestTag} SHA-256 digests for macOS (arm64/Intel) and Linux (x86_64/arm64).`}
 					</p>
 				</article>
 
-				<article class="card">
-					<span class="pill pill-ok">Arch Linux AUR (Live)</span>
-					<h3 id="aur-channel"><code>vulpi-bin</code> &amp; <code>vulpi</code></h3>
+				<article class="studio-panel studio-panel-ok">
+					<div class="card-header-row">
+						<SectionHeading id="aur-channel" level="h3" locale={locale}>
+							<code>vulpi-bin</code> &amp; <code>vulpi</code>
+						</SectionHeading>
+						<span class="pill pill-ok">Arch Linux AUR</span>
+					</div>
 					<CodeBlock code={aurSnippet} lang="bash" filename="AUR" locale={locale} marginless />
 					<p>
 						{isEs
-							? 'Publicado directamente en aur.archlinux.org para instalación rápida sin compilador o compilación desde fuente.'
-							: 'Live on aur.archlinux.org for instant prebuilt binary installation or clean source builds.'}
+							? 'Activo en aur.archlinux.org para instalación precompilada o compilación desde fuente.'
+							: 'Live on aur.archlinux.org for prebuilt binary install or source builds.'}
 					</p>
 				</article>
 
-				<article class="card">
-					<span class="pill pill-fox">GitHub Actions</span>
-					<h3 id="github-actions-channel"><code>vulpi-apps/action@v1</code></h3>
+				<article class="studio-panel studio-panel-fox">
+					<div class="card-header-row">
+						<SectionHeading id="github-actions-channel" level="h3" locale={locale}>
+							<code>vulpi-apps/action@v1</code>
+						</SectionHeading>
+						<span class="pill pill-fox">GitHub Actions</span>
+					</div>
 					<CodeBlock code={actionSnippet} lang="yaml" filename=".github/workflows/release.yml" locale={locale} marginless />
 					<p>
 						{isEs
-							? 'Verifica esquemas, compila binarios, empaqueta instaladores, genera SHA256SUMS y firma manifiestos Ed25519 en CI.'
-							: 'Validates schemas, builds binaries, packages installers, generates SHA256SUMS, and signs Ed25519 manifests in CI.'}
+							? 'Valida esquemas, compila binarios, empaqueta instaladores, genera SHA256SUMS y firma manifiestos Ed25519 en CI.'
+							: 'Validates schemas, builds binaries, packages installers, writes SHA256SUMS, and signs Ed25519 manifests in CI.'}
 					</p>
 				</article>
 			</div>
 
-			<h2 id="root-v-module">{isEs ? 'Módulo raíz en V' : 'Root V Module'}</h2>
+			<SectionHeading id="root-v-module" level="h2" locale={locale}>
+				{isEs ? 'Módulo raíz en V' : 'Root V Module'}
+			</SectionHeading>
 			<CodeBlock code="v install --git https://github.com/vulpi-apps/vulpi" lang="bash" filename="vpm" locale={locale} />
 			<p>
 				{isEs
-					? 'Todos los módulos se importan directamente como vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities y vulpi.plugins.*.'
-					: 'All modules live at the root v.mod and import cleanly as vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities, and vulpi.plugins.*.'}
+					? 'Todos los módulos viven en v.mod raíz y se importan como vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities y vulpi.plugins.*.'
+					: 'All modules live in the root v.mod and import as vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities, and vulpi.plugins.*.'}
 			</p>
 
 			<div style="margin-block: 1.75rem 2rem;">
@@ -114,44 +185,56 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					compact
 					captionOverride={isEs
 						? 'Un mismo flujo CLI y binario nativo para Linux, macOS, Windows, Android e iOS.'
-						: 'One unified CLI workflow targeting Linux, macOS, Windows, Android, and iOS.'}
+						: 'One CLI workflow targeting Linux, macOS, Windows, Android, and iOS.'}
 				/>
 			</div>
 
-			<h2 id="os-prerequisites">{isEs ? 'Requisitos nativos por sistema operativo (solo al compilar código V)' : 'Native OS Prerequisites (Only When Compiling Custom V Code)'}</h2>
+			<SectionHeading id="os-prerequisites" level="h2" locale={locale}>
+				{isEs ? 'Matriz de requisitos nativos por SO (solo para código V)' : 'OS Prerequisite Matrix (Custom V Builds Only)'}
+			</SectionHeading>
 			<p>
 				{isEs
-					? 'No necesitas V ni cabeceras WebView para ejecutar npx vulpi doctor, npx vulpi check . o npx vulpi migrate mediante @vulpi-apps/cli. Instala V 0.5.3+ y las cabeceras de tu SO cuando vayas a compilar código nativo en V (npx vulpi dev o npx vulpi build); npx vulpi doctor te indicará el comando exacto si falta algo.'
-					: 'You do not need V or WebView dev headers to run npx vulpi doctor, npx vulpi check ., or npx vulpi migrate via @vulpi-apps/cli. Install V 0.5.3+ and your OS headers only when compiling custom native V backend code (npx vulpi dev or npx vulpi build); npx vulpi doctor reports the exact install command if anything is missing.'}
+					? 'Instala V 0.5.3+ y las cabeceras WebView del SO solo cuando compiles código nativo en V (npx vulpi dev o build).'
+					: 'Install V 0.5.3+ and host WebView headers only when compiling custom V backend code (npx vulpi dev or build).'}
 			</p>
-			<div class="grid-3">
-				<article class="card">
-					<h3 id="linux-prerequisites">Linux</h3>
-					<p>
-						{isEs
-							? 'Compilador C (gcc), pkg-config, GTK 3 y WebKitGTK 4.1 (referencia: V 0.5.3, gtk+-3.0 3.24+, webkit2gtk-4.1). Opcional: dpkg-deb para .deb.'
-							: 'C compiler (gcc), pkg-config, GTK 3, and WebKitGTK 4.1 (reference: V 0.5.3, gtk+-3.0 3.24+, webkit2gtk-4.1). Optional: dpkg-deb for .deb.'}
-					</p>
-					<CodeBlock code="sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config" lang="bash" filename="Ubuntu / Debian" locale={locale} marginless />
-				</article>
-				<article class="card">
-					<h3 id="macos-prerequisites">macOS</h3>
-					<p>
-						{isEs
-							? 'Xcode Command Line Tools (clang) y SDK de macOS (Cocoa + WebKit WKWebView). Verificado en CI macos-15.'
-							: 'Xcode Command Line Tools (clang) and macOS SDK (Cocoa + WebKit WKWebView). Verified on macos-15 CI runners.'}
-					</p>
-					<CodeBlock code="xcode-select --install" lang="bash" filename="macOS" locale={locale} marginless />
-				</article>
-				<article class="card">
-					<h3 id="windows-prerequisites">Windows</h3>
-					<p>
-						{isEs
-							? 'Compilador C++17 (GCC/MinGW o MSVC), runtime WebView2 (Evergreen) y WebView2Loader.dll junto al ejecutable final.'
-							: 'C++17 toolchain (GCC/MinGW or MSVC), Microsoft Edge WebView2 runtime, and WebView2Loader.dll distributed beside the built executable.'}
-					</p>
-					<CodeBlock code="v -prod cmd/vulpi" lang="powershell" filename="Windows" locale={locale} marginless />
-				</article>
+
+			<div
+				class="studio-table table-scroll"
+				tabindex="0"
+				role="region"
+				aria-label={isEs ? 'Matriz de requisitos por sistema operativo' : 'Operating system prerequisite matrix'}
+			>
+				<table>
+					<caption>{isEs ? 'Dependencias nativas por plataforma' : 'Native platform dependencies'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Plataforma' : 'Platform'}</th>
+							<th scope="col">{isEs ? 'Motor y compilador' : 'Engine & Toolchain'}</th>
+							<th scope="col">{isEs ? 'Comando / Paquete' : 'Install Command / Package'}</th>
+							<th scope="col">{isEs ? 'Notas CI' : 'CI Notes'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr id="linux-prerequisites">
+							<th scope="row">Linux</th>
+							<td><code>gtk+-3.0 3.24+</code> · <code>webkit2gtk-4.1</code> · <code>gcc</code></td>
+							<td><code>sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config</code></td>
+							<td>{isEs ? 'Opcional: dpkg-deb, appimagetool' : 'Optional: dpkg-deb, appimagetool'}</td>
+						</tr>
+						<tr id="macos-prerequisites">
+							<th scope="row">macOS</th>
+							<td><code>WKWebView</code> (Cocoa / WebKit) · <code>clang</code></td>
+							<td><code>xcode-select --install</code></td>
+							<td>{isEs ? 'Verificado en CI macos-15' : 'Verified on macos-15 CI'}</td>
+						</tr>
+						<tr id="windows-prerequisites">
+							<th scope="row">Windows</th>
+							<td><code>WebView2</code> (Evergreen) · MSVC / MinGW C++17</td>
+							<td><code>v -prod cmd/vulpi</code></td>
+							<td>{isEs ? 'WebView2Loader.dll junto al .exe' : 'WebView2Loader.dll beside .exe'}</td>
+						</tr>
+					</tbody>
+				</table>
 			</div>
 
 			<div class="actions">

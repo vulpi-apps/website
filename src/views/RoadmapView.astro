@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, type Locale } from '../data/site';
 
 interface Props {
@@ -11,105 +12,180 @@ const isEs = locale === 'es';
 
 const milestones = [
 	{
-		phase: isEs ? `Disponible (${SITE_CONFIG.latestTag})` : `Shipped (${SITE_CONFIG.latestTag})`,
-		status: 'completed',
+		id: 'milestone-1',
+		status: 'completed' as const,
+		phaseEn: `Shipped (${SITE_CONFIG.latestTag})`,
+		phaseEs: `Disponible (${SITE_CONFIG.latestTag})`,
 		titleEn: 'Desktop WebViews, Typed IPC, Sidecars, Menus & OS Confinement',
 		titleEs: 'WebViews, IPC tipado, sidecars, menús nativos y confinamiento',
-		descEn: 'Platform-verified Linux WebKitGTK, macOS WKWebView, and Windows WebView2 backends, GrantRegistry, asset:// 206 Range streaming, BinaryStore, streaming/interactive sidecars, DesktopHost menus/dialogs/notifications/DnD, and OS confinement.',
-		descEs: 'Backends verificados WebKitGTK, WKWebView y WebView2, GrantRegistry, streaming asset:// Range 206, BinaryStore, sidecars en streaming/interactivos, DesktopHost (menús, diálogos, notificaciones y DnD) y confinamiento del SO.',
+		descEn: 'Platform-verified Linux WebKitGTK, macOS WKWebView, and Windows WebView2 backends, GrantRegistry, asset:// 206 Range streaming, BinaryStore, streaming/interactive sidecars, DesktopHost, and OS confinement.',
+		descEs: 'Backends verificados WebKitGTK, WKWebView y WebView2, GrantRegistry, streaming asset:// Range 206, BinaryStore, sidecars en streaming/interactivos, DesktopHost y confinamiento del SO.',
 	},
 	{
-		phase: isEs ? `Disponible (${SITE_CONFIG.latestTag})` : `Shipped (${SITE_CONFIG.latestTag})`,
-		status: 'completed',
+		id: 'milestone-2',
+		status: 'completed' as const,
+		phaseEn: `Shipped (${SITE_CONFIG.latestTag})`,
+		phaseEs: `Disponible (${SITE_CONFIG.latestTag})`,
 		titleEn: 'CLI, Draft 2020-12 Schemas, Bundlers & Signed Updater',
 		titleEs: 'CLI, esquemas Draft 2020-12, empaquetadores y actualizador Ed25519',
 		descEn: 'Native CLI (check, schema, migrate, bundle, package), .deb/AppImage/RPM/.app/.dmg/.pkg/NSIS/MSI packaging with SBOMs, Homebrew, live AUR, GitHub Action, and Ed25519 signed updates.',
 		descEs: 'CLI nativo (check, schema, migrate, bundle, package), paquetes .deb/AppImage/RPM/.app/.dmg/.pkg/NSIS/MSI con SBOMs, Homebrew, AUR vivo, GitHub Action y actualizador Ed25519.',
 	},
 	{
-		phase: isEs ? 'Disponible' : 'Shipped',
-		status: 'completed',
+		id: 'milestone-3',
+		status: 'completed' as const,
+		phaseEn: 'Shipped',
+		phaseEs: 'Disponible',
 		titleEn: 'Create-Vlang-App & Create-Node-App Starters + @vulpi-apps/*',
 		titleEs: 'Plantillas Create-Vlang-App y Create-Node-App + @vulpi-apps/*',
-		descEn: 'First-class desktop starters across pure V (create-vlang-app@0.2.4) and JS/TS Vite frameworks (React, Vue, Svelte, Solid, Preact, Astro) with zero-postinstall @vulpi-apps/cli.',
+		descEn: 'Official desktop starters across pure V (create-vlang-app@0.2.4) and Vite JS/TS frameworks (React, Vue, Svelte, Solid, Preact, Astro) with zero-postinstall @vulpi-apps/cli.',
 		descEs: 'Plantillas oficiales para V puro (create-vlang-app@0.2.4) y frameworks Vite JS/TS (React, Vue, Svelte, Solid, Preact, Astro) con @vulpi-apps/cli sin postinstall.',
 	},
 	{
-		phase: isEs ? `Disponible (${SITE_CONFIG.latestTag})` : `Shipped (${SITE_CONFIG.latestTag})`,
-		status: 'completed',
+		id: 'milestone-4',
+		status: 'completed' as const,
+		phaseEn: `Shipped (${SITE_CONFIG.latestTag})`,
+		phaseEs: `Disponible (${SITE_CONFIG.latestTag})`,
 		titleEn: 'Android & iOS Backends, APK/Simulator/IPA Bundlers & QR Dev Server',
 		titleEs: 'Backends Android e iOS, Empaquetado APK/Simulator/IPA y Servidor Dev QR',
-		descEn: 'Android android.webkit.WebView (JNI) and iOS UIKit + WKWebView runtime backends, APK/AAB + iOS Simulator .app + pure-V .ipa packaging, pure-V ISO/IEC 18004 QR encoder, and token-gated vulpi dev --target LAN install server.',
+		descEn: 'Android android.webkit.WebView (JNI) and iOS UIKit + WKWebView runtime backends, APK/AAB + iOS Simulator .app + pure-V .ipa packaging, ISO/IEC 18004 QR encoder, and vulpi dev --target LAN server.',
 		descEs: 'Backends Android android.webkit.WebView (JNI) e iOS UIKit + WKWebView, empaquetado APK/AAB + iOS Simulator .app + .ipa puro en V, codificador QR ISO/IEC 18004 y servidor LAN vulpi dev --target.',
 	},
 	{
-		phase: isEs ? 'En progreso' : 'In Progress',
-		status: 'active',
-		titleEn: 'Full Desktop API Parity & Physical Mobile/Desktop Device QA',
+		id: 'milestone-5',
+		status: 'active' as const,
+		phaseEn: 'In Progress',
+		phaseEs: 'En progreso',
+		titleEn: 'Full Desktop API Parity & Physical Device QA',
 		titleEs: 'Paridad completa de APIs y validación en dispositivos físicos',
-		descEn: 'Completing live GUI verification for desktop system tray/menus/dialogs alongside physical Android/iOS device & App Store / Play Store signing workflows.',
-		descEs: 'Completar verificación gráfica en vivo de bandeja/menús/diálogos de escritorio junto con pruebas en dispositivos físicos Android/iOS y firmas de tienda.',
+		descEn: 'Live GUI verification for desktop system tray/menus/dialogs alongside physical Android/iOS device and store signing workflows.',
+		descEs: 'Verificación gráfica en vivo de bandeja/menús/diálogos de escritorio junto con pruebas en dispositivos físicos Android/iOS y firmas de tienda.',
 	},
 	{
-		phase: isEs ? 'En progreso' : 'In Progress',
-		status: 'active',
-		titleEn: 'Same-Host Multi-Framework Benchmark Suite',
-		titleEs: 'Suite comparativa multi-framework en mismo host',
-		descEn: 'Running equivalent minimal and studio apps for Tauri, Electron, Wails, and Neutralinojs side-by-side against Vulpi on identical hardware.',
-		descEs: 'Ejecutar aplicaciones equivalentes de Tauri, Electron, Wails y Neutralinojs lado a lado contra Vulpi sobre hardware idéntico.',
+		id: 'milestone-6',
+		status: 'active' as const,
+		phaseEn: 'In Progress',
+		phaseEs: 'En progreso',
+		titleEn: 'Expanded Multi-Framework Benchmarks',
+		titleEs: 'Suite comparativa multi-framework ampliada',
+		descEn: 'Continuous CI tracking of equivalent minimal, studio, and mobile apps across Tauri, Electron, Wails, Neutralinojs, Capacitor, RN, and Flutter on identical hardware.',
+		descEs: 'Seguimiento continuo en CI de apps equivalentes en Tauri, Electron, Wails, Neutralinojs, Capacitor, RN y Flutter sobre hardware idéntico.',
 	},
 	{
-		phase: isEs ? 'Planificado' : 'Planned',
-		status: 'planned',
+		id: 'milestone-7',
+		status: 'planned' as const,
+		phaseEn: 'Planned',
+		phaseEs: 'Planificado',
 		titleEn: 'Optional Managed Chromium / CEF Renderer',
 		titleEs: 'Renderizador opcional Chromium / CEF gestionado',
 		descEn: 'Opt-in Chromium/CEF backend behind explicit RendererKind capability discovery while keeping default desktop and mobile builds zero-Chromium.',
-		descEs: 'Backend opcional Chromium/CEF detrás de descubrimiento explícito RendererKind manteniendo las compilaciones por defecto sin Chromium.',
+		descEs: 'Backend opcional Chromium/CEF detrás de descubrimiento RendererKind manteniendo las compilaciones por defecto sin Chromium.',
 	},
 ];
+
+const shipped = milestones.filter((m) => m.status === 'completed');
+const inProgress = milestones.filter((m) => m.status === 'active');
+const planned = milestones.filter((m) => m.status === 'planned');
 ---
 
 <BaseLayout
-	title={isEs ? 'Hoja de ruta — Vulpi' : 'Roadmap — Vulpi'}
+	title={isEs ? 'Hoja de ruta · Vulpi' : 'Roadmap · Vulpi'}
 	description={isEs
 		? `Hoja de ruta de Vulpi: hitos lanzados en ${SITE_CONFIG.latestTag}, paridad de escritorio en curso y planes de móvil y CEF opcional.`
 		: `Vulpi product roadmap: capabilities shipped in ${SITE_CONFIG.latestTag}, ongoing desktop parity work, and mobile/optional CEF milestones.`}
 	locale={locale}
 	currentSlug="roadmap/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head" aria-labelledby="roadmap-title">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Plan del producto' : 'Product Roadmap'}</p>
-			<h1>{isEs ? 'Hoja de ruta' : 'Roadmap'}</h1>
+			<p class="eyebrow studio-eyebrow">{isEs ? 'Plan del producto' : 'Product Roadmap'}</p>
+			<h1 id="roadmap-title">{isEs ? 'Hoja de ruta' : 'Roadmap'}</h1>
 			<p>
 				{isEs
-					? 'Prioridades centradas en escritorio Linux, macOS y Windows junto a soporte móvil Android/iOS; CEF opcional avanza detrás de capacidades explícitas.'
-					: 'Prioritizing Linux, macOS, and Windows desktop plus Android/iOS mobile workflows, while keeping optional CEF cleanly layered behind renderer capabilities.'}
+					? 'Prioridades en escritorio Linux/macOS/Windows y móvil Android/iOS; CEF opcional avanza detrás de capacidades explícitas.'
+					: 'Prioritizing Linux, macOS, and Windows desktop plus Android/iOS mobile workflows, with optional CEF layered behind renderer capabilities.'}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Fases del roadmap' : 'Roadmap phases'}>
+				<a href="#phase-shipped">{isEs ? 'Disponible' : 'Shipped'} ({shipped.length})</a>
+				<a href="#phase-in-progress">{isEs ? 'En progreso' : 'In Progress'} ({inProgress.length})</a>
+				<a href="#phase-planned">{isEs ? 'Planificado' : 'Planned'} ({planned.length})</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<div class="grid-2">
-				{
-					milestones.map((m, idx) => (
-						<article class="card">
-							<div class="card-header-row">
-								<span class={m.status === 'completed' ? 'pill pill-ok' : m.status === 'active' ? 'pill pill-warn' : 'pill pill-info'}>
-									{m.phase}
-								</span>
-							</div>
-							<h3 id={`milestone-${idx + 1}`}>{isEs ? m.titleEs : m.titleEn}</h3>
-							<p>{isEs ? m.descEs : m.descEn}</p>
-						</article>
-					))
-				}
+			<div class="roadmap-board">
+				<section class="roadmap-col" aria-labelledby="phase-shipped">
+					<div class="roadmap-col-head">
+						<SectionHeading id="phase-shipped" level="h2" locale={locale}>
+							{isEs ? 'Disponible' : 'Shipped'}
+						</SectionHeading>
+						<span class="pill pill-ok">{shipped.length}</span>
+					</div>
+					<ul class="roadmap-items">
+						{
+							shipped.map((m) => (
+								<li class="roadmap-item">
+									<span class="pill pill-ok" style="margin-bottom:0.4rem;">{isEs ? m.phaseEs : m.phaseEn}</span>
+									<SectionHeading id={m.id} level="h3" locale={locale}>
+										{isEs ? m.titleEs : m.titleEn}
+									</SectionHeading>
+									<p style="margin:0;font-size:0.9rem;">{isEs ? m.descEs : m.descEn}</p>
+								</li>
+							))
+						}
+					</ul>
+				</section>
+
+				<section class="roadmap-col" aria-labelledby="phase-in-progress">
+					<div class="roadmap-col-head">
+						<SectionHeading id="phase-in-progress" level="h2" locale={locale}>
+							{isEs ? 'En progreso' : 'In Progress'}
+						</SectionHeading>
+						<span class="pill pill-warn">{inProgress.length}</span>
+					</div>
+					<ul class="roadmap-items">
+						{
+							inProgress.map((m) => (
+								<li class="roadmap-item">
+									<span class="pill pill-warn" style="margin-bottom:0.4rem;">{isEs ? m.phaseEs : m.phaseEn}</span>
+									<SectionHeading id={m.id} level="h3" locale={locale}>
+										{isEs ? m.titleEs : m.titleEn}
+									</SectionHeading>
+									<p style="margin:0;font-size:0.9rem;">{isEs ? m.descEs : m.descEn}</p>
+								</li>
+							))
+						}
+					</ul>
+				</section>
+
+				<section class="roadmap-col" aria-labelledby="phase-planned">
+					<div class="roadmap-col-head">
+						<SectionHeading id="phase-planned" level="h2" locale={locale}>
+							{isEs ? 'Planificado' : 'Planned'}
+						</SectionHeading>
+						<span class="pill pill-info">{planned.length}</span>
+					</div>
+					<ul class="roadmap-items">
+						{
+							planned.map((m) => (
+								<li class="roadmap-item">
+									<span class="pill pill-info" style="margin-bottom:0.4rem;">{isEs ? m.phaseEs : m.phaseEn}</span>
+									<SectionHeading id={m.id} level="h3" locale={locale}>
+										{isEs ? m.titleEs : m.titleEn}
+									</SectionHeading>
+									<p style="margin:0;font-size:0.9rem;">{isEs ? m.descEs : m.descEn}</p>
+								</li>
+							))
+						}
+					</ul>
+				</section>
 			</div>
 
 			<p style="margin-top: 1.5rem;">
-				{isEs ? 'Consulta el estado detallado por subsistema en ' : 'See detailed per-subsystem maturity evidence in '}
-				<a href={SITE_CONFIG.statusUrl}>STATUS.md</a>.
+				{isEs ? 'Consulta la evidencia detallada por subsistema en ' : 'See detailed per-subsystem maturity evidence in '}
+				<a href={SITE_CONFIG.statusUrl} rel="noopener noreferrer">STATUS.md</a>.
 			</p>
 		</div>
 	</section>

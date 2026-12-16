@@ -23,7 +23,7 @@ const { prev, next } = getPrevNextDoc(doc.slug);
 const searchIndexUrl = locale === 'es' ? '/docs-search.es.json' : '/docs-search.en.json';
 const pageTitle = isEs ? doc.titleEs : doc.titleEn;
 const pageDesc = isEs ? doc.descriptionEs : doc.descriptionEn;
-const fullTitle = `${pageTitle} — ${isEs ? 'Documentación Vulpi' : 'Vulpi Docs'}`;
+const fullTitle = `${pageTitle} | ${isEs ? 'Documentación Vulpi' : 'Vulpi Docs'}`;
 ---
 
 <BaseLayout title={fullTitle} description={pageDesc} locale={locale} currentSlug={currentSlug}>
@@ -158,8 +158,8 @@ const fullTitle = `${pageTitle} — ${isEs ? 'Documentación Vulpi' : 'Vulpi Doc
 					</ol>
 				</nav>
 
-				<header class="docs-article-head">
-					<p class="eyebrow">{isEs ? doc.eyebrowEs : doc.eyebrowEn}</p>
+				<header class="docs-article-head studio-page-head">
+					<p class="eyebrow studio-eyebrow">{isEs ? doc.eyebrowEs : doc.eyebrowEn}</p>
 					<h1>{pageTitle}</h1>
 					<p class="docs-article-lede">{pageDesc}</p>
 				</header>
@@ -288,7 +288,7 @@ const fullTitle = `${pageTitle} — ${isEs ? 'Documentación Vulpi' : 'Vulpi Doc
 			searchResults.removeAttribute('hidden');
 			if (scored.length === 0) {
 				const isEsDoc = document.documentElement.lang === 'es';
-				searchResults.innerHTML = `<p class="docs-search-empty">${isEsDoc ? 'Sin resultados para' : 'No results for'} “${escapeHtml(query.trim())}”</p>`;
+				searchResults.innerHTML = `<p class="docs-search-empty">${isEsDoc ? 'Sin resultados para' : 'No results for'} "${escapeHtml(query.trim())}"</p>`;
 				return;
 			}
 
