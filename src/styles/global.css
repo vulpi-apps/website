@@ -2803,6 +2803,252 @@ tbody tr:last-child td {
 	}
 }
 
+/* =========================================================
+   Cozy Kawaii Polish, Narrative Pillars & Mobile Benchmarks
+   ========================================================= */
+
+.kawaii-inline-svg {
+	flex-shrink: 0;
+}
+
+.kawaii-window {
+	border-radius: calc(var(--radius-lg) + 2px);
+	border-color: color-mix(in srgb, var(--accent-fox) 26%, var(--border-hairline));
+}
+
+.os-chip-fox {
+	background: var(--accent-fox-soft);
+	color: var(--accent-fox-text);
+	border-color: color-mix(in srgb, var(--accent-fox) 28%, transparent);
+}
+
+.kpi-card {
+	border-radius: var(--radius-lg);
+}
+
+.kpi-card-mobile {
+	background: linear-gradient(
+		160deg,
+		color-mix(in srgb, var(--accent-fox-soft) 36%, var(--bg-surface)) 0%,
+		var(--bg-surface) 64%
+	);
+}
+
+.bench-mode-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1.25rem;
+	flex-wrap: wrap;
+}
+
+.bench-mode-bar .workbench-tabs {
+	margin-bottom: 0;
+}
+
+.bench-mode-note {
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	color: var(--ink-muted);
+}
+
+.bench-panel {
+	display: grid;
+	gap: 1.5rem;
+}
+
+.cozy-pillars-section {
+	background:
+		radial-gradient(ellipse 58% 48% at 92% 12%, var(--accent-fox-soft), transparent 72%),
+		radial-gradient(ellipse 52% 48% at 8% 88%, var(--accent-v-soft), transparent 72%),
+		var(--bg-canvas);
+}
+
+.cozy-pillars-head {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1.25rem 2rem;
+	flex-wrap: wrap;
+	margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.mascot-sticker-card {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.85rem;
+	padding: 0.75rem 1rem;
+	border-radius: var(--radius-lg);
+	border: 1px solid color-mix(in srgb, var(--accent-fox) 28%, var(--border-hairline));
+	background: linear-gradient(
+		145deg,
+		color-mix(in srgb, var(--accent-fox-soft) 55%, var(--bg-surface)) 0%,
+		var(--bg-surface) 75%
+	);
+	box-shadow: var(--shadow-sm);
+	max-width: 100%;
+}
+
+.mascot-sticker-card img {
+	width: 68px;
+	height: 68px;
+	object-fit: contain;
+	flex-shrink: 0;
+}
+
+.mascot-sticker-copy {
+	display: flex;
+	flex-direction: column;
+	gap: 0.18rem;
+	min-width: 0;
+}
+
+.mascot-sticker-copy strong {
+	font-family: var(--font-display);
+	font-size: 1.02rem;
+	color: var(--ink-primary);
+	line-height: 1.2;
+}
+
+.mascot-sticker-copy > span:last-child {
+	font-family: var(--font-mono);
+	font-size: 0.74rem;
+	color: var(--ink-secondary);
+}
+
+.page-hero-with-mascot {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1.5rem 2rem;
+	flex-wrap: wrap;
+}
+
+.page-hero-with-mascot > div {
+	flex: 1 1 28rem;
+	min-width: 0;
+}
+
+.pillars-grid {
+	gap: 1.25rem;
+}
+
+.pillar-card {
+	border-radius: var(--radius-lg);
+	border-top-width: 3px;
+	gap: 0.75rem;
+}
+
+.pillar-card:hover {
+	transform: translateY(-2px);
+	box-shadow: var(--shadow-md);
+}
+
+.pillar-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.pillar-num {
+	font-weight: 800;
+	opacity: 0.85;
+	margin-right: 0.18rem;
+}
+
+.pillar-kawaii-badge {
+	width: 36px;
+	height: 36px;
+	border-radius: 12px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.pillar-icon-fox {
+	background: var(--accent-fox-soft);
+	color: var(--accent-fox-text);
+}
+
+.pillar-icon-ok {
+	background: var(--status-ok-bg);
+	color: var(--status-ok-ink);
+}
+
+.pillar-icon-info {
+	background: var(--status-info-bg);
+	color: var(--status-info-ink);
+}
+
+.pillar-icon-warn {
+	background: var(--status-warn-bg);
+	color: var(--status-warn-ink);
+}
+
+.pillar-card h3 {
+	font-size: clamp(1.16rem, 1.8vw, 1.32rem);
+	margin: 0;
+}
+
+.pillar-stat-row {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.6rem;
+}
+
+.pillar-stat-chip {
+	padding: 0.58rem 0.78rem;
+	border-radius: var(--radius-sm);
+	border: 1px solid var(--border-hairline);
+	background: var(--bg-canvas);
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+	min-width: 0;
+}
+
+.pillar-stat-chip strong {
+	font-family: var(--font-display);
+	font-size: 1.15rem;
+	line-height: 1.15;
+	color: var(--ink-primary);
+}
+
+.pillar-stat-chip span {
+	font-size: 0.77rem;
+	color: var(--ink-secondary);
+	line-height: 1.3;
+}
+
+.pillar-body {
+	margin: 0;
+	font-size: 0.94rem;
+	color: var(--ink-secondary);
+}
+
+.pillars-footer-bar {
+	margin-top: 1.35rem;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.85rem 1.25rem;
+	flex-wrap: wrap;
+}
+
+.pillars-author-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+}
+
+@media (max-width: 520px) {
+	.pillar-stat-row {
+		grid-template-columns: 1fr;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
@@ -2818,6 +3064,7 @@ tbody tr:last-child td {
 	.card:hover,
 	.docs-card:hover,
 	.platform-card:hover,
+	.pillar-card:hover,
 	.scorecard-badge-link:hover,
 	.btn-github-hero:hover {
 		transform: none !important;
