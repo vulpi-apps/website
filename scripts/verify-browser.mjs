@@ -325,7 +325,13 @@ async function main() {
 					if (axeResults.violations.length > 0) {
 						failures.push(
 							`${route.path} [${vp.name}/${theme}] axe violations: ${axeResults.violations
-								.map((v) => `${v.id}(${v.impact}:${v.nodes.length})`)
+								.map(
+									(v) =>
+										`${v.id}(${v.impact}:${v.nodes.length})[${v.nodes
+											.slice(0, 3)
+											.map((n) => n.target.join(' '))
+											.join(' | ')}]`,
+								)
 								.join(', ')}`,
 						);
 					}
