@@ -2,8 +2,10 @@
 import {
 	HEAD_TO_HEAD_METRICS,
 	DEZ_COMPARISON_METRICS,
+	MOBILE_BENCHMARK_METRICS,
 	RECORDED_BENCHMARKS,
 	type HeadToHeadFramework,
+	type MobileFrameworkMetric,
 } from '../data/benchmarks';
 import { type Locale } from '../data/site';
 
@@ -33,20 +35,20 @@ const wailsFw = frameworks.find((f) => f.id === 'wails')!;
 const electronFw = frameworks.find((f) => f.id === 'electron')!;
 const neuFw = frameworks.find((f) => f.id === 'neutralinojs')!;
 
-// 1. Disk usage (sorted smallest -> largest dev workspace)
+// 1. Desktop Disk usage (sorted smallest -> largest dev workspace)
 const diskSorted = [...frameworks].sort((a, b) => a.devWorkspaceBytes - b.devWorkspaceBytes);
 const maxDevBytes = Math.max(...diskSorted.map((f) => f.devWorkspaceBytes));
 
-// 2. Live memory (sorted by PSS ascending)
+// 2. Desktop Live memory (sorted by PSS ascending)
 const memSorted = [...frameworks].sort((a, b) => a.liveWebviewTreePssKib - b.liveWebviewTreePssKib);
 const maxMemKib = Math.max(...memSorted.map((f) => f.liveWebviewTreeRssKib));
 
-// 3. Build time (compiled frameworks first, then prebuilt runtimes)
+// 3. Desktop Build time
 const buildOrder: HeadToHeadFramework['id'][] = ['vulpi', 'tauri', 'wails', 'electron', 'neutralinojs'];
 const buildSorted = buildOrder.map((id) => frameworks.find((f) => f.id === id)!);
 const maxBuildS = Math.max(...buildSorted.map((f) => f.cleanBuildS ?? 0));
 
-// 4. Shipped distribution / binary size & IPC
+// 4. Desktop Shipped distribution / binary size & IPC
 const distSorted = [...frameworks].sort((a, b) => a.distributionSizeBytes - b.distributionSizeBytes);
 const maxDistBytes = Math.max(...distSorted.map((f) => f.distributionSizeBytes));
 const maxBinBytes = Math.max(...distSorted.map((f) => f.binarySizeBytes));
@@ -60,525 +62,859 @@ const dezMaxTargetBytes = Math.max(dez.tauri.combinedBuildCacheBytes, dez.vulpi.
 const dezMaxWorkspaceBytes = Math.max(dez.tauri.devAndReleaseWorkspaceBytes, dez.vulpi.devAndReleaseWorkspaceBytes);
 const dezMaxBuildS = Math.max(dez.tauri.cleanBuildS, dez.vulpi.cleanBuildS);
 const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeBytes);
+
+// 5. Mobile Android & iOS
+const androidMob = MOBILE_BENCHMARK_METRICS.android;
+const iosMob = MOBILE_BENCHMARK_METRICS.ios;
+
+const sortByArtifact = (list: MobileFrameworkMetric[]) =>
+	[...list].sort((a, b) => {
+		if (a.status !== b.status) return a.status === 'ok' ? -1 : 1;
+		return (a.artifactSizeBytes ?? Number.MAX_SAFE_INTEGER) - (b.artifactSizeBytes ?? Number.MAX_SAFE_INTEGER);
+	});
+
+const sortByBuild = (list: MobileFrameworkMetric[]) =>
+	[...list].sort((a, b) => {
+		if (a.status !== b.status) return a.status === 'ok' ? -1 : 1;
+		return (a.cleanBuildS ?? Number.MAX_SAFE_INTEGER) - (b.cleanBuildS ?? Number.MAX_SAFE_INTEGER);
+	});
+
+const androidApkSorted = sortByArtifact(androidMob.frameworks);
+const androidBuildSorted = sortByBuild(androidMob.frameworks);
+const androidVulpi = androidMob.frameworks.find((f) => f.id === 'vulpi')!;
+const androidTauri = androidMob.frameworks.find((f) => f.id === 'tauri')!;
+const androidMaxApk = Math.max(...androidApkSorted.map((f) => f.artifactSizeBytes ?? 0));
+const androidMaxBuild = Math.max(...androidBuildSorted.map((f) => f.cleanBuildS ?? 0));
+const androidMaxDev = Math.max(...androidMob.frameworks.map((f) => f.devWorkspaceBytes ?? 0));
+
+const iosAppSorted = sortByArtifact(iosMob.frameworks);
+const iosBuildSorted = sortByBuild(iosMob.frameworks);
+const iosVulpi = iosMob.frameworks.find((f) => f.id === 'vulpi')!;
+const iosMaxApp = Math.max(...iosAppSorted.map((f) => f.artifactSizeBytes ?? 0));
+const iosMaxBuild = Math.max(...iosBuildSorted.map((f) => f.cleanBuildS ?? 0));
+const iosMaxDev = Math.max(...iosMob.frameworks.map((f) => f.devWorkspaceBytes ?? 0));
+const iosRuntimeMeasured = iosMob.frameworks.filter((f) => f.runtimeStatus === 'ok' && f.coldLaunchMedianMs !== null);
+const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMedianMs ?? 0), 1);
 ---
 
-<div class="bench-charts-stack">
-	<!-- CHART 1: DISK USAGE (5-WAY + DEZ REAL APP) -->
-	<figure class="chart-card" id="chart-disk" aria-labelledby="chart-disk-title">
-		<div class="chart-head">
-			<div>
-				<span class="pill pill-fox">{isEs ? 'Gráfico 1 · Huella de disco' : 'Chart 1 · Disk Footprint'}</span>
-				<h3 id="chart-disk-title">
-					{isEs
-						? 'Espacio en disco de desarrollo tras compilar release (5 frameworks)'
-						: 'Post-Release Dev Workspace Disk Usage (5-Way Minimal Apps)'}
-				</h3>
-			</div>
-			<span class="chart-meta">
-				{isEs ? 'Menor es mejor · bytes reales sin .git' : 'Lower is better · real bytes excl. .git'}
-			</span>
-		</div>
-
-		<ul class="chart-bars" aria-label={isEs ? 'Barras de uso de disco en desarrollo' : 'Dev workspace disk usage bars'}>
-			{
-				diskSorted.map((fw) => {
-					const mib = toMib(fw.devWorkspaceBytes);
-					const ratio = fw.devWorkspaceBytes / vulpi.devWorkspaceBytes;
-					const targetMib = toMib(fw.devBreakdownBytes.targetOrBuildCache);
-					const nodeMib = toMib(fw.devBreakdownBytes.nodeModules);
-					const isVulpi = fw.id === 'vulpi';
-					const widthPct = pct(fw.devWorkspaceBytes, maxDevBytes);
-					const detailLabel =
-						fw.devBreakdownBytes.nodeModules > 0
-							? `node_modules ${nodeMib.toFixed(2)} MiB`
-							: `target/cache ${targetMib.toFixed(2)} MiB`;
-
-					return (
-						<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
-							<div class="chart-row-head">
-								<span class="chart-row-name">
-									<strong>{fw.name}</strong>{' '}
-									<span class="chart-row-sub">({fw.version} · {detailLabel})</span>
-								</span>
-								<span class="chart-row-val">
-									<strong>{mib.toFixed(2)} MiB</strong>{' '}
-									<span class={`chart-ratio ${isVulpi ? 'is-vulpi' : ''}`}>({ratio.toFixed(2)}×)</span>
-								</span>
-							</div>
-							<svg
-								class="chart-bar-svg"
-								viewBox="0 0 100 10"
-								preserveAspectRatio="none"
-								aria-hidden="true"
-							>
-								<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
-								<rect
-									class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`}
-									x="0"
-									y="0"
-									width={widthPct}
-									height="10"
-									rx="5"
-								/>
-							</svg>
-						</li>
-					);
-				})
-			}
-		</ul>
-
-		<figcaption class="chart-caption">
-			{isEs
-				? `Fuente: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #${HEAD_TO_HEAD_METRICS.runId} en Ubuntu 24.04). Vulpi ocupa ${toMib(vulpi.devWorkspaceBytes).toFixed(2)} MiB totales frente a ${toMib(tauriFw.devWorkspaceBytes).toFixed(2)} MiB en Tauri (${(tauriFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(electronFw.devWorkspaceBytes).toFixed(2)} MiB en Electron (${(electronFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(wailsFw.devWorkspaceBytes).toFixed(2)} MiB en Wails (${(wailsFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×) y ${toMib(neuFw.devWorkspaceBytes).toFixed(2)} MiB en Neutralinojs (${(neuFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×).`
-				: `Source: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #${HEAD_TO_HEAD_METRICS.runId} on Ubuntu 24.04). Vulpi uses ${toMib(vulpi.devWorkspaceBytes).toFixed(2)} MiB total vs ${toMib(tauriFw.devWorkspaceBytes).toFixed(2)} MiB for Tauri (${(tauriFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(electronFw.devWorkspaceBytes).toFixed(2)} MiB for Electron (${(electronFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(wailsFw.devWorkspaceBytes).toFixed(2)} MiB for Wails (${(wailsFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), and ${toMib(neuFw.devWorkspaceBytes).toFixed(2)} MiB for Neutralinojs (${(neuFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×).`}
-		</figcaption>
-
-		{
-			isFull && (
-				<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Desglose exacto de uso de disco' : 'Exact disk usage breakdown'}>
-					<table>
-						<caption>{isEs ? 'Desglose de uso de disco por framework (bytes y MiB)' : 'Per-framework disk usage breakdown (bytes & MiB)'}</caption>
-						<thead>
-							<tr>
-								<th scope="col">{isEs ? 'Framework' : 'Framework'}</th>
-								<th scope="col">{isEs ? 'Total dev' : 'Total Dev'}</th>
-								<th scope="col">{isEs ? 'Target / Caché' : 'Target / Cache'}</th>
-								<th scope="col">node_modules</th>
-								<th scope="col">{isEs ? 'Fuentes' : 'Sources'}</th>
-								<th scope="col">{isEs ? 'Binario / Dist' : 'Binary / Dist'}</th>
-							</tr>
-						</thead>
-						<tbody>
-							{
-								diskSorted.map((fw) => (
-									<tr>
-										<th scope="row">{fw.name} ({fw.version})</th>
-										<td>{toMib(fw.devWorkspaceBytes).toFixed(2)} MiB ({fw.devWorkspaceBytes.toLocaleString()} B)</td>
-										<td>{toMib(fw.devBreakdownBytes.targetOrBuildCache).toFixed(2)} MiB</td>
-										<td>{toMib(fw.devBreakdownBytes.nodeModules).toFixed(2)} MiB</td>
-										<td>{(fw.devBreakdownBytes.sourcesAndAssets / 1024).toFixed(1)} KiB</td>
-										<td>{toMib(fw.binarySizeBytes).toFixed(2)} / {toMib(fw.distributionSizeBytes).toFixed(2)} MiB</td>
-									</tr>
-								))
-							}
-						</tbody>
-					</table>
+<div class="bench-charts-stack" data-bench-root>
+	{
+		!isFull && (
+			<div class="bench-mode-bar">
+				<div class="workbench-tabs" role="tablist" aria-label={isEs ? 'Categoría de benchmarks' : 'Benchmark category'}>
+					<button
+						type="button"
+						role="tab"
+						id="bench-tab-desktop"
+						class="wb-tab"
+						aria-selected="true"
+						data-bench-tab="desktop"
+					>
+						{isEs ? 'Escritorio (5-Way + Dez)' : 'Desktop (5-Way + Dez)'}
+					</button>
+					<button
+						type="button"
+						role="tab"
+						id="bench-tab-mobile"
+						class="wb-tab"
+						aria-selected="false"
+						data-bench-tab="mobile"
+					>
+						{isEs ? 'Móvil (Android + iOS)' : 'Mobile (Android + iOS)'}
+					</button>
 				</div>
-			)
-		}
+				<span class="bench-mode-note">
+					{isEs
+						? 'Datos reales 100% desde vulpi-apps/benchmarks'
+						: '100% live-synced from vulpi-apps/benchmarks'}
+				</span>
+			</div>
+		)
+	}
 
-		<!-- DEZ REAL-APP COMPARISON PANEL -->
-		<div class="dez-panel" id="chart-dez">
+	<div class="bench-panel" id="bench-desktop" data-bench-panel="desktop">
+		<!-- CHART 1: DESKTOP DISK USAGE (5-WAY + DEZ REAL APP) -->
+		<figure class="chart-card" id="chart-disk" aria-labelledby="chart-disk-title">
 			<div class="chart-head">
 				<div>
-					<span class="pill pill-ok">
-						{isEs ? `App real en producción · Dez (${dez.vulpiVersion})` : `Real-World Production App · Dez (${dez.vulpiVersion})`}
-					</span>
-					<h4>
+					<span class="pill pill-fox">{isEs ? 'Gráfico 1 · Huella de disco (Escritorio)' : 'Chart 1 · Desktop Disk Footprint'}</span>
+					<h3 id="chart-disk-title">
 						{isEs
-							? `Dez: Vulpi (${dez.vulpi.commit}) vs Tauri v2 (${dez.tauri.ref} @ ${dez.tauri.commit})`
-							: `Dez: Vulpi (${dez.vulpi.commit}) vs Tauri v2 (${dez.tauri.ref} @ ${dez.tauri.commit})`}
-					</h4>
+							? 'Espacio en disco de desarrollo tras compilar release (5 frameworks)'
+							: 'Post-Release Dev Workspace Disk Usage (5-Way Minimal Apps)'}
+					</h3>
 				</div>
-				<a class="chart-meta" href={dez.runUrl}>
-					{isEs ? `Run CI #${dez.runId}` : `CI Run #${dez.runId}`}
-				</a>
+				<span class="chart-meta">
+					{isEs ? 'Menor es mejor · bytes reales sin .git' : 'Lower is better · real bytes excl. .git'}
+				</span>
 			</div>
 
-			<div class="grid-2 chart-subgrid">
-				<div class="chart-subpanel">
-					<h5>{isEs ? 'A. Caché de compilación (dev + release combinado)' : 'A. Compiler Target Cache (Dev + Release Combined)'}</h5>
-					<ul class="chart-bars" aria-label={isEs ? 'Caché de compilación en Dez' : 'Dez compiler target cache bars'}>
-						<li class="chart-row is-vulpi">
-							<div class="chart-row-head">
-								<span class="chart-row-name"><strong>Dez · Vulpi</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.vulpi.cleanReleaseBuildCacheBytes)})</span></span>
-								<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.vulpi.combinedBuildCacheBytes)}</strong> <span class="chart-ratio is-vulpi">(1.00×)</span></span>
-							</div>
-							<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-								<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
-								<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.combinedBuildCacheBytes, dezMaxTargetBytes)} height="10" rx="5" />
-							</svg>
-						</li>
-						<li class="chart-row">
-							<div class="chart-row-head">
-								<span class="chart-row-name"><strong>Dez · Tauri v2</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.tauri.cleanReleaseBuildCacheBytes)})</span></span>
-								<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.tauri.combinedBuildCacheBytes)}</strong> <span class="chart-ratio">({(dez.tauri.combinedBuildCacheBytes / dez.vulpi.combinedBuildCacheBytes).toFixed(2)}×)</span></span>
-							</div>
-							<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-								<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
-								<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.combinedBuildCacheBytes, dezMaxTargetBytes)} height="10" rx="5" />
-							</svg>
-						</li>
-					</ul>
-				</div>
+			<ul class="chart-bars" aria-label={isEs ? 'Barras de uso de disco en desarrollo' : 'Dev workspace disk usage bars'}>
+				{
+					diskSorted.map((fw) => {
+						const mib = toMib(fw.devWorkspaceBytes);
+						const ratio = fw.devWorkspaceBytes / vulpi.devWorkspaceBytes;
+						const targetMib = toMib(fw.devBreakdownBytes.targetOrBuildCache);
+						const nodeMib = toMib(fw.devBreakdownBytes.nodeModules);
+						const isVulpi = fw.id === 'vulpi';
+						const widthPct = pct(fw.devWorkspaceBytes, maxDevBytes);
+						const detailLabel =
+							fw.devBreakdownBytes.nodeModules > 0
+								? `node_modules ${nodeMib.toFixed(2)} MiB`
+								: `target/cache ${targetMib.toFixed(2)} MiB`;
 
-				<div class="chart-subpanel">
-					<h5>
-						{isEs
-							? `B. Espacio total del proyecto (incl. ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} de sidecars y node_modules)`
-							: `B. Full Dev+Release Workspace (incl. ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} shared sidecars & node_modules)`}
-					</h5>
-					<ul class="chart-bars" aria-label={isEs ? 'Workspace completo en Dez' : 'Dez full workspace disk bars'}>
-						<li class="chart-row is-vulpi">
-							<div class="chart-row-head">
-								<span class="chart-row-name"><strong>Dez · Vulpi</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.vulpi.cleanReleaseDevWorkspaceBytes)})</span></span>
-								<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.vulpi.devAndReleaseWorkspaceBytes)}</strong> <span class="chart-ratio is-vulpi">(1.00×)</span></span>
-							</div>
-							<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-								<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
-								<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.devAndReleaseWorkspaceBytes, dezMaxWorkspaceBytes)} height="10" rx="5" />
-							</svg>
-						</li>
-						<li class="chart-row">
-							<div class="chart-row-head">
-								<span class="chart-row-name"><strong>Dez · Tauri v2</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.tauri.cleanReleaseDevWorkspaceBytes)})</span></span>
-								<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.tauri.devAndReleaseWorkspaceBytes)}</strong> <span class="chart-ratio">({(dez.tauri.devAndReleaseWorkspaceBytes / dez.vulpi.devAndReleaseWorkspaceBytes).toFixed(2)}×)</span></span>
-							</div>
-							<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-								<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
-								<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.devAndReleaseWorkspaceBytes, dezMaxWorkspaceBytes)} height="10" rx="5" />
-							</svg>
-						</li>
-					</ul>
-				</div>
-			</div>
+						return (
+							<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
+								<div class="chart-row-head">
+									<span class="chart-row-name">
+										<strong>{fw.name}</strong>{' '}
+										<span class="chart-row-sub">({fw.version} · {detailLabel})</span>
+									</span>
+									<span class="chart-row-val">
+										<strong>{mib.toFixed(2)} MiB</strong>{' '}
+										<span class={`chart-ratio ${isVulpi ? 'is-vulpi' : ''}`}>({ratio.toFixed(2)}×)</span>
+									</span>
+								</div>
+								<svg
+									class="chart-bar-svg"
+									viewBox="0 0 100 10"
+									preserveAspectRatio="none"
+									aria-hidden="true"
+								>
+									<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+									<rect
+										class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`}
+										x="0"
+										y="0"
+										width={widthPct}
+										height="10"
+										rx="5"
+									/>
+								</svg>
+							</li>
+						);
+					})
+				}
+			</ul>
+
+			<figcaption class="chart-caption">
+				{isEs
+					? `Fuente: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #${HEAD_TO_HEAD_METRICS.runId} en Ubuntu 24.04). Vulpi ocupa ${toMib(vulpi.devWorkspaceBytes).toFixed(2)} MiB totales frente a ${toMib(tauriFw.devWorkspaceBytes).toFixed(2)} MiB en Tauri (${(tauriFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(electronFw.devWorkspaceBytes).toFixed(2)} MiB en Electron (${(electronFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(wailsFw.devWorkspaceBytes).toFixed(2)} MiB en Wails (${(wailsFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×) y ${toMib(neuFw.devWorkspaceBytes).toFixed(2)} MiB en Neutralinojs (${(neuFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×).`
+					: `Source: head_to_head.json (${HEAD_TO_HEAD_METRICS.vulpiVersion}, run #${HEAD_TO_HEAD_METRICS.runId} on Ubuntu 24.04). Vulpi uses ${toMib(vulpi.devWorkspaceBytes).toFixed(2)} MiB total vs ${toMib(tauriFw.devWorkspaceBytes).toFixed(2)} MiB for Tauri (${(tauriFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(electronFw.devWorkspaceBytes).toFixed(2)} MiB for Electron (${(electronFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), ${toMib(wailsFw.devWorkspaceBytes).toFixed(2)} MiB for Wails (${(wailsFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×), and ${toMib(neuFw.devWorkspaceBytes).toFixed(2)} MiB for Neutralinojs (${(neuFw.devWorkspaceBytes / vulpi.devWorkspaceBytes).toFixed(2)}×).`}
+			</figcaption>
 
 			{
 				isFull && (
-					<>
-						<div class="grid-2 chart-subgrid" style="margin-top: 0.4rem;">
-							<div class="chart-subpanel">
-								<h5>{isEs ? 'C. Binario nativo sin símbolos (MiB)' : 'C. Stripped Native Binary (MiB)'}</h5>
-								<ul class="chart-bars" aria-label={isEs ? 'Tamaño del binario nativo de Dez' : 'Dez native binary size'}>
-									<li class="chart-row is-vulpi">
-										<div class="chart-row-head">
-											<span class="chart-row-name"><strong>Dez · Vulpi</strong></span>
-											<span class="chart-row-val"><strong>{toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB</strong> <span class="chart-ratio is-vulpi">(1.00×)</span></span>
-										</div>
-										<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-											<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
-											<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.binarySizeBytes, dezMaxBinBytes)} height="10" rx="5" />
-										</svg>
-									</li>
-									<li class="chart-row">
-										<div class="chart-row-head">
-											<span class="chart-row-name"><strong>Dez · Tauri v2</strong></span>
-											<span class="chart-row-val"><strong>{toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB</strong> <span class="chart-ratio">({(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×)</span></span>
-										</div>
-										<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-											<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
-											<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.binarySizeBytes, dezMaxBinBytes)} height="10" rx="5" />
-										</svg>
-									</li>
-								</ul>
-							</div>
-
-							<div class="chart-subpanel">
-								<h5>{isEs ? 'D. Compilación limpia e incremental en Dez (s)' : 'D. Dez Clean & Incremental Build Time (s)'}</h5>
-								<ul class="chart-bars" aria-label={isEs ? 'Tiempos de compilación de Dez' : 'Dez build times'}>
-									<li class="chart-row is-vulpi">
-										<div class="chart-row-head">
-											<span class="chart-row-name"><strong>Dez · Vulpi</strong></span>
-											<span class="chart-row-val"><strong>{dez.vulpi.cleanBuildS.toFixed(2)} s</strong> <span class="chart-row-sub">/ {dez.vulpi.incrementalRebuildS.toFixed(2)} s incr.</span></span>
-										</div>
-										<div class="dual-bars" aria-hidden="true">
-											<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
-												<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
-												<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.cleanBuildS, dezMaxBuildS)} height="8" rx="4" />
-											</svg>
-											<svg class="chart-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
-												<rect class="chart-bar-track" x="0" y="0" width="100" height="6" rx="3" />
-												<rect class="chart-bar-fill fill-v-muted" x="0" y="0" width={pct(dez.vulpi.incrementalRebuildS, dezMaxBuildS)} height="6" rx="3" />
-											</svg>
-										</div>
-									</li>
-									<li class="chart-row">
-										<div class="chart-row-head">
-											<span class="chart-row-name"><strong>Dez · Tauri v2</strong></span>
-											<span class="chart-row-val"><strong>{dez.tauri.cleanBuildS.toFixed(2)} s</strong> <span class="chart-row-sub">/ {dez.tauri.incrementalRebuildS.toFixed(2)} s incr.</span></span>
-										</div>
-										<div class="dual-bars" aria-hidden="true">
-											<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
-												<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
-												<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.cleanBuildS, dezMaxBuildS)} height="8" rx="4" />
-											</svg>
-											<svg class="chart-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
-												<rect class="chart-bar-track" x="0" y="0" width="100" height="6" rx="3" />
-												<rect class="chart-bar-fill fill-v-muted" x="0" y="0" width={pct(dez.tauri.incrementalRebuildS, dezMaxBuildS)} height="6" rx="3" />
-											</svg>
-										</div>
-									</li>
-								</ul>
-							</div>
-						</div>
-
-						<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla comparativa completa de Dez' : 'Complete Dez comparison table'}>
-							<table>
-								<caption>
-									{isEs
-										? `Comparativa integral de Dez: Tauri v2 (${dez.tauri.ref}) vs Vulpi`
-										: `Complete Dez real-app comparison: Tauri v2 (${dez.tauri.ref}) vs Vulpi`}
-								</caption>
-								<thead>
-									<tr>
-										<th scope="col">{isEs ? 'Métrica' : 'Metric'}</th>
-										<th scope="col">Dez · Vulpi ({dez.vulpi.commit})</th>
-										<th scope="col">Dez · Tauri v2 ({dez.tauri.commit})</th>
-										<th scope="col">{isEs ? 'Diferencia' : 'Comparison'}</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr>
-										<th scope="row">{isEs ? 'Caché de compilación (limpio release)' : 'Clean release build cache (target)'}</th>
-										<td>{formatBytesMibOrGib(dez.vulpi.cleanReleaseBuildCacheBytes)}</td>
-										<td>{formatBytesMibOrGib(dez.tauri.cleanReleaseBuildCacheBytes)}</td>
-										<td><strong>{(dez.tauri.cleanReleaseBuildCacheBytes / dez.vulpi.cleanReleaseBuildCacheBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
-									</tr>
-									<tr>
-										<th scope="row">{isEs ? 'Caché combinado (dev + release)' : 'Combined dev + release cache'}</th>
-										<td>{formatBytesMibOrGib(dez.vulpi.combinedBuildCacheBytes)}</td>
-										<td>{formatBytesMibOrGib(dez.tauri.combinedBuildCacheBytes)}</td>
-										<td><strong>{(dez.tauri.combinedBuildCacheBytes / dez.vulpi.combinedBuildCacheBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
-									</tr>
-									<tr>
-										<th scope="row">{isEs ? 'Workspace combinado (incl. sidecars y node_modules)' : 'Combined workspace (incl. sidecars & node_modules)'}</th>
-										<td>{formatBytesMibOrGib(dez.vulpi.devAndReleaseWorkspaceBytes)}</td>
-										<td>{formatBytesMibOrGib(dez.tauri.devAndReleaseWorkspaceBytes)}</td>
-										<td><strong>{(dez.tauri.devAndReleaseWorkspaceBytes / dez.vulpi.devAndReleaseWorkspaceBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
-									</tr>
-									<tr>
-										<th scope="row">{isEs ? 'Binario nativo sin símbolos' : 'Stripped native binary'}</th>
-										<td>{toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB ({dez.vulpi.binarySizeBytes.toLocaleString()} B)</td>
-										<td>{toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB ({dez.tauri.binarySizeBytes.toLocaleString()} B)</td>
-										<td><strong>{(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
-									</tr>
-									<tr>
-										<th scope="row">{isEs ? 'Compilación limpia / incremental / debug' : 'Clean / incremental / debug build'}</th>
-										<td>{dez.vulpi.cleanBuildS.toFixed(2)} s / {dez.vulpi.incrementalRebuildS.toFixed(2)} s / {dez.vulpi.debugBuildS.toFixed(2)} s</td>
-										<td>{dez.tauri.cleanBuildS.toFixed(2)} s / {dez.tauri.incrementalRebuildS.toFixed(2)} s / {dez.tauri.debugBuildS.toFixed(2)} s</td>
-										<td><strong>{(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}× {isEs ? 'más rápido en limpio' : 'faster clean'}</strong></td>
-									</tr>
-									<tr>
-										<th scope="row">{isEs ? 'Arranque hasta ventana visible (WebDriver)' : 'Startup to visible window (WebDriver)'}</th>
-										<td>{dez.vulpi.startupToVisibleMs.toFixed(1)} ms</td>
-										<td>{dez.tauri.startupToVisibleMs.toFixed(1)} ms</td>
-										<td>{((1 - dez.vulpi.startupToVisibleMs / dez.tauri.startupToVisibleMs) * 100).toFixed(1)}% {isEs ? 'más rápido' : 'faster'}</td>
-									</tr>
-									<tr>
-										<th scope="row">{isEs ? 'Memoria árbol WebKitGTK (PSS / RSS)' : 'Live WebKitGTK tree memory (PSS / RSS)'}</th>
-										<td>{kibToMib(dez.vulpi.liveWebviewTreePssKib).toFixed(2)} MiB / {kibToMib(dez.vulpi.liveWebviewTreeRssKib).toFixed(2)} MiB ({dez.vulpi.processCount} procs)</td>
-										<td>{kibToMib(dez.tauri.liveWebviewTreePssKib).toFixed(2)} MiB / {kibToMib(dez.tauri.liveWebviewTreeRssKib).toFixed(2)} MiB ({dez.tauri.processCount} procs)</td>
-										<td>{isEs ? 'Paridad WebKitGTK' : 'WebKitGTK parity'}</td>
-									</tr>
-									<tr>
-										<th scope="row">{isEs ? 'IPC E2E WebDriver (get_app_dir, 200 llamadas)' : 'WebDriver E2E IPC (get_app_dir, 200 calls)'}</th>
-										<td>{dez.vulpi.e2eIpcOpsPerSec?.toLocaleString()} ops/s</td>
-										<td>{dez.tauri.e2eIpcOpsPerSec?.toLocaleString()} ops/s</td>
-										<td>{(((dez.vulpi.e2eIpcOpsPerSec ?? 0) / (dez.tauri.e2eIpcOpsPerSec ?? 1))).toFixed(2)}× {isEs ? 'mayor rendimiento' : 'throughput'}</td>
-									</tr>
-									<tr>
-										<th scope="row">{isEs ? 'Paquete .deb (nota metodológica abajo)' : '.deb package (see scope note below)'}</th>
-										<td>{toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB</td>
-										<td>{toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB</td>
-										<td>
-											{isEs
-												? `Tauri incluye ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} de recursos en .deb`
-												: `Tauri bundles ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} resources in .deb`}
-										</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-
-						<div class="callout callout-v dez-pending-box" role="note">
-							<p>
-								<strong>{isEs ? 'Nota metodológica transparente sobre Dez:' : 'Transparent Dez Methodology Note:'}</strong>{' '}
-								{isEs
-									? `Ambas compilaciones incluyen exactamente ${toMib(dez.vulpi.sharedSidecarsAndResourcesBytes).toFixed(2)} MiB (${dez.vulpi.sharedSidecarsAndResourcesBytes.toLocaleString()} B) de sidecars, fuentes y librerías compartidos (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). El paquete .deb de Tauri (${toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB) empaqueta esos recursos comprimidos dentro del .deb, mientras que vulpi package --format deb (${toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB) empaqueta actualmente el binario nativo y metadatos; por eso destacamos la comparativa directa del binario nativo sin símbolos (${toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB vs ${toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB, ${(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×).`
-									: `Both builds contain the exact same ${toMib(dez.vulpi.sharedSidecarsAndResourcesBytes).toFixed(2)} MiB (${dez.vulpi.sharedSidecarsAndResourcesBytes.toLocaleString()} B) of shared sidecars, fonts, and libraries (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). Tauri’s .deb (${toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB) compresses those shared resources inside the .deb, whereas vulpi package --format deb (${toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB) currently packages only the native binary and desktop metadata — so we headline the apples-to-apples stripped native binary comparison (${toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB vs ${toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB, ${(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×).`}
-							</p>
-						</div>
-					</>
-				)
-			}
-		</div>
-	</figure>
-
-	{
-		isFull && (
-			<>
-				<!-- CHART 2: LIVE MEMORY (PROCESS-TREE PSS & RSS) -->
-				<figure class="chart-card" id="chart-memory" aria-labelledby="chart-memory-title">
-					<div class="chart-head">
-						<div>
-							<span class="pill pill-info">{isEs ? 'Gráfico 2 · Memoria en vivo' : 'Chart 2 · Live Memory'}</span>
-							<h3 id="chart-memory-title">
-								{isEs
-									? 'Memoria del árbol de procesos (PSS y RSS vía /proc/<pid>/smaps_rollup)'
-									: 'Live Process-Tree Memory (PSS & RSS via /proc/<pid>/smaps_rollup)'}
-							</h3>
-						</div>
-						<span class="chart-meta">
-							{isEs ? '3 s estabilizado bajo Xvfb · 3 muestras' : '3 s settled under Xvfb · 3 runs'}
-						</span>
-					</div>
-
-					<div class="chart-legend" aria-hidden="true">
-						<span class="legend-item"><span class="legend-swatch fill-fox"></span>{isEs ? 'PSS árbol completo (MiB)' : 'Full-tree PSS (MiB)'}</span>
-						<span class="legend-item"><span class="legend-swatch fill-v-muted"></span>{isEs ? 'RSS acumulado (MiB)' : 'Summed RSS (MiB)'}</span>
-					</div>
-
-					<ul class="chart-bars" aria-label={isEs ? 'Barras de memoria PSS y RSS por framework' : 'PSS and RSS memory bars by framework'}>
-						{
-							memSorted.map((fw) => {
-								const pssMib = kibToMib(fw.liveWebviewTreePssKib);
-								const rssMib = kibToMib(fw.liveWebviewTreeRssKib);
-								const isVulpi = fw.id === 'vulpi';
-								return (
-									<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
-										<div class="chart-row-head">
-											<span class="chart-row-name">
-												<strong>{fw.name}</strong>{' '}
-												<span class="chart-row-sub">({fw.processCount} {isEs ? 'procesos' : 'procs'} · {isEs ? fw.webviewEngineEs : fw.webviewEngineEn})</span>
-											</span>
-											<span class="chart-row-val">
-												<strong>{pssMib.toFixed(2)} MiB PSS</strong>{' '}
-												<span class="chart-row-sub">/ {rssMib.toFixed(2)} MiB RSS</span>
-											</span>
-										</div>
-										<div class="dual-bars" aria-hidden="true">
-											<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
-												<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
-												<rect
-													class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`}
-													x="0"
-													y="0"
-													width={pct(fw.liveWebviewTreePssKib, maxMemKib)}
-													height="8"
-													rx="4"
-												/>
-											</svg>
-											<svg class="chart-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
-												<rect class="chart-bar-track" x="0" y="0" width="100" height="6" rx="3" />
-												<rect
-													class="chart-bar-fill fill-v-muted"
-													x="0"
-													y="0"
-													width={pct(fw.liveWebviewTreeRssKib, maxMemKib)}
-													height="6"
-													rx="3"
-												/>
-											</svg>
-										</div>
-									</li>
-								);
-							})
-						}
-					</ul>
-
-					<figcaption class="chart-caption">
-						{isEs
-							? `En Ubuntu 24.04 Xvfb, WebKitGTK 4.1 fija la línea base de PSS en Vulpi (${kibToMib(vulpi.liveWebviewTreePssKib).toFixed(2)} MiB), Tauri (${kibToMib(tauriFw.liveWebviewTreePssKib).toFixed(2)} MiB) y Neutralino (${kibToMib(neuFw.liveWebviewTreePssKib).toFixed(2)} MiB) con 3 procesos cada uno (y en Dez: ${kibToMib(dez.vulpi.liveWebviewTreePssKib).toFixed(2)} MiB Vulpi vs ${kibToMib(dez.tauri.liveWebviewTreePssKib).toFixed(2)} MiB Tauri); Electron reparte ${kibToMib(electronFw.liveWebviewTreePssKib).toFixed(2)} MiB PSS / ${kibToMib(electronFw.liveWebviewTreeRssKib).toFixed(2)} MiB RSS entre ${electronFw.processCount} procesos de Chromium.`
-							: `On Ubuntu 24.04 Xvfb, WebKitGTK 4.1 sets the shared PSS baseline across Vulpi (${kibToMib(vulpi.liveWebviewTreePssKib).toFixed(2)} MiB), Tauri (${kibToMib(tauriFw.liveWebviewTreePssKib).toFixed(2)} MiB), and Neutralino (${kibToMib(neuFw.liveWebviewTreePssKib).toFixed(2)} MiB) at 3 processes each (and in Dez: ${kibToMib(dez.vulpi.liveWebviewTreePssKib).toFixed(2)} MiB Vulpi vs ${kibToMib(dez.tauri.liveWebviewTreePssKib).toFixed(2)} MiB Tauri); Electron spans ${electronFw.processCount} Chromium processes at ${kibToMib(electronFw.liveWebviewTreePssKib).toFixed(2)} MiB PSS / ${kibToMib(electronFw.liveWebviewTreeRssKib).toFixed(2)} MiB RSS.`}
-					</figcaption>
-
-					<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla de memoria por árbol de procesos' : 'Process-tree memory table'}>
+					<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Desglose exacto de uso de disco' : 'Exact disk usage breakdown'}>
 						<table>
-							<caption>{isEs ? 'Métricas exactas de memoria por árbol de procesos' : 'Exact process-tree memory metrics'}</caption>
+							<caption>{isEs ? 'Desglose de uso de disco por framework (bytes y MiB)' : 'Per-framework disk usage breakdown (bytes & MiB)'}</caption>
 							<thead>
 								<tr>
 									<th scope="col">{isEs ? 'Framework' : 'Framework'}</th>
-									<th scope="col">{isEs ? 'Procesos' : 'Processes'}</th>
-									<th scope="col">{isEs ? 'PSS mediano' : 'Median PSS'}</th>
-									<th scope="col">{isEs ? 'PSS pico' : 'Peak PSS'}</th>
-									<th scope="col">{isEs ? 'RSS acumulado' : 'Tree RSS'}</th>
+									<th scope="col">{isEs ? 'Total dev' : 'Total Dev'}</th>
+									<th scope="col">{isEs ? 'Target / Caché' : 'Target / Cache'}</th>
+									<th scope="col">node_modules</th>
+									<th scope="col">{isEs ? 'Fuentes' : 'Sources'}</th>
+									<th scope="col">{isEs ? 'Binario / Dist' : 'Binary / Dist'}</th>
 								</tr>
 							</thead>
 							<tbody>
 								{
-									memSorted.map((fw) => (
+									diskSorted.map((fw) => (
 										<tr>
-											<th scope="row">{fw.name}</th>
-											<td>{fw.processCount}</td>
-											<td>{kibToMib(fw.liveWebviewTreePssKib).toFixed(2)} MiB ({fw.liveWebviewTreePssKib.toLocaleString()} KiB)</td>
-											<td>{kibToMib(fw.peakPssKib).toFixed(2)} MiB ({fw.peakPssKib.toLocaleString()} KiB)</td>
-											<td>{kibToMib(fw.liveWebviewTreeRssKib).toFixed(2)} MiB ({fw.liveWebviewTreeRssKib.toLocaleString()} KiB)</td>
+											<th scope="row">{fw.name} ({fw.version})</th>
+											<td>{toMib(fw.devWorkspaceBytes).toFixed(2)} MiB ({fw.devWorkspaceBytes.toLocaleString()} B)</td>
+											<td>{toMib(fw.devBreakdownBytes.targetOrBuildCache).toFixed(2)} MiB</td>
+											<td>{toMib(fw.devBreakdownBytes.nodeModules).toFixed(2)} MiB</td>
+											<td>{(fw.devBreakdownBytes.sourcesAndAssets / 1024).toFixed(1)} KiB</td>
+											<td>{toMib(fw.binarySizeBytes).toFixed(2)} / {toMib(fw.distributionSizeBytes).toFixed(2)} MiB</td>
 										</tr>
 									))
 								}
 							</tbody>
 						</table>
 					</div>
-				</figure>
+				)
+			}
 
-				<!-- CHART 3: BUILD TIME -->
-				<figure class="chart-card" id="chart-build-time" aria-labelledby="chart-build-title">
-					<div class="chart-head">
-						<div>
-							<span class="pill pill-ok">{isEs ? 'Gráfico 3 · Tiempo de compilación' : 'Chart 3 · Build Time'}</span>
-							<h3 id="chart-build-title">
-								{isEs
-									? 'Compilación limpia en release y recompilación incremental (segundos)'
-									: 'Clean Release Build & Incremental Rebuild Time (seconds)'}
-							</h3>
-						</div>
-						<span class="chart-meta">
-							{isEs ? 'Menor es mejor · mismo runner de 4 vCPU' : 'Lower is better · same 4-vCPU runner'}
+			<!-- DEZ REAL-APP COMPARISON PANEL -->
+			<div class="dez-panel" id="chart-dez">
+				<div class="chart-head">
+					<div>
+						<span class="pill pill-ok">
+							{isEs ? `App real en producción · Dez (${dez.vulpiVersion})` : `Real-World Production App · Dez (${dez.vulpiVersion})`}
 						</span>
+						<h4>
+							{`Dez: Vulpi (${dez.vulpi.commit}) vs Tauri v2 (${dez.tauri.ref} @ ${dez.tauri.commit})`}
+						</h4>
+					</div>
+					<a class="chart-meta" href={dez.runUrl}>
+						{isEs ? `Run CI #${dez.runId}` : `CI Run #${dez.runId}`}
+					</a>
+				</div>
+
+				<div class="grid-2 chart-subgrid">
+					<div class="chart-subpanel">
+						<h5>{isEs ? 'A. Caché de compilación (dev + release combinado)' : 'A. Compiler Target Cache (Dev + Release Combined)'}</h5>
+						<ul class="chart-bars" aria-label={isEs ? 'Caché de compilación en Dez' : 'Dez compiler target cache bars'}>
+							<li class="chart-row is-vulpi">
+								<div class="chart-row-head">
+									<span class="chart-row-name"><strong>Dez · Vulpi</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.vulpi.cleanReleaseBuildCacheBytes)})</span></span>
+									<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.vulpi.combinedBuildCacheBytes)}</strong> <span class="chart-ratio is-vulpi">(1.00×)</span></span>
+								</div>
+								<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+									<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+									<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.combinedBuildCacheBytes, dezMaxTargetBytes)} height="10" rx="5" />
+								</svg>
+							</li>
+							<li class="chart-row">
+								<div class="chart-row-head">
+									<span class="chart-row-name"><strong>Dez · Tauri v2</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.tauri.cleanReleaseBuildCacheBytes)})</span></span>
+									<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.tauri.combinedBuildCacheBytes)}</strong> <span class="chart-ratio">({(dez.tauri.combinedBuildCacheBytes / dez.vulpi.combinedBuildCacheBytes).toFixed(2)}×)</span></span>
+								</div>
+								<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+									<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+									<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.combinedBuildCacheBytes, dezMaxTargetBytes)} height="10" rx="5" />
+								</svg>
+							</li>
+						</ul>
 					</div>
 
-					<div class="chart-legend" aria-hidden="true">
-						<span class="legend-item"><span class="legend-swatch fill-fox"></span>{isEs ? 'Compilación limpia (s)' : 'Clean release build (s)'}</span>
-						<span class="legend-item"><span class="legend-swatch fill-v-muted"></span>{isEs ? 'Recompilación incremental (s)' : 'Incremental rebuild (s)'}</span>
+					<div class="chart-subpanel">
+						<h5>
+							{isEs
+								? `B. Espacio total del proyecto (incl. ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} de sidecars y node_modules)`
+								: `B. Full Dev+Release Workspace (incl. ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} shared sidecars & node_modules)`}
+						</h5>
+						<ul class="chart-bars" aria-label={isEs ? 'Workspace completo en Dez' : 'Dez full workspace disk bars'}>
+							<li class="chart-row is-vulpi">
+								<div class="chart-row-head">
+									<span class="chart-row-name"><strong>Dez · Vulpi</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.vulpi.cleanReleaseDevWorkspaceBytes)})</span></span>
+									<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.vulpi.devAndReleaseWorkspaceBytes)}</strong> <span class="chart-ratio is-vulpi">(1.00×)</span></span>
+								</div>
+								<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+									<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+									<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.devAndReleaseWorkspaceBytes, dezMaxWorkspaceBytes)} height="10" rx="5" />
+								</svg>
+							</li>
+							<li class="chart-row">
+								<div class="chart-row-head">
+									<span class="chart-row-name"><strong>Dez · Tauri v2</strong> <span class="chart-row-sub">({isEs ? 'limpio' : 'clean'}: {formatBytesMibOrGib(dez.tauri.cleanReleaseDevWorkspaceBytes)})</span></span>
+									<span class="chart-row-val"><strong>{formatBytesMibOrGib(dez.tauri.devAndReleaseWorkspaceBytes)}</strong> <span class="chart-ratio">({(dez.tauri.devAndReleaseWorkspaceBytes / dez.vulpi.devAndReleaseWorkspaceBytes).toFixed(2)}×)</span></span>
+								</div>
+								<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+									<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+									<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.devAndReleaseWorkspaceBytes, dezMaxWorkspaceBytes)} height="10" rx="5" />
+								</svg>
+							</li>
+						</ul>
 					</div>
+				</div>
 
-					<ul class="chart-bars" aria-label={isEs ? 'Barras de tiempo de compilación' : 'Build time comparison bars'}>
+				{
+					isFull && (
+						<>
+							<div class="grid-2 chart-subgrid" style="margin-top: 0.4rem;">
+								<div class="chart-subpanel">
+									<h5>{isEs ? 'C. Binario nativo sin símbolos (MiB)' : 'C. Stripped Native Binary (MiB)'}</h5>
+									<ul class="chart-bars" aria-label={isEs ? 'Tamaño del binario nativo de Dez' : 'Dez native binary size'}>
+										<li class="chart-row is-vulpi">
+											<div class="chart-row-head">
+												<span class="chart-row-name"><strong>Dez · Vulpi</strong></span>
+												<span class="chart-row-val"><strong>{toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB</strong> <span class="chart-ratio is-vulpi">(1.00×)</span></span>
+											</div>
+											<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+												<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+												<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.binarySizeBytes, dezMaxBinBytes)} height="10" rx="5" />
+											</svg>
+										</li>
+										<li class="chart-row">
+											<div class="chart-row-head">
+												<span class="chart-row-name"><strong>Dez · Tauri v2</strong></span>
+												<span class="chart-row-val"><strong>{toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB</strong> <span class="chart-ratio">({(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×)</span></span>
+											</div>
+											<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+												<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+												<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.binarySizeBytes, dezMaxBinBytes)} height="10" rx="5" />
+											</svg>
+										</li>
+									</ul>
+								</div>
+
+								<div class="chart-subpanel">
+									<h5>{isEs ? 'D. Compilación limpia e incremental en Dez (s)' : 'D. Dez Clean & Incremental Build Time (s)'}</h5>
+									<ul class="chart-bars" aria-label={isEs ? 'Tiempos de compilación de Dez' : 'Dez build times'}>
+										<li class="chart-row is-vulpi">
+											<div class="chart-row-head">
+												<span class="chart-row-name"><strong>Dez · Vulpi</strong></span>
+												<span class="chart-row-val"><strong>{dez.vulpi.cleanBuildS.toFixed(2)} s</strong> <span class="chart-row-sub">/ {dez.vulpi.incrementalRebuildS.toFixed(2)} s incr.</span></span>
+											</div>
+											<div class="dual-bars" aria-hidden="true">
+												<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
+													<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
+													<rect class="chart-bar-fill fill-fox" x="0" y="0" width={pct(dez.vulpi.cleanBuildS, dezMaxBuildS)} height="8" rx="4" />
+												</svg>
+												<svg class="chart-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
+													<rect class="chart-bar-track" x="0" y="0" width="100" height="6" rx="3" />
+													<rect class="chart-bar-fill fill-v-muted" x="0" y="0" width={pct(dez.vulpi.incrementalRebuildS, dezMaxBuildS)} height="6" rx="3" />
+												</svg>
+											</div>
+										</li>
+										<li class="chart-row">
+											<div class="chart-row-head">
+												<span class="chart-row-name"><strong>Dez · Tauri v2</strong></span>
+												<span class="chart-row-val"><strong>{dez.tauri.cleanBuildS.toFixed(2)} s</strong> <span class="chart-row-sub">/ {dez.tauri.incrementalRebuildS.toFixed(2)} s incr.</span></span>
+											</div>
+											<div class="dual-bars" aria-hidden="true">
+												<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
+													<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
+													<rect class="chart-bar-fill fill-v" x="0" y="0" width={pct(dez.tauri.cleanBuildS, dezMaxBuildS)} height="8" rx="4" />
+												</svg>
+												<svg class="chart-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
+													<rect class="chart-bar-track" x="0" y="0" width="100" height="6" rx="3" />
+													<rect class="chart-bar-fill fill-v-muted" x="0" y="0" width={pct(dez.tauri.incrementalRebuildS, dezMaxBuildS)} height="6" rx="3" />
+												</svg>
+											</div>
+										</li>
+									</ul>
+								</div>
+							</div>
+
+							<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla comparativa completa de Dez' : 'Complete Dez comparison table'}>
+								<table>
+									<caption>
+										{isEs
+											? `Comparativa integral de Dez: Tauri v2 (${dez.tauri.ref}) vs Vulpi`
+											: `Complete Dez real-app comparison: Tauri v2 (${dez.tauri.ref}) vs Vulpi`}
+									</caption>
+									<thead>
+										<tr>
+											<th scope="col">{isEs ? 'Métrica' : 'Metric'}</th>
+											<th scope="col">Dez · Vulpi ({dez.vulpi.commit})</th>
+											<th scope="col">Dez · Tauri v2 ({dez.tauri.commit})</th>
+											<th scope="col">{isEs ? 'Diferencia' : 'Comparison'}</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<th scope="row">{isEs ? 'Caché de compilación (limpio release)' : 'Clean release build cache (target)'}</th>
+											<td>{formatBytesMibOrGib(dez.vulpi.cleanReleaseBuildCacheBytes)}</td>
+											<td>{formatBytesMibOrGib(dez.tauri.cleanReleaseBuildCacheBytes)}</td>
+											<td><strong>{(dez.tauri.cleanReleaseBuildCacheBytes / dez.vulpi.cleanReleaseBuildCacheBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
+										</tr>
+										<tr>
+											<th scope="row">{isEs ? 'Caché combinado (dev + release)' : 'Combined dev + release cache'}</th>
+											<td>{formatBytesMibOrGib(dez.vulpi.combinedBuildCacheBytes)}</td>
+											<td>{formatBytesMibOrGib(dez.tauri.combinedBuildCacheBytes)}</td>
+											<td><strong>{(dez.tauri.combinedBuildCacheBytes / dez.vulpi.combinedBuildCacheBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
+										</tr>
+										<tr>
+											<th scope="row">{isEs ? 'Workspace combinado (incl. sidecars y node_modules)' : 'Combined workspace (incl. sidecars & node_modules)'}</th>
+											<td>{formatBytesMibOrGib(dez.vulpi.devAndReleaseWorkspaceBytes)}</td>
+											<td>{formatBytesMibOrGib(dez.tauri.devAndReleaseWorkspaceBytes)}</td>
+											<td><strong>{(dez.tauri.devAndReleaseWorkspaceBytes / dez.vulpi.devAndReleaseWorkspaceBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
+										</tr>
+										<tr>
+											<th scope="row">{isEs ? 'Binario nativo sin símbolos' : 'Stripped native binary'}</th>
+											<td>{toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB ({dez.vulpi.binarySizeBytes.toLocaleString()} B)</td>
+											<td>{toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB ({dez.tauri.binarySizeBytes.toLocaleString()} B)</td>
+											<td><strong>{(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}× {isEs ? 'menor' : 'smaller'}</strong></td>
+										</tr>
+										<tr>
+											<th scope="row">{isEs ? 'Compilación limpia / incremental / debug' : 'Clean / incremental / debug build'}</th>
+											<td>{dez.vulpi.cleanBuildS.toFixed(2)} s / {dez.vulpi.incrementalRebuildS.toFixed(2)} s / {dez.vulpi.debugBuildS.toFixed(2)} s</td>
+											<td>{dez.tauri.cleanBuildS.toFixed(2)} s / {dez.tauri.incrementalRebuildS.toFixed(2)} s / {dez.tauri.debugBuildS.toFixed(2)} s</td>
+											<td><strong>{(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}× {isEs ? 'más rápido en limpio' : 'faster clean'}</strong></td>
+										</tr>
+										<tr>
+											<th scope="row">{isEs ? 'Arranque hasta ventana visible (WebDriver)' : 'Startup to visible window (WebDriver)'}</th>
+											<td>{dez.vulpi.startupToVisibleMs.toFixed(1)} ms</td>
+											<td>{dez.tauri.startupToVisibleMs.toFixed(1)} ms</td>
+											<td>{((1 - dez.vulpi.startupToVisibleMs / dez.tauri.startupToVisibleMs) * 100).toFixed(1)}% {isEs ? 'más rápido' : 'faster'}</td>
+										</tr>
+										<tr>
+											<th scope="row">{isEs ? 'Memoria árbol WebKitGTK (PSS / RSS)' : 'Live WebKitGTK tree memory (PSS / RSS)'}</th>
+											<td>{kibToMib(dez.vulpi.liveWebviewTreePssKib).toFixed(2)} MiB / {kibToMib(dez.vulpi.liveWebviewTreeRssKib).toFixed(2)} MiB ({dez.vulpi.processCount} procs)</td>
+											<td>{kibToMib(dez.tauri.liveWebviewTreePssKib).toFixed(2)} MiB / {kibToMib(dez.tauri.liveWebviewTreeRssKib).toFixed(2)} MiB ({dez.tauri.processCount} procs)</td>
+											<td>{isEs ? 'Paridad WebKitGTK' : 'WebKitGTK parity'}</td>
+										</tr>
+										<tr>
+											<th scope="row">{isEs ? 'IPC E2E WebDriver (get_app_dir)' : 'WebDriver E2E IPC (get_app_dir)'}</th>
+											<td>{dez.vulpi.e2eIpcOpsPerSec?.toLocaleString()} ops/s</td>
+											<td>{dez.tauri.e2eIpcOpsPerSec?.toLocaleString()} ops/s</td>
+											<td>{(((dez.vulpi.e2eIpcOpsPerSec ?? 0) / (dez.tauri.e2eIpcOpsPerSec ?? 1))).toFixed(2)}× {isEs ? 'mayor rendimiento' : 'throughput'}</td>
+										</tr>
+										<tr>
+											<th scope="row">{isEs ? 'Paquete .deb (nota metodológica abajo)' : '.deb package (see scope note below)'}</th>
+											<td>{toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB</td>
+											<td>{toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB</td>
+											<td>
+												{isEs
+													? `Tauri incluye ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} de recursos en .deb`
+													: `Tauri bundles ${formatBytesMibOrGib(dez.vulpi.sharedSidecarsAndResourcesBytes)} resources in .deb`}
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+
+							<div class="callout callout-v dez-pending-box" role="note">
+								<p>
+									<strong>{isEs ? 'Nota metodológica transparente sobre Dez:' : 'Transparent Dez Methodology Note:'}</strong>{' '}
+									{isEs
+										? `Ambas compilaciones incluyen exactamente ${toMib(dez.vulpi.sharedSidecarsAndResourcesBytes).toFixed(2)} MiB (${dez.vulpi.sharedSidecarsAndResourcesBytes.toLocaleString()} B) de sidecars, fuentes y librerías compartidos (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). El paquete .deb de Tauri (${toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB) empaqueta esos recursos comprimidos dentro del .deb, mientras que vulpi package --format deb (${toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB) empaqueta actualmente el binario nativo y metadatos; por eso destacamos la comparativa directa del binario nativo sin símbolos (${toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB vs ${toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB, ${(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×).`
+										: `Both builds contain the exact same ${toMib(dez.vulpi.sharedSidecarsAndResourcesBytes).toFixed(2)} MiB (${dez.vulpi.sharedSidecarsAndResourcesBytes.toLocaleString()} B) of shared sidecars, fonts, and libraries (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). Tauri’s .deb (${toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB) compresses those shared resources inside the .deb, whereas vulpi package --format deb (${toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB) currently packages only the native binary and desktop metadata — so we headline the apples-to-apples stripped native binary comparison (${toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB vs ${toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB, ${(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×).`}
+								</p>
+							</div>
+						</>
+					)
+				}
+			</div>
+		</figure>
+
+		{
+			isFull && (
+				<>
+					<!-- CHART 2: LIVE MEMORY (PROCESS-TREE PSS & RSS) -->
+					<figure class="chart-card" id="chart-memory" aria-labelledby="chart-memory-title">
+						<div class="chart-head">
+							<div>
+								<span class="pill pill-info">{isEs ? 'Gráfico 2 · Memoria en vivo' : 'Chart 2 · Live Memory'}</span>
+								<h3 id="chart-memory-title">
+									{isEs
+										? 'Memoria del árbol de procesos (PSS y RSS vía /proc/<pid>/smaps_rollup)'
+										: 'Live Process-Tree Memory (PSS & RSS via /proc/<pid>/smaps_rollup)'}
+								</h3>
+							</div>
+							<span class="chart-meta">
+								{isEs ? 'Estabilizado bajo Xvfb · 3 muestras' : 'Settled under Xvfb · 3 runs'}
+							</span>
+						</div>
+
+						<div class="chart-legend" aria-hidden="true">
+							<span class="legend-item"><span class="legend-swatch fill-fox"></span>{isEs ? 'PSS árbol completo (MiB)' : 'Full-tree PSS (MiB)'}</span>
+							<span class="legend-item"><span class="legend-swatch fill-v-muted"></span>{isEs ? 'RSS acumulado (MiB)' : 'Summed RSS (MiB)'}</span>
+						</div>
+
+						<ul class="chart-bars" aria-label={isEs ? 'Barras de memoria PSS y RSS por framework' : 'PSS and RSS memory bars by framework'}>
+							{
+								memSorted.map((fw) => {
+									const pssMib = kibToMib(fw.liveWebviewTreePssKib);
+									const rssMib = kibToMib(fw.liveWebviewTreeRssKib);
+									const isVulpi = fw.id === 'vulpi';
+									return (
+										<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
+											<div class="chart-row-head">
+												<span class="chart-row-name">
+													<strong>{fw.name}</strong>{' '}
+													<span class="chart-row-sub">({fw.processCount} {isEs ? 'procesos' : 'procs'} · {isEs ? fw.webviewEngineEs : fw.webviewEngineEn})</span>
+												</span>
+												<span class="chart-row-val">
+													<strong>{pssMib.toFixed(2)} MiB PSS</strong>{' '}
+													<span class="chart-row-sub">/ {rssMib.toFixed(2)} MiB RSS</span>
+												</span>
+											</div>
+											<div class="dual-bars" aria-hidden="true">
+												<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
+													<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
+													<rect
+														class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`}
+														x="0"
+														y="0"
+														width={pct(fw.liveWebviewTreePssKib, maxMemKib)}
+														height="8"
+														rx="4"
+													/>
+												</svg>
+												<svg class="chart-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
+													<rect class="chart-bar-track" x="0" y="0" width="100" height="6" rx="3" />
+													<rect
+														class="chart-bar-fill fill-v-muted"
+														x="0"
+														y="0"
+														width={pct(fw.liveWebviewTreeRssKib, maxMemKib)}
+														height="6"
+														rx="3"
+													/>
+												</svg>
+											</div>
+										</li>
+									);
+								})
+							}
+						</ul>
+
+						<figcaption class="chart-caption">
+							{isEs
+								? `En Ubuntu 24.04 Xvfb, WebKitGTK 4.1 fija la línea base de PSS en Vulpi (${kibToMib(vulpi.liveWebviewTreePssKib).toFixed(2)} MiB), Tauri (${kibToMib(tauriFw.liveWebviewTreePssKib).toFixed(2)} MiB) y Neutralino (${kibToMib(neuFw.liveWebviewTreePssKib).toFixed(2)} MiB) con ${vulpi.processCount} procesos cada uno; Electron reparte ${kibToMib(electronFw.liveWebviewTreePssKib).toFixed(2)} MiB PSS / ${kibToMib(electronFw.liveWebviewTreeRssKib).toFixed(2)} MiB RSS entre ${electronFw.processCount} procesos Chromium.`
+								: `On Ubuntu 24.04 Xvfb, WebKitGTK 4.1 sets the shared PSS baseline across Vulpi (${kibToMib(vulpi.liveWebviewTreePssKib).toFixed(2)} MiB), Tauri (${kibToMib(tauriFw.liveWebviewTreePssKib).toFixed(2)} MiB), and Neutralino (${kibToMib(neuFw.liveWebviewTreePssKib).toFixed(2)} MiB) at ${vulpi.processCount} processes each; Electron spans ${electronFw.processCount} Chromium processes at ${kibToMib(electronFw.liveWebviewTreePssKib).toFixed(2)} MiB PSS / ${kibToMib(electronFw.liveWebviewTreeRssKib).toFixed(2)} MiB RSS.`}
+						</figcaption>
+
+						<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla de memoria por árbol de procesos' : 'Process-tree memory table'}>
+							<table>
+								<caption>{isEs ? 'Métricas exactas de memoria por árbol de procesos' : 'Exact process-tree memory metrics'}</caption>
+								<thead>
+									<tr>
+										<th scope="col">{isEs ? 'Framework' : 'Framework'}</th>
+										<th scope="col">{isEs ? 'Procesos' : 'Processes'}</th>
+										<th scope="col">{isEs ? 'PSS mediano' : 'Median PSS'}</th>
+										<th scope="col">{isEs ? 'PSS pico' : 'Peak PSS'}</th>
+										<th scope="col">{isEs ? 'RSS acumulado' : 'Tree RSS'}</th>
+									</tr>
+								</thead>
+								<tbody>
+									{
+										memSorted.map((fw) => (
+											<tr>
+												<th scope="row">{fw.name}</th>
+												<td>{fw.processCount}</td>
+												<td>{kibToMib(fw.liveWebviewTreePssKib).toFixed(2)} MiB ({fw.liveWebviewTreePssKib.toLocaleString()} KiB)</td>
+												<td>{kibToMib(fw.peakPssKib).toFixed(2)} MiB ({fw.peakPssKib.toLocaleString()} KiB)</td>
+												<td>{kibToMib(fw.liveWebviewTreeRssKib).toFixed(2)} MiB ({fw.liveWebviewTreeRssKib.toLocaleString()} KiB)</td>
+											</tr>
+										))
+									}
+								</tbody>
+							</table>
+						</div>
+					</figure>
+
+					<!-- CHART 3: BUILD TIME -->
+					<figure class="chart-card" id="chart-build-time" aria-labelledby="chart-build-title">
+						<div class="chart-head">
+							<div>
+								<span class="pill pill-ok">{isEs ? 'Gráfico 3 · Tiempo de compilación' : 'Chart 3 · Build Time'}</span>
+								<h3 id="chart-build-title">
+									{isEs
+										? 'Compilación limpia en release y recompilación incremental (segundos)'
+										: 'Clean Release Build & Incremental Rebuild Time (seconds)'}
+								</h3>
+							</div>
+							<span class="chart-meta">
+								{isEs ? 'Menor es mejor · mismo runner CI' : 'Lower is better · same CI runner'}
+							</span>
+						</div>
+
+						<div class="chart-legend" aria-hidden="true">
+							<span class="legend-item"><span class="legend-swatch fill-fox"></span>{isEs ? 'Compilación limpia (s)' : 'Clean release build (s)'}</span>
+							<span class="legend-item"><span class="legend-swatch fill-v-muted"></span>{isEs ? 'Recompilación incremental (s)' : 'Incremental rebuild (s)'}</span>
+						</div>
+
+						<ul class="chart-bars" aria-label={isEs ? 'Barras de tiempo de compilación' : 'Build time comparison bars'}>
+							{
+								buildSorted.map((fw) => {
+									const clean = fw.cleanBuildS ?? 0;
+									const incr = fw.incrementalRebuildS;
+									const isVulpi = fw.id === 'vulpi';
+									const isPrebuilt = incr === null;
+									return (
+										<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
+											<div class="chart-row-head">
+												<span class="chart-row-name">
+													<strong>{fw.name}</strong>{' '}
+													<span class="chart-row-sub">
+														({fw.coreLanguage}{isPrebuilt ? (isEs ? ' · binario precompilado' : ' · prebuilt runtime') : ''})
+													</span>
+												</span>
+												<span class="chart-row-val">
+													<strong>{clean.toFixed(2)} s</strong>{' '}
+													<span class="chart-row-sub">
+														· {incr !== null ? `${incr.toFixed(2)} s incr.` : 'incr. N/A'}
+													</span>
+												</span>
+											</div>
+											<div class="dual-bars" aria-hidden="true">
+												<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
+													<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
+													<rect
+														class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`}
+														x="0"
+														y="0"
+														width={pct(clean, maxBuildS)}
+														height="8"
+														rx="4"
+													/>
+												</svg>
+												{
+													incr !== null && (
+														<svg class="chart-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
+															<rect class="chart-bar-track" x="0" y="0" width="100" height="6" rx="3" />
+															<rect
+																class="chart-bar-fill fill-v-muted"
+																x="0"
+																y="0"
+																width={pct(incr, maxBuildS)}
+																height="6"
+																rx="3"
+															/>
+														</svg>
+													)
+												}
+											</div>
+										</li>
+									);
+								})
+							}
+						</ul>
+
+						<figcaption class="chart-caption">
+							{isEs
+								? `Con v -prod self en CI, Vulpi compila examples/minimal en ${(vulpi.cleanBuildS ?? 0).toFixed(2)} s en limpio (${((tauriFw.cleanBuildS ?? 0) / (vulpi.cleanBuildS ?? 1)).toFixed(2)}× más rápido que Tauri con ${(tauriFw.cleanBuildS ?? 0).toFixed(2)} s) y ${(vulpi.incrementalRebuildS ?? 0).toFixed(2)} s incremental (${((tauriFw.incrementalRebuildS ?? 0) / (vulpi.incrementalRebuildS ?? 1)).toFixed(2)}× más rápido que Tauri con ${(tauriFw.incrementalRebuildS ?? 0).toFixed(2)} s). En Dez completo, Vulpi compila en ${dez.vulpi.cleanBuildS.toFixed(2)} s frente a ${dez.tauri.cleanBuildS.toFixed(2)} s de Tauri (${(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}×). Electron (${(electronFw.cleanBuildS ?? 0).toFixed(2)} s) y Neutralinojs (${(neuFw.cleanBuildS ?? 0).toFixed(2)} s) descargan binarios precompilados.`
+								: `With production-built V (v -prod self), Vulpi completes a clean examples/minimal release build in ${(vulpi.cleanBuildS ?? 0).toFixed(2)} s (${((tauriFw.cleanBuildS ?? 0) / (vulpi.cleanBuildS ?? 1)).toFixed(2)}× faster than Tauri’s ${(tauriFw.cleanBuildS ?? 0).toFixed(2)} s) and incremental rebuild in ${(vulpi.incrementalRebuildS ?? 0).toFixed(2)} s (${((tauriFw.incrementalRebuildS ?? 0) / (vulpi.incrementalRebuildS ?? 1)).toFixed(2)}× faster than Tauri’s ${(tauriFw.incrementalRebuildS ?? 0).toFixed(2)} s). On full Dez, Vulpi builds in ${dez.vulpi.cleanBuildS.toFixed(2)} s vs Tauri’s ${dez.tauri.cleanBuildS.toFixed(2)} s (${(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}×). Electron (${(electronFw.cleanBuildS ?? 0).toFixed(2)} s) and Neutralinojs (${(neuFw.cleanBuildS ?? 0).toFixed(2)} s) fetch prebuilt runtimes.`}
+						</figcaption>
+					</figure>
+
+					<!-- CHART 4: BINARY SIZE, E2E IPC LATENCY & BINARYSTORE SPEEDUP -->
+					<figure class="chart-card" id="chart-binary-ipc" aria-labelledby="chart-binary-ipc-title">
+						<div class="chart-head">
+							<div>
+								<span class="pill pill-warn">{isEs ? 'Gráfico 4 · Tamaño, IPC E2E y BinaryStore' : 'Chart 4 · Binary Size, E2E IPC & BinaryStore'}</span>
+								<h3 id="chart-binary-ipc-title">
+									{isEs
+										? 'Tamaño de binario/distribución, latencia IPC E2E en WebView y aceleración BinaryStore'
+										: 'Shipped Binary/Dist Size, Live WebView E2E IPC RTT & BinaryStore Speedup'}
+								</h3>
+							</div>
+							<span class="chart-meta">
+								{isEs ? 'Artefactos de distribución + puente en vivo' : 'Shipped artifacts + live bridge'}
+							</span>
+						</div>
+
+						<div class="grid-2 chart-subgrid">
+							<div class="chart-subpanel">
+								<h4>{isEs ? 'A. Tamaño distribuido (MiB · menor es mejor)' : 'A. Shipped Distribution Size (MiB · lower is better)'}</h4>
+								<ul class="chart-bars" aria-label={isEs ? 'Barras de tamaño de distribución' : 'Shipped distribution size bars'}>
+									{
+										distSorted.map((fw) => {
+											const binMib = toMib(fw.binarySizeBytes);
+											const distMib = toMib(fw.distributionSizeBytes);
+											const isVulpi = fw.id === 'vulpi';
+											return (
+												<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
+													<div class="chart-row-head">
+														<span class="chart-row-name"><strong>{fw.name}</strong></span>
+														<span class="chart-row-val">
+															<strong>{distMib.toFixed(2)} MiB</strong>{' '}
+															{fw.binarySizeBytes !== fw.distributionSizeBytes && (
+																<span class="chart-row-sub">({binMib.toFixed(2)} MiB bin)</span>
+															)}
+														</span>
+													</div>
+													<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+														<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+														<rect
+															class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`}
+															x="0"
+															y="0"
+															width={pct(fw.distributionSizeBytes, maxDistBytes)}
+															height="10"
+															rx="5"
+														/>
+													</svg>
+												</li>
+											);
+										})
+									}
+								</ul>
+								<p class="chart-subnote">
+									{isEs
+										? `Binario sin símbolos: Vulpi ${toMib(vulpi.binarySizeBytes).toFixed(2)} MiB vs Tauri ${toMib(tauriFw.binarySizeBytes).toFixed(2)} MiB (${(tauriFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×), Neutralinojs ${toMib(neuFw.binarySizeBytes).toFixed(2)} MiB (${toMib(neuFw.distributionSizeBytes).toFixed(2)} MiB dist), Wails ${toMib(wailsFw.binarySizeBytes).toFixed(2)} MiB (${(wailsFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×) y Electron ${toMib(electronFw.binarySizeBytes).toFixed(2)} MiB (${toMib(electronFw.distributionSizeBytes).toFixed(2)} MiB dist). (Escala máx: ${toMib(maxBinBytes).toFixed(0)} / ${toMib(maxDistBytes).toFixed(0)} MiB)`
+										: `Stripped binary: Vulpi ${toMib(vulpi.binarySizeBytes).toFixed(2)} MiB vs Tauri ${toMib(tauriFw.binarySizeBytes).toFixed(2)} MiB (${(tauriFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×), Neutralinojs ${toMib(neuFw.binarySizeBytes).toFixed(2)} MiB (${toMib(neuFw.distributionSizeBytes).toFixed(2)} MiB dist), Wails ${toMib(wailsFw.binarySizeBytes).toFixed(2)} MiB (${(wailsFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×), and Electron ${toMib(electronFw.binarySizeBytes).toFixed(2)} MiB (${toMib(electronFw.distributionSizeBytes).toFixed(2)} MiB dist).`}
+								</p>
+							</div>
+
+							<div class="chart-subpanel">
+								<h4>{isEs ? 'B. Latencia E2E WebView IPC p50 / p95 (µs · menor es mejor)' : 'B. Live WebView E2E IPC Latency p50 / p95 (µs · lower is better)'}</h4>
+								<ul class="chart-bars" aria-label={isEs ? 'Barras de latencia IPC E2E' : 'Live E2E IPC latency bars'}>
+									{
+										frameworks.map((fw) => {
+											const isVulpi = fw.id === 'vulpi';
+											if (fw.e2eIpcStatus !== 'ok' || fw.e2eIpcRttP50Us === null) {
+												return (
+													<li class="chart-row is-skipped">
+														<div class="chart-row-head">
+															<span class="chart-row-name"><strong>{fw.name}</strong></span>
+															<span class="pill pill-warn">{isEs ? 'Omitido (sin sonda minimal)' : 'Skipped (not instrumented)'}</span>
+														</div>
+													</li>
+												);
+											}
+											return (
+												<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
+													<div class="chart-row-head">
+														<span class="chart-row-name">
+															<strong>{fw.name}</strong>{' '}
+															<span class="chart-row-sub">({fw.e2eIpcOpsPerSec?.toLocaleString()} ops/s)</span>
+														</span>
+														<span class="chart-row-val">
+															<strong>{fw.e2eIpcRttP50Us.toFixed(1)} µs p50</strong>{' '}
+															<span class="chart-row-sub">/ {fw.e2eIpcRttP95Us?.toFixed(1)} µs p95</span>
+														</span>
+													</div>
+													<div class="dual-bars" aria-hidden="true">
+														<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
+															<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
+															<rect
+																class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`}
+																x="0"
+																y="0"
+																width={pct(fw.e2eIpcRttP50Us, maxIpcP95)}
+																height="8"
+																rx="4"
+															/>
+														</svg>
+														{
+															fw.e2eIpcRttP95Us !== null && (
+																<svg class="chart-bar-svg" viewBox="0 0 100 5" preserveAspectRatio="none">
+																	<rect class="chart-bar-track" x="0" y="0" width="100" height="5" rx="2.5" />
+																	<rect
+																		class="chart-bar-fill fill-v-muted"
+																		x="0"
+																		y="0"
+																		width={pct(fw.e2eIpcRttP95Us, maxIpcP95)}
+																		height="5"
+																		rx="2.5"
+																	/>
+																</svg>
+															)
+														}
+													</div>
+												</li>
+											);
+										})
+									}
+								</ul>
+
+								<h4 style="margin-top: 1.2rem;">
+									{isEs
+										? `C. BinaryStore vs JSON+Base64 (${RECORDED_BENCHMARKS.version} · mayor es mejor)`
+										: `C. BinaryStore vs JSON+Base64 (${RECORDED_BENCHMARKS.version} · higher is better)`}
+								</h4>
+								<ul class="chart-bars" aria-label={isEs ? 'Aceleración BinaryStore frente a JSON+Base64' : 'BinaryStore speedup over JSON+Base64'}>
+									{
+										RECORDED_BENCHMARKS.binaryAndStreaming.payloads.map((p) => (
+											<li class="chart-row is-vulpi">
+												<div class="chart-row-head">
+													<span class="chart-row-name"><strong>{p.label}</strong> <span class="chart-row-sub">({p.binaryMibS} vs {p.jsonMibS})</span></span>
+													<span class="chart-row-val"><strong>{p.speedup}</strong></span>
+												</div>
+												<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+													<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
+													<rect
+														class="chart-bar-fill fill-ok"
+														x="0"
+														y="0"
+														width={pct(p.speedupNum, maxSpeedup)}
+														height="8"
+														rx="4"
+													/>
+												</svg>
+											</li>
+										))
+									}
+								</ul>
+							</div>
+						</div>
+
+						<figcaption class="chart-caption">
+							{isEs
+								? `En IPC E2E real sobre WebKitGTK 4.1 (${HEAD_TO_HEAD_METRICS.frameworks.length}-way CI), Vulpi logra ${(vulpi.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(vulpi.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s — el más rápido) frente a ${(tauriFw.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(tauriFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s) de Tauri (${((vulpi.e2eIpcOpsPerSec ?? 0) / (tauriFw.e2eIpcOpsPerSec ?? 1)).toFixed(2)}× mayor rendimiento) y ${(electronFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s en Electron.`
+								: `On live WebKitGTK 4.1 E2E IPC (${HEAD_TO_HEAD_METRICS.frameworks.length}-way CI), Vulpi achieves ${(vulpi.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(vulpi.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s — fastest) vs Tauri’s ${(tauriFw.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(tauriFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s, ${((vulpi.e2eIpcOpsPerSec ?? 0) / (tauriFw.e2eIpcOpsPerSec ?? 1)).toFixed(2)}× throughput) and Electron’s ${(electronFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s.`}
+						</figcaption>
+					</figure>
+				</>
+			)
+		}
+	</div>
+
+	<div class="bench-panel" id="bench-mobile" data-bench-panel="mobile" data-mobile-benchmarks hidden={!isFull}>
+		<!-- CHART 5: MOBILE ANDROID (5-WAY CI) -->
+		<figure class="chart-card" id="chart-mobile-android" aria-labelledby="chart-mobile-android-title">
+			<div class="chart-head">
+				<div>
+					<span class="pill pill-fox">{isEs ? 'Móvil Android · CI Ubuntu 24.04' : 'Mobile Android · Ubuntu 24.04 CI'}</span>
+					<h3 id="chart-mobile-android-title">
+						{isEs
+							? 'Android: APK release, compilación limpia y espacio en disco (5 frameworks)'
+							: 'Android: Release .apk Size, Clean Build Time & Dev Workspace (5-Way)'}
+					</h3>
+				</div>
+				<a class="chart-meta" href={androidMob.runUrl}>
+					{isEs ? `Run CI #${androidMob.runId} · ${androidMob.runnerOs}` : `CI Run #${androidMob.runId} · ${androidMob.runnerOs}`}
+				</a>
+			</div>
+
+			<div class="grid-2 chart-subgrid">
+				<div class="chart-subpanel">
+					<h4>{isEs ? 'A. Tamaño de .apk release (MiB · menor es mejor)' : 'A. Release .apk Size (MiB · lower is better)'}</h4>
+					<ul class="chart-bars" aria-label={isEs ? 'Barras de tamaño APK en Android' : 'Android APK size bars'}>
 						{
-							buildSorted.map((fw) => {
+							androidApkSorted.map((fw) => {
+								const isVulpi = fw.id === 'vulpi';
+								const mib = toMib(fw.artifactSizeBytes ?? 0);
+								const ratio = (fw.artifactSizeBytes ?? 0) / (androidVulpi.artifactSizeBytes ?? 1);
+								return (
+									<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`} data-mobile-framework={`android-${fw.id}`}>
+										<div class="chart-row-head">
+											<span class="chart-row-name">
+												<strong>{fw.name}</strong>{' '}
+												<span class="chart-row-sub">({fw.version})</span>
+											</span>
+											<span class="chart-row-val">
+												<strong>{mib.toFixed(2)} MiB</strong>{' '}
+												<span class={`chart-ratio ${isVulpi ? 'is-vulpi' : ''}`}>({ratio.toFixed(1)}×)</span>
+											</span>
+										</div>
+										<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+											<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+											<rect
+												class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`}
+												x="0"
+												y="0"
+												width={pct(fw.artifactSizeBytes ?? 0, androidMaxApk)}
+												height="10"
+												rx="5"
+											/>
+										</svg>
+									</li>
+								);
+							})
+						}
+					</ul>
+				</div>
+
+				<div class="chart-subpanel">
+					<h4>{isEs ? 'B. Compilación limpia e incremental en Android (s)' : 'B. Android Clean & Incremental Build Time (s)'}</h4>
+					<ul class="chart-bars" aria-label={isEs ? 'Barras de compilación en Android' : 'Android build time bars'}>
+						{
+							androidBuildSorted.map((fw) => {
+								const isVulpi = fw.id === 'vulpi';
 								const clean = fw.cleanBuildS ?? 0;
 								const incr = fw.incrementalRebuildS;
-								const isVulpi = fw.id === 'vulpi';
-								const isPrebuilt = incr === null;
 								return (
 									<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
 										<div class="chart-row-head">
 											<span class="chart-row-name">
 												<strong>{fw.name}</strong>{' '}
-												<span class="chart-row-sub">
-													({fw.coreLanguage}{isPrebuilt ? (isEs ? ' · binario precompilado' : ' · prebuilt runtime') : ''})
-												</span>
+												<span class="chart-row-sub">({fw.coreLanguage})</span>
 											</span>
 											<span class="chart-row-val">
 												<strong>{clean.toFixed(2)} s</strong>{' '}
 												<span class="chart-row-sub">
-													· {incr !== null ? `${incr.toFixed(2)} s ${isEs ? 'incr.' : 'incr.'}` : 'incr. N/A'}
+													· {incr !== null ? `${incr.toFixed(2)} s incr.` : 'incr. N/A'}
 												</span>
 											</span>
 										</div>
 										<div class="dual-bars" aria-hidden="true">
 											<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
 												<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
-												<rect
-													class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`}
-													x="0"
-													y="0"
-													width={pct(clean, maxBuildS)}
-													height="8"
-													rx="4"
-												/>
+												<rect class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`} x="0" y="0" width={pct(clean, androidMaxBuild)} height="8" rx="4" />
 											</svg>
 											{
 												incr !== null && (
 													<svg class="chart-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
 														<rect class="chart-bar-track" x="0" y="0" width="100" height="6" rx="3" />
-														<rect
-															class="chart-bar-fill fill-v-muted"
-															x="0"
-															y="0"
-															width={pct(incr, maxBuildS)}
-															height="6"
-															rx="3"
-														/>
+														<rect class="chart-bar-fill fill-v-muted" x="0" y="0" width={pct(incr, androidMaxBuild)} height="6" rx="3" />
 													</svg>
 												)
 											}
@@ -588,173 +924,349 @@ const dezMaxBinBytes = Math.max(dez.tauri.binarySizeBytes, dez.vulpi.binarySizeB
 							})
 						}
 					</ul>
+				</div>
+			</div>
 
-					<figcaption class="chart-caption">
-						{isEs
-							? `Con v -prod self en CI, Vulpi compila examples/minimal en ${(vulpi.cleanBuildS ?? 0).toFixed(2)} s en limpio (${((tauriFw.cleanBuildS ?? 0) / (vulpi.cleanBuildS ?? 1)).toFixed(2)}× más rápido que Tauri con ${(tauriFw.cleanBuildS ?? 0).toFixed(2)} s) y ${(vulpi.incrementalRebuildS ?? 0).toFixed(2)} s incremental (${((tauriFw.incrementalRebuildS ?? 0) / (vulpi.incrementalRebuildS ?? 1)).toFixed(2)}× más rápido que Tauri con ${(tauriFw.incrementalRebuildS ?? 0).toFixed(2)} s). En Dez completo, Vulpi compila en ${dez.vulpi.cleanBuildS.toFixed(2)} s frente a ${dez.tauri.cleanBuildS.toFixed(2)} s de Tauri (${(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}×). Electron (${(electronFw.cleanBuildS ?? 0).toFixed(2)} s) y Neutralinojs (${(neuFw.cleanBuildS ?? 0).toFixed(2)} s) descargan binarios precompilados.`
-							: `With production-built V (v -prod self), Vulpi completes a clean examples/minimal release build in ${(vulpi.cleanBuildS ?? 0).toFixed(2)} s (${((tauriFw.cleanBuildS ?? 0) / (vulpi.cleanBuildS ?? 1)).toFixed(2)}× faster than Tauri’s ${(tauriFw.cleanBuildS ?? 0).toFixed(2)} s) and incremental rebuild in ${(vulpi.incrementalRebuildS ?? 0).toFixed(2)} s (${((tauriFw.incrementalRebuildS ?? 0) / (vulpi.incrementalRebuildS ?? 1)).toFixed(2)}× faster than Tauri’s ${(tauriFw.incrementalRebuildS ?? 0).toFixed(2)} s). On full Dez, Vulpi builds in ${dez.vulpi.cleanBuildS.toFixed(2)} s vs Tauri’s ${dez.tauri.cleanBuildS.toFixed(2)} s (${(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}×). Electron (${(electronFw.cleanBuildS ?? 0).toFixed(2)} s) and Neutralinojs (${(neuFw.cleanBuildS ?? 0).toFixed(2)} s) fetch prebuilt runtimes.`}
-					</figcaption>
-				</figure>
-
-				<!-- CHART 4: BINARY SIZE, E2E IPC LATENCY & BINARYSTORE SPEEDUP -->
-				<figure class="chart-card" id="chart-binary-ipc" aria-labelledby="chart-binary-ipc-title">
-					<div class="chart-head">
-						<div>
-							<span class="pill pill-warn">{isEs ? 'Gráfico 4 · Tamaño, IPC E2E y BinaryStore' : 'Chart 4 · Binary Size, E2E IPC & BinaryStore'}</span>
-							<h3 id="chart-binary-ipc-title">
-								{isEs
-									? 'Tamaño de binario/distribución, latencia IPC E2E en WebView y aceleración BinaryStore'
-									: 'Shipped Binary/Dist Size, Live WebView E2E IPC RTT & BinaryStore Speedup'}
-							</h3>
-						</div>
-						<span class="chart-meta">
-							{isEs ? 'Artefactos de distribución + puente en vivo' : 'Shipped artifacts + live bridge'}
-						</span>
-					</div>
-
-					<div class="grid-2 chart-subgrid">
-						<div class="chart-subpanel">
-							<h4>{isEs ? 'A. Tamaño distribuido (MiB · menor es mejor)' : 'A. Shipped Distribution Size (MiB · lower is better)'}</h4>
-							<ul class="chart-bars" aria-label={isEs ? 'Barras de tamaño de distribución' : 'Shipped distribution size bars'}>
+			{
+				isFull && (
+					<>
+						<div class="chart-subpanel" style="margin-top: 0.35rem;">
+							<h4>{isEs ? 'C. Espacio en disco de desarrollo en Android tras build limpio' : 'C. Android Post-Build Dev Workspace Disk Usage'}</h4>
+							<ul class="chart-bars" aria-label={isEs ? 'Barras de espacio en disco Android' : 'Android dev workspace disk bars'}>
 								{
-									distSorted.map((fw) => {
-										const binMib = toMib(fw.binarySizeBytes);
-										const distMib = toMib(fw.distributionSizeBytes);
-										const isVulpi = fw.id === 'vulpi';
-										return (
-											<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
-												<div class="chart-row-head">
-													<span class="chart-row-name"><strong>{fw.name}</strong></span>
-													<span class="chart-row-val">
-														<strong>{distMib.toFixed(2)} MiB</strong>{' '}
-														{fw.binarySizeBytes !== fw.distributionSizeBytes && (
-															<span class="chart-row-sub">({binMib.toFixed(2)} MiB bin)</span>
-														)}
-													</span>
-												</div>
-												<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-													<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
-													<rect
-														class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`}
-														x="0"
-														y="0"
-														width={pct(fw.distributionSizeBytes, maxDistBytes)}
-														height="10"
-														rx="5"
-													/>
-												</svg>
-											</li>
-										);
-									})
-								}
-							</ul>
-							<p class="chart-subnote">
-								{isEs
-									? `Binario sin símbolos: Vulpi ${toMib(vulpi.binarySizeBytes).toFixed(2)} MiB vs Tauri ${toMib(tauriFw.binarySizeBytes).toFixed(2)} MiB (${(tauriFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×), Neutralinojs ${toMib(neuFw.binarySizeBytes).toFixed(2)} MiB (${toMib(neuFw.distributionSizeBytes).toFixed(2)} MiB dist), Wails ${toMib(wailsFw.binarySizeBytes).toFixed(2)} MiB (${(wailsFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×) y Electron ${toMib(electronFw.binarySizeBytes).toFixed(2)} MiB (${toMib(electronFw.distributionSizeBytes).toFixed(2)} MiB dist). (Escala máx: ${toMib(maxBinBytes).toFixed(0)} / ${toMib(maxDistBytes).toFixed(0)} MiB)`
-									: `Stripped binary: Vulpi ${toMib(vulpi.binarySizeBytes).toFixed(2)} MiB vs Tauri ${toMib(tauriFw.binarySizeBytes).toFixed(2)} MiB (${(tauriFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×), Neutralinojs ${toMib(neuFw.binarySizeBytes).toFixed(2)} MiB (${toMib(neuFw.distributionSizeBytes).toFixed(2)} MiB dist), Wails ${toMib(wailsFw.binarySizeBytes).toFixed(2)} MiB (${(wailsFw.binarySizeBytes / vulpi.binarySizeBytes).toFixed(2)}×), and Electron ${toMib(electronFw.binarySizeBytes).toFixed(2)} MiB (${toMib(electronFw.distributionSizeBytes).toFixed(2)} MiB dist).`}
-							</p>
-						</div>
-
-						<div class="chart-subpanel">
-							<h4>{isEs ? 'B. Latencia E2E WebView IPC p50 / p95 (µs · menor es mejor)' : 'B. Live WebView E2E IPC Latency p50 / p95 (µs · lower is better)'}</h4>
-							<ul class="chart-bars" aria-label={isEs ? 'Barras de latencia IPC E2E' : 'Live E2E IPC latency bars'}>
-								{
-									frameworks.map((fw) => {
-										const isVulpi = fw.id === 'vulpi';
-										if (fw.e2eIpcStatus !== 'ok' || fw.e2eIpcRttP50Us === null) {
+									[...androidMob.frameworks]
+										.sort((a, b) => (a.devWorkspaceBytes ?? 0) - (b.devWorkspaceBytes ?? 0))
+										.map((fw) => {
+											const isVulpi = fw.id === 'vulpi';
+											const bytes = fw.devWorkspaceBytes ?? 0;
+											const ratio = bytes / (androidVulpi.devWorkspaceBytes ?? 1);
 											return (
-												<li class="chart-row is-skipped">
+												<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
 													<div class="chart-row-head">
 														<span class="chart-row-name"><strong>{fw.name}</strong></span>
-														<span class="pill pill-warn">{isEs ? 'Omitido (sin sonda minimal)' : 'Skipped (not instrumented)'}</span>
+														<span class="chart-row-val">
+															<strong>{formatBytesMibOrGib(bytes)}</strong>{' '}
+															<span class={`chart-ratio ${isVulpi ? 'is-vulpi' : ''}`}>({ratio.toFixed(1)}×)</span>
+														</span>
 													</div>
+													<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+														<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+														<rect class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`} x="0" y="0" width={pct(bytes, androidMaxDev)} height="10" rx="5" />
+													</svg>
 												</li>
 											);
-										}
-										return (
-											<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
-												<div class="chart-row-head">
-													<span class="chart-row-name">
-														<strong>{fw.name}</strong>{' '}
-														<span class="chart-row-sub">({fw.e2eIpcOpsPerSec?.toLocaleString()} ops/s)</span>
-													</span>
-													<span class="chart-row-val">
-														<strong>{fw.e2eIpcRttP50Us.toFixed(1)} µs p50</strong>{' '}
-														<span class="chart-row-sub">/ {fw.e2eIpcRttP95Us?.toFixed(1)} µs p95</span>
-													</span>
-												</div>
-												<div class="dual-bars" aria-hidden="true">
-													<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
-														<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
-														<rect
-															class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`}
-															x="0"
-															y="0"
-															width={pct(fw.e2eIpcRttP50Us, maxIpcP95)}
-															height="8"
-															rx="4"
-														/>
-													</svg>
-													{
-														fw.e2eIpcRttP95Us !== null && (
-															<svg class="chart-bar-svg" viewBox="0 0 100 5" preserveAspectRatio="none">
-																<rect class="chart-bar-track" x="0" y="0" width="100" height="5" rx="2.5" />
-																<rect
-																	class="chart-bar-fill fill-v-muted"
-																	x="0"
-																	y="0"
-																	width={pct(fw.e2eIpcRttP95Us, maxIpcP95)}
-																	height="5"
-																	rx="2.5"
-																/>
-															</svg>
-														)
-													}
-												</div>
-											</li>
-										);
-									})
-								}
-							</ul>
-
-							<h4 style="margin-top: 1.2rem;">
-								{isEs
-									? `C. BinaryStore vs JSON+Base64 (${RECORDED_BENCHMARKS.version} · mayor es mejor)`
-									: `C. BinaryStore vs JSON+Base64 (${RECORDED_BENCHMARKS.version} · higher is better)`}
-							</h4>
-							<ul class="chart-bars" aria-label={isEs ? 'Aceleración BinaryStore frente a JSON+Base64' : 'BinaryStore speedup over JSON+Base64'}>
-								{
-									RECORDED_BENCHMARKS.binaryAndStreaming.payloads.map((p) => (
-										<li class="chart-row is-vulpi">
-											<div class="chart-row-head">
-												<span class="chart-row-name"><strong>{p.label}</strong> <span class="chart-row-sub">({p.binaryMibS} vs {p.jsonMibS})</span></span>
-												<span class="chart-row-val"><strong>{p.speedup}</strong></span>
-											</div>
-											<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
-												<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
-												<rect
-													class="chart-bar-fill fill-ok"
-													x="0"
-													y="0"
-													width={pct(p.speedupNum, maxSpeedup)}
-													height="8"
-													rx="4"
-												/>
-											</svg>
-										</li>
-									))
+										})
 								}
 							</ul>
 						</div>
-					</div>
 
-					<figcaption class="chart-caption">
+						<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla detallada de Android' : 'Detailed Android benchmark table'}>
+							<table>
+								<caption>{isEs ? `Mediciones Android en ${androidMob.hostSummaryEs}` : `Android measurements on ${androidMob.hostSummaryEn}`}</caption>
+								<thead>
+									<tr>
+										<th scope="col">{isEs ? 'Framework' : 'Framework'}</th>
+										<th scope="col">{isEs ? 'APK release' : 'Release .apk'}</th>
+										<th scope="col">{isEs ? 'Build limpio / incr.' : 'Clean / Incr. Build'}</th>
+										<th scope="col">{isEs ? 'Disco dev total' : 'Dev Workspace'}</th>
+										<th scope="col">{isEs ? 'Sonda runtime' : 'Runtime Probe'}</th>
+									</tr>
+								</thead>
+								<tbody>
+									{
+										androidApkSorted.map((fw) => (
+											<tr>
+												<th scope="row">{fw.name} ({fw.version})</th>
+												<td>{fw.artifactSizeBytes !== null ? `${toMib(fw.artifactSizeBytes).toFixed(2)} MiB` : '—'}</td>
+												<td>{fw.cleanBuildS?.toFixed(2)} s / {fw.incrementalRebuildS?.toFixed(2)} s</td>
+												<td>{fw.devWorkspaceBytes !== null ? formatBytesMibOrGib(fw.devWorkspaceBytes) : '—'}</td>
+												<td>
+													{fw.runtimeStatus === 'ok' ? (
+														<span class="pill pill-ok">{isEs ? 'Medido' : 'Measured'}</span>
+													) : (
+														<span class="pill pill-warn" title={fw.runtimeSkipReason ?? ''}>
+															{isEs ? fw.runtimeShortSkipReasonEs : fw.runtimeShortSkipReasonEn}
+														</span>
+													)}
+												</td>
+											</tr>
+										))
+									}
+								</tbody>
+							</table>
+						</div>
+					</>
+				)
+			}
+
+			<figcaption class="chart-caption">
+				{isEs
+					? `Android (${androidMob.runnerOs}): Vulpi genera un APK de ${toMib(androidVulpi.artifactSizeBytes ?? 0).toFixed(2)} MiB en ${(androidVulpi.cleanBuildS ?? 0).toFixed(2)} s usando ${toMib(androidVulpi.devWorkspaceBytes ?? 0).toFixed(2)} MiB de disco (vs ${formatBytesMibOrGib(androidTauri.devWorkspaceBytes ?? 0)} y ${(androidTauri.cleanBuildS ?? 0).toFixed(2)} s en Tauri). Arranque/RAM en emulador: ${androidVulpi.runtimeShortSkipReasonEs}.`
+					: `Android (${androidMob.runnerOs}): Vulpi outputs a ${toMib(androidVulpi.artifactSizeBytes ?? 0).toFixed(2)} MiB APK in ${(androidVulpi.cleanBuildS ?? 0).toFixed(2)} s using ${toMib(androidVulpi.devWorkspaceBytes ?? 0).toFixed(2)} MiB workspace (vs Tauri’s ${formatBytesMibOrGib(androidTauri.devWorkspaceBytes ?? 0)} and ${(androidTauri.cleanBuildS ?? 0).toFixed(2)} s). Emulator runtime probe: ${androidVulpi.runtimeShortSkipReasonEn}.`}
+			</figcaption>
+		</figure>
+
+		<!-- CHART 6: MOBILE IOS (5-WAY CI + SIMULATOR) -->
+		<figure class="chart-card" id="chart-mobile-ios" aria-labelledby="chart-mobile-ios-title">
+			<div class="chart-head">
+				<div>
+					<span class="pill pill-info">{isEs ? `Móvil iOS · CI ${iosMob.runnerOs}` : `Mobile iOS · ${iosMob.runnerOs} CI`}</span>
+					<h3 id="chart-mobile-ios-title">
 						{isEs
-							? `En IPC E2E real sobre WebKitGTK 4.1 (5,000 llamadas en CI), Vulpi logra ${(vulpi.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(vulpi.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s — el más rápido de los 5 frameworks) frente a ${(tauriFw.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(tauriFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s) de Tauri (${((vulpi.e2eIpcOpsPerSec ?? 0) / (tauriFw.e2eIpcOpsPerSec ?? 1)).toFixed(2)}× mayor rendimiento) y ${(electronFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s en Electron.`
-							: `On live WebKitGTK 4.1 E2E IPC (5,000 CI calls), Vulpi achieves ${(vulpi.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(vulpi.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s — fastest of all 5 frameworks) vs Tauri’s ${(tauriFw.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(tauriFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s, ${((vulpi.e2eIpcOpsPerSec ?? 0) / (tauriFw.e2eIpcOpsPerSec ?? 1)).toFixed(2)}× throughput) and Electron’s ${(electronFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s.`}
-					</figcaption>
-				</figure>
-			</>
-		)
-	}
+							? 'iOS: paquete .app / .ipa, compilación y Simulator en vivo (5 frameworks)'
+							: 'iOS: .app / .ipa Bundle Size, Build Time & Live Simulator Launch (5-Way)'}
+					</h3>
+				</div>
+				<a class="chart-meta" href={iosMob.runUrl}>
+					{isEs ? `Run CI #${iosMob.runId} · ${iosMob.runnerOs}` : `CI Run #${iosMob.runId} · ${iosMob.runnerOs}`}
+				</a>
+			</div>
+
+			<div class="grid-2 chart-subgrid">
+				<div class="chart-subpanel">
+					<h4>{isEs ? 'A. Tamaño de .app (MiB · menor es mejor)' : 'A. App Bundle Size (MiB · lower is better)'}</h4>
+					<ul class="chart-bars" aria-label={isEs ? 'Barras de tamaño de app en iOS' : 'iOS app bundle size bars'}>
+						{
+							iosAppSorted.map((fw) => {
+								const isVulpi = fw.id === 'vulpi';
+								if (fw.status !== 'ok' || fw.artifactSizeBytes === null) {
+									return (
+										<li class="chart-row is-skipped" data-mobile-framework={`ios-${fw.id}`}>
+											<div class="chart-row-head">
+												<span class="chart-row-name"><strong>{fw.name}</strong> <span class="chart-row-sub">({fw.version})</span></span>
+												<span class="pill pill-warn" title={fw.skipReason ?? ''}>
+													{isEs ? fw.shortSkipReasonEs : fw.shortSkipReasonEn}
+												</span>
+											</div>
+										</li>
+									);
+								}
+								const mib = toMib(fw.artifactSizeBytes);
+								const ratio = fw.artifactSizeBytes / (iosVulpi.artifactSizeBytes ?? 1);
+								const ipaNote = fw.ipaUnsignedBytes ? ` · ${(toMib(fw.ipaUnsignedBytes)).toFixed(2)} MiB .ipa` : '';
+								return (
+									<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`} data-mobile-framework={`ios-${fw.id}`}>
+										<div class="chart-row-head">
+											<span class="chart-row-name">
+												<strong>{fw.name}</strong>{' '}
+												<span class="chart-row-sub">({fw.version}{ipaNote})</span>
+											</span>
+											<span class="chart-row-val">
+												<strong>{mib.toFixed(2)} MiB</strong>{' '}
+												<span class={`chart-ratio ${isVulpi ? 'is-vulpi' : ''}`}>({ratio.toFixed(1)}×)</span>
+											</span>
+										</div>
+										<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+											<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+											<rect class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`} x="0" y="0" width={pct(fw.artifactSizeBytes, iosMaxApp)} height="10" rx="5" />
+										</svg>
+									</li>
+								);
+							})
+						}
+					</ul>
+				</div>
+
+				<div class="chart-subpanel">
+					<h4>{isEs ? 'B. Compilación limpia iOS y arranque en Simulator' : 'B. iOS Clean Build & Simulator Cold Launch'}</h4>
+					<ul class="chart-bars" aria-label={isEs ? 'Barras de compilación iOS' : 'iOS clean build time bars'}>
+						{
+							iosBuildSorted.map((fw) => {
+								const isVulpi = fw.id === 'vulpi';
+								if (fw.status !== 'ok' || fw.cleanBuildS === null) {
+									return (
+										<li class="chart-row is-skipped">
+											<div class="chart-row-head">
+												<span class="chart-row-name"><strong>{fw.name}</strong></span>
+												<span class="pill pill-warn" title={fw.skipReason ?? ''}>
+													{isEs ? fw.shortSkipReasonEs : fw.shortSkipReasonEn}
+												</span>
+											</div>
+										</li>
+									);
+								}
+								return (
+									<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
+										<div class="chart-row-head">
+											<span class="chart-row-name">
+												<strong>{fw.name}</strong>{' '}
+												<span class="chart-row-sub">
+													{fw.runtimeStatus === 'ok' && fw.coldLaunchMedianMs !== null
+														? `(${Math.round(fw.coldLaunchMedianMs)} ms p50 · ${kibToMib(fw.memoryFootprintKib ?? 0).toFixed(1)} MiB footprint)`
+														: `(${isEs ? fw.runtimeShortSkipReasonEs : fw.runtimeShortSkipReasonEn})`}
+												</span>
+											</span>
+											<span class="chart-row-val">
+												<strong>{fw.cleanBuildS.toFixed(2)} s</strong>{' '}
+												<span class="chart-row-sub">· {fw.incrementalRebuildS?.toFixed(2)} s incr.</span>
+											</span>
+										</div>
+										<div class="dual-bars" aria-hidden="true">
+											<svg class="chart-bar-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
+												<rect class="chart-bar-track" x="0" y="0" width="100" height="8" rx="4" />
+												<rect class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`} x="0" y="0" width={pct(fw.cleanBuildS, iosMaxBuild)} height="8" rx="4" />
+											</svg>
+											{
+												fw.runtimeStatus === 'ok' && fw.coldLaunchMedianMs !== null && (
+													<svg class="chart-bar-svg" viewBox="0 0 100 6" preserveAspectRatio="none">
+														<rect class="chart-bar-track" x="0" y="0" width="100" height="6" rx="3" />
+														<rect class="chart-bar-fill fill-ok" x="0" y="0" width={pct(fw.coldLaunchMedianMs, iosMaxLaunchMs)} height="6" rx="3" />
+													</svg>
+												)
+											}
+										</div>
+									</li>
+								);
+							})
+						}
+					</ul>
+				</div>
+			</div>
+
+			{
+				isFull && (
+					<>
+						<div class="chart-subpanel" style="margin-top: 0.35rem;">
+							<h4>{isEs ? 'C. Espacio en disco de desarrollo en iOS (incl. Pods / DerivedData)' : 'C. iOS Dev Workspace Disk Usage (incl. Pods / DerivedData)'}</h4>
+							<ul class="chart-bars" aria-label={isEs ? 'Barras de espacio en disco iOS' : 'iOS dev workspace disk bars'}>
+								{
+									[...iosMob.frameworks]
+										.sort((a, b) => {
+											if (a.status !== b.status) return a.status === 'ok' ? -1 : 1;
+											return (a.devWorkspaceBytes ?? Number.MAX_SAFE_INTEGER) - (b.devWorkspaceBytes ?? Number.MAX_SAFE_INTEGER);
+										})
+										.map((fw) => {
+											const isVulpi = fw.id === 'vulpi';
+											if (fw.status !== 'ok' || fw.devWorkspaceBytes === null) {
+												return (
+													<li class="chart-row is-skipped">
+														<div class="chart-row-head">
+															<span class="chart-row-name"><strong>{fw.name}</strong></span>
+															<span class="pill pill-warn" title={fw.skipReason ?? ''}>
+																{isEs ? fw.shortSkipReasonEs : fw.shortSkipReasonEn}
+															</span>
+														</div>
+													</li>
+												);
+											}
+											const ratio = fw.devWorkspaceBytes / (iosVulpi.devWorkspaceBytes ?? 1);
+											return (
+												<li class={`chart-row ${isVulpi ? 'is-vulpi' : ''}`}>
+													<div class="chart-row-head">
+														<span class="chart-row-name"><strong>{fw.name}</strong></span>
+														<span class="chart-row-val">
+															<strong>{formatBytesMibOrGib(fw.devWorkspaceBytes)}</strong>{' '}
+															<span class={`chart-ratio ${isVulpi ? 'is-vulpi' : ''}`}>({ratio.toFixed(1)}×)</span>
+														</span>
+													</div>
+													<svg class="chart-bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+														<rect class="chart-bar-track" x="0" y="0" width="100" height="10" rx="5" />
+														<rect class={`chart-bar-fill ${isVulpi ? 'fill-fox' : 'fill-v'}`} x="0" y="0" width={pct(fw.devWorkspaceBytes, iosMaxDev)} height="10" rx="5" />
+													</svg>
+												</li>
+											);
+										})
+								}
+							</ul>
+						</div>
+
+						<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla detallada de iOS' : 'Detailed iOS benchmark table'}>
+							<table>
+								<caption>{isEs ? `Mediciones iOS en ${iosMob.hostSummaryEs}` : `iOS measurements on ${iosMob.hostSummaryEn}`}</caption>
+								<thead>
+									<tr>
+										<th scope="col">{isEs ? 'Framework' : 'Framework'}</th>
+										<th scope="col">{isEs ? 'Estado / Artefacto' : 'Status / Bundle'}</th>
+										<th scope="col">{isEs ? 'Build limpio / incr.' : 'Clean / Incr. Build'}</th>
+										<th scope="col">{isEs ? 'Disco dev' : 'Dev Disk'}</th>
+										<th scope="col">{isEs ? 'Arranque Simulator (p50)' : 'Simulator Launch (p50)'}</th>
+										<th scope="col">{isEs ? 'Memoria (Footprint / RSS)' : 'Memory (Footprint / RSS)'}</th>
+									</tr>
+								</thead>
+								<tbody>
+									{
+										iosAppSorted.map((fw) => (
+											<tr>
+												<th scope="row">{fw.name} ({fw.version})</th>
+												<td>
+													{fw.status === 'ok' && fw.artifactSizeBytes !== null ? (
+														<>
+															{toMib(fw.artifactSizeBytes).toFixed(2)} MiB .app
+															{fw.ipaUnsignedBytes ? ` (${toMib(fw.ipaUnsignedBytes).toFixed(2)} MiB .ipa)` : ''}
+														</>
+													) : (
+														<span class="pill pill-warn" title={fw.skipReason ?? ''}>
+															{isEs ? fw.shortSkipReasonEs : fw.shortSkipReasonEn}
+														</span>
+													)}
+												</td>
+												<td>
+													{fw.cleanBuildS !== null
+														? `${fw.cleanBuildS.toFixed(2)} s / ${fw.incrementalRebuildS?.toFixed(2)} s`
+														: '—'}
+												</td>
+												<td>{fw.devWorkspaceBytes !== null ? formatBytesMibOrGib(fw.devWorkspaceBytes) : '—'}</td>
+												<td>
+													{fw.runtimeStatus === 'ok' && fw.coldLaunchMedianMs !== null ? (
+														`${Math.round(fw.coldLaunchMedianMs)} ms`
+													) : (
+														<span class="pill pill-warn" title={fw.runtimeSkipReason ?? ''}>
+															{isEs ? fw.runtimeShortSkipReasonEs : fw.runtimeShortSkipReasonEn}
+														</span>
+													)}
+												</td>
+												<td>
+													{fw.memoryFootprintKib !== null && fw.memoryRssKib !== null
+														? `${kibToMib(fw.memoryFootprintKib).toFixed(1)} MiB / ${kibToMib(fw.memoryRssKib).toFixed(1)} MiB`
+														: '—'}
+												</td>
+											</tr>
+										))
+									}
+								</tbody>
+							</table>
+						</div>
+					</>
+				)
+			}
+
+			<figcaption class="chart-caption">
+				{isEs
+					? `iOS (${iosMob.runnerOs}): Vulpi compila en ${(iosVulpi.cleanBuildS ?? 0).toFixed(2)} s con ${toMib(iosVulpi.artifactSizeBytes ?? 0).toFixed(2)} MiB .app (${toMib(iosVulpi.ipaUnsignedBytes ?? 0).toFixed(2)} MiB .ipa) y ${toMib(iosVulpi.devWorkspaceBytes ?? 0).toFixed(2)} MiB en disco, logrando ${kibToMib(iosVulpi.memoryFootprintKib ?? 0).toFixed(1)} MiB de huella en Simulator. Tauri v2 y Flutter en Simulator se registran transparentemente como omitidos con su motivo exacto.`
+					: `iOS (${iosMob.runnerOs}): Vulpi builds in ${(iosVulpi.cleanBuildS ?? 0).toFixed(2)} s yielding a ${toMib(iosVulpi.artifactSizeBytes ?? 0).toFixed(2)} MiB .app (${toMib(iosVulpi.ipaUnsignedBytes ?? 0).toFixed(2)} MiB .ipa) and ${toMib(iosVulpi.devWorkspaceBytes ?? 0).toFixed(2)} MiB workspace, with ${kibToMib(iosVulpi.memoryFootprintKib ?? 0).toFixed(1)} MiB Simulator footprint. Tauri v2 build failure and Flutter Simulator --release restriction stay transparently marked skipped.`}
+			</figcaption>
+		</figure>
+	</div>
 </div>
+
+{
+	!isFull && (
+		<script>
+			document.querySelectorAll('[data-bench-root]').forEach((root) => {
+				const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bench-tab]'));
+				const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-bench-panel]'));
+				const activate = (tab: HTMLButtonElement) => {
+					const target = tab.dataset.benchTab;
+					tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+					panels.forEach((p) => {
+						p.toggleAttribute('hidden', p.dataset.benchPanel !== target);
+					});
+				};
+				tabs.forEach((tab, idx) => {
+					tab.addEventListener('click', () => activate(tab));
+					tab.addEventListener('keydown', (e) => {
+						if (e.key === 'ArrowRight') {
+							const next = tabs[(idx + 1) % tabs.length];
+							activate(next);
+							next.focus();
+						} else if (e.key === 'ArrowLeft') {
+							const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+							activate(prev);
+							prev.focus();
+						}
+					});
+				});
+			});
+		</script>
+	)
+}

@@ -22,6 +22,10 @@ const ARTIFACTS = [
 		validate: validateDezComparison,
 	},
 	{
+		name: 'mobile_head_to_head.json',
+		validate: validateMobileHeadToHead,
+	},
+	{
 		name: 'latest.json',
 		validate: validateLatest,
 	},
@@ -69,6 +73,27 @@ function validateDezComparison(data) {
 	}
 	if (!data.environment || typeof data.environment !== 'object') {
 		throw new Error('dez_comparison.json is missing environment object');
+	}
+}
+
+function validateMobileHeadToHead(data) {
+	if (!data || typeof data !== 'object') {
+		throw new Error('mobile_head_to_head.json must be a JSON object');
+	}
+	if (data.schema_version !== '3.0.0') {
+		throw new Error(`mobile_head_to_head.json schema_version must be "3.0.0" (got "${data.schema_version}")`);
+	}
+	if (!data.environment || typeof data.environment !== 'object') {
+		throw new Error('mobile_head_to_head.json is missing environment object');
+	}
+	if (!data.platforms || typeof data.platforms !== 'object') {
+		throw new Error('mobile_head_to_head.json is missing platforms object');
+	}
+	for (const platformName of ['android', 'ios']) {
+		const plat = data.platforms[platformName];
+		if (!plat || typeof plat !== 'object' || !Array.isArray(plat.frameworks) || plat.frameworks.length === 0) {
+			throw new Error(`mobile_head_to_head.json is missing platforms.${platformName}.frameworks[]`);
+		}
 	}
 }
 

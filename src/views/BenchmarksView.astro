@@ -7,7 +7,9 @@ import {
 	COMPETITOR_BASELINES,
 	HEAD_TO_HEAD_METRICS,
 	DEZ_COMPARISON_METRICS,
+	MOBILE_BENCHMARK_METRICS,
 	BIG_NUMBERS,
+	MOBILE_BIG_NUMBERS,
 	BIG_FACTS,
 } from '../data/benchmarks';
 
@@ -28,37 +30,58 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 
 <BaseLayout
 	title={isEs
-		? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} y metodología — Vulpi`
-		: `${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks & Methodology — Vulpi`}
+		? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} (Escritorio y Móvil) — Vulpi`
+		: `${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks (Desktop & Mobile) — Vulpi`}
 	description={isEs
-		? `Mediciones reales en CI y mismo host (${HEAD_TO_HEAD_METRICS.vulpiVersion}): comparativa 5-way y app real Dez (disco dev/release, binario, memoria PSS, compilación e IPC E2E), BinaryStore y streaming ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib}.`
-		: `Reproducible CI & single-host benchmarks (${HEAD_TO_HEAD_METRICS.vulpiVersion}): 5-way & real-app Dez comparison (dev/release disk, binary size, live PSS, build time, E2E IPC), BinaryStore, and ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib} streaming.`}
+		? `Mediciones reales en CI (${HEAD_TO_HEAD_METRICS.vulpiVersion}): comparativa 5-way escritorio, app real Dez, Android APK y iOS .app/.ipa/Simulator, BinaryStore y streaming ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib}.`
+		: `Reproducible CI benchmarks (${HEAD_TO_HEAD_METRICS.vulpiVersion}): 5-way desktop, real-app Dez, Android APK & iOS .app/.ipa/Simulator, BinaryStore, and ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib} streaming.`}
 	locale={locale}
 	currentSlug="benchmarks/"
 >
 	<section class="page-hero">
-		<div class="wrap">
-			<p class="eyebrow">
-				{isEs
-					? `Mediciones reproducibles · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (5-way + Dez CI) + ${RECORDED_BENCHMARKS.version}`
-					: `Reproducible Measurements · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (5-Way + Dez CI) + ${RECORDED_BENCHMARKS.version}`}
-			</p>
-			<h1>{isEs ? 'Benchmarks honestos y comparativa real' : 'Honest Benchmarks & Head-to-Head Results'}</h1>
-			<p>
-				{isEs
-					? `Todas las cifras provienen directamente de results/head_to_head.json, results/dez_comparison.json (CI ubuntu-24.04) y results/latest.json en vulpi-apps/benchmarks. Ningún número es inventado; las sondas sin instrumentar se marcan explícitamente.`
-					: `Every figure comes verbatim from results/head_to_head.json, results/dez_comparison.json (ubuntu-24.04 CI), and results/latest.json in vulpi-apps/benchmarks. Zero fabricated numbers; uninstrumented probes stay transparently marked skipped.`}
-			</p>
-			<div class="actions">
-				<a class="btn btn-primary" href={HEAD_TO_HEAD_METRICS.runUrl}>
-					{isEs ? `CI 5-Way #${HEAD_TO_HEAD_METRICS.runId} →` : `5-Way CI Run #${HEAD_TO_HEAD_METRICS.runId} →`}
-				</a>
-				<a class="btn btn-secondary" href={DEZ_COMPARISON_METRICS.runUrl}>
-					{isEs ? `CI App Real Dez #${DEZ_COMPARISON_METRICS.runId} →` : `Dez Real-App CI #${DEZ_COMPARISON_METRICS.runId} →`}
-				</a>
-				<a class="btn btn-secondary" href="https://github.com/vulpi-apps/benchmarks">
-					{isEs ? 'vulpi-apps/benchmarks' : 'vulpi-apps/benchmarks'}
-				</a>
+		<div class="wrap page-hero-with-mascot">
+			<div>
+				<p class="eyebrow">
+					{isEs
+						? `Mediciones reproducibles · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (Escritorio + Móvil) + ${RECORDED_BENCHMARKS.version}`
+						: `Reproducible Measurements · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (Desktop + Mobile) + ${RECORDED_BENCHMARKS.version}`}
+				</p>
+				<h1>{isEs ? 'Benchmarks honestos: Escritorio y Móvil' : 'Honest Benchmarks: Desktop & Mobile'}</h1>
+				<p>
+					{isEs
+						? `Cada cifra proviene de head_to_head.json, dez_comparison.json, mobile_head_to_head.json y latest.json en vulpi-apps/benchmarks. Cero cifras inventadas; cualquier sonda sin ejecutar muestra su motivo exacto.`
+						: `Every figure comes verbatim from head_to_head.json, dez_comparison.json, mobile_head_to_head.json, and latest.json in vulpi-apps/benchmarks. Zero fabricated numbers; unrun probes stay transparently marked skipped.`}
+				</p>
+				<div class="actions">
+					<a class="btn btn-primary" href="#bench-mobile">
+						{isEs ? 'Ir a Móvil (Android + iOS) ↓' : 'Jump to Mobile (Android + iOS) ↓'}
+					</a>
+					<a class="btn btn-secondary" href={HEAD_TO_HEAD_METRICS.runUrl}>
+						{isEs ? `CI 5-Way #${HEAD_TO_HEAD_METRICS.runId} →` : `5-Way CI #${HEAD_TO_HEAD_METRICS.runId} →`}
+					</a>
+					<a class="btn btn-secondary" href={MOBILE_BENCHMARK_METRICS.android.runUrl}>
+						{isEs ? `CI Android #${MOBILE_BENCHMARK_METRICS.android.runId} →` : `Android CI #${MOBILE_BENCHMARK_METRICS.android.runId} →`}
+					</a>
+					<a class="btn btn-secondary" href={MOBILE_BENCHMARK_METRICS.ios.runUrl}>
+						{isEs ? `CI iOS #${MOBILE_BENCHMARK_METRICS.ios.runId} →` : `iOS CI #${MOBILE_BENCHMARK_METRICS.ios.runId} →`}
+					</a>
+					<a class="btn btn-secondary" href={DEZ_COMPARISON_METRICS.runUrl}>
+						{isEs ? `CI Dez #${DEZ_COMPARISON_METRICS.runId} →` : `Dez CI #${DEZ_COMPARISON_METRICS.runId} →`}
+					</a>
+				</div>
+			</div>
+			<div class="mascot-sticker-card">
+				<img
+					src="/brand/vulpi-mascot.svg"
+					alt={isEs ? 'Mascota oficial Vulpi Veasel' : 'Official Vulpi Veasel mascot'}
+					width="72"
+					height="72"
+				/>
+				<div class="mascot-sticker-copy">
+					<span class="pill pill-ok">Schema v{MOBILE_BENCHMARK_METRICS.schemaVersion}</span>
+					<strong>{isEs ? '100% Datos CI' : '100% Live CI Data'}</strong>
+					<span>{isEs ? 'Cero números fijos' : 'Zero hardcoded numbers'}</span>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -67,18 +90,31 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 		<div class="wrap">
 			<div class="section-head">
 				<p class="eyebrow eyebrow-v">{isEs ? 'Cifras clave medidas' : 'Measured KPIs'}</p>
-				<h2 id="big-numbers-heading">{isEs ? 'Grandes números en mismo host' : 'Big Numbers from Same-Host Runs'}</h2>
+				<h2 id="big-numbers-heading">{isEs ? 'Escritorio y móvil en números' : 'Desktop & Mobile at a Glance'}</h2>
 				<p>
 					{isEs
-						? `Comparativa 5-way en ${HEAD_TO_HEAD_METRICS.hostSummaryEs} junto a pruebas de rendimiento IPC/streaming en ${RECORDED_BENCHMARKS.host}.`
-						: `5-way CI capture on ${HEAD_TO_HEAD_METRICS.hostSummaryEn} alongside Ryzen 9 IPC & streaming measurements (${RECORDED_BENCHMARKS.version}).`}
+						? `Escritorio: ${HEAD_TO_HEAD_METRICS.hostSummaryEs} · Android: ${MOBILE_BENCHMARK_METRICS.android.hostSummaryEs} · iOS: ${MOBILE_BENCHMARK_METRICS.ios.hostSummaryEs}.`
+						: `Desktop: ${HEAD_TO_HEAD_METRICS.hostSummaryEn} · Android: ${MOBILE_BENCHMARK_METRICS.android.hostSummaryEn} · iOS: ${MOBILE_BENCHMARK_METRICS.ios.hostSummaryEn}.`}
 				</p>
+			</div>
+
+			<div class="grid-3 kpi-grid" style="margin-bottom: 1.25rem;">
+				{
+					BIG_NUMBERS.map((kpi) => (
+						<article class={`card kpi-card kpi-tone-${kpi.tone}`}>
+							<span class={`pill pill-${kpi.tone}`}>{isEs ? kpi.eyebrowEs : kpi.eyebrowEn}</span>
+							<p class="stat-card-value">{kpi.value}</p>
+							<p class="kpi-delta">{isEs ? kpi.deltaEs : kpi.deltaEn}</p>
+							<p class="kpi-caption">{isEs ? kpi.captionEs : kpi.captionEn}</p>
+						</article>
+					))
+				}
 			</div>
 
 			<div class="grid-3 kpi-grid">
 				{
-					BIG_NUMBERS.map((kpi) => (
-						<article class={`card kpi-card kpi-tone-${kpi.tone}`}>
+					MOBILE_BIG_NUMBERS.map((kpi) => (
+						<article class={`card kpi-card kpi-card-mobile kpi-tone-${kpi.tone}`}>
 							<span class={`pill pill-${kpi.tone}`}>{isEs ? kpi.eyebrowEs : kpi.eyebrowEn}</span>
 							<p class="stat-card-value">{kpi.value}</p>
 							<p class="kpi-delta">{isEs ? kpi.deltaEs : kpi.deltaEn}</p>
@@ -95,12 +131,12 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 			<div class="section-head">
 				<p class="eyebrow">{isEs ? 'Gráficos accesibles SVG + HTML' : 'Accessible SVG + HTML Charts'}</p>
 				<h2 id="charts-heading">
-					{isEs ? 'Comparativa visual 5-way: disco, memoria, compilación e IPC' : '5-Way Visual Comparison: Disk, Memory, Build Time & IPC'}
+					{isEs ? 'Escritorio (5-way + Dez) y Móvil (Android + iOS)' : 'Desktop (5-Way + Dez) & Mobile (Android + iOS)'}
 				</h2>
 				<p>
 					{isEs
-						? `Muestras exactas para ${frameworkVersionsLabel} sobre un mismo runner Ubuntu 24.04.`
-						: `Exact measurements for ${frameworkVersionsLabel} on a single Ubuntu 24.04 runner.`}
+						? `Muestras exactas de escritorio (${frameworkVersionsLabel}) y móvil (Vulpi, Tauri v2, Capacitor, React Native y Flutter).`
+						: `Exact desktop measurements (${frameworkVersionsLabel}) plus Android & iOS comparisons (Vulpi, Tauri v2, Capacitor, React Native, Flutter).`}
 				</p>
 			</div>
 
@@ -131,12 +167,23 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 
 	<section class="section section-muted" aria-labelledby="methodology-heading">
 		<div class="wrap">
-			<h2 id="methodology-heading">{isEs ? 'Reglas metodológicas' : 'Methodology Rules'}</h2>
+			<h2 id="methodology-heading">{isEs ? 'Reglas metodológicas (Escritorio y Móvil)' : 'Methodology Rules (Desktop & Mobile)'}</h2>
 			<div class="grid-2">
 				{
 					(isEs ? HEAD_TO_HEAD_METRICS.methodologyNotesEs : HEAD_TO_HEAD_METRICS.methodologyNotesEn).map((note, idx) => (
 						<article class="card">
-							<h3>{isEs ? `Regla ${idx + 1}` : `Rule ${idx + 1}`}</h3>
+							<h3>{isEs ? `Escritorio · Regla ${idx + 1}` : `Desktop · Rule ${idx + 1}`}</h3>
+							<p>{note}</p>
+						</article>
+					))
+				}
+			</div>
+
+			<div class="grid-2" style="margin-top: 1.15rem;">
+				{
+					(isEs ? MOBILE_BENCHMARK_METRICS.methodologyNotesEs : MOBILE_BENCHMARK_METRICS.methodologyNotesEn).map((note, idx) => (
+						<article class="card">
+							<h3>{isEs ? `Móvil · Regla ${idx + 1}` : `Mobile · Rule ${idx + 1}`}</h3>
 							<p>{note}</p>
 						</article>
 					))

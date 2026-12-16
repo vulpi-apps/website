@@ -1,0 +1,220 @@
+---
+import { ECOSYSTEM_NUMBERS, HEAD_TO_HEAD_METRICS } from '../data/benchmarks';
+import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEs = locale === 'es';
+const d = ECOSYSTEM_NUMBERS.desktop;
+const m = ECOSYSTEM_NUMBERS.mobile;
+
+const pillars = [
+	{
+		id: 'why-created',
+		num: '01',
+		tone: 'fox' as const,
+		badgeEn: 'Origin · Zero Bloat',
+		badgeEs: 'Origen · Cero Lastre',
+		titleEn: 'Why Vulpi Was Created',
+		titleEs: '¿Por qué se creó Vulpi?',
+		stats: [
+			{
+				value: d.distRatioVsElectronRounded,
+				labelEn: `smaller than Electron (${d.electronDistMib})`,
+				labelEs: `menor que Electron (${d.electronDistMib})`,
+			},
+			{
+				value: d.devDiskRatioVsTauri,
+				labelEn: `less desktop disk vs Tauri (${d.tauriDevDiskMib})`,
+				labelEs: `menos disco desktop vs Tauri (${d.tauriDevDiskMib})`,
+			},
+		],
+		bodyEn: `Electron ships ${d.electronDistMib} Chromium bundles, while Rust WebView stacks inflate workspaces to ${d.tauriDevDiskMib} on desktop and ${m.androidTauriDevDisk} on Android. Vulpi lets desktop and mobile apps share OS-native WebViews, strict security, and instant builds.`,
+		bodyEs: `Electron distribuye ${d.electronDistMib} de Chromium y Rust infla workspaces a ${d.tauriDevDiskMib} en escritorio y ${m.androidTauriDevDisk} en Android. Vulpi unifica WebViews nativos del SO, seguridad estricta y compilación instantánea.`,
+		icon: 'sparkle',
+	},
+	{
+		id: 'why-choose',
+		num: '02',
+		tone: 'ok' as const,
+		badgeEn: '5 Targets · 1 Codebase',
+		badgeEs: '5 Plataformas · 1 Código',
+		titleEn: 'Why Choose Vulpi',
+		titleEs: '¿Por qué elegir Vulpi?',
+		stats: [
+			{
+				value: d.vulpiIpcOps,
+				labelEn: `E2E IPC (${d.vulpiIpcP50Us} p50)`,
+				labelEs: `IPC E2E (${d.vulpiIpcP50Us} p50)`,
+			},
+			{
+				value: m.androidApkMib,
+				labelEn: `Android APK · ${m.iosIpaMib} iOS .ipa`,
+				labelEs: `APK Android · ${m.iosIpaMib} iOS .ipa`,
+			},
+		],
+		bodyEn: `One V codebase ships Linux, macOS, Windows, Android, and iOS with ${d.vulpiBinaryMib} desktop binaries, ${d.binaryStoreMaxSpeedup} BinaryStore, 103 capability-gated commands, QR mobile dev, and a zero-postinstall npm CLI.`,
+		bodyEs: `Un código en V compila Linux, macOS, Windows, Android e iOS con binarios de ${d.vulpiBinaryMib}, BinaryStore ${d.binaryStoreMaxSpeedup}, 103 comandos con permisos, dev QR móvil y CLI npm sin postinstall.`,
+		icon: 'paw',
+	},
+	{
+		id: 'why-v-beats',
+		num: '03',
+		tone: 'info' as const,
+		badgeEn: 'V vs Rust & C++',
+		badgeEs: 'V frente a Rust y C++',
+		titleEn: 'Why V Beats Rust & C++ Here',
+		titleEs: '¿Por qué V supera a Rust y C++ aquí?',
+		stats: [
+			{
+				value: d.cleanBuildRatioVsTauri,
+				labelEn: `faster build (${d.vulpiCleanBuildS} vs ${d.tauriCleanBuildS})`,
+				labelEs: `más rápido (${d.vulpiCleanBuildS} vs ${d.tauriCleanBuildS})`,
+			},
+			{
+				value: d.dezCombinedCacheRatio,
+				labelEn: `less Dez cache (${d.dezCombinedCacheVulpi} vs ${d.dezCombinedCacheTauri})`,
+				labelEs: `menos caché Dez (${d.dezCombinedCacheVulpi} vs ${d.dezCombinedCacheTauri})`,
+			},
+		],
+		bodyEn: `Get C-level native speed without Rust’s proc-macro walls, UI callback borrow-checker friction, or multi-GB target/ caches (${m.androidTauriBuildRatio} faster on Android too)—and without C++ CMake sprawl or memory footguns.`,
+		bodyEs: `Velocidad nativa C sin muros de proc-macros, fricción de borrow-checker en callbacks UI ni cachés target/ de gigabytes (${m.androidTauriBuildRatio} más rápido en Android), y sin el caos de CMake ni fallos de memoria en C++.`,
+		icon: 'bolt',
+	},
+	{
+		id: 'v-core-team',
+		num: '04',
+		tone: 'warn' as const,
+		badgeEn: 'V Core Stewardship',
+		badgeEs: 'Equipo Core de V',
+		titleEn: 'Why V Core Team Authorship Matters',
+		titleEs: 'Por qué importa el equipo core de V',
+		stats: [
+			{
+				value: SITE_CONFIG.latestTag,
+				labelEn: `co-authored by @ulises-jeremias & @medvednikov`,
+				labelEs: `por @ulises-jeremias y @medvednikov`,
+			},
+			{
+				value: `${d.frameworkCount}-way + Mobile`,
+				labelEn: `verified across ${HEAD_TO_HEAD_METRICS.vulpiVersion} CI`,
+				labelEs: `verificado en CI ${HEAD_TO_HEAD_METRICS.vulpiVersion}`,
+			},
+		],
+		bodyEn: `Built directly by @ulises-jeremias and @medvednikov (creator of V). Compiler flags (-prod -Os), -os android / -os ios codegen, vlib (compress.szip, net.http), and OS WebView shims co-evolve with zero impedance mismatch.`,
+		bodyEs: `Creado por @ulises-jeremias y @medvednikov (creador de V). Banderas del compilador (-prod -Os), codegen -os android / -os ios, vlib (compress.szip, net.http) y shims WebView evolucionan juntos sin fricción.`,
+		icon: 'crown',
+	},
+];
+---
+
+<section class="section cozy-pillars-section" aria-labelledby="pillars-heading" data-narrative-pillars>
+	<div class="wrap">
+		<div class="cozy-pillars-head">
+			<div class="section-head" style="margin-bottom: 0;">
+				<p class="eyebrow">
+					<svg class="kawaii-inline-svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+						<path d="M12 2l2.2 6.6L21 10.8l-6.8 2.2L12 20l-2.2-7L3 10.8l6.8-2.2L12 2z" />
+					</svg>
+					{isEs ? '4 Pilares · Números reales, cero humo' : '4 Pillars · Real Numbers, Zero Fluff'}
+				</p>
+				<h2 id="pillars-heading">
+					{isEs
+						? 'Por qué Vulpi y V ganan en escritorio y móvil'
+						: 'Why Vulpi & V win on desktop and mobile'}
+				</h2>
+				<p class="lede">
+					{isEs
+						? 'Cada afirmación está respaldada por mediciones continuas en GitHub Actions y co-evolución directa con el compilador V.'
+						: 'Every claim is backed by reproducible GitHub Actions runs and direct co-evolution with the V compiler.'}
+				</p>
+			</div>
+
+			<div class="mascot-sticker-card">
+				<img
+					src="/brand/vulpi-mascot.svg"
+					alt={isEs ? 'Mascota oficial Vulpi Veasel con capucha de zorro' : 'Official Vulpi Veasel mascot wearing a fox hood'}
+					width="76"
+					height="76"
+					loading="lazy"
+				/>
+				<div class="mascot-sticker-copy">
+					<span class="pill pill-fox">{SITE_CONFIG.latestTag} · MIT</span>
+					<strong>{isEs ? 'Ligero como un zorro.' : 'Quick like a fox.'}</strong>
+					<span>
+						{isEs
+							? `${d.vulpiBinaryMib} desktop · ${m.androidApkMib} APK · ${m.iosIpaMib} .ipa`
+							: `${d.vulpiBinaryMib} desktop · ${m.androidApkMib} APK · ${m.iosIpaMib} .ipa`}
+					</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="grid-2 pillars-grid">
+			{
+				pillars.map((p) => (
+					<article class={`card pillar-card kpi-tone-${p.tone}`} data-narrative-pillar={p.id}>
+						<div class="pillar-top">
+							<span class={`pill pill-${p.tone}`}>
+								<span class="pillar-num">{p.num}</span>
+								{isEs ? p.badgeEs : p.badgeEn}
+							</span>
+							<span class={`pillar-kawaii-badge pillar-icon-${p.tone}`} aria-hidden="true">
+								{p.icon === 'sparkle' && (
+									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+										<path d="M12 2l2.1 6.3L20.5 10.5l-6.4 2.2L12 19l-2.1-6.3L3.5 10.5l6.4-2.2L12 2zm7 13l1.1 3.1L23 19.2l-2.9 1.1L19 23l-1.1-2.7L15 19.2l2.9-1.1L19 15z" />
+									</svg>
+								)}
+								{p.icon === 'paw' && (
+									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+										<circle cx="7" cy="8" r="2" />
+										<circle cx="12" cy="6.5" r="2" />
+										<circle cx="17" cy="8" r="2" />
+										<path d="M12 11.5c-3.2 0-5.5 2.4-5.5 4.8 0 1.6 1.2 2.7 2.8 2.7 1 0 1.8-.4 2.7-.4s1.7.4 2.7.4c1.6 0 2.8-1.1 2.8-2.7 0-2.4-2.3-4.8-5.5-4.8z" />
+									</svg>
+								)}
+								{p.icon === 'bolt' && (
+									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+										<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
+									</svg>
+								)}
+								{p.icon === 'crown' && (
+									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+										<path d="M3 18h18v2H3v-2zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3z" />
+									</svg>
+								)}
+							</span>
+						</div>
+
+						<h3>{isEs ? p.titleEs : p.titleEn}</h3>
+
+						<div class="pillar-stat-row">
+							{p.stats.map((st) => (
+								<div class="pillar-stat-chip">
+									<strong>{st.value}</strong>
+									<span>{isEs ? st.labelEs : st.labelEn}</span>
+								</div>
+							))}
+						</div>
+
+						<p class="pillar-body">{isEs ? p.bodyEs : p.bodyEn}</p>
+					</article>
+				))
+			}
+		</div>
+
+		<div class="pillars-footer-bar">
+			<div class="pillars-author-chips">
+				<a class="trust-chip" href="https://github.com/ulises-jeremias" rel="noopener noreferrer">@ulises-jeremias</a>
+				<a class="trust-chip" href="https://github.com/medvednikov" rel="noopener noreferrer">@medvednikov ({isEs ? 'Creador de V' : 'Creator of V'})</a>
+				<a class="trust-chip" href="https://github.com/vlang/v" rel="noopener noreferrer">vlang/v</a>
+			</div>
+			<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
+				{isEs ? 'Explorar todos los benchmarks Desktop y Móvil →' : 'Explore all Desktop & Mobile benchmarks →'}
+			</a>
+		</div>
+	</div>
+</section>

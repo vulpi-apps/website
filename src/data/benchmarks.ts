@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from './site';
 import headToHeadRaw from './benchmarks-raw/head_to_head.json';
 import dezComparisonRaw from './benchmarks-raw/dez_comparison.json';
+import mobileHeadToHeadRaw from './benchmarks-raw/mobile_head_to_head.json';
 import latestRaw from './benchmarks-raw/latest.json';
 
 const KiB = 1024;
@@ -716,3 +717,298 @@ export const COMPETITOR_BASELINES = [
 		measurementStatusEs: `Medido en CI ubuntu-24.04: ${fmtMib(neuFw.devWorkspaceBytes)} disco dev, ${fmtMib(neuFw.binarySizeBytes)} bin / ${fmtMib(neuFw.distributionSizeBytes)} dist, ${fmtKibAsMib(neuFw.liveWebviewTreePssKib)} PSS (IPC omitido)`,
 	},
 ] as const;
+
+// ---------------------------------------------------------------------------
+// 5. MOBILE_BENCHMARK_METRICS — derived 100% from benchmarks-raw/mobile_head_to_head.json
+// ---------------------------------------------------------------------------
+
+export type MobileFrameworkId = 'vulpi' | 'tauri' | 'capacitor' | 'react-native' | 'flutter';
+
+export interface MobileFrameworkMetric {
+	id: MobileFrameworkId;
+	name: string;
+	platform: 'android' | 'ios';
+	version: string;
+	coreLanguage: string;
+	renderer: string;
+	status: 'ok' | 'skipped';
+	skipReason: string | null;
+	shortSkipReasonEn: string | null;
+	shortSkipReasonEs: string | null;
+	buildCommand: string;
+	cleanBuildS: number | null;
+	incrementalRebuildS: number | null;
+	artifactPath: string | null;
+	artifactType: string | null;
+	artifactSizeBytes: number | null;
+	artifactVariants: Record<string, number>;
+	ipaUnsignedBytes: number | null;
+	devWorkspaceBytes: number | null;
+	devBreakdownBytes: {
+		targetOrBuildCache: number;
+		nodeModules: number;
+		podsOrDartTool: number;
+		sourcesAndAssets: number;
+	} | null;
+	runtimeStatus: 'ok' | 'skipped';
+	runtimeSkipReason: string | null;
+	runtimeShortSkipReasonEn: string | null;
+	runtimeShortSkipReasonEs: string | null;
+	coldLaunchMedianMs: number | null;
+	coldLaunchP95Ms: number | null;
+	memoryFootprintKib: number | null;
+	memoryRssKib: number | null;
+}
+
+export interface MobilePlatformMetrics {
+	platform: 'android' | 'ios';
+	status: 'ok' | 'skipped';
+	skipReason: string | null;
+	generatedAt: string;
+	runnerOs: string;
+	runUrl: string;
+	runId: string;
+	hostSummaryEn: string;
+	hostSummaryEs: string;
+	frameworks: MobileFrameworkMetric[];
+}
+
+const mobileDisplayNames: Record<MobileFrameworkId, string> = {
+	vulpi: 'Vulpi',
+	tauri: 'Tauri v2',
+	capacitor: 'Capacitor',
+	'react-native': 'React Native',
+	flutter: 'Flutter',
+};
+
+function normalizeMobileVersion(id: MobileFrameworkId, raw: string): string {
+	if (id === 'flutter') {
+		const m = raw.match(/Flutter\s+[\d.]+/);
+		return m ? m[0] : raw;
+	}
+	if (id === 'capacitor' || id === 'react-native') {
+		return raw.startsWith('v') ? raw : `v${raw}`;
+	}
+	return raw;
+}
+
+function summarizeSkipReason(raw: string | null | undefined, lang: 'en' | 'es'): string | null {
+	if (!raw) return null;
+	if (raw.includes('/dev/kvm') || raw.toLowerCase().includes('no booted android emulator')) {
+		return lang === 'es' ? 'Omitido (sin /dev/kvm ni emulador)' : 'Skipped (no /dev/kvm / emulator)';
+	}
+	if (raw.includes('Flutter CLI disallows --release for simulators')) {
+		return lang === 'es' ? 'Omitido (Flutter bloquea --release en Simulator)' : 'Skipped (Flutter disallows --release on Simulator)';
+	}
+	if (raw.includes('tauri mobile build failed')) {
+		return lang === 'es' ? 'Omitido (falló build Xcode iOS Release)' : 'Skipped (Xcode iOS Release build failed)';
+	}
+	return raw.length > 72 ? `${raw.slice(0, 69)}…` : raw;
+}
+
+function formatMobileHostSummary(
+	env: {
+		os: string;
+		arch: string;
+		cpu_model: string;
+		cpu_count: number;
+		ram_total_bytes: number;
+	},
+	runnerOs: string,
+	lang: 'en' | 'es',
+): string {
+	const ramGib = (env.ram_total_bytes / GiB).toFixed(1);
+	const osLabel = env.os === 'Darwin' ? `macOS (${runnerOs}, ${env.arch})` : `${runnerOs} (${env.arch})`;
+	const cpuLabel = shortCpuModel(env.cpu_model);
+	const ramLabel = lang === 'es' ? `${ramGib} GiB RAM` : `${ramGib} GiB RAM`;
+	return `${osLabel} · ${cpuLabel} (${env.cpu_count} vCPU, ${ramLabel})`;
+}
+
+type RawMobilePlatform = (typeof mobileHeadToHeadRaw.platforms)['android'] | (typeof mobileHeadToHeadRaw.platforms)['ios'];
+
+function mapMobilePlatform(platKey: 'android' | 'ios', rawPlat: RawMobilePlatform): MobilePlatformMetrics {
+	const rawEnv = mobileHeadToHeadRaw.environment[platKey];
+	const frameworks: MobileFrameworkMetric[] = rawPlat.frameworks.map((fw) => {
+		const id = fw.id as MobileFrameworkId;
+		const variants = (fw.artifact_variants ?? {}) as Record<string, number>;
+		const breakdown = fw.dev_breakdown_bytes
+			? {
+					targetOrBuildCache: fw.dev_breakdown_bytes.target_or_build_cache ?? 0,
+					nodeModules: fw.dev_breakdown_bytes.node_modules ?? 0,
+					podsOrDartTool: fw.dev_breakdown_bytes.pods_or_dart_tool ?? 0,
+					sourcesAndAssets: fw.dev_breakdown_bytes.sources_and_assets ?? 0,
+				}
+			: null;
+		const cold = fw.cold_launch_ms as { median_ms?: number; p95_ms?: number } | null;
+		const mem = fw.memory_kib as { footprint_kib?: number; rss_kib?: number } | null;
+		return {
+			id,
+			name: mobileDisplayNames[id] ?? fw.name,
+			platform: platKey,
+			version: normalizeMobileVersion(id, fw.version),
+			coreLanguage: fw.core_language,
+			renderer: fw.renderer,
+			status: fw.status as 'ok' | 'skipped',
+			skipReason: fw.skip_reason ?? null,
+			shortSkipReasonEn: summarizeSkipReason(fw.skip_reason, 'en'),
+			shortSkipReasonEs: summarizeSkipReason(fw.skip_reason, 'es'),
+			buildCommand: fw.build_command,
+			cleanBuildS: fw.clean_build_s ?? null,
+			incrementalRebuildS: fw.incremental_rebuild_s ?? null,
+			artifactPath: fw.artifact_path ?? null,
+			artifactType: fw.artifact_type ?? null,
+			artifactSizeBytes: fw.artifact_size_bytes ?? null,
+			artifactVariants: variants,
+			ipaUnsignedBytes: typeof variants.ipa_unsigned === 'number' ? variants.ipa_unsigned : null,
+			devWorkspaceBytes: fw.dev_workspace_bytes ?? null,
+			devBreakdownBytes: breakdown,
+			runtimeStatus: (fw.runtime_status ?? 'skipped') as 'ok' | 'skipped',
+			runtimeSkipReason: fw.runtime_skip_reason ?? null,
+			runtimeShortSkipReasonEn: summarizeSkipReason(fw.runtime_skip_reason, 'en'),
+			runtimeShortSkipReasonEs: summarizeSkipReason(fw.runtime_skip_reason, 'es'),
+			coldLaunchMedianMs: cold?.median_ms ?? null,
+			coldLaunchP95Ms: cold?.p95_ms ?? null,
+			memoryFootprintKib: mem?.footprint_kib ?? null,
+			memoryRssKib: mem?.rss_kib ?? null,
+		};
+	});
+
+	return {
+		platform: platKey,
+		status: rawPlat.status as 'ok' | 'skipped',
+		skipReason: rawPlat.skip_reason ?? null,
+		generatedAt: rawPlat.generated_at,
+		runnerOs: rawPlat.runner_os,
+		runUrl: rawPlat.run_url,
+		runId: rawPlat.run_id,
+		hostSummaryEn: formatMobileHostSummary(rawEnv, rawPlat.runner_os, 'en'),
+		hostSummaryEs: formatMobileHostSummary(rawEnv, rawPlat.runner_os, 'es'),
+		frameworks,
+	};
+}
+
+const androidPlatform = mapMobilePlatform('android', mobileHeadToHeadRaw.platforms.android);
+const iosPlatform = mapMobilePlatform('ios', mobileHeadToHeadRaw.platforms.ios);
+
+export const MOBILE_BENCHMARK_METRICS = {
+	schemaVersion: mobileHeadToHeadRaw.schema_version,
+	generatedAt: mobileHeadToHeadRaw.generated_at,
+	vulpiVersion: mobileHeadToHeadRaw.environment.android.mobile_toolchains.vulpi || SITE_CONFIG.latestTag,
+	runUrl: mobileHeadToHeadRaw.run_url,
+	runId: mobileHeadToHeadRaw.run_id,
+	android: androidPlatform,
+	ios: iosPlatform,
+	methodologyNotesEn: mobileHeadToHeadRaw.methodology_notes,
+	methodologyNotesEs: [
+		'Todos los frameworks móviles de Android se compilaron secuencialmente en el mismo runner (ubuntu-24.04) y los de iOS en el mismo runner (macos-26).',
+		'El tamaño de workspace (`dev_workspace_bytes`) se midió justo tras cada compilación limpia en release antes de purgar cachés (`target/`, `.gradle/`, `DerivedData/`, `.dart_tool/`, `Pods/`, `node_modules/`) para no agotar el disco del runner.',
+		'Las sondas sin emulador KVM, compilaciones fallidas de terceros o restricciones del CLI se reportan de forma transparente como `skipped` con su razón exacta; cero cifras inventadas.',
+	],
+} as const;
+
+const mobAndVulpi = androidPlatform.frameworks.find((f) => f.id === 'vulpi')!;
+const mobAndTauri = androidPlatform.frameworks.find((f) => f.id === 'tauri')!;
+const mobAndCap = androidPlatform.frameworks.find((f) => f.id === 'capacitor')!;
+const mobAndRn = androidPlatform.frameworks.find((f) => f.id === 'react-native')!;
+const mobAndFlutter = androidPlatform.frameworks.find((f) => f.id === 'flutter')!;
+
+const mobIosVulpi = iosPlatform.frameworks.find((f) => f.id === 'vulpi')!;
+const mobIosCap = iosPlatform.frameworks.find((f) => f.id === 'capacitor')!;
+const mobIosRn = iosPlatform.frameworks.find((f) => f.id === 'react-native')!;
+const mobIosFlutter = iosPlatform.frameworks.find((f) => f.id === 'flutter')!;
+
+export const MOBILE_BIG_NUMBERS: BigNumberCard[] = [
+	{
+		id: 'android-apk-size',
+		eyebrowEn: 'Android release .apk',
+		eyebrowEs: 'APK Android en release',
+		value: fmtMib(mobAndVulpi.artifactSizeBytes ?? 0),
+		deltaEn: `${fmtRatio(mobAndTauri.artifactSizeBytes ?? 0, mobAndVulpi.artifactSizeBytes ?? 1)} smaller than Tauri · ${fmtRatio(mobAndRn.artifactSizeBytes ?? 0, mobAndVulpi.artifactSizeBytes ?? 1)} vs RN`,
+		deltaEs: `${fmtRatio(mobAndTauri.artifactSizeBytes ?? 0, mobAndVulpi.artifactSizeBytes ?? 1)} menor que Tauri · ${fmtRatio(mobAndRn.artifactSizeBytes ?? 0, mobAndVulpi.artifactSizeBytes ?? 1)} vs RN`,
+		captionEn: `${fmtMib(mobAndVulpi.artifactSizeBytes ?? 0)} arm64 APK vs ${fmtMib(mobAndCap.artifactSizeBytes ?? 0)} Capacitor, ${fmtMib(mobAndTauri.artifactSizeBytes ?? 0)} Tauri, ${fmtMib(mobAndFlutter.artifactSizeBytes ?? 0)} Flutter, ${fmtMib(mobAndRn.artifactSizeBytes ?? 0)} RN.`,
+		captionEs: `APK arm64 de ${fmtMib(mobAndVulpi.artifactSizeBytes ?? 0)} frente a ${fmtMib(mobAndCap.artifactSizeBytes ?? 0)} Capacitor, ${fmtMib(mobAndTauri.artifactSizeBytes ?? 0)} Tauri, ${fmtMib(mobAndFlutter.artifactSizeBytes ?? 0)} Flutter y ${fmtMib(mobAndRn.artifactSizeBytes ?? 0)} RN.`,
+		tone: 'fox',
+	},
+	{
+		id: 'android-dev-disk',
+		eyebrowEn: 'Android dev workspace',
+		eyebrowEs: 'Disco dev en Android',
+		value: fmtMib(mobAndVulpi.devWorkspaceBytes ?? 0),
+		deltaEn: `${fmtRatio(mobAndTauri.devWorkspaceBytes ?? 0, mobAndVulpi.devWorkspaceBytes ?? 1)} smaller than Tauri (${fmtBytesMibOrGib(mobAndTauri.devWorkspaceBytes ?? 0)})`,
+		deltaEs: `${fmtRatio(mobAndTauri.devWorkspaceBytes ?? 0, mobAndVulpi.devWorkspaceBytes ?? 1)} menor que Tauri (${fmtBytesMibOrGib(mobAndTauri.devWorkspaceBytes ?? 0)})`,
+		captionEn: `Clean APK build in ${(mobAndVulpi.cleanBuildS ?? 0).toFixed(2)} s (${fmtRatio(mobAndTauri.cleanBuildS ?? 0, mobAndVulpi.cleanBuildS ?? 1)} faster than Tauri ${(mobAndTauri.cleanBuildS ?? 0).toFixed(2)} s).`,
+		captionEs: `Build APK limpio en ${(mobAndVulpi.cleanBuildS ?? 0).toFixed(2)} s (${fmtRatio(mobAndTauri.cleanBuildS ?? 0, mobAndVulpi.cleanBuildS ?? 1)} más rápido que Tauri ${(mobAndTauri.cleanBuildS ?? 0).toFixed(2)} s).`,
+		tone: 'info',
+	},
+	{
+		id: 'ios-ipa-and-launch',
+		eyebrowEn: 'iOS .ipa / Simulator .app',
+		eyebrowEs: 'iOS .ipa / Simulator .app',
+		value: fmtMib(mobIosVulpi.ipaUnsignedBytes ?? mobIosVulpi.artifactSizeBytes ?? 0),
+		deltaEn: `${fmtMib(mobIosVulpi.artifactSizeBytes ?? 0)} .app · ${(mobIosVulpi.cleanBuildS ?? 0).toFixed(2)} s clean build`,
+		deltaEs: `${fmtMib(mobIosVulpi.artifactSizeBytes ?? 0)} .app · ${(mobIosVulpi.cleanBuildS ?? 0).toFixed(2)} s build limpio`,
+		captionEn: `${fmtMib(mobIosVulpi.devWorkspaceBytes ?? 0)} workspace vs ${fmtMib(mobIosCap.devWorkspaceBytes ?? 0)} Capacitor & ${fmtBytesMibOrGib(mobIosRn.devWorkspaceBytes ?? 0)} RN; ${fmtKibAsMib(mobIosVulpi.memoryFootprintKib ?? 0, 1)} Simulator footprint.`,
+		captionEs: `Workspace ${fmtMib(mobIosVulpi.devWorkspaceBytes ?? 0)} vs ${fmtMib(mobIosCap.devWorkspaceBytes ?? 0)} Capacitor y ${fmtBytesMibOrGib(mobIosRn.devWorkspaceBytes ?? 0)} RN; huella ${fmtKibAsMib(mobIosVulpi.memoryFootprintKib ?? 0, 1)} en Simulator.`,
+		tone: 'ok',
+	},
+];
+
+export const ECOSYSTEM_NUMBERS = {
+	desktop: {
+		vulpiBinaryMib: fmtMib(vulpiFw.binarySizeBytes),
+		vulpiDevDiskMib: fmtMib(vulpiFw.devWorkspaceBytes),
+		vulpiCleanBuildS: `${vulpiCleanBuild} s`,
+		vulpiIncrBuildS: `${vulpiIncrBuild} s`,
+		vulpiIpcOps: `${vulpiIpcOps} ops/s`,
+		vulpiIpcP50Us: `${vulpiIpcP50} µs`,
+		tauriCleanBuildS: `${tauriCleanBuild} s`,
+		tauriDevDiskMib: fmtMib(tauriFw.devWorkspaceBytes),
+		tauriDevDiskBytesFormatted: fmtBytesMibOrGib(tauriFw.devWorkspaceBytes),
+		electronDistMib: fmtMib(electronFw.distributionSizeBytes),
+		cleanBuildRatioVsTauri,
+		devDiskRatioVsTauri,
+		binRatioVsTauri,
+		distRatioVsElectronRounded,
+		ipcRatioVsTauri,
+		dezCleanBuildVulpi: `${dezVulpi.cleanBuildS.toFixed(2)} s`,
+		dezCleanBuildTauri: `${dezTauri.cleanBuildS.toFixed(2)} s`,
+		dezCleanBuildRatio,
+		dezCombinedCacheVulpi: fmtBytesMibOrGib(dezVulpi.combinedBuildCacheBytes),
+		dezCombinedCacheTauri: fmtBytesMibOrGib(dezTauri.combinedBuildCacheBytes),
+		dezCombinedCacheRatio,
+		dezBinaryVulpi: fmtMib(dezVulpi.binarySizeBytes),
+		dezBinaryTauri: fmtMib(dezTauri.binarySizeBytes),
+		dezBinaryRatio: dezBinaryRatioStr,
+		streamingThroughput: RECORDED_BENCHMARKS.binaryAndStreaming.streaming.throughputMibS,
+		streamingFixtureGib: RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib,
+		binaryStoreMaxSpeedup: `${maxBinaryStoreSpeedup.toFixed(2)}×`,
+		frameworkCount: HEAD_TO_HEAD_METRICS.frameworks.length,
+	},
+	mobile: {
+		androidApkMib: fmtMib(mobAndVulpi.artifactSizeBytes ?? 0),
+		androidCleanBuildS: `${(mobAndVulpi.cleanBuildS ?? 0).toFixed(2)} s`,
+		androidDevDiskMib: fmtMib(mobAndVulpi.devWorkspaceBytes ?? 0),
+		androidTauriApkMib: fmtMib(mobAndTauri.artifactSizeBytes ?? 0),
+		androidTauriCleanBuildS: `${(mobAndTauri.cleanBuildS ?? 0).toFixed(2)} s`,
+		androidTauriDevDisk: fmtBytesMibOrGib(mobAndTauri.devWorkspaceBytes ?? 0),
+		androidTauriDevDiskRatio: fmtRatio(mobAndTauri.devWorkspaceBytes ?? 0, mobAndVulpi.devWorkspaceBytes ?? 1, 0),
+		androidTauriBuildRatio: fmtRatio(mobAndTauri.cleanBuildS ?? 0, mobAndVulpi.cleanBuildS ?? 1, 1),
+		androidTauriApkRatio: fmtRatio(mobAndTauri.artifactSizeBytes ?? 0, mobAndVulpi.artifactSizeBytes ?? 1, 1),
+		androidRnApkMib: fmtMib(mobAndRn.artifactSizeBytes ?? 0),
+		androidRnApkRatio: fmtRatio(mobAndRn.artifactSizeBytes ?? 0, mobAndVulpi.artifactSizeBytes ?? 1, 0),
+		androidRnDevDisk: fmtBytesMibOrGib(mobAndRn.devWorkspaceBytes ?? 0),
+		androidFlutterApkMib: fmtMib(mobAndFlutter.artifactSizeBytes ?? 0),
+		androidCapApkMib: fmtMib(mobAndCap.artifactSizeBytes ?? 0),
+		iosAppMib: fmtMib(mobIosVulpi.artifactSizeBytes ?? 0),
+		iosIpaMib: fmtMib(mobIosVulpi.ipaUnsignedBytes ?? 0),
+		iosCleanBuildS: `${(mobIosVulpi.cleanBuildS ?? 0).toFixed(2)} s`,
+		iosDevDiskMib: fmtMib(mobIosVulpi.devWorkspaceBytes ?? 0),
+		iosLaunchMs: `${Math.round(mobIosVulpi.coldLaunchMedianMs ?? 0).toLocaleString('en-US')} ms`,
+		iosFootprintMib: fmtKibAsMib(mobIosVulpi.memoryFootprintKib ?? 0, 1),
+		iosCapCleanBuildS: `${(mobIosCap.cleanBuildS ?? 0).toFixed(2)} s`,
+		iosCapAppMib: fmtMib(mobIosCap.artifactSizeBytes ?? 0),
+		iosRnAppMib: fmtMib(mobIosRn.artifactSizeBytes ?? 0),
+		iosRnDevDisk: fmtBytesMibOrGib(mobIosRn.devWorkspaceBytes ?? 0),
+		iosFlutterAppMib: fmtMib(mobIosFlutter.artifactSizeBytes ?? 0),
+	},
+} as const;

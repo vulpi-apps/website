@@ -407,6 +407,49 @@ async function main() {
 						if (wbCopyText !== expectedCopied) {
 							failures.push(`${route.path} Workbench copy feedback expected "${expectedCopied}", got "${wbCopyText}"`);
 						}
+
+						// Verify 4-pillar narrative and interactive Mobile (Android + iOS) benchmarks on Home
+						const pillarCount = await page.locator('[data-narrative-pillars] [data-narrative-pillar]').count();
+						if (pillarCount !== 4) {
+							failures.push(`${route.path} expected 4 narrative pillars, got ${pillarCount}`);
+						}
+						const pillarsText = (await page.locator('[data-narrative-pillars]').textContent()) || '';
+						if (!pillarsText.includes('@ulises-jeremias') || !pillarsText.includes('@medvednikov')) {
+							failures.push(`${route.path} narrative pillars missing @ulises-jeremias or @medvednikov attribution`);
+						}
+
+						await page.click('#bench-tab-mobile');
+						const mobilePanelVisible = await page.locator('[data-mobile-benchmarks]').isVisible();
+						if (!mobilePanelVisible) {
+							failures.push(`${route.path} Mobile benchmark tab switch failed`);
+						}
+						const androidRowsHome = await page.locator('[data-mobile-benchmarks] [data-mobile-framework^="android-"]').count();
+						const iosRowsHome = await page.locator('[data-mobile-benchmarks] [data-mobile-framework^="ios-"]').count();
+						if (androidRowsHome < 5 || iosRowsHome < 5) {
+							failures.push(`${route.path} expected >=5 Android & >=5 iOS mobile benchmark rows (got ${androidRowsHome}, ${iosRowsHome})`);
+						}
+						await page.click('#bench-tab-desktop');
+					}
+
+					if (
+						vp.name === 'desktop' &&
+						theme === 'light' &&
+						(route.path === '/benchmarks/' || route.path === '/es/benchmarks/')
+					) {
+						const mobileBenchVisible = await page.locator('[data-mobile-benchmarks]').isVisible();
+						if (!mobileBenchVisible) {
+							failures.push(`${route.path} mobile benchmark section missing/hidden`);
+						}
+						const androidRows = await page.locator('[data-mobile-benchmarks] [data-mobile-framework^="android-"]').count();
+						const iosRows = await page.locator('[data-mobile-benchmarks] [data-mobile-framework^="ios-"]').count();
+						if (androidRows < 5 || iosRows < 5) {
+							failures.push(`${route.path} expected >=5 Android & >=5 iOS rows (got ${androidRows}, ${iosRows})`);
+						}
+						const mobileText = (await page.locator('[data-mobile-benchmarks]').textContent()) || '';
+						const expectedSkippedToken = route.path.startsWith('/es/') ? 'Omitido' : 'Skipped';
+						if (!mobileText.includes(expectedSkippedToken)) {
+							failures.push(`${route.path} expected transparent "${expectedSkippedToken}" status badge for skipped mobile probes`);
+						}
 					}
 
 					if (
