@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BenchmarkCharts from '../components/BenchmarkCharts.astro';
 import CodeBlock from '../components/CodeBlock.astro';
+import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
 import ScorecardBadge from '../components/ScorecardBadge.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import {
@@ -209,6 +210,162 @@ const quickstartModes = [
 					</div>
 				</div>
 			</aside>
+		</div>
+	</section>
+
+	<section class="section platforms-showcase-section" aria-labelledby="five-platforms-heading">
+		<div class="wrap">
+			<div class="section-head-split">
+				<div class="section-head">
+					<p class="eyebrow">
+						{isEs ? '5 plataformas nativas · 1 base de código' : '5 Native Platforms · 1 Codebase'}
+					</p>
+					<h2 id="five-platforms-heading">
+						{isEs
+							? 'Un solo código en V. Cinco plataformas nativas.'
+							: 'One V codebase. Five native platforms.'}
+					</h2>
+					<p class="lede">
+						{isEs
+							? 'Compila tu aplicación desde un mismo núcleo en V hacia escritorio y móvil usando el WebView nativo de cada sistema operativo, con empaquetado por plataforma y flujo QR para dispositivos.'
+							: 'Ship desktop and mobile apps from one V backend using each operating system’s built-in WebView, native installers, and QR dev streaming—with zero bundled Chromium.'}
+					</p>
+				</div>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'platforms/')}>
+					{isEs ? 'Matriz completa de plataformas →' : 'Full platform matrix →'}
+				</a>
+			</div>
+
+			<PlatformsBannerFrame locale={locale} />
+
+			<div class="platforms-showcase-grid">
+				<article class="card platform-card platform-card--desktop">
+					<div class="platform-card-top">
+						<div class="platform-card-id">
+							<span class="platform-icon-badge platform-icon-desktop" aria-hidden="true">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="3" y="4" width="18" height="14" rx="2" />
+									<path d="m7 9 3 2.5L7 14" />
+									<line x1="12" y1="14" x2="16" y2="14" />
+									<line x1="8" y1="21" x2="16" y2="21" />
+								</svg>
+							</span>
+							<h3>Linux</h3>
+						</div>
+						<span class="pill pill-info">{isEs ? 'Escritorio' : 'Desktop'}</span>
+					</div>
+					<p class="platform-engine-line"><code>WebKitGTK 4.1</code></p>
+					<p class="platform-artifacts">
+						{isEs ? (
+							<>
+								<code>AppImage</code>, <code>.deb</code>, {`binario nativo`}
+							</>
+						) : (
+							<>
+								<code>AppImage</code>, <code>.deb</code>, native binary
+							</>
+						)}
+					</p>
+					<a class="platform-card-link" href={localizedHref(locale, 'docs/installation/') + '#os-webviews'}>
+						{isEs ? 'Requisitos Linux →' : 'Linux setup →'}
+					</a>
+				</article>
+
+				<article class="card platform-card platform-card--desktop">
+					<div class="platform-card-top">
+						<div class="platform-card-id">
+							<span class="platform-icon-badge platform-icon-desktop" aria-hidden="true">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="4" y="4" width="16" height="11" rx="2" />
+									<path d="M2 18h20" />
+								</svg>
+							</span>
+							<h3>macOS</h3>
+						</div>
+						<span class="pill pill-info">{isEs ? 'Escritorio' : 'Desktop'}</span>
+					</div>
+					<p class="platform-engine-line"><code>WKWebView</code></p>
+					<p class="platform-artifacts">
+						<code>.app</code>, <code>.dmg</code>, {isEs ? 'Apple Silicon e Intel' : 'Apple Silicon & Intel'}
+					</p>
+					<a class="platform-card-link" href={localizedHref(locale, 'docs/installation/') + '#os-webviews'}>
+						{isEs ? 'Requisitos macOS →' : 'macOS setup →'}
+					</a>
+				</article>
+
+				<article class="card platform-card platform-card--desktop">
+					<div class="platform-card-top">
+						<div class="platform-card-id">
+							<span class="platform-icon-badge platform-icon-desktop" aria-hidden="true">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="3" y="3" width="8" height="8" rx="1.5" />
+									<rect x="13" y="3" width="8" height="8" rx="1.5" />
+									<rect x="3" y="13" width="8" height="8" rx="1.5" />
+									<rect x="13" y="13" width="8" height="8" rx="1.5" />
+								</svg>
+							</span>
+							<h3>Windows</h3>
+						</div>
+						<span class="pill pill-info">{isEs ? 'Escritorio' : 'Desktop'}</span>
+					</div>
+					<p class="platform-engine-line"><code>WebView2</code></p>
+					<p class="platform-artifacts">
+						<code>.exe</code>, MSI / NSIS
+					</p>
+					<a class="platform-card-link" href={localizedHref(locale, 'docs/installation/') + '#os-webviews'}>
+						{isEs ? 'Requisitos Windows →' : 'Windows setup →'}
+					</a>
+				</article>
+
+				<article class="card platform-card platform-card--mobile">
+					<div class="platform-card-top">
+						<div class="platform-card-id">
+							<span class="platform-icon-badge platform-icon-mobile" aria-hidden="true">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M5 16a7 7 0 0 1 14 0v2H5v-2Z" />
+									<path d="m8 9-1.5-2.5" />
+									<path d="m16 9 1.5-2.5" />
+									<circle cx="9.5" cy="14" r="0.8" fill="currentColor" />
+									<circle cx="14.5" cy="14" r="0.8" fill="currentColor" />
+								</svg>
+							</span>
+							<h3>Android</h3>
+						</div>
+						<span class="pill pill-fox">{isEs ? 'Móvil' : 'Mobile'}</span>
+					</div>
+					<p class="platform-engine-line"><code>Android WebView</code></p>
+					<p class="platform-artifacts">
+						<code>APK</code> / <code>AAB</code> + QR Dev (<code>vulpi dev --target android</code>)
+					</p>
+					<a class="platform-card-link" href={localizedHref(locale, 'docs/mobile/')}>
+						{isEs ? 'Compilar APK y QR Dev →' : 'Android APK & QR Dev →'}
+					</a>
+				</article>
+
+				<article class="card platform-card platform-card--mobile">
+					<div class="platform-card-top">
+						<div class="platform-card-id">
+							<span class="platform-icon-badge platform-icon-mobile" aria-hidden="true">
+								<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="6" y="2" width="12" height="20" rx="2.5" />
+									<line x1="10" y1="5.5" x2="14" y2="5.5" />
+									<circle cx="12" cy="18.5" r="0.8" fill="currentColor" />
+								</svg>
+							</span>
+							<h3>iOS</h3>
+						</div>
+						<span class="pill pill-fox">{isEs ? 'Móvil' : 'Mobile'}</span>
+					</div>
+					<p class="platform-engine-line"><code>WKWebView</code></p>
+					<p class="platform-artifacts">
+						{isEs ? 'Simulator ' : 'Simulator '}
+						<code>.app</code> / <code>.ipa</code> + QR Dev (<code>vulpi dev --target ios</code>)
+					</p>
+					<a class="platform-card-link" href={localizedHref(locale, 'docs/mobile/')}>
+						{isEs ? 'Simulator iOS, .ipa y QR Dev →' : 'iOS Simulator, .ipa & QR Dev →'}
+					</a>
+				</article>
+			</div>
 		</div>
 	</section>
 
