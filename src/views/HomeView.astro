@@ -1,18 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
+import KernelStage3D from '../components/KernelStage3D.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
 import BenchmarkCharts from '../components/BenchmarkCharts.astro';
 import NarrativePillars from '../components/NarrativePillars.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import ScorecardBadge from '../components/ScorecardBadge.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
-import {
-	BIG_NUMBERS,
-	MOBILE_BIG_NUMBERS,
-	ECOSYSTEM_NUMBERS,
-	HEAD_TO_HEAD_METRICS,
-	MOBILE_BENCHMARK_METRICS,
-} from '../data/benchmarks';
-import { PLATFORM_DETAILS } from '../data/maturity';
+import { ECOSYSTEM_NUMBERS } from '../data/benchmarks';
 import { PRODUCTION_SHOWCASE, EXAMPLES } from '../data/examples';
 import { DEZ_BLOG_STATS } from '../data/blog';
 
@@ -29,11 +26,11 @@ const copyLabel = isEs ? 'Copiar' : 'Copy';
 const copiedLabel = isEs ? '¡Copiado!' : 'Copied!';
 
 const title = isEs
-	? 'Vulpi — Interfaces web. Potencia nativa en V.'
-	: 'Vulpi — Web interfaces. Native V power.';
+	? 'Vulpi: Interfaces web. Potencia nativa en V.'
+	: 'Vulpi: Web interfaces. Native V power.';
 const description = isEs
-	? 'Framework multiplataforma de escritorio y móvil en V: WebView nativo del SO (WebKitGTK, WKWebView, WebView2, Android WebView, iOS WKWebView), IPC tipado V↔TS, capacidades denegadas por defecto, BinaryStore, streaming Range, QR móvil y CLI.'
-	: 'Cross-platform desktop and mobile framework built with V: OS-native webviews (WebKitGTK, WKWebView, WebView2, Android WebView, iOS WKWebView), typed V↔TS IPC, deny-by-default capabilities, BinaryStore, Range streaming, mobile QR dev, and native CLI.';
+	? 'Framework multiplataforma de escritorio y móvil en V sobre WebViews nativos del sistema operativo, IPC tipado V↔TS, permisos denegados por defecto, BinaryStore, streaming Range y desarrollo QR.'
+	: 'Cross-platform desktop and mobile framework in V using OS-native WebViews, typed V↔TS IPC, deny-by-default capabilities, BinaryStore, Range streaming, and QR mobile dev.';
 
 const quickstartModes = [
 	{
@@ -65,18 +62,47 @@ const quickstartModes = [
 		label: 'Homebrew / AUR',
 		code: `brew install vulpi-apps/tap/vulpi   # macOS & Linux\nyay -S vulpi-bin                   # Arch Linux AUR`,
 		caption: isEs
-			? 'Instalación global secundaria, además de GitHub Releases y vulpi-apps/action@v1.'
-			: 'Global channels alongside GitHub Release tarballs and vulpi-apps/action@v1.',
+			? 'Canales globales junto a GitHub Releases y vulpi-apps/action@v1.'
+			: 'Global channels alongside GitHub Releases and vulpi-apps/action@v1.',
+	},
+];
+
+const telemetrySlots = [
+	{
+		label: isEs ? 'Binario mínimo' : 'Minimal binary',
+		value: d.vulpiBinaryMib,
+		delta: `${d.distRatioVsElectronRounded} vs Electron`,
+	},
+	{
+		label: isEs ? 'Build limpio' : 'Clean build',
+		value: d.vulpiCleanBuildS,
+		delta: `${d.cleanBuildRatioVsTauri} vs Tauri`,
+	},
+	{
+		label: isEs ? 'IPC E2E vivo' : 'Live E2E IPC',
+		value: d.vulpiIpcOps,
+		delta: `${d.vulpiIpcP50Us} p50 · ${d.ipcRatioVsTauri}`,
+	},
+	{
+		label: isEs ? 'Disco dev' : 'Dev workspace',
+		value: d.vulpiDevDiskMib,
+		delta: `${d.devDiskRatioVsTauri} vs Tauri`,
+	},
+	{
+		label: isEs ? 'Móvil APK / .ipa' : 'Mobile APK / .ipa',
+		value: `${m.androidApkMib} / ${m.iosIpaMib}`,
+		delta: `Android ${m.androidCleanBuildS} · iOS ${m.iosCleanBuildS}`,
 	},
 ];
 ---
 
 <BaseLayout title={title} description={description} locale={locale} currentSlug="">
-	<section class="hero" aria-labelledby="hero-heading">
+	<section class="studio-hero" aria-labelledby="hero-heading">
+		<ShaderBackdrop variant="hero" />
 		<div class="wrap hero-grid">
 			<div>
-				<p class="eyebrow">
-					<svg class="kawaii-inline-svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+				<p class="studio-eyebrow">
+					<svg class="studio-inline-svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 						<path d="M12 2l2.2 6.6L21 10.8l-6.8 2.2L12 20l-2.2-7L3 10.8l6.8-2.2L12 2z" />
 					</svg>
 					{isEs
@@ -89,8 +115,8 @@ const quickstartModes = [
 				</h1>
 				<p class="lede">
 					{isEs
-						? `Apps de escritorio y móvil en V sobre el WebView nativo del sistema operativo — ${d.vulpiBinaryMib} binario, ${d.vulpiCleanBuildS} compilación, ${m.androidApkMib} APK y ${m.iosIpaMib} .ipa, sin Chromium empaquetado.`
-						: `Lean desktop and mobile apps in V on OS-native WebViews — ${d.vulpiBinaryMib} binary, ${d.vulpiCleanBuildS} clean build, ${m.androidApkMib} APK, and ${m.iosIpaMib} .ipa, with zero bundled Chromium.`}
+						? 'Apps en V sobre WebViews del sistema operativo, con IPC tipado V↔TS, permisos denegados por defecto y cero Chromium.'
+						: 'V apps on OS-native WebViews with typed V↔TS IPC, deny-by-default permissions, and zero bundled Chromium.'}
 				</p>
 
 				<div class="qs-box" data-qs-root>
@@ -129,15 +155,15 @@ const quickstartModes = [
 				</div>
 
 				<div class="actions hero-actions">
+					<a class="btn btn-primary btn-hero-lg" href={localizedHref(locale, 'getting-started/')}>
+						{isEs ? 'Empezar ahora' : 'Get Started'}
+					</a>
 					<a class="btn btn-github-hero" href={SITE_CONFIG.coreRepoUrl} rel="noopener noreferrer">
-						<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 							<path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
 						</svg>
 						<span>{isEs ? 'Ver en GitHub' : 'View on GitHub'}</span>
 						<span class="btn-github-repo">vulpi-apps/vulpi</span>
-					</a>
-					<a class="btn btn-primary btn-hero-lg" href={localizedHref(locale, 'getting-started/')}>
-						{isEs ? 'Empezar ahora' : 'Get Started'}
 					</a>
 					<a class="btn btn-secondary" href={SITE_CONFIG.latestReleaseUrl}>
 						{isEs ? 'Versión ' : 'Release '}{SITE_CONFIG.latestTag}
@@ -147,7 +173,7 @@ const quickstartModes = [
 					</a>
 				</div>
 
-				<div class="hero-trust-strip" aria-label={isEs ? 'Verificación y postura de seguridad en vivo' : 'Live security and verification proof'}>
+				<div class="hero-trust-strip" aria-label={isEs ? 'Verificación y postura de seguridad' : 'Live security and verification proof'}>
 					<ScorecardBadge locale={locale} />
 					<a class="trust-chip" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
 						SLSA v1 + Cosign
@@ -156,138 +182,55 @@ const quickstartModes = [
 						CodeQL + ClusterFuzzLite
 					</a>
 					<a class="trust-chip" href={localizedHref(locale, 'docs/security/')}>
-						{isEs ? 'Seguridad denegada por defecto →' : 'Deny-by-default security →'}
+						{isEs ? 'Seguridad por defecto →' : 'Deny-by-default security →'}
 					</a>
 				</div>
 			</div>
 
-			<aside class="window-stage kawaii-window" aria-label={isEs ? 'Vista previa de ventana nativa Vulpi' : 'Vulpi native window showcase'}>
-				<div class="window-chrome">
-					<div class="window-dots" aria-hidden="true">
-						<span class="window-dot window-dot-fox"></span>
-						<span class="window-dot window-dot-amber"></span>
-						<span class="window-dot window-dot-v"></span>
-					</div>
-					<span class="window-title">vulpi://app &middot; {SITE_CONFIG.latestTag}</span>
-				</div>
-				<div class="window-body">
-					<div class="hero-banner-canvas">
-						<img
-							class="hero-banner-img"
-							src="/brand/vulpi-platforms-banner.jpg"
-							alt={isEs
-								? 'Vulpi Veasel canónico con capucha y capa de zorro naranja frente a una ventana de escritorio con el logotipo de V, rodeado de emblemas circulares de Linux, macOS, Windows, Android e iOS'
-								: 'Canonical Vulpi Veasel in an orange fox hood and cape standing in front of a desktop window with the V logo, surrounded by circular emblems for Linux, macOS, Windows, Android, and iOS'}
-							width="1344"
-							height="756"
-							loading="eager"
-							decoding="sync"
-							fetchpriority="high"
-						/>
-					</div>
-					<div class="os-target-row" aria-label={isEs ? 'Motores WebView nativos' : 'Native WebView engines'}>
-						<span class="os-chip">Linux &middot; WebKitGTK</span>
-						<span class="os-chip">macOS &middot; WKWebView</span>
-						<span class="os-chip">Windows &middot; WebView2</span>
-						<span class="os-chip os-chip-fox">Android &middot; {m.androidApkMib} APK</span>
-						<span class="os-chip os-chip-fox">iOS &middot; {m.iosIpaMib} .ipa</span>
-					</div>
-					<div class="window-metrics">
-						<div class="window-metric">
-							<strong>{d.vulpiBinaryMib}</strong>
-							<span>{isEs ? `Binario (${d.distRatioVsElectronRounded} vs Electron)` : `Binary (${d.distRatioVsElectronRounded} vs Electron)`}</span>
-						</div>
-						<div class="window-metric">
-							<strong>{d.vulpiIpcP50Us}</strong>
-							<span>{isEs ? `IPC p50 (${d.vulpiIpcOps})` : `IPC p50 (${d.vulpiIpcOps})`}</span>
-						</div>
-						<div class="window-metric">
-							<strong>{d.vulpiCleanBuildS}</strong>
-							<span>{isEs ? `Build (${d.cleanBuildRatioVsTauri} vs Tauri)` : `Build (${d.cleanBuildRatioVsTauri} vs Tauri)`}</span>
-						</div>
-					</div>
-				</div>
-			</aside>
+			<KernelStage3D locale={locale} />
 		</div>
 	</section>
 
-	<section class="section section-muted" aria-labelledby="bench-heading">
+	<section class="section" style="padding-block: 1.5rem 0;" aria-label={isEs ? 'Resumen de telemetría medida en CI' : 'Measured CI telemetry summary'}>
 		<div class="wrap">
-			<div class="section-head-split">
-				<div class="section-head">
-					<p class="eyebrow eyebrow-v">
-						{isEs
-							? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} · Escritorio (${HEAD_TO_HEAD_METRICS.frameworks.length}-way + Dez) y Móvil (Android + iOS)`
-							: `${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks · Desktop (${HEAD_TO_HEAD_METRICS.frameworks.length}-Way + Dez) & Mobile (Android + iOS)`}
-					</p>
-					<h2 id="bench-heading">
-						{isEs
-							? 'Números reales en mismo host: escritorio y móvil'
-							: 'Same-host numbers across desktop and mobile'}
-					</h2>
-					<p>
-						{isEs
-							? `Cero cifras inventadas: cada dato viene de vulpi-apps/benchmarks (${HEAD_TO_HEAD_METRICS.vulpiVersion} en Ubuntu 24.04 y ${MOBILE_BENCHMARK_METRICS.ios.runnerOs}).`
-							: `Zero fabricated figures: every number is synced from vulpi-apps/benchmarks (${HEAD_TO_HEAD_METRICS.vulpiVersion} on Ubuntu 24.04 & ${MOBILE_BENCHMARK_METRICS.ios.runnerOs}).`}
-					</p>
-				</div>
-				<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
-					{isEs ? 'Todos los gráficos y tablas →' : 'All charts & tables →'}
-				</a>
-			</div>
-
-			<div class="grid-3 kpi-grid" style="margin-bottom: 1.15rem;">
+			<div class="telemetry-strip">
 				{
-					BIG_NUMBERS.map((kpi) => (
-						<article class={`card kpi-card kpi-tone-${kpi.tone}`}>
-							<span class={`pill pill-${kpi.tone}`}>{isEs ? kpi.eyebrowEs : kpi.eyebrowEn}</span>
-							<p class="stat-card-value">{kpi.value}</p>
-							<p class="kpi-delta">{isEs ? kpi.deltaEs : kpi.deltaEn}</p>
-							<p class="kpi-caption">{isEs ? kpi.captionEs : kpi.captionEn}</p>
-						</article>
+					telemetrySlots.map((slot) => (
+						<div class="telemetry-cell">
+							<span class="telemetry-label">{slot.label}</span>
+							<strong class="telemetry-value">{slot.value}</strong>
+							<span class="telemetry-delta">{slot.delta}</span>
+						</div>
 					))
 				}
 			</div>
-
-			<div class="grid-3 kpi-grid" style="margin-bottom: 1.5rem;">
-				{
-					MOBILE_BIG_NUMBERS.map((kpi) => (
-						<article class={`card kpi-card kpi-card-mobile kpi-tone-${kpi.tone}`}>
-							<span class={`pill pill-${kpi.tone}`}>{isEs ? kpi.eyebrowEs : kpi.eyebrowEn}</span>
-							<p class="stat-card-value">{kpi.value}</p>
-							<p class="kpi-delta">{isEs ? kpi.deltaEs : kpi.deltaEn}</p>
-							<p class="kpi-caption">{isEs ? kpi.captionEs : kpi.captionEn}</p>
-						</article>
-					))
-				}
-			</div>
-
-			<BenchmarkCharts locale={locale} mode="home" />
 		</div>
 	</section>
 
 	<NarrativePillars locale={locale} />
 
-	<section class="section platforms-showcase-section section-muted" aria-labelledby="five-platforms-heading">
+	<section class="section section-muted platforms-viewport" aria-labelledby="five-platforms-heading">
 		<div class="wrap">
 			<div class="section-head-split">
 				<div class="section-head">
 					<p class="eyebrow">
-						{isEs ? '5 plataformas nativas · 1 base de código en V' : '5 Native Platforms · 1 V Codebase'}
+						{isEs ? '5 plataformas nativas · 1 base en V' : '5 Native Platforms · 1 V Codebase'}
 					</p>
-					<h2 id="five-platforms-heading">
+					<SectionHeading id="five-platforms-heading" locale={locale}>
 						{isEs
-							? 'Escritorio y móvil desde un mismo núcleo en V'
+							? 'Escritorio y móvil desde un núcleo en V'
 							: 'Desktop and mobile from one V core'}
-					</h2>
+					</SectionHeading>
 				</div>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'platforms/')}>
 					{isEs ? 'Matriz completa de plataformas →' : 'Full platform matrix →'}
 				</a>
 			</div>
 
+			<PlatformsBannerFrame locale={locale} compact />
+
 			<div class="platforms-showcase-grid">
-				<article class="card platform-card platform-card--desktop">
+				<article class="studio-panel platform-card platform-card--desktop">
 					<div class="platform-card-top">
 						<div class="platform-card-id">
 							<span class="platform-icon-badge platform-icon-desktop" aria-hidden="true">
@@ -298,18 +241,18 @@ const quickstartModes = [
 									<line x1="8" y1="21" x2="16" y2="21" />
 								</svg>
 							</span>
-							<h3>Linux</h3>
+							<SectionHeading id="platform-card-linux" level="h3" locale={locale}>Linux</SectionHeading>
 						</div>
-						<span class="pill pill-info">{d.vulpiBinaryMib}</span>
+						<span class="pill pill-info">GTK 3</span>
 					</div>
 					<p class="platform-engine-line"><code>WebKitGTK 4.1</code></p>
-					<p class="platform-artifacts"><code>AppImage</code>, <code>.deb</code>, {isEs ? 'binario nativo' : 'native binary'}</p>
+					<p class="platform-artifacts"><code>AppImage</code>, <code>.deb</code>, <code>RPM</code></p>
 					<a class="platform-card-link" href={localizedHref(locale, 'docs/installation/') + '#os-webviews'}>
 						{isEs ? 'Requisitos Linux →' : 'Linux setup →'}
 					</a>
 				</article>
 
-				<article class="card platform-card platform-card--desktop">
+				<article class="studio-panel platform-card platform-card--desktop">
 					<div class="platform-card-top">
 						<div class="platform-card-id">
 							<span class="platform-icon-badge platform-icon-desktop" aria-hidden="true">
@@ -318,7 +261,7 @@ const quickstartModes = [
 									<path d="M2 18h20" />
 								</svg>
 							</span>
-							<h3>macOS</h3>
+							<SectionHeading id="platform-card-macos" level="h3" locale={locale}>macOS</SectionHeading>
 						</div>
 						<span class="pill pill-info">Cocoa</span>
 					</div>
@@ -329,7 +272,7 @@ const quickstartModes = [
 					</a>
 				</article>
 
-				<article class="card platform-card platform-card--desktop">
+				<article class="studio-panel platform-card platform-card--desktop">
 					<div class="platform-card-top">
 						<div class="platform-card-id">
 							<span class="platform-icon-badge platform-icon-desktop" aria-hidden="true">
@@ -340,7 +283,7 @@ const quickstartModes = [
 									<rect x="13" y="13" width="8" height="8" rx="1.5" />
 								</svg>
 							</span>
-							<h3>Windows</h3>
+							<SectionHeading id="platform-card-windows" level="h3" locale={locale}>Windows</SectionHeading>
 						</div>
 						<span class="pill pill-info">Win32</span>
 					</div>
@@ -351,7 +294,7 @@ const quickstartModes = [
 					</a>
 				</article>
 
-				<article class="card platform-card platform-card--mobile">
+				<article class="studio-panel platform-card platform-card--mobile">
 					<div class="platform-card-top">
 						<div class="platform-card-id">
 							<span class="platform-icon-badge platform-icon-mobile" aria-hidden="true">
@@ -363,9 +306,9 @@ const quickstartModes = [
 									<circle cx="14.5" cy="14" r="0.8" fill="currentColor" />
 								</svg>
 							</span>
-							<h3>Android</h3>
+							<SectionHeading id="platform-card-android" level="h3" locale={locale}>Android</SectionHeading>
 						</div>
-						<span class="pill pill-fox">{m.androidApkMib} APK · {m.androidCleanBuildS}</span>
+						<span class="pill pill-fox">{m.androidCleanBuildS} · NDK</span>
 					</div>
 					<p class="platform-engine-line"><code>android.webkit.WebView (JNI)</code></p>
 					<p class="platform-artifacts"><code>APK</code> / <code>AAB</code> + QR Dev (<code>vulpi dev --target android</code>)</p>
@@ -374,7 +317,7 @@ const quickstartModes = [
 					</a>
 				</article>
 
-				<article class="card platform-card platform-card--mobile">
+				<article class="studio-panel platform-card platform-card--mobile">
 					<div class="platform-card-top">
 						<div class="platform-card-id">
 							<span class="platform-icon-badge platform-icon-mobile" aria-hidden="true">
@@ -384,9 +327,9 @@ const quickstartModes = [
 									<circle cx="12" cy="18.5" r="0.8" fill="currentColor" />
 								</svg>
 							</span>
-							<h3>iOS</h3>
+							<SectionHeading id="platform-card-ios" level="h3" locale={locale}>iOS</SectionHeading>
 						</div>
-						<span class="pill pill-fox">{m.iosIpaMib} .ipa · {m.iosCleanBuildS}</span>
+						<span class="pill pill-fox">{m.iosCleanBuildS} · UIKit</span>
 					</div>
 					<p class="platform-engine-line"><code>UIKit + WKWebView</code></p>
 					<p class="platform-artifacts">Simulator <code>.app</code> / <code>.ipa</code> + QR Dev (<code>vulpi dev --target ios</code>)</p>
@@ -398,73 +341,14 @@ const quickstartModes = [
 		</div>
 	</section>
 
-	<section class="section" aria-labelledby="security-trust-heading">
-		<div class="wrap">
-			<article class="card security-trust-card" style="margin-bottom: 2.25rem;">
-				<div class="card-header-row">
-					<span class="pill pill-ok">
-						{isEs ? `Seguridad y cadena de suministro · ${SITE_CONFIG.latestTag}` : `Security & Supply-Chain Posture · ${SITE_CONFIG.latestTag}`}
-					</span>
-					<ScorecardBadge locale={locale} />
-				</div>
-				<h2 id="security-trust-heading" style="margin-top: 0.35rem;">
-					{isEs
-						? 'Huella mínima sin sacrificar ni un control de seguridad'
-						: 'Lean native binaries with full-strength supply-chain & runtime security'}
-				</h2>
-				<div class="security-pillars-grid">
-					<div class="security-pillar">
-						<h3>{isEs ? 'OpenSSF Scorecard y Releases' : 'OpenSSF Scorecard & Releases'}</h3>
-						<p>
-							{isEs
-								? 'SARIF en Code Scanning, Action SHAs de 40 chars, SHA256SUMS y SBOM CycloneDX 1.5.'
-								: 'SARIF Code Scanning, 40-char Action SHAs, SHA256SUMS, and CycloneDX 1.5 SBOMs.'}
-						</p>
-					</div>
-					<div class="security-pillar">
-						<h3>{isEs ? 'SLSA v1 + Cosign + npm OIDC' : 'SLSA v1 + Cosign + npm OIDC'}</h3>
-						<p>
-							{isEs
-								? 'Atestaciones verificables (gh attestation / cosign) y @vulpi-apps/* sin postinstall.'
-								: 'Verifiable release attestations and zero-postinstall OIDC @vulpi-apps/* packages.'}
-						</p>
-					</div>
-					<div class="security-pillar">
-						<h3>{isEs ? 'CodeQL SAST y ClusterFuzzLite' : 'CodeQL SAST & ClusterFuzzLite'}</h3>
-						<p>
-							{isEs
-								? 'Análisis estático FFI/TS/Actions y fuzzing continuo de capacidades, IPC, rutas y HTTP.'
-								: 'Continuous SAST on FFI/TS/Actions paired with fuzzing across capabilities, IPC, and HTTP.'}
-						</p>
-					</div>
-					<div class="security-pillar">
-						<h3>{isEs ? 'Confinamiento SO y Ed25519' : 'OS Confinement & Ed25519'}</h3>
-						<p>
-							{isEs
-								? 'Capacidades denegadas por defecto, Landlock/Seccomp/Seatbelt/Job Objects y actualizador firmado.'
-								: 'Deny-by-default capabilities, Landlock/Seccomp/Seatbelt/Job Objects, and Ed25519 updater.'}
-						</p>
-					</div>
-				</div>
-				<div class="actions" style="margin-top: 0.5rem;">
-					<a class="btn btn-primary" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
-						{isEs ? 'Verificar procedencia y Scorecard →' : 'OpenSSF Scorecard & Docs →'}
-					</a>
-					<a class="btn btn-secondary" href={SITE_CONFIG.openssfScorecardViewerUrl} rel="noopener noreferrer">
-						securityscorecards.dev ↗
-					</a>
-					<a class="btn btn-secondary" href={localizedHref(locale, 'plugins/')}>
-						{isEs ? '103 Comandos y Plugins →' : '103 Commands & Plugins →'}
-					</a>
-				</div>
-			</article>
-
+	<section class="section" aria-labelledby="workbench-heading">
+		<div class="wrap workbench-console">
 			<div class="section-head-split">
 				<div class="section-head">
 					<p class="eyebrow eyebrow-v">{isEs ? 'Puente tipado V ↔ TypeScript' : 'Typed V ↔ TypeScript Bridge'}</p>
-					<h2 id="workbench-heading">
+					<SectionHeading id="workbench-heading" locale={locale}>
 						{isEs ? 'Un contrato claro entre tu UI web y V nativo' : 'One typed contract between your web UI and native V'}
-					</h2>
+					</SectionHeading>
 				</div>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'schemas/')}>
 					{isEs ? 'Esquemas JSON →' : 'JSON Schemas →'}
@@ -519,7 +403,7 @@ fn build_app(backend runtime.Backend) !runtime.App {'{'}
 
 const info = await app.info();
 const win = getCurrentWindow();
-await win.setTitle(`${'{'}info.name{'}'} — Notes`);
+await win.setTitle(`${'{'}info.name{'}'}: Notes`);
 
 const result = await invoke&lt;{'{'} saved: boolean {'}'}&gt;(
   'notes.save',
@@ -613,105 +497,201 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 {'}'}</code></pre>
 				</div>
 			</div>
+
+			<article class="studio-panel security-trust-card" aria-labelledby="security-trust-heading" style="margin-top: 1.25rem;">
+				<div class="card-header-row">
+					<span class="pill pill-ok">
+						{isEs ? `Seguridad y cadena de suministro · ${SITE_CONFIG.latestTag}` : `Security & Supply-Chain Posture · ${SITE_CONFIG.latestTag}`}
+					</span>
+					<ScorecardBadge locale={locale} />
+				</div>
+				<SectionHeading id="security-trust-heading" locale={locale}>
+					{isEs
+						? 'Huella mínima con controles completos de seguridad'
+						: 'Small native binaries with full supply-chain and runtime security'}
+				</SectionHeading>
+				<div class="grid-4">
+					<div class="security-pillar">
+						<SectionHeading id="sec-pillar-scorecard" level="h3" locale={locale}>
+							OpenSSF Scorecard
+						</SectionHeading>
+						<p>
+							{isEs
+								? 'SARIF, Action SHAs de 40 chars, SHA256SUMS y CycloneDX 1.5.'
+								: 'SARIF, 40-char Action SHAs, SHA256SUMS, and CycloneDX 1.5.'}
+						</p>
+					</div>
+					<div class="security-pillar">
+						<SectionHeading id="sec-pillar-slsa" level="h3" locale={locale}>
+							SLSA v1 + Cosign
+						</SectionHeading>
+						<p>
+							{isEs
+								? 'Atestaciones verificables y @vulpi-apps/* OIDC sin postinstall.'
+								: 'Verifiable attestations and zero-postinstall OIDC @vulpi-apps/*.'}
+						</p>
+					</div>
+					<div class="security-pillar">
+						<SectionHeading id="sec-pillar-codeql" level="h3" locale={locale}>
+							CodeQL + Fuzzing
+						</SectionHeading>
+						<p>
+							{isEs
+								? 'SAST en FFI/TS/Actions y fuzzing de capacidades, IPC y HTTP.'
+								: 'FFI/TS/Actions SAST and fuzzing over capabilities, IPC, and HTTP.'}
+						</p>
+					</div>
+					<div class="security-pillar">
+						<SectionHeading id="sec-pillar-confinement" level="h3" locale={locale}>
+							{isEs ? 'Confinamiento SO' : 'OS Confinement'}
+						</SectionHeading>
+						<p>
+							{isEs
+								? 'Landlock, Seccomp, Seatbelt, Job Objects y actualizador Ed25519.'
+								: 'Landlock, Seccomp, Seatbelt, Job Objects, and Ed25519 updater.'}
+						</p>
+					</div>
+				</div>
+				<div class="actions" style="margin-top: 0.35rem;">
+					<a class="btn btn-primary" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
+						{isEs ? 'Procedencia y Scorecard →' : 'OpenSSF Scorecard & Docs →'}
+					</a>
+					<a class="btn btn-secondary" href={SITE_CONFIG.openssfScorecardViewerUrl} rel="noopener noreferrer">
+						securityscorecards.dev ↗
+					</a>
+					<a class="btn btn-secondary" href={localizedHref(locale, 'plugins/')}>
+						{isEs ? '103 Comandos y Plugins →' : '103 Commands & Plugins →'}
+					</a>
+				</div>
+			</article>
 		</div>
 	</section>
 
-	<section class="section section-muted" aria-labelledby="showcase-heading">
+	<section class="section section-muted" aria-labelledby="bench-heading">
+		<div class="wrap">
+			<div class="section-head-split">
+				<div class="section-head">
+					<p class="eyebrow eyebrow-v">
+						{isEs
+							? 'Benchmarks en mismo host · Escritorio y Móvil'
+							: 'Same-Host CI Benchmarks · Desktop & Mobile'}
+					</p>
+					<SectionHeading id="bench-heading" locale={locale}>
+						{isEs
+							? 'Comparativa directa en disco, build, IPC y móvil'
+							: 'Side-by-side disk, build, IPC, and mobile benchmarks'}
+					</SectionHeading>
+				</div>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
+					{isEs ? 'Todos los gráficos y tablas →' : 'All charts & tables →'}
+				</a>
+			</div>
+
+			<BenchmarkCharts locale={locale} mode="home" />
+		</div>
+	</section>
+
+	<section class="section" aria-labelledby="showcase-heading">
 		<div class="wrap">
 			<div class="section-head-split">
 				<div class="section-head">
 					<p class="eyebrow">{isEs ? 'Construido con Vulpi' : 'Built with Vulpi'}</p>
-					<h2 id="showcase-heading">
-						{isEs ? 'Dez en producción, apps reales y ejemplos CI' : 'Dez production migration, real apps & CI examples'}
-					</h2>
+					<SectionHeading id="showcase-heading" locale={locale}>
+						{isEs ? 'Dez en producción, apps reales y ejemplos CI' : 'Dez migration, production apps, and CI examples'}
+					</SectionHeading>
 				</div>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'examples/')}>
 					{isEs ? 'Ver todos los casos →' : 'View full showcase →'}
 				</a>
 			</div>
 
-			<article class="card dez-case-card" style="margin-bottom: 1.5rem;">
-				<div class="card-header-row">
-					<span class="pill pill-fox">{isEs ? 'Caso de Estudio · Blog de Ingeniería' : 'Case Study · Engineering Blog'}</span>
-					<span class="pill pill-ok">6 / 6 WebKitWebDriver E2E</span>
-				</div>
-				<h3 style="font-size: clamp(1.2rem, 2.2vw, 1.5rem); margin: 0.2rem 0 0;">
-					<a href={localizedHref(locale, 'blog/migrating-dez-from-tauri-to-vulpi/')}>
-						{isEs
-							? 'Migrando Dez de Tauri v2 a Vulpi: resultados reales en CI'
-							: 'Migrating Dez from Tauri v2 to Vulpi: Real-World Production Results'}
-					</a>
-				</h3>
-				<div class="dez-mini-metrics">
-					<div class="dez-mini-metric">
-						<strong>{DEZ_BLOG_STATS.combinedCacheVulpi}</strong>
-						<span>{isEs ? `Caché vs ${DEZ_BLOG_STATS.combinedCacheTauri} (${DEZ_BLOG_STATS.combinedCacheRatio})` : `Cache vs ${DEZ_BLOG_STATS.combinedCacheTauri} (${DEZ_BLOG_STATS.combinedCacheRatio})`}</span>
+			<div class="case-ledger">
+				<article class="studio-panel dez-case-card">
+					<div class="card-header-row">
+						<span class="pill pill-fox">{isEs ? 'Caso de Estudio · Blog' : 'Case Study · Engineering Blog'}</span>
+						<span class="pill pill-ok">6 / 6 WebKitWebDriver E2E</span>
 					</div>
-					<div class="dez-mini-metric">
-						<strong>{DEZ_BLOG_STATS.binaryVulpi}</strong>
-						<span>{isEs ? `Binario vs ${DEZ_BLOG_STATS.binaryTauri} (${DEZ_BLOG_STATS.binaryRatio})` : `Binary vs ${DEZ_BLOG_STATS.binaryTauri} (${DEZ_BLOG_STATS.binaryRatio})`}</span>
+					<SectionHeading id="dez-showcase-heading" level="h3" locale={locale}>
+						<a href={localizedHref(locale, 'blog/migrating-dez-from-tauri-to-vulpi/')}>
+							{isEs
+								? 'Migrando Dez de Tauri v2 a Vulpi: resultados en CI'
+								: 'Migrating Dez from Tauri v2 to Vulpi'}
+						</a>
+					</SectionHeading>
+					<div class="dez-mini-metrics">
+						<div class="dez-mini-metric">
+							<strong>{DEZ_BLOG_STATS.combinedCacheVulpi}</strong>
+							<span>{isEs ? `Caché vs ${DEZ_BLOG_STATS.combinedCacheTauri}` : `Cache vs ${DEZ_BLOG_STATS.combinedCacheTauri}`}</span>
+						</div>
+						<div class="dez-mini-metric">
+							<strong>{DEZ_BLOG_STATS.binaryVulpi}</strong>
+							<span>{isEs ? `Binario vs ${DEZ_BLOG_STATS.binaryTauri}` : `Binary vs ${DEZ_BLOG_STATS.binaryTauri}`}</span>
+						</div>
+						<div class="dez-mini-metric">
+							<strong>{DEZ_BLOG_STATS.cleanBuildVulpi}</strong>
+							<span>{isEs ? `Build vs ${DEZ_BLOG_STATS.cleanBuildTauri}` : `Build vs ${DEZ_BLOG_STATS.cleanBuildTauri}`}</span>
+						</div>
+						<div class="dez-mini-metric">
+							<strong>{DEZ_BLOG_STATS.ipcVulpi}</strong>
+							<span>{isEs ? `IPC vs ${DEZ_BLOG_STATS.ipcTauri}` : `IPC vs ${DEZ_BLOG_STATS.ipcTauri}`}</span>
+						</div>
 					</div>
-					<div class="dez-mini-metric">
-						<strong>{DEZ_BLOG_STATS.cleanBuildVulpi}</strong>
-						<span>{isEs ? `Build vs ${DEZ_BLOG_STATS.cleanBuildTauri} (${DEZ_BLOG_STATS.cleanBuildRatio})` : `Build vs ${DEZ_BLOG_STATS.cleanBuildTauri} (${DEZ_BLOG_STATS.cleanBuildRatio})`}</span>
+					<div class="actions" style="margin-top: 0.35rem;">
+						<a class="btn btn-primary" href={localizedHref(locale, 'blog/migrating-dez-from-tauri-to-vulpi/')}>
+							{isEs ? 'Leer caso de estudio →' : 'Read case study →'}
+						</a>
+						<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/') + '#chart-dez'}>
+							{isEs ? 'Métricas Dez' : 'Dez CI Benchmarks'}
+						</a>
 					</div>
-					<div class="dez-mini-metric">
-						<strong>{DEZ_BLOG_STATS.ipcVulpi}</strong>
-						<span>{isEs ? `IPC vs ${DEZ_BLOG_STATS.ipcTauri}` : `IPC vs ${DEZ_BLOG_STATS.ipcTauri}`}</span>
-					</div>
-				</div>
-				<div class="actions" style="margin-top: 0.35rem;">
-					<a class="btn btn-primary" href={localizedHref(locale, 'blog/migrating-dez-from-tauri-to-vulpi/')}>
-						{isEs ? 'Leer caso de estudio →' : 'Read case study →'}
-					</a>
-					<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/') + '#chart-dez'}>
-						{isEs ? 'Métricas Dez en Benchmarks' : 'Inspect Dez CI Benchmarks'}
-					</a>
-				</div>
-			</article>
+				</article>
 
-			<div class="grid-2" style="margin-bottom: 1.5rem;">
-				{
-					PRODUCTION_SHOWCASE.map((item) => (
-						<article class="card">
-							<div class="card-header-row">
-								<h3 style="margin:0;"><a href={item.url}>{item.name}</a></h3>
-								<span class="pill pill-ok">{isEs ? item.badgeEs : item.badgeEn}</span>
-							</div>
-							<p>{isEs ? item.summaryEs : item.summaryEn}</p>
-						</article>
-					))
-				}
-			</div>
-
-			<div class="grid-4">
-				{
-					EXAMPLES.filter((e) => e.featured).map((ex) => (
-						<article class="card">
-							<span class="pill pill-info">{ex.slug}</span>
-							<p>{isEs ? ex.modeEs : ex.modeEn}</p>
-							<a href={ex.url}>{isEs ? 'Ver fuente →' : 'View source →'}</a>
-						</article>
-					))
-				}
+				<div class="case-ledger-list">
+					{
+						PRODUCTION_SHOWCASE.map((item) => (
+							<article class="case-ledger-row">
+								<div class="card-header-row">
+									<SectionHeading id={`home-showcase-${item.id}`} level="h3" locale={locale}>
+										<a href={item.url}>{item.name}</a>
+									</SectionHeading>
+									<span class="pill pill-ok">{isEs ? item.badgeEs : item.badgeEn}</span>
+								</div>
+								<p style="margin: 0; font-size: 0.9rem;">{isEs ? item.summaryEs : item.summaryEn}</p>
+							</article>
+						))
+					}
+					{
+						EXAMPLES.filter((e) => e.featured).map((ex) => (
+							<article class="case-ledger-row">
+								<div class="card-header-row">
+									<SectionHeading id={`home-example-${ex.slug}`} level="h3" locale={locale}>
+										<a href={ex.url}>{ex.slug}</a>
+									</SectionHeading>
+									<span class="pill pill-info">{ex.repo}</span>
+								</div>
+								<p style="margin: 0; font-size: 0.88rem;">{isEs ? ex.modeEs : ex.modeEn}</p>
+							</article>
+						))
+					}
+				</div>
 			</div>
 		</div>
 	</section>
 
-	<section class="section" aria-labelledby="oss-program-banner-heading">
+	<section class="section section-muted" aria-labelledby="oss-program-banner-heading">
 		<div class="wrap">
-			<div class="grid-2">
+			<div class="dispatch-split" style="margin-bottom: 1.75rem;">
 				<div class="callout callout-fox" style="margin-block: 0; padding: clamp(1.25rem, 2.5vw, 1.6rem); display: flex; flex-direction: column; gap: 0.75rem;">
 					<p class="eyebrow" style="margin-bottom: 0;">
 						{isEs ? 'Programa Open Source · Sin costo' : 'Open-Source Migration Program · Free'}
 					</p>
-					<h2 id="oss-program-banner-heading" style="font-size: clamp(1.25rem, 2.2vw, 1.6rem); margin: 0;">
+					<SectionHeading id="oss-program-banner-heading" locale={locale}>
 						{isEs ? 'Migración gratuita para apps OSS' : 'Free migration PRs for OSS apps'}
-					</h2>
+					</SectionHeading>
 					<p style="margin: 0;">
 						{isEs
-							? '¿Mantienes una app Open Source en Electron, Tauri, Wails o Neutralinojs? Ofrecemos PRs gratuitos de migración y soporte.'
-							: 'Maintaining an open-source Electron, Tauri, Wails, or Neutralinojs app? We offer free hands-on migration PRs and post-migration support.'}
+							? 'Preparamos el PR de migración para apps open source en Electron, Tauri, Wails o Neutralinojs.'
+							: 'Free migration PRs for open-source Electron, Tauri, Wails, or Neutralinojs apps.'}
 					</p>
 					<div class="actions" style="margin-top: auto;">
 						<a class="btn btn-primary" href={localizedHref(locale, 'oss-program/')}>
@@ -723,14 +703,14 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					</div>
 				</div>
 
-				<article class="card skills-showcase-card" aria-labelledby="skills-heading">
+				<article class="studio-panel skills-showcase-card" aria-labelledby="skills-heading">
 					<div class="card-header-row">
 						<span class="pill pill-info">{isEs ? 'AI Agent Skills' : 'Official AI Agent Skills'}</span>
 						<span class="pill pill-ok">vulpi-migrate · build · security</span>
 					</div>
-					<h2 id="skills-heading" style="font-size: clamp(1.25rem, 2.2vw, 1.6rem); margin: 0;">
-						{isEs ? 'Migra y construye con IA en 1 comando' : 'Migrate & build with AI agents in 1 command'}
-					</h2>
+					<SectionHeading id="skills-heading" locale={locale}>
+						{isEs ? 'Migra y compila con agentes IA' : 'Migrate and build with AI agents'}
+					</SectionHeading>
 					<CodeBlock
 						code="npx skills add vulpi-apps/vulpi"
 						lang="bash"
@@ -748,59 +728,36 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					</div>
 				</article>
 			</div>
-		</div>
-	</section>
-
-	<section class="section section-muted" aria-labelledby="platforms-heading">
-		<div class="wrap">
-			<div class="section-head-split">
-				<div class="section-head">
-					<p class="eyebrow">{isEs ? 'Madurez verificada (1–10)' : 'Honest Platform Readiness (1–10)'}</p>
-					<h2 id="platforms-heading">
-						{isEs ? 'Transparente en cada objetivo' : 'Transparent at every target level'}
-					</h2>
-				</div>
-				<a class="btn btn-secondary" href={localizedHref(locale, 'platforms/')}>
-					{isEs ? 'Matriz completa (1–10) →' : 'Full maturity matrix →'}
-				</a>
-			</div>
-
-			<div class="grid-4" style="margin-bottom: 1.75rem;">
-				{
-					PLATFORM_DETAILS.slice(0, 4).map((p) => (
-						<article class="card">
-							<div class="card-header-row">
-								<h3 style="margin:0;">{isEs ? p.nameEs : p.nameEn}</h3>
-								<span class="pill pill-ok">{isEs ? `Nivel ${p.level}/10` : `Level ${p.level}/10`}</span>
-							</div>
-							<p><code>{p.renderer}</code></p>
-							<p style="font-size:0.88rem;">{isEs ? p.statusEs : p.statusEn}</p>
-						</article>
-					))
-				}
-			</div>
 
 			<div class="grid-4" aria-labelledby="next-heading">
 				<h2 id="next-heading" class="sr-only">{isEs ? 'Siguientes pasos' : 'Where to Next'}</h2>
-				<article class="card">
-					<h3>{isEs ? 'Instalación y canales' : 'Install & Channels'}</h3>
-					<p>{isEs ? `npm (@vulpi-apps/cli), Homebrew, AUR (vulpi-bin) y Releases ${SITE_CONFIG.latestTag}.` : `npm (@vulpi-apps/cli), Homebrew, AUR (vulpi-bin), and ${SITE_CONFIG.latestTag} releases.`}</p>
+				<article class="studio-panel">
+					<SectionHeading id="next-install" level="h3" locale={locale}>
+						{isEs ? 'Instalación' : 'Install'}
+					</SectionHeading>
+					<p>{isEs ? `npm, Homebrew, AUR y Releases ${SITE_CONFIG.latestTag}.` : `npm, Homebrew, AUR, and ${SITE_CONFIG.latestTag} releases.`}</p>
 					<a href={localizedHref(locale, 'installation/')}>{isEs ? 'Instalar Vulpi →' : 'Install Vulpi →'}</a>
 				</article>
-				<article class="card">
-					<h3>{isEs ? 'Esquemas JSON e IDE' : 'JSON Schemas & IDE'}</h3>
-					<p>{isEs ? 'Autocompletado Draft 2020-12 en VS Code, Zed, JetBrains y Neovim.' : 'Draft 2020-12 schemas in VS Code, Zed, JetBrains, and Neovim via /schemas/v1/.'}</p>
+				<article class="studio-panel">
+					<SectionHeading id="next-schemas" level="h3" locale={locale}>
+						{isEs ? 'Esquemas JSON' : 'JSON Schemas'}
+					</SectionHeading>
+					<p>{isEs ? 'Draft 2020-12 en VS Code, Zed y Neovim.' : 'Draft 2020-12 in VS Code, Zed, and Neovim.'}</p>
 					<a href={localizedHref(locale, 'schemas/')}>{isEs ? 'Ver esquemas →' : 'Browse schemas →'}</a>
 				</article>
-				<article class="card">
-					<h3>{isEs ? 'Guías de migración' : 'Migration Guides'}</h3>
-					<p>{isEs ? 'Equivalencias y `npx vulpi migrate` desde Electron, Tauri, Wails y Neutralino.' : 'Mapping & `npx vulpi migrate` from Electron, Tauri, Wails, and Neutralino.'}</p>
+				<article class="studio-panel">
+					<SectionHeading id="next-migrate" level="h3" locale={locale}>
+						{isEs ? 'Migración' : 'Migration'}
+					</SectionHeading>
+					<p>{isEs ? '`npx vulpi migrate` desde Electron, Tauri y Wails.' : '`npx vulpi migrate` from Electron, Tauri, and Wails.'}</p>
 					<a href={localizedHref(locale, 'migrate/')}>{isEs ? 'Comparar conceptos →' : 'Compare concepts →'}</a>
 				</article>
-				<article class="card">
-					<h3>{isEs ? 'Plantillas CVA y CNA' : 'CVA & CNA Starters'}</h3>
-					<p>{isEs ? 'V puro, React, Vue, Svelte, Solid, Preact y Astro.' : 'Official starters for pure V, React, Vue, Svelte, Solid, Preact, and Astro.'}</p>
-					<a href={localizedHref(locale, 'templates/')}>{isEs ? 'Ver plantillas →' : 'Browse starters →'}</a>
+				<article class="studio-panel">
+					<SectionHeading id="next-platforms" level="h3" locale={locale}>
+						{isEs ? 'Madurez y plantillas' : 'Readiness & Starters'}
+					</SectionHeading>
+					<p>{isEs ? 'Matriz 1–10 por plataforma y plantillas CVA/CNA.' : 'Verified 1–10 matrix plus CVA and CNA starters.'}</p>
+					<a href={localizedHref(locale, 'platforms/')}>{isEs ? 'Matriz de madurez →' : 'Platform matrix →'}</a>
 				</article>
 			</div>
 		</div>

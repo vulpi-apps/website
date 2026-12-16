@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
 import { SITE_CONFIG, type Locale } from '../data/site';
 import { MATURITY_SCALE, MATURITY_ROWS, PLATFORM_DETAILS } from '../data/maturity';
@@ -13,22 +15,28 @@ const isEs = locale === 'es';
 ---
 
 <BaseLayout
-	title={isEs ? 'Soporte de plataformas y madurez — Vulpi' : 'Platform Support & Maturity — Vulpi'}
+	title={isEs ? 'Soporte de plataformas y madurez: Vulpi' : 'Platform Support & Maturity: Vulpi'}
 	description={isEs
 		? 'Tabla honesta de madurez (1–10) y soporte por plataforma para Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView, iOS WKWebView y CEF opcional.'
 		: 'Honest 1–10 maturity scale and platform support matrix across Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView, iOS WKWebView, and optional CEF.'}
 	locale={locale}
 	currentSlug="platforms/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Espejo verificado de STATUS.md' : 'Verified from STATUS.md'}</p>
+			<p class="studio-eyebrow">{isEs ? 'Espejo verificado de STATUS.md' : 'Verified from STATUS.md'}</p>
 			<h1>{isEs ? 'Soporte de plataformas y madurez' : 'Platform Support & Maturity'}</h1>
 			<p>
 				{isEs
-					? 'Vulpi reporta exactamente el nivel verificado en código y CI sin inflar etiquetas de comercialización.'
+					? 'Vulpi reporta el nivel verificado en código y CI sin inflar etiquetas.'
 					: 'Vulpi reports exact verified code and CI evidence without inflating marketing claims.'}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Saltar a sección' : 'Jump to section'}>
+				<a href="#maturity-scale">{isEs ? 'Escala 1–10' : 'Maturity Scale'}</a>
+				<a href="#maturity-matrix">{isEs ? 'Matriz completa' : 'Maturity Matrix'}</a>
+				<a href="#webview-engines">{isEs ? 'Motores WebView' : 'WebView Engines'}</a>
+			</nav>
 		</div>
 	</section>
 
@@ -38,11 +46,13 @@ const isEs = locale === 'es';
 				<PlatformsBannerFrame locale={locale} />
 			</div>
 
-			<h2 id="maturity-scale">{isEs ? 'Escala de madurez (1–10)' : 'Maturity Scale (1–10)'}</h2>
+			<SectionHeading id="maturity-scale" locale={locale}>
+				{isEs ? 'Escala de madurez (1–10)' : 'Maturity Scale (1–10)'}
+			</SectionHeading>
 			<div class="grid-2" style="margin-bottom: 1.75rem;">
 				{
 					MATURITY_SCALE.map((item) => (
-						<div class="card" style="padding: 0.75rem 1rem; flex-direction: row; align-items: center;">
+						<div class="studio-panel" style="padding: 0.75rem 1rem; flex-direction: row; align-items: center;">
 							<span class="pill pill-info">{item.level}</span>
 							<strong>{isEs ? item.es : item.en}</strong>
 						</div>
@@ -50,8 +60,10 @@ const isEs = locale === 'es';
 				}
 			</div>
 
-			<h2 id="maturity-matrix">{isEs ? 'Matriz completa de madurez' : 'Complete Maturity Matrix'}</h2>
-			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Matriz completa de madurez' : 'Complete maturity matrix'}>
+			<SectionHeading id="maturity-matrix" locale={locale}>
+				{isEs ? 'Matriz completa de madurez' : 'Complete Maturity Matrix'}
+			</SectionHeading>
+			<div class="studio-table" tabindex="0" role="region" aria-label={isEs ? 'Matriz completa de madurez' : 'Complete maturity matrix'}>
 				<table>
 					<caption>{isEs ? 'Estado por subsistema según STATUS.md' : 'Subsystem status per STATUS.md'}</caption>
 					<thead>
@@ -75,13 +87,19 @@ const isEs = locale === 'es';
 				</table>
 			</div>
 
-			<h2 id="webview-engines" style="margin-top: 2.25rem;">{isEs ? 'Motores WebView por plataforma' : 'WebView Engines by Platform'}</h2>
+			<div style="margin-top: 2.25rem;">
+				<SectionHeading id="webview-engines" locale={locale}>
+					{isEs ? 'Motores WebView por plataforma' : 'WebView Engines by Platform'}
+				</SectionHeading>
+			</div>
 			<div class="grid-2">
 				{
 					PLATFORM_DETAILS.map((p) => (
-						<article class="card" id={`platform-${p.id}`}>
+						<article class={`studio-panel ${p.level >= 6 ? 'studio-panel-ok' : 'studio-panel-warn'}`} id={`platform-${p.id}`}>
 							<div class="card-header-row">
-								<h3 style="margin:0;">{isEs ? p.nameEs : p.nameEn}</h3>
+								<SectionHeading id={`platform-${p.id}-heading`} level="h3" locale={locale}>
+									{isEs ? p.nameEs : p.nameEn}
+								</SectionHeading>
 								<span class={p.level >= 6 ? 'pill pill-ok' : 'pill pill-warn'}>
 									{isEs ? `Nivel ${p.level}` : `Level ${p.level}`}
 								</span>

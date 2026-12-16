@@ -69,6 +69,67 @@ const VIEWPORTS = [
 	{ name: 'mobile', width: 390, height: 844 },
 ];
 
+const EXPECT_3D_STAGE_PATHS = new Set([
+	'/',
+	'/es/',
+	'/architecture/',
+	'/es/architecture/',
+	'/benchmarks/',
+	'/es/benchmarks/',
+	'/platforms/',
+	'/es/platforms/',
+]);
+
+const SCREENSHOT_FULL_PATHS = new Set([
+	'/',
+	'/es/',
+	'/benchmarks/',
+	'/es/benchmarks/',
+	'/architecture/',
+	'/es/architecture/',
+	'/platforms/',
+	'/es/platforms/',
+	'/docs/',
+	'/es/docs/',
+	'/docs/security/',
+	'/es/docs/security/',
+	'/migrate/',
+	'/es/migrate/',
+	'/oss-program/',
+	'/es/oss-program/',
+	'/blog/migrating-dez-from-tauri-to-vulpi/',
+	'/es/blog/migrating-dez-from-tauri-to-vulpi/',
+	'/examples/',
+	'/es/examples/',
+]);
+
+const ACTIVE_3D_PATHS = new Set(['/', '/es/', '/architecture/', '/benchmarks/']);
+const ACTIVE_3D_ROUTES = ROUTES.filter((r) => ACTIVE_3D_PATHS.has(r.path));
+
+async function launchChromiumWithWebgl(executablePath) {
+	const webglArgs = [
+		'--no-sandbox',
+		'--disable-dev-shm-usage',
+		'--use-gl=angle',
+		'--use-angle=swiftshader',
+		'--enable-unsafe-swiftshader',
+	];
+	try {
+		return await chromium.launch({
+			executablePath,
+			headless: true,
+			args: webglArgs,
+		});
+	} catch (err) {
+		console.warn(`SwiftShader/ANGLE Chromium launch failed (${err.message}); falling back to default args.`);
+		return await chromium.launch({
+			executablePath,
+			headless: true,
+			args: ['--no-sandbox', '--disable-dev-shm-usage'],
+		});
+	}
+}
+
 function parseArgs(argv) {
 	let distDir = path.resolve(REPO_ROOT, 'dist');
 	let screenshotDir = path.join(os.tmpdir(), 'vulpi-website-screenshots');
@@ -296,6 +357,21 @@ async function main() {
 						}
 
 						const reducedMotionApplied = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+						const stageCanvases = Array.from(
+							document.querySelectorAll('[data-3d-stage] [data-3d-canvas]'),
+						).map((canvas) => {
+							const stage = canvas.closest('[data-3d-stage]');
+							const rect = canvas.getBoundingClientRect();
+							return {
+								stageName: stage?.getAttribute('data-3d-stage') || 'unknown',
+								width: canvas.width,
+								height: canvas.height,
+								rectWidth: rect.width,
+								rectHeight: rect.height,
+								renderMode: canvas.dataset.renderMode || '',
+								motion: canvas.dataset.motion || '',
+							};
+						});
 
 						return {
 							scrollWidth: docEl.scrollWidth,
@@ -315,6 +391,7 @@ async function main() {
 							headerGithubContrast: Number(headerGithubContrast.toFixed(2)),
 							headerGithubHref,
 							reducedMotionApplied,
+							stageCanvases,
 						};
 					});
 
@@ -336,24 +413,10 @@ async function main() {
 						);
 					}
 
-					// Capture QA screenshots for visual review
-					if (
-						(vp.name === 'desktop' &&
-							(route.path === '/' ||
-								route.path === '/es/' ||
-								route.path === '/schemas/' ||
-								route.path === '/benchmarks/' ||
-								route.path === '/es/benchmarks/' ||
-								route.path === '/examples/')) ||
-						(vp.name === 'mobile' && route.path === '/')
-					) {
+					// Capture QA screenshots for visual review across EN/ES routes
+					if (SCREENSHOT_FULL_PATHS.has(route.path)) {
 						await page.screenshot({
-							path: path.join(screenshotDir, `${route.name}-${vp.name}-${theme}.png`),
-						});
-					}
-					if (vp.name === 'desktop' && theme === 'light' && route.path === '/') {
-						await page.screenshot({
-							path: path.join(screenshotDir, 'en-home-full-desktop-light.png'),
+							path: path.join(screenshotDir, `${route.name}-full-${vp.name}-${theme}.png`),
 							fullPage: true,
 						});
 					}
@@ -598,6 +661,26 @@ async function main() {
 						}
 					}
 					if (!metrics.reducedMotionApplied) failures.push(`${route.path} [${vp.name}/${theme}] reduced-motion emulation inactive`);
+					if (EXPECT_3D_STAGE_PATHS.has(route.path) && metrics.stageCanvases.length === 0) {
+						failures.push(`${route.path} [${vp.name}/${theme}] expected [data-3d-stage] [data-3d-canvas], found 0`);
+					}
+					for (const canvasMetric of metrics.stageCanvases) {
+						if (canvasMetric.width <= 0 || canvasMetric.height <= 0) {
+							failures.push(
+								`${route.path} [${vp.name}/${theme}] 3D canvas (${canvasMetric.stageName}) zero size ${canvasMetric.width}x${canvasMetric.height}`,
+							);
+						}
+						if (canvasMetric.motion !== 'reduced') {
+							failures.push(
+								`${route.path} [${vp.name}/${theme}] 3D canvas (${canvasMetric.stageName}) expected data-motion="reduced", got "${canvasMetric.motion}"`,
+							);
+						}
+						if (!['webgl2', 'canvas2d-fallback'].includes(canvasMetric.renderMode)) {
+							failures.push(
+								`${route.path} [${vp.name}/${theme}] 3D canvas (${canvasMetric.stageName}) invalid data-render-mode="${canvasMetric.renderMode}"`,
+							);
+						}
+					}
 
 					console.log(`Checked ${route.path} [${vp.name}/${theme}] contrast=${metrics.bodyContrast}:1 btn=${metrics.btnContrast}:1 overflow=${metrics.scrollWidth}/${metrics.innerWidth}`);
 				}
@@ -652,6 +735,240 @@ async function main() {
 				}
 			}
 			await ctx.close();
+		}
+
+		await browser.close();
+		browser = null;
+
+		// Active 3D & Deep-Link Pass (reducedMotion: 'no-preference', SwiftShader/ANGLE WebGL2)
+		const activeBrowser = await launchChromiumWithWebgl(executablePath);
+		try {
+			for (const theme of THEMES) {
+				for (const vp of VIEWPORTS) {
+					const context = await activeBrowser.newContext({
+						viewport: { width: vp.width, height: vp.height },
+						colorScheme: theme,
+						reducedMotion: 'no-preference',
+					});
+					await context.addInitScript((chosenTheme) => {
+						try {
+							localStorage.setItem('vulpi-theme', chosenTheme);
+						} catch {}
+					}, theme);
+
+					const activePage = await context.newPage();
+
+					for (const route of ACTIVE_3D_ROUTES) {
+						const consoleErrors = [];
+						const pageErrors = [];
+						const failedRequests = [];
+
+						const onConsole = (msg) => {
+							if (msg.type() === 'error') consoleErrors.push(msg.text());
+						};
+						const onPageError = (err) => {
+							pageErrors.push(String(err));
+						};
+						const onResponse = (resp) => {
+							if (resp.url().startsWith(baseUrl) && resp.status() >= 400) {
+								failedRequests.push(`${resp.status()} ${resp.url()}`);
+							}
+						};
+
+						activePage.on('console', onConsole);
+						activePage.on('pageerror', onPageError);
+						activePage.on('response', onResponse);
+
+						await activePage.goto(`${baseUrl}${route.path}`, { waitUntil: 'load', timeout: 30_000 });
+						await activePage.waitForTimeout(250);
+
+						const activeMetrics = await activePage.evaluate(() => {
+							const docEl = document.documentElement;
+							const stageCanvases = Array.from(
+								document.querySelectorAll('[data-3d-stage] [data-3d-canvas]'),
+							).map((canvas) => {
+								const stage = canvas.closest('[data-3d-stage]');
+								const rect = canvas.getBoundingClientRect();
+								return {
+									stageName: stage?.getAttribute('data-3d-stage') || 'unknown',
+									width: canvas.width,
+									height: canvas.height,
+									rectWidth: rect.width,
+									rectHeight: rect.height,
+									renderMode: canvas.dataset.renderMode || '',
+									motion: canvas.dataset.motion || '',
+								};
+							});
+							return {
+								scrollWidth: docEl.scrollWidth,
+								innerWidth: window.innerWidth,
+								stageCanvases,
+							};
+						});
+
+						if (activeMetrics.scrollWidth > activeMetrics.innerWidth) {
+							failures.push(
+								`${route.path} [active3d/${vp.name}/${theme}] overflow ${activeMetrics.scrollWidth}>${activeMetrics.innerWidth}`,
+							);
+						}
+						if (activeMetrics.stageCanvases.length === 0) {
+							failures.push(
+								`${route.path} [active3d/${vp.name}/${theme}] expected [data-3d-stage] [data-3d-canvas], found 0`,
+							);
+						}
+						for (const canvasMetric of activeMetrics.stageCanvases) {
+							if (canvasMetric.width <= 0 || canvasMetric.height <= 0) {
+								failures.push(
+									`${route.path} [active3d/${vp.name}/${theme}] 3D canvas (${canvasMetric.stageName}) zero size ${canvasMetric.width}x${canvasMetric.height}`,
+								);
+							}
+							if (!['webgl2', 'canvas2d-fallback'].includes(canvasMetric.renderMode)) {
+								failures.push(
+									`${route.path} [active3d/${vp.name}/${theme}] 3D canvas (${canvasMetric.stageName}) invalid data-render-mode="${canvasMetric.renderMode}"`,
+								);
+							}
+							if (canvasMetric.motion !== 'active') {
+								failures.push(
+									`${route.path} [active3d/${vp.name}/${theme}] 3D canvas (${canvasMetric.stageName}) expected data-motion="active", got "${canvasMetric.motion}"`,
+								);
+							}
+						}
+
+						// Capture active-3D screenshots for visual review (hero viewport on / & /es/, fullPage on all 4 active 3D routes)
+						if (route.path === '/' || route.path === '/es/') {
+							await activePage.screenshot({
+								path: path.join(screenshotDir, `${route.name}-hero-${vp.name}-${theme}.png`),
+							});
+						}
+						await activePage.screenshot({
+							path: path.join(screenshotDir, `${route.name}-full-${vp.name}-${theme}.png`),
+							fullPage: true,
+						});
+
+						// Interactive 3D stage controls & non-docs deep-link verification on desktop light
+						if (vp.name === 'desktop' && theme === 'light') {
+							if (route.path === '/') {
+								const kernelStage = activePage.locator('[data-3d-stage="kernel-stage"]');
+								const beforeTitle = (await kernelStage.locator('[data-readout-title]').textContent())?.trim() || '';
+								await kernelStage.locator('[data-kernel-target="android"]').click();
+								await activePage.waitForTimeout(80);
+								const afterTitle = (await kernelStage.locator('[data-readout-title]').textContent())?.trim() || '';
+								const afterMetrics = (await kernelStage.locator('[data-readout-metrics]').textContent())?.trim() || '';
+								const androidPressed = await kernelStage.locator('[data-kernel-target="android"]').getAttribute('aria-pressed');
+								if (!afterTitle || afterTitle === beforeTitle || !afterTitle.includes('Android') || !afterMetrics || androidPressed !== 'true') {
+									failures.push(
+										`${route.path} [active3d] KernelStage3D target switch failed (before="${beforeTitle}", after="${afterTitle}", pressed="${androidPressed}")`,
+									);
+								}
+
+								const toggleBtn = kernelStage.locator('[data-stage-toggle]');
+								await toggleBtn.click();
+								await activePage.waitForTimeout(60);
+								const motionAfterPause = await kernelStage.locator('[data-3d-canvas]').getAttribute('data-motion');
+								const togglePressedAfterPause = await toggleBtn.getAttribute('aria-pressed');
+								if (motionAfterPause !== 'reduced' || togglePressedAfterPause !== 'true') {
+									failures.push(
+										`${route.path} [active3d] KernelStage3D pause toggle failed (motion="${motionAfterPause}", pressed="${togglePressedAfterPause}")`,
+									);
+								}
+								await toggleBtn.click();
+								await activePage.waitForTimeout(60);
+								const motionAfterPlay = await kernelStage.locator('[data-3d-canvas]').getAttribute('data-motion');
+								if (motionAfterPlay !== 'active') {
+									failures.push(
+										`${route.path} [active3d] KernelStage3D resume toggle failed (motion="${motionAfterPlay}")`,
+									);
+								}
+							}
+
+							if (route.path === '/architecture/') {
+								const archStage = activePage.locator('[data-3d-stage="arch-scene"]');
+								const beforeArchTitle = (await archStage.locator('[data-readout-title]').textContent())?.trim() || '';
+								await archStage.locator('[data-arch-layer="runtime"]').click();
+								await activePage.waitForTimeout(80);
+								const afterArchTitle = (await archStage.locator('[data-readout-title]').textContent())?.trim() || '';
+								const afterModules = (await archStage.locator('[data-readout-modules]').textContent())?.trim() || '';
+								const runtimePressed = await archStage.locator('[data-arch-layer="runtime"]').getAttribute('aria-pressed');
+								if (!afterArchTitle || afterArchTitle === beforeArchTitle || !afterModules.includes('GrantRegistry') || runtimePressed !== 'true') {
+									failures.push(
+										`${route.path} [active3d] ArchScene3D layer switch failed (before="${beforeArchTitle}", after="${afterArchTitle}", modules="${afterModules}", pressed="${runtimePressed}")`,
+									);
+								}
+
+								const archAnchor = activePage.locator('main h2[id] a.heading-anchor[data-copy-anchor]').first();
+								const archAnchorHref = (await archAnchor.getAttribute('href')) || '';
+								if (!archAnchorHref.startsWith('#')) {
+									failures.push(`${route.path} [active3d] missing .heading-anchor[data-copy-anchor] href="#..."`);
+								} else {
+									await archAnchor.click();
+									await activePage.waitForTimeout(100);
+									const hashNow = await activePage.evaluate(() => window.location.hash);
+									const announcerNow = (await activePage.locator('#vulpi-copy-announcer').textContent())?.trim() || '';
+									if (hashNow !== archAnchorHref) {
+										failures.push(
+											`${route.path} [active3d] clicking .heading-anchor set hash "${hashNow}", expected "${archAnchorHref}"`,
+										);
+									}
+									if (announcerNow !== 'Link copied!') {
+										failures.push(
+											`${route.path} [active3d] #vulpi-copy-announcer expected "Link copied!", got "${announcerNow}"`,
+										);
+									}
+								}
+							}
+
+							if (route.path === '/benchmarks/') {
+								const benchStage = activePage.locator('[data-3d-stage="bench-stage"]');
+								const beforeBenchTitle = (await benchStage.locator('[data-readout-title]').textContent())?.trim() || '';
+								const beforeBenchVal = (await benchStage.locator('[data-readout-value]').textContent())?.trim() || '';
+								await benchStage.locator('[data-bench-metric="binarySize"]').click();
+								await benchStage.locator('[data-bench-fw="tauri"]').click();
+								await activePage.waitForTimeout(80);
+								const afterBenchTitle = (await benchStage.locator('[data-readout-title]').textContent())?.trim() || '';
+								const afterBenchVal = (await benchStage.locator('[data-readout-value]').textContent())?.trim() || '';
+								const metricPressed = await benchStage.locator('[data-bench-metric="binarySize"]').getAttribute('aria-pressed');
+								const fwPressed = await benchStage.locator('[data-bench-fw="tauri"]').getAttribute('aria-pressed');
+								if (
+									!afterBenchTitle ||
+									afterBenchTitle === beforeBenchTitle ||
+									!afterBenchTitle.includes('Tauri') ||
+									!afterBenchVal ||
+									afterBenchVal === beforeBenchVal ||
+									metricPressed !== 'true' ||
+									fwPressed !== 'true'
+								) {
+									failures.push(
+										`${route.path} [active3d] BenchStage3D switch failed (before="${beforeBenchTitle}/${beforeBenchVal}", after="${afterBenchTitle}/${afterBenchVal}")`,
+									);
+								}
+							}
+						}
+
+						activePage.off('console', onConsole);
+						activePage.off('pageerror', onPageError);
+						activePage.off('response', onResponse);
+
+						if (consoleErrors.length) {
+							failures.push(`${route.path} [active3d/${vp.name}/${theme}] console: ${consoleErrors.join('; ')}`);
+						}
+						if (pageErrors.length) {
+							failures.push(`${route.path} [active3d/${vp.name}/${theme}] pageerror: ${pageErrors.join('; ')}`);
+						}
+						if (failedRequests.length) {
+							failures.push(`${route.path} [active3d/${vp.name}/${theme}] HTTP>=400: ${failedRequests.join('; ')}`);
+						}
+
+						const modesSummary = activeMetrics.stageCanvases.map((c) => `${c.stageName}:${c.renderMode}`).join(', ');
+						console.log(
+							`Checked active-3D ${route.path} [${vp.name}/${theme}] stages=[${modesSummary}] overflow=${activeMetrics.scrollWidth}/${activeMetrics.innerWidth}`,
+						);
+					}
+
+					await context.close();
+				}
+			}
+		} finally {
+			await activeBrowser.close();
 		}
 	} finally {
 		if (browser) await browser.close();

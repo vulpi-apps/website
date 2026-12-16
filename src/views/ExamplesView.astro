@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import CodeBlock from '../components/CodeBlock.astro';
-import { type Locale } from '../data/site';
+import { localizedHref, type Locale } from '../data/site';
 import { EXAMPLES, PRODUCTION_SHOWCASE } from '../data/examples';
 
 interface Props {
@@ -10,57 +12,106 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
+const [primaryShowcase, ...secondaryShowcases] = PRODUCTION_SHOWCASE;
 ---
 
 <BaseLayout
-	title={isEs ? 'Casos reales y apps de referencia — Vulpi' : 'Production Showcase & Reference Apps — Vulpi'}
+	title={isEs ? 'Casos reales y apps de referencia: Vulpi' : 'Production Showcase & Reference Apps: Vulpi'}
 	description={isEs
-		? 'Aplicaciones en producción construidas con Vulpi (Veasel y Vlang Science Studio) y 10 aplicaciones de referencia verificadas en vulpi-apps/examples.'
+		? 'Aplicaciones en producción construidas con Vulpi (Veasel y Vlang Science Studio) y aplicaciones de referencia verificadas en vulpi-apps/examples.'
 		: 'Production desktop applications built with Vulpi (Veasel and Vlang Science Studio) plus verified reference apps in vulpi-apps/examples.'}
 	locale={locale}
 	currentSlug="examples/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Casos de uso y referencia' : 'Showcase & Reference Apps'}</p>
+			<p class="studio-eyebrow">{isEs ? 'Casos de uso y referencia' : 'Showcase & Reference Apps'}</p>
 			<h1>{isEs ? 'Aplicaciones reales y ejemplos verificados' : 'Production Showcase & Reference Apps'}</h1>
 			<p>
 				{isEs
-					? 'Explora proyectos reales migrados a Vulpi junto con la suite completa de aplicaciones de referencia en vulpi-apps/examples.'
-					: 'Explore production desktop applications running on Vulpi alongside the verified reference suite in vulpi-apps/examples.'}
+					? 'Proyectos reales migrados a Vulpi junto con la suite completa de aplicaciones de referencia en vulpi-apps/examples.'
+					: 'Production desktop applications running on Vulpi alongside the verified reference suite in vulpi-apps/examples.'}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Saltar a sección' : 'Jump to section'}>
+				<a href="#production-applications">{isEs ? 'Apps en producción' : 'Production Apps'}</a>
+				<a href="#reference-applications">{isEs ? 'Apps de referencia' : 'Reference Apps'}</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<h2 id="production-applications">{isEs ? 'Aplicaciones en producción e integraciones' : 'Production Applications & Ecosystem Integrations'}</h2>
-			<div class="grid-2" style="margin-bottom: 2.5rem;">
+			<SectionHeading id="production-applications" locale={locale}>
+				{isEs ? 'Aplicaciones en producción e integraciones' : 'Production Applications & Ecosystem Integrations'}
+			</SectionHeading>
+
+			<div class="case-ledger" style="margin-bottom: 2.5rem;">
 				{
-					PRODUCTION_SHOWCASE.map((item) => (
-						<article class="card" id={`showcase-${item.id}`}>
+					primaryShowcase && (
+						<article class="studio-panel studio-panel-fox" id={`showcase-${primaryShowcase.id}`}>
 							<div class="card-header-row">
-								<h3 style="margin:0;"><a href={item.url}>{item.name}</a></h3>
-								<span class="pill pill-ok">{isEs ? item.badgeEs : item.badgeEn}</span>
+								<SectionHeading id={`showcase-${primaryShowcase.id}-heading`} level="h3" locale={locale}>
+									<a href={primaryShowcase.url}>{primaryShowcase.name}</a>
+								</SectionHeading>
+								<span class="pill pill-ok">{isEs ? primaryShowcase.badgeEs : primaryShowcase.badgeEn}</span>
 							</div>
-							<p>{isEs ? item.summaryEs : item.summaryEn}</p>
+							<p>{isEs ? primaryShowcase.summaryEs : primaryShowcase.summaryEn}</p>
 							<ul>
-								{(isEs ? item.highlightsEs : item.highlightsEn).map((h) => (
+								{(isEs ? primaryShowcase.highlightsEs : primaryShowcase.highlightsEn).map((h) => (
 									<li>{h}</li>
 								))}
 							</ul>
 						</article>
-					))
+					)
 				}
+
+				<div class="case-ledger-list">
+					{
+						secondaryShowcases.map((item) => (
+							<article class="studio-panel studio-panel-v case-ledger-row" id={`showcase-${item.id}`}>
+								<div class="card-header-row">
+									<SectionHeading id={`showcase-${item.id}-heading`} level="h3" locale={locale}>
+										<a href={item.url}>{item.name}</a>
+									</SectionHeading>
+									<span class="pill pill-ok">{isEs ? item.badgeEs : item.badgeEn}</span>
+								</div>
+								<p>{isEs ? item.summaryEs : item.summaryEn}</p>
+								<ul>
+									{(isEs ? item.highlightsEs : item.highlightsEn).map((h) => (
+										<li>{h}</li>
+									))}
+								</ul>
+							</article>
+						))
+					}
+					<article class="studio-panel dez-case-card case-ledger-row">
+						<div class="card-header-row">
+							<SectionHeading id="showcase-dez-heading" level="h3" locale={locale}>
+								<a href={localizedHref(locale, 'blog/migrating-dez-from-tauri-to-vulpi/')}>Dez (Tauri v2 → Vulpi)</a>
+							</SectionHeading>
+							<span class="pill pill-fox">6 / 6 E2E</span>
+						</div>
+						<p>
+							{isEs
+								? 'Port completo de producción con lado a lado en CI: caché dev+release, binario nativo y tiempos de compilación.'
+								: 'Full production port benchmarked side by side in CI across compiler cache, native binary size, and build speed.'}
+						</p>
+					</article>
+				</div>
 			</div>
 
-			<h2 id="reference-applications">{isEs ? 'Aplicaciones de referencia (vulpi-apps/examples)' : 'Reference Applications (vulpi-apps/examples)'}</h2>
+			<SectionHeading id="reference-applications" locale={locale}>
+				{isEs ? 'Aplicaciones de referencia (vulpi-apps/examples)' : 'Reference Applications (vulpi-apps/examples)'}
+			</SectionHeading>
 			<div class="grid-2">
 				{
 					EXAMPLES.map((ex) => (
-						<article class="card" id={`example-${ex.slug}`}>
+						<article class={`studio-panel ${ex.featured ? 'studio-panel-fox' : 'studio-panel-v'}`} id={`example-${ex.slug}`}>
 							<div class="card-header-row">
-								<h3 style="font-size:1.2rem;margin:0;"><a href={ex.url}>{ex.slug}</a></h3>
+								<SectionHeading id={`example-${ex.slug}-heading`} level="h3" locale={locale}>
+									<a href={ex.url}>{ex.slug}</a>
+								</SectionHeading>
 								<span class={ex.featured ? 'pill pill-fox' : 'pill pill-info'}>{ex.repo}</span>
 							</div>
 							<p><strong>{isEs ? 'Enfoque:' : 'Focus:'}</strong> {isEs ? ex.modeEs : ex.modeEn}</p>

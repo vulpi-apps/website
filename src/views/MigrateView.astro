@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CodeBlock from '../components/CodeBlock.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
@@ -21,206 +22,275 @@ mkdir -p .agents/skills # or ~/.agents/skills
 cp -r /tmp/vulpi/skills/* .agents/skills/`;
 
 const migrationPrompt = isEs
-	? 'Usa la skill vulpi-migrate para auditar esta app de escritorio (Tauri / Electron / Wails / Neutralinojs), instalar @vulpi-apps/cli y @vulpi-apps/api vía npm, crear MIGRATION_PARITY.md, generar vulpi.config.json y vulpi.capabilities.json con $schema, migrar los comandos IPC a @vulpi-apps/api y verificar todo con npx vulpi doctor, npx vulpi check y tests MockBackend.'
-	: 'Use the vulpi-migrate skill to audit this desktop app (Tauri / Electron / Wails / Neutralinojs), install @vulpi-apps/cli and @vulpi-apps/api via npm, create MIGRATION_PARITY.md, scaffold schema-validated vulpi.config.json and vulpi.capabilities.json, migrate backend commands to typed @vulpi-apps/api IPC, and verify with npx vulpi doctor, npx vulpi check, and MockBackend tests.';
+	? 'Usa la skill vulpi-migrate para auditar esta app (Tauri / Electron / Wails / Neutralinojs), instalar @vulpi-apps/cli y @vulpi-apps/api, crear MIGRATION_PARITY.md, generar vulpi.config.json y vulpi.capabilities.json con $schema, migrar IPC a @vulpi-apps/api y verificar con npx vulpi doctor, npx vulpi check y tests MockBackend.'
+	: 'Use the vulpi-migrate skill to audit this app (Tauri / Electron / Wails / Neutralinojs), install @vulpi-apps/cli and @vulpi-apps/api, create MIGRATION_PARITY.md, write schema-validated vulpi.config.json and vulpi.capabilities.json, migrate IPC to @vulpi-apps/api, and verify with npx vulpi doctor, npx vulpi check, and MockBackend tests.';
 ---
 
 <BaseLayout
-	title={isEs ? 'Guías de migración — Vulpi' : 'Migration Guides — Vulpi'}
+	title={isEs ? 'Guías de migración · Vulpi' : 'Migration Guides · Vulpi'}
 	description={isEs
-		? 'Cómo migrar arquitecturas desde Electron, Tauri, Wails o Neutralinojs hacia Vulpi usando @vulpi-apps/cli (npx vulpi migrate) y @vulpi-apps/api.'
-		: 'Architectural migration notes and npm-first npx vulpi migrate CLI workflow for teams moving from Electron, Tauri, Wails, or Neutralinojs to Vulpi.'}
+		? 'Migra aplicaciones desde Electron, Tauri, Wails o Neutralinojs a Vulpi con @vulpi-apps/cli (npx vulpi migrate), AI Agent Skills y @vulpi-apps/api.'
+		: 'Migrate desktop apps from Electron, Tauri, Wails, or Neutralinojs to Vulpi using npx vulpi migrate, AI Agent Skills, and @vulpi-apps/api.'}
 	locale={locale}
 	currentSlug="migrate/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head" aria-labelledby="migrate-title">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Guías de migración' : 'Migration Guides'}</p>
-			<h1>{isEs ? 'Migrar a Vulpi' : 'Migrating to Vulpi'}</h1>
+			<p class="eyebrow studio-eyebrow">{isEs ? 'Guías de migración' : 'Migration Guides'}</p>
+			<h1 id="migrate-title">{isEs ? 'Migrar a Vulpi' : 'Migrating to Vulpi'}</h1>
 			<p>
 				{isEs
-					? 'Equivalencias prácticas de arquitectura, comandos IPC, esquemas JSON y el comando `npx vulpi migrate` (vía `@vulpi-apps/cli`, sin instalar V ni el CLI globalmente) para equipos provenientes de Electron, Tauri, Wails o Neutralinojs.'
-					: 'Practical concept mapping across IPC, capabilities, JSON Schemas, and `npx vulpi migrate` (via `@vulpi-apps/cli`, no global V or CLI install required) for teams coming from Electron, Tauri, Wails, or Neutralinojs.'}
+					? 'Equivalencias de IPC y empaquetado, AI Agent Skills y el comando npx vulpi migrate (sin instalar V antes).'
+					: 'IPC and packaging mappings, AI Agent Skills, and npx vulpi migrate (no global V setup required).'}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Rutas de migración' : 'Migration sections'}>
+				<a href="#ai-agent-skills">AI Agent Skills</a>
+				<a href="#api-comparison">{isEs ? 'Matriz comparativa' : 'Comparison matrix'}</a>
+				<a href="#from-electron">Electron</a>
+				<a href="#from-tauri">Tauri</a>
+				<a href="#from-wails">Wails</a>
+				<a href="#from-neutralinojs">Neutralinojs</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<div class="callout callout-fox" style="margin-top: 0;">
-				<div class="section-head-split" style="margin-bottom: 0; align-items: center;">
-					<div style="flex: 1 1 20rem; min-width: 0;">
-						<p class="eyebrow" style="margin-bottom: 0.25rem;">
-							{isEs ? 'Programa de Migración Open Source' : 'Open-Source Migration Program'}
-						</p>
-						<h2 id="oss-migration-callout" style="font-size: clamp(1.15rem, 2vw, 1.4rem); margin: 0 0 0.3rem;">
-							{isEs
-								? '¿Mantienes una app Open Source? Te ayudamos a migrarla gratis.'
-								: 'Maintaining an Open-Source app? Apply for hands-on migration support.'}
-						</h2>
-						<p style="margin: 0;">
-							{isEs
-								? 'Los proyectos Open Source seleccionados reciben un PR de migración (inicial o completo), ventana de soporte post-migración y prioridad en solicitudes del framework.'
-								: 'Selected open-source projects receive a starter or full migration PR, a post-migration support window, and prioritized framework requests.'}
-						</p>
-					</div>
-					<div class="actions" style="margin-top: 0; max-width: 100%;">
+			<div class="dispatch-split">
+				<article class="studio-panel studio-panel-fox">
+					<p class="eyebrow" style="margin: 0;">
+						{isEs ? 'Programa de Migración Open Source' : 'Open-Source Migration Program'}
+					</p>
+					<SectionHeading id="oss-migration-callout" level="h2" locale={locale}>
+						{isEs
+							? '¿Mantienes una app Open Source? Te ayudamos a migrarla.'
+							: 'Maintaining an Open-Source app? Apply for migration support.'}
+					</SectionHeading>
+					<p>
+						{isEs
+							? 'Los proyectos seleccionados reciben un PR de migración (inicial o completo), soporte post-migración y prioridad en el framework.'
+							: 'Selected projects receive a starter or full migration PR, post-migration support, and prioritized framework work.'}
+					</p>
+					<div class="actions" style="margin-top: auto;">
 						<a class="btn btn-primary" href={localizedHref(locale, 'oss-program/')}>
 							{isEs ? 'Ver programa OSS →' : 'Explore OSS Program →'}
 						</a>
-						<a
-							class="btn btn-secondary"
-							href={SITE_CONFIG.ossProgramFormUrl}
-							rel="noopener noreferrer"
-						>
+						<a class="btn btn-secondary" href={SITE_CONFIG.ossProgramFormUrl} rel="noopener noreferrer">
 							{isEs ? 'Postularse por GitHub Issue' : 'Apply via GitHub Issue'}
 						</a>
 					</div>
-				</div>
-			</div>
+				</article>
 
-			<div class="callout">
-				<p>
-					<strong>{isEs ? 'Migración asistida por CLI (`npx vulpi migrate`):' : 'CLI-assisted migration (`npx vulpi migrate`):'}</strong>{' '}
-					{isEs
-						? 'Analiza automáticamente configuraciones existentes y genera `vulpi.config.json` y `vulpi.capabilities.json` con referencias "$schema" listas para tu IDE. Funciona al instante con `@vulpi-apps/cli` sin instalar V.'
-						: 'Analyze an existing desktop project and generate schema-validated `vulpi.config.json` and `vulpi.capabilities.json` manifests automatically — works immediately via `@vulpi-apps/cli` with zero V setup required:'}
-				</p>
-				<div style="margin-top: 0.75rem;">
+				<article class="studio-panel studio-panel-v">
+					<SectionHeading id="cli-migrate" level="h2" locale={locale}>
+						<code>npx vulpi migrate</code>
+					</SectionHeading>
+					<p>
+						{isEs
+							? 'Analiza proyectos existentes y escribe vulpi.config.json y vulpi.capabilities.json con "$schema" al instante vía @vulpi-apps/cli.'
+							: 'Analyzes existing apps and writes schema-validated vulpi.config.json and vulpi.capabilities.json immediately via @vulpi-apps/cli.'}
+					</p>
 					<CodeBlock code={migrateCliSnippet} lang="bash" filename="npx vulpi migrate" locale={locale} marginless />
-				</div>
+				</article>
 			</div>
 
-			<div id="ai-agent-skills" class="card" style="margin-top: 1.75rem; scroll-margin-top: 5.5rem;">
-				<p class="eyebrow" style="margin-bottom: 0.3rem;">
+			<section id="ai-agent-skills" class="studio-panel studio-panel-fox reticle-box" style="margin-top: 2rem; scroll-margin-top: 5.5rem;" aria-labelledby="ai-agent-skills-heading">
+				<p class="eyebrow" style="margin: 0;">
 					{isEs ? 'Skills Oficiales para Agentes IA' : 'Official AI Agent Skills'}
 				</p>
-				<h2 id="ai-agent-skills-heading" style="margin-top: 0;">
-					{isEs
-						? 'Migra con Agentes de Código IA — Skills Oficiales de Vulpi'
-						: 'Migrate with AI Coding Agents — Official Vulpi Skills'}
-				</h2>
+				<SectionHeading id="ai-agent-skills-heading" level="h2" locale={locale}>
+					{isEs ? 'Migra con Agentes IA: Skills Oficiales de Vulpi' : 'Migrate with AI Coding Agents: Official Vulpi Skills'}
+				</SectionHeading>
 				<p>
 					{isEs
-						? 'Instala los playbooks oficiales de Vulpi para que tu agente de código IA siga patrones verificados de migración, arquitectura y seguridad. Compatibles con Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf y agent-toolkit.'
-						: 'Install Vulpi’s official agent playbooks so your AI coding agent follows verified migration, architecture, and security patterns. Compatible with Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf, and agent-toolkit.'}
+						? 'Playbooks verificados para Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf y agent-toolkit.'
+						: 'Verified playbooks for Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf, and agent-toolkit.'}
 				</p>
 
-				<div class="grid-2" style="margin-top: 1rem;">
+				<div class="grid-2">
 					<div>
-						<h3 style="margin-top: 0; font-size: 1rem;">
+						<SectionHeading id="skills-one-command" level="h3" locale={locale}>
 							{isEs ? 'Instalación en 1 comando' : '1-Command Install'}
-						</h3>
+						</SectionHeading>
 						<CodeBlock code="npx skills add vulpi-apps/vulpi" lang="bash" filename="skills CLI" locale={locale} marginless />
 					</div>
 					<div>
-						<h3 style="margin-top: 0; font-size: 1rem;">
+						<SectionHeading id="skills-manual-install" level="h3" locale={locale}>
 							{isEs ? 'Instalación manual por Git' : 'Manual Git Install'}
-						</h3>
+						</SectionHeading>
 						<CodeBlock code={manualSkillsSnippet} lang="bash" filename=".agents/skills/" locale={locale} marginless />
 					</div>
 				</div>
 
-				<div class="grid-3" style="margin-top: 1.25rem;">
-					<article class="card">
-						<span class="pill pill-fox">vulpi-migrate</span>
-						<h3 style="margin-top: 0.5rem;">
-							<a
-								href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-migrate"
-								rel="noopener noreferrer"
-							>
-								{isEs ? 'Playbook de Migración' : 'Migration Playbook'}
-							</a>
-						</h3>
-						<p style="margin-bottom: 0;">
-							{isEs
-								? 'Guía paso a paso desde Tauri, Electron, Wails, Neutralinojs y otros frameworks a Vulpi, con tablas de equivalencia API y checklist de paridad.'
-								: 'Step-by-step migration workflow from Tauri, Electron, Wails, Neutralinojs, and more to Vulpi, complete with API mapping tables and parity checklists.'}
-						</p>
-					</article>
-
-					<article class="card">
-						<span class="pill pill-info">vulpi-build</span>
-						<h3 style="margin-top: 0.5rem;">
-							<a
-								href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-build"
-								rel="noopener noreferrer"
-							>
-								{isEs ? 'Construcción Idiomática' : 'Idiomatic App Building'}
-							</a>
-						</h3>
-						<p style="margin-bottom: 0;">
-							{isEs
-								? 'Mejores prácticas para scaffolding, IPC tipado, capacidades denegadas por defecto, tests con MockBackend, empaquetado y actualizaciones Ed25519.'
-								: 'Best practices for scaffolding, typed IPC, deny-by-default capabilities, MockBackend unit testing, cross-platform bundling, and Ed25519 updates.'}
-						</p>
-					</article>
-
-					<article class="card">
-						<span class="pill pill-ok">vulpi-security</span>
-						<h3 style="margin-top: 0.5rem;">
-							<a
-								href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-security"
-								rel="noopener noreferrer"
-							>
-								{isEs ? 'Auditoría de Seguridad' : 'Security Hardening'}
-							</a>
-						</h3>
-						<p style="margin-bottom: 0;">
-							{isEs
-								? 'Checklist para auditar vulpi.capabilities.json, origen IPC, navigation_filter y CSP, FS seguro contra symlinks, confinamiento de sidecars y open_with.'
-								: 'Audit checklist covering vulpi.capabilities.json least privilege, IPC origins, navigation_filter and CSP, symlink-safe FS, sidecar confinement, and open_with allowlists.'}
-						</p>
-					</article>
+				<div
+					class="studio-table table-scroll"
+					tabindex="0"
+					role="region"
+					aria-label={isEs ? 'Skills oficiales de Vulpi' : 'Official Vulpi skills'}
+					style="margin-block: 0.65rem;"
+				>
+					<table>
+						<thead>
+							<tr>
+								<th scope="col">Skill</th>
+								<th scope="col">{isEs ? 'Enfoque' : 'Scope'}</th>
+								<th scope="col">{isEs ? 'Repositorio' : 'Source'}</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<th scope="row"><span class="pill pill-fox">vulpi-migrate</span></th>
+								<td>
+									{isEs
+										? 'Migración paso a paso desde Tauri, Electron, Wails y Neutralinojs con tablas de API y checklist de paridad.'
+										: 'Step-by-step playbook from Tauri, Electron, Wails, and Neutralinojs with API mappings and parity checklists.'}
+								</td>
+								<td>
+									<a href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-migrate" rel="noopener noreferrer">
+										skills/vulpi-migrate →
+									</a>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><span class="pill pill-info">vulpi-build</span></th>
+								<td>
+									{isEs
+										? 'IPC tipado, capacidades denegadas por defecto, tests MockBackend, empaquetado y actualizador Ed25519.'
+										: 'Typed IPC, deny-by-default capabilities, MockBackend tests, bundling, and Ed25519 updates.'}
+								</td>
+								<td>
+									<a href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-build" rel="noopener noreferrer">
+										skills/vulpi-build →
+									</a>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><span class="pill pill-ok">vulpi-security</span></th>
+								<td>
+									{isEs
+										? 'Auditoría de permisos, orígenes IPC, navigation_filter, CSP, FS contra symlinks, sidecars y open_with.'
+										: 'Audit checklist for permissions, IPC origins, navigation_filter, CSP, symlink-safe FS, sidecars, and open_with.'}
+								</td>
+								<td>
+									<a href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-security" rel="noopener noreferrer">
+										skills/vulpi-security →
+									</a>
+								</td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 
-				<div style="margin-top: 1.25rem;">
-					<h3 style="margin-top: 0; font-size: 1rem;">
-						{isEs ? 'Prompt listo para copiar y pegar' : 'Ready-to-Paste Migration Prompt'}
-					</h3>
+				<div>
+					<SectionHeading id="skills-prompt" level="h3" locale={locale}>
+						{isEs ? 'Prompt listo para copiar' : 'Ready-to-Paste Migration Prompt'}
+					</SectionHeading>
 					<CodeBlock code={migrationPrompt} lang="prompt" filename="vulpi-migrate" locale={locale} marginless />
 				</div>
 
-				<div class="callout callout-v" style="margin-top: 1.25rem; margin-bottom: 0;">
+				<div class="callout callout-v" style="margin: 0.35rem 0 0;">
 					<p style="margin: 0;">
-						<strong>
-							{isEs
-								? '¿Quieres que el equipo de Vulpi construya el PR de migración para tu proyecto OSS?'
-								: 'Want the Vulpi team to build the migration PR for your OSS project?'}
-						</strong>{' '}
+						<strong>{isEs ? '¿Prefieres que el equipo Vulpi construya el PR?' : 'Prefer the Vulpi team to build the PR?'}</strong>{' '}
 						<a href={localizedHref(locale, 'oss-program/')}>
-							{isEs
-								? 'Postúlate al Programa de Migración Open Source →'
-								: 'Apply to the Open-Source Migration Program →'}
+							{isEs ? 'Postúlate al Programa de Migración Open Source →' : 'Apply to the Open-Source Migration Program →'}
 						</a>
 					</p>
 				</div>
+			</section>
+
+			<div style="margin-top: 2.5rem;">
+				<SectionHeading id="api-comparison" level="h2" locale={locale}>
+					{isEs ? 'Matriz comparativa por framework' : 'Side-by-Side Comparison Matrix'}
+				</SectionHeading>
 			</div>
 
-			<div class="grid-2" style="margin-top: 1.5rem;">
-				<article class="card">
-					<span class="pill pill-fox">Chromium + Node → OS WebView + V</span>
-					<h2 id="from-electron">{isEs ? 'Desde Electron' : 'From Electron'}</h2>
+			<div
+				class="studio-table table-scroll"
+				tabindex="0"
+				role="region"
+				aria-label={isEs ? 'Comparativa de migración entre frameworks' : 'Framework migration comparison matrix'}
+			>
+				<table>
+					<caption>{isEs ? 'Equivalencias principales al migrar a Vulpi' : 'Core concept mapping when migrating to Vulpi'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Área' : 'Area'}</th>
+							<th scope="col">Electron</th>
+							<th scope="col">Tauri v2</th>
+							<th scope="col">Wails v2</th>
+							<th scope="col">Neutralinojs</th>
+							<th scope="col">Vulpi</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">{isEs ? 'Motor Web' : 'Web Engine'}</th>
+							<td>Bundled Chromium</td>
+							<td>OS WebView</td>
+							<td>OS WebView</td>
+							<td>OS WebView</td>
+							<td>OS WebView (opt. CEF)</td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Puente IPC' : 'IPC Bridge'}</th>
+							<td><code>ipcRenderer.invoke</code></td>
+							<td><code>#[tauri::command]</code></td>
+							<td>Go bound structs</td>
+							<td>WebSocket daemon</td>
+							<td><code>ipc.Router</code> + <code>@vulpi-apps/api</code></td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Permisos' : 'Capabilities'}</th>
+							<td>Manual preload</td>
+							<td><code>capabilities/*.json</code></td>
+							<td>Go service scope</td>
+							<td>API allowlist</td>
+							<td><code>vulpi.capabilities.json</code></td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Empaquetado' : 'Packaging'}</th>
+							<td><code>electron-builder</code></td>
+							<td><code>tauri build</code></td>
+							<td><code>wails build</code></td>
+							<td><code>neu build</code></td>
+							<td><code>npx vulpi bundle / package</code></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="grid-2" style="margin-top: 2rem;">
+				<article class="studio-panel studio-panel-fox">
+					<div class="card-header-row">
+						<SectionHeading id="from-electron" level="h2" locale={locale}>
+							{isEs ? 'Desde Electron' : 'From Electron'}
+						</SectionHeading>
+						<span class="pill pill-fox">Chromium + Node → OS WebView + V</span>
+					</div>
 					<p>
 						{isEs
-							? 'Vulpi elimina Chromium y Node.js empaquetados por defecto, moviendo la lógica privilegiada a V nativo detrás de capacidades denegadas por defecto.'
-							: 'Vulpi drops bundled Chromium and Node.js by default, moving privileged host logic into compiled V behind deny-by-default capability checks.'}
+							? 'Elimina Chromium y Node.js empaquetados por defecto, moviendo la lógica del host a V compilado con capacidades denegadas por defecto.'
+							: 'Drops bundled Chromium and Node.js by default, moving host logic into compiled V behind deny-by-default capabilities.'}
 					</p>
 					<ul>
 						<li><code>ipcMain.handle</code> → <code>ipc.Router</code></li>
 						<li><code>preload.js</code> → built-in <code>window.__vulpi__</code> bridge</li>
 						<li><code>ipcRenderer.invoke</code> → <code>@vulpi-apps/api</code> <code>invoke()</code> &amp; <code>createStreamChannel()</code></li>
-						<li><code>electron-builder</code> → <code>npx vulpi bundle</code> / <code>npx vulpi package</code> (.deb, AppImage, .dmg, NSIS, MSI)</li>
+						<li><code>electron-builder</code> → <code>npx vulpi bundle</code> / <code>package</code> (.deb, AppImage, .dmg, NSIS, MSI)</li>
 					</ul>
 				</article>
 
-				<article class="card">
-					<span class="pill pill-info">Rust → V</span>
-					<h2 id="from-tauri">{isEs ? 'Desde Tauri' : 'From Tauri'}</h2>
+				<article class="studio-panel studio-panel-v">
+					<div class="card-header-row">
+						<SectionHeading id="from-tauri" level="h2" locale={locale}>
+							{isEs ? 'Desde Tauri' : 'From Tauri'}
+						</SectionHeading>
+						<span class="pill pill-info">Rust → V</span>
+					</div>
 					<p>
 						{isEs
-							? 'Ambos usan el WebView del sistema operativo y permisos explícitos, pero Vulpi reemplaza la cadena Rust/Cargo por módulos V puros de compilación rápida y shims C/ObjC/C++ mínimos.'
-							: 'Both share OS system webviews and explicit capabilities, while Vulpi replaces the Rust/Cargo toolchain with fast-compiling pure V modules and minimal C/ObjC/C++ shims.'}
+							? 'Comparte WebView del sistema y capacidades explícitas, reemplazando Rust/Cargo por módulos V de compilación rápida y shims mínimos.'
+							: 'Shares OS webviews and explicit capabilities while replacing Rust/Cargo with fast-compiling V modules and minimal shims.'}
 					</p>
 					<ul>
 						<li><code>#[tauri::command]</code> → <code>app.router.register(...)</code></li>
@@ -230,33 +300,41 @@ const migrationPrompt = isEs
 					</ul>
 				</article>
 
-				<article class="card">
-					<span class="pill pill-ok">Go → V</span>
-					<h2 id="from-wails">{isEs ? 'Desde Wails' : 'From Wails'}</h2>
+				<article class="studio-panel studio-panel-ok">
+					<div class="card-header-row">
+						<SectionHeading id="from-wails" level="h2" locale={locale}>
+							{isEs ? 'Desde Wails' : 'From Wails'}
+						</SectionHeading>
+						<span class="pill pill-ok">Go → V</span>
+					</div>
 					<p>
 						{isEs
-							? 'En lugar de enlazar métodos Go vía reflexión, Vulpi registra comandos tipados con control de capacidades explícito por ventana, comando y origen.'
-							: 'Instead of Go reflection binding, Vulpi registers explicit typed commands gated per window, command, and origin via capabilities.PermissionSet.'}
+							? 'Reemplaza el enlace Go por reflexión con comandos tipados en V acotados por ventana, comando y origen.'
+							: 'Replaces Go reflection binding with explicit typed V commands scoped per window, command, and origin.'}
 					</p>
 					<ul>
 						<li><code>wails dev / build</code> → <code>npx vulpi dev / build</code></li>
 						<li><code>runtime.EventsEmit</code> → <code>emit()</code> / <code>listen()</code></li>
-						<li><code>Go structs</code> → <code>ipc.Router</code> + generated TS types (<code>npx vulpi codegen</code>)</li>
+						<li><code>Go structs</code> → <code>ipc.Router</code> + TS types (<code>npx vulpi codegen</code>)</li>
 					</ul>
 				</article>
 
-				<article class="card">
-					<span class="pill pill-warn">WebSocket Daemon → Compiled V</span>
-					<h2 id="from-neutralinojs">{isEs ? 'Desde Neutralinojs' : 'From Neutralinojs'}</h2>
+				<article class="studio-panel studio-panel-warn">
+					<div class="card-header-row">
+						<SectionHeading id="from-neutralinojs" level="h2" locale={locale}>
+							{isEs ? 'Desde Neutralinojs' : 'From Neutralinojs'}
+						</SectionHeading>
+						<span class="pill pill-warn">WebSocket Daemon → Compiled V</span>
+					</div>
 					<p>
 						{isEs
-							? 'Vulpi permite escribir extensiones nativas compiladas directamente en el binario V junto a los plugins de sistema, sin depender únicamente de demonios WebSocket locales.'
-							: 'Vulpi lets you compile native extensions directly into the V binary with typed IPC instead of relying solely on a local WebSocket daemon.'}
+							? 'Compila extensiones nativas directo en el binario V junto a los plugins oficiales, sin depender de un daemon WebSocket local.'
+							: 'Compiles native extensions straight into the V binary alongside official plugins without a local WebSocket daemon.'}
 					</p>
 					<ul>
 						<li><code>Neutralino.filesystem</code> → <code>vulpi.plugins.fs</code> + path containment</li>
 						<li><code>Neutralino.storage</code> → <code>vulpi.plugins.storage</code></li>
-						<li><code>Neutralino.os.execCommand</code> → <code>vulpi</code> scoped sidecars &amp; shell capabilities</li>
+						<li><code>Neutralino.os.execCommand</code> → <code>vulpi</code> confined sidecars</li>
 					</ul>
 				</article>
 			</div>

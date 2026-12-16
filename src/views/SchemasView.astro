@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CodeBlock from '../components/CodeBlock.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { localizedHref, type Locale } from '../data/site';
 
 interface Props {
@@ -28,6 +29,31 @@ const capSnippet = `{
     ],
     "remote": { "allow_remote": false }
   }
+}`;
+
+const updaterSnippet = `{
+  "$schema": "https://vulpi-apps.github.io/schemas/v1/updater.schema.json",
+  "version": "1.2.0",
+  "channel": "stable",
+  "pub_date": "2026-12-14T12:00:00Z",
+  "platforms": {
+    "linux-x86_64": {
+      "url": "https://releases.example.com/deskapp-1.2.0.AppImage",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signature": "<base64-ed25519-signature>"
+    }
+  }
+}`;
+
+const resourceSnippet = `{
+  "$schema": "https://vulpi-apps.github.io/schemas/v1/resource-manifest.schema.json",
+  "resources": [
+    {
+      "path": "sidecars/ffmpeg",
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "size_bytes": 4194304
+    }
+  ]
 }`;
 
 const vscodeSnippet = `{
@@ -82,154 +108,214 @@ const schemas = [
 		name: 'config',
 		filename: 'vulpi.config.schema.json',
 		v1Url: 'https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json',
-		latestUrl: 'https://vulpi-apps.github.io/schemas/vulpi.config.schema.json',
 		href: '/schemas/v1/vulpi.config.schema.json',
 		targetFile: 'vulpi.config.json',
-		descEn: 'Project configuration schema covering app identity, build profiles and targets (linux, macos, windows, android, ios, ios-sim), asset embedding, window/webview options, deny-by-default capabilities, plugins, desktop/mobile bundler formats (incl. apk, aab, ios-app, ipa), updater, security policies, mobile (Android ABIs/permissions, iOS deployment target), and CEF.',
-		descEs: 'Esquema de configuración del proyecto: identidad, perfiles y objetivos de compilación (linux, macos, windows, android, ios, ios-sim), recursos embebidos, ventana/WebView, capacidades denegadas por defecto, plugins, formatos de empaquetado desktop/móvil (incl. apk, aab, ios-app, ipa), actualizador, políticas de seguridad, móvil (ABIs/permisos Android, objetivo iOS) y CEF.',
+		descEn: 'App identity, build profiles and targets (linux, macos, windows, android, ios, ios-sim), window/webview options, bundler formats (incl. apk, aab, ios-app, ipa), updater, mobile, and CEF.',
+		descEs: 'Identidad, perfiles y objetivos (linux, macos, windows, android, ios, ios-sim), ventana/WebView, empaquetado (incl. apk, aab, ios-app, ipa), actualizador, móvil y CEF.',
 	},
 	{
 		name: 'capabilities',
 		filename: 'capabilities.schema.json',
 		v1Url: 'https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json',
-		latestUrl: 'https://vulpi-apps.github.io/schemas/v1/capabilities.schema.json',
 		href: '/schemas/v1/capabilities.schema.json',
-		targetFile: 'vulpi.capabilities.json / capabilities/*.json',
-		descEn: 'Deny-by-default capability rules, per-window origin allowlists, filesystem path scopes, HTTP host allowlists, remote-content CSP policies, and dynamic grant definitions.',
-		descEs: 'Reglas de capacidades denegadas por defecto, orígenes por ventana, ámbitos de rutas de archivos, listas blancas HTTP, políticas CSP de contenido remoto y permisos dinámicos.',
+		targetFile: 'vulpi.capabilities.json',
+		descEn: 'Deny-by-default capability rules, per-window origin allowlists, filesystem scopes, HTTP host allowlists, remote CSP policies, and dynamic grants.',
+		descEs: 'Reglas denegadas por defecto, orígenes por ventana, rutas permitidas, listas blancas HTTP, políticas CSP remotas y permisos dinámicos.',
 	},
 	{
 		name: 'updater',
 		filename: 'updater.schema.json',
 		v1Url: 'https://vulpi-apps.github.io/schemas/v1/updater.schema.json',
-		latestUrl: 'https://vulpi-apps.github.io/schemas/updater.schema.json',
 		href: '/schemas/v1/updater.schema.json',
 		targetFile: 'latest.json',
-		descEn: 'Signed update manifest format verified by vulpi.updater with SemVer version ordering, HTTPS artifact URLs, SHA-256 digests, release channels, key IDs, and Ed25519 signatures.',
-		descEs: 'Formato de manifiesto de actualización verificado por vulpi.updater con ordenamiento SemVer, URLs HTTPS, sumas SHA-256, canales, identificadores de clave y firmas Ed25519.',
+		descEn: 'Signed update manifest verified by vulpi.updater with SemVer ordering, HTTPS URLs, SHA-256 digests, release channels, key IDs, and Ed25519 signatures.',
+		descEs: 'Manifiesto de actualización verificado por vulpi.updater con SemVer, URLs HTTPS, sumas SHA-256, canales, IDs de clave y firmas Ed25519.',
 	},
 	{
 		name: 'resource-manifest',
 		filename: 'resource-manifest.schema.json',
 		v1Url: 'https://vulpi-apps.github.io/schemas/v1/resource-manifest.schema.json',
-		latestUrl: 'https://vulpi-apps.github.io/schemas/resource-manifest.schema.json',
 		href: '/schemas/v1/resource-manifest.schema.json',
 		targetFile: 'manifest.json',
-		descEn: 'SHA-256 and exact byte-size integrity manifest checked by vulpi bundle and vulpi package before staging bundled assets or sidecar binaries.',
+		descEn: 'SHA-256 and exact byte-size manifest checked by vulpi bundle and vulpi package before staging bundled assets or sidecars.',
 		descEs: 'Manifiesto de integridad SHA-256 y tamaño exacto en bytes verificado por vulpi bundle y vulpi package antes de empaquetar recursos o sidecars.',
 	},
 ];
 ---
 
 <BaseLayout
-	title={isEs ? 'Esquemas JSON Draft 2020-12 e IDE — Vulpi' : 'JSON Schemas (Draft 2020-12) & IDE Setup — Vulpi'}
+	title={isEs ? 'Esquemas JSON Draft 2020-12 e IDE · Vulpi' : 'JSON Schemas (Draft 2020-12) & IDE Setup · Vulpi'}
 	description={isEs
 		? 'Esquemas JSON públicos Draft 2020-12 para vulpi.config.json, capabilities/*.json, updater y resource-manifest con autocompletado en VS Code, Zed, JetBrains y Neovim.'
 		: 'Public Draft 2020-12 JSON Schemas for vulpi.config.json, capabilities/*.json, updater, and resource-manifest with VS Code, Zed, JetBrains, and Neovim integration.'}
 	locale={locale}
 	currentSlug="schemas/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head" aria-labelledby="schemas-title">
 		<div class="wrap">
-			<p class="eyebrow">JSON Schema Draft 2020-12</p>
-			<h1>{isEs ? 'Esquemas JSON públicos e integración IDE' : 'Public JSON Schemas & IDE Integration'}</h1>
+			<p class="eyebrow studio-eyebrow">JSON Schema Draft 2020-12</p>
+			<h1 id="schemas-title">{isEs ? 'Esquemas JSON públicos e integración IDE' : 'Public JSON Schemas & IDE Integration'}</h1>
 			<p>
 				{isEs
-					? 'Autocompletado, documentación al pasar el cursor y validación estática para tus manifiestos de configuración, capacidades, actualizaciones y recursos.'
-					: 'Autocomplete, hover documentation, and static validation for your Vulpi config, capability, updater, and resource manifests.'}
+					? 'Autocompletado, documentación al pasar el cursor y validación estática para configuración, capacidades, actualizaciones y recursos.'
+					: 'Autocomplete, hover docs, and static validation for Vulpi config, capability, updater, and resource manifests.'}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Secciones de esquemas' : 'Schema sections'}>
+				<a href="#hosted-schemas">{isEs ? 'Esquemas publicados' : 'Hosted schemas'}</a>
+				<a href="#direct-schema-usage">{isEs ? 'Vista previa' : 'Manifest preview'}</a>
+				<a href="#editor-setup">{isEs ? 'Editores' : 'Editor setup'}</a>
+				<a href="#offline-cli-validation">{isEs ? 'CLI offline' : 'Offline CLI'}</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<h2 id="hosted-schemas">{isEs ? 'Esquemas publicados (/schemas/v1/)' : 'Hosted Schemas (/schemas/v1/)'}</h2>
+			<SectionHeading id="hosted-schemas" level="h2" locale={locale}>
+				{isEs ? 'Esquemas publicados (/schemas/v1/)' : 'Hosted Schemas (/schemas/v1/)'}
+			</SectionHeading>
 			<p>
 				{isEs
-					? 'Cada esquema está alojado estáticamente bajo /schemas/v1/ (inmutable) y /schemas/ (última versión) para referenciarlo directamente desde "$schema".'
-					: 'Each schema is statically hosted under both /schemas/v1/ (pinned) and /schemas/ (latest) for direct "$schema" referencing.'}
+					? 'Cada esquema vive en /schemas/v1/ (fijo) y /schemas/ (última versión) para referenciarlo directo desde "$schema".'
+					: 'Each schema is hosted statically at /schemas/v1/ (pinned) and /schemas/ (latest) for direct "$schema" referencing.'}
 			</p>
 
-			<div class="grid-2">
-				{
-					schemas.map((s) => (
-						<article class="card" id={`schema-${s.name}`}>
-							<div class="card-header-row">
-								<h3 style="margin:0;"><code>{s.filename}</code></h3>
-								<span class="pill pill-info">{s.targetFile}</span>
-							</div>
-							<p>{isEs ? s.descEs : s.descEn}</p>
-							<p style="font-size:0.84rem;word-break:break-all;">
-								<strong>$id:</strong> <a href={s.href}><code>{s.v1Url}</code></a>
-							</p>
-						</article>
-					))
-				}
+			<div
+				class="studio-table table-scroll"
+				tabindex="0"
+				role="region"
+				aria-label={isEs ? 'Lista de esquemas JSON públicos' : 'Hosted JSON Schemas index'}
+			>
+				<table>
+					<caption>{isEs ? 'Esquemas Draft 2020-12 disponibles' : 'Available Draft 2020-12 schemas'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Esquema' : 'Schema'}</th>
+							<th scope="col">{isEs ? 'Archivo destino' : 'Target File'}</th>
+							<th scope="col">{isEs ? 'Cobertura' : 'Coverage'}</th>
+							<th scope="col">$id</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							schemas.map((s) => (
+								<tr id={`schema-${s.name}`}>
+									<th scope="row"><code>{s.filename}</code></th>
+									<td><span class="pill pill-info">{s.targetFile}</span></td>
+									<td>{isEs ? s.descEs : s.descEn}</td>
+									<td style="word-break:break-all;">
+										<a href={s.href}><code>{s.v1Url}</code></a>
+									</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
 			</div>
 
-			<h2 id="direct-schema-usage" style="margin-top: 2.5rem;">{isEs ? 'Uso directo con "$schema"' : 'Direct "$schema" Usage'}</h2>
-			<div class="grid-2">
-				<article class="card">
-					<h3><code>vulpi.config.json</code></h3>
+			<div style="margin-top: 2.5rem;">
+				<SectionHeading id="direct-schema-usage" level="h2" locale={locale}>
+					{isEs ? 'Vista previa interactiva de manifiestos' : 'Interactive Manifest Preview'}
+				</SectionHeading>
+			</div>
+
+			<div class="workbench-console" data-schema-tabs-root>
+				<div class="workbench-tabs" role="tablist" aria-label={isEs ? 'Seleccionar manifiesto JSON' : 'Select JSON manifest'}>
+					<button type="button" class="wb-tab" role="tab" aria-selected="true" data-schema-tab="config">vulpi.config.json</button>
+					<button type="button" class="wb-tab" role="tab" aria-selected="false" data-schema-tab="capabilities">vulpi.capabilities.json</button>
+					<button type="button" class="wb-tab" role="tab" aria-selected="false" data-schema-tab="updater">latest.json</button>
+					<button type="button" class="wb-tab" role="tab" aria-selected="false" data-schema-tab="resource">manifest.json</button>
+				</div>
+
+				<div data-schema-panel="config">
 					<CodeBlock code={configSnippet} lang="json" filename="vulpi.config.json" locale={locale} marginless />
-				</article>
-				<article class="card">
-					<h3><code>vulpi.capabilities.json</code></h3>
+				</div>
+				<div data-schema-panel="capabilities" hidden>
 					<CodeBlock code={capSnippet} lang="json" filename="vulpi.capabilities.json" locale={locale} marginless />
-				</article>
+				</div>
+				<div data-schema-panel="updater" hidden>
+					<CodeBlock code={updaterSnippet} lang="json" filename="latest.json" locale={locale} marginless />
+				</div>
+				<div data-schema-panel="resource" hidden>
+					<CodeBlock code={resourceSnippet} lang="json" filename="manifest.json" locale={locale} marginless />
+				</div>
 			</div>
 
-			<h2 id="editor-setup" style="margin-top: 2.5rem;">{isEs ? 'Configuración en editores (VS Code, Zed, JetBrains, Neovim)' : 'Editor Setup (VS Code, Zed, JetBrains, Neovim)'}</h2>
+			<div style="margin-top: 2.5rem;">
+				<SectionHeading id="editor-setup" level="h2" locale={locale}>
+					{isEs ? 'Configuración en editores (VS Code, Zed, JetBrains, Neovim)' : 'Editor Setup (VS Code, Zed, JetBrains, Neovim)'}
+				</SectionHeading>
+			</div>
 			<div class="grid-2">
-				<article class="card">
-					<span class="pill pill-ok">VS Code</span>
-					<h3><code>.vscode/settings.json</code></h3>
+				<article class="studio-panel studio-panel-ok">
+					<div class="card-header-row">
+						<SectionHeading id="editor-vscode" level="h3" locale={locale}>
+							<code>.vscode/settings.json</code>
+						</SectionHeading>
+						<span class="pill pill-ok">VS Code</span>
+					</div>
 					<p>
 						{isEs
-							? 'Además de detectar "$schema" en línea, puedes asociar automáticamente todos los archivos de capacidades en tu repositorio:'
-							: 'Beyond inline "$schema" resolution, map all Vulpi manifests workspace-wide in .vscode/settings.json:'}
+							? 'Asocia los archivos de configuración y capacidades en todo el workspace:'
+							: 'Map Vulpi config and capability files workspace-wide in .vscode/settings.json:'}
 					</p>
 					<CodeBlock code={vscodeSnippet} lang="json" filename=".vscode/settings.json" locale={locale} marginless />
 				</article>
 
-				<article class="card">
-					<span class="pill pill-info">Zed</span>
-					<h3><code>.zed/settings.json</code></h3>
+				<article class="studio-panel studio-panel-v">
+					<div class="card-header-row">
+						<SectionHeading id="editor-zed" level="h3" locale={locale}>
+							<code>.zed/settings.json</code>
+						</SectionHeading>
+						<span class="pill pill-info">Zed</span>
+					</div>
 					<p>
 						{isEs
-							? 'Zed resuelve automáticamente la propiedad "$schema" vía vscode-json-languageservice o mediante configuración LSP:'
-							: 'Zed resolves inline "$schema" URIs automatically via its built-in JSON language server, or via workspace LSP settings:'}
+							? 'Zed resuelve "$schema" automáticamente o mediante configuración LSP:'
+							: 'Zed resolves inline "$schema" URIs automatically or via workspace LSP settings:'}
 					</p>
 					<CodeBlock code={zedSnippet} lang="json" filename=".zed/settings.json" locale={locale} marginless />
 				</article>
 
-				<article class="card">
-					<span class="pill pill-warn">JetBrains IDEs</span>
-					<h3>{isEs ? 'Mapeos de esquema JSON' : 'JSON Schema Mappings'}</h3>
+				<article class="studio-panel studio-panel-warn">
+					<div class="card-header-row">
+						<SectionHeading id="editor-jetbrains" level="h3" locale={locale}>
+							{isEs ? 'Mapeos de esquema JSON' : 'JSON Schema Mappings'}
+						</SectionHeading>
+						<span class="pill pill-warn">JetBrains IDEs</span>
+					</div>
 					<p>
 						{isEs
-							? 'En Settings → Languages & Frameworks → Schemas and DTDs → JSON Schema Mappings, registra la URL del esquema con versión JSON Schema 2020-12 (o usa "$schema" en el archivo).'
-							: 'Open Settings → Languages & Frameworks → Schemas and DTDs → JSON Schema Mappings, paste the schema URL, and set schema version to JSON Schema 2020-12.'}
+							? 'En Settings → Languages & Frameworks → Schemas and DTDs → JSON Schema Mappings, registra la URL con versión JSON Schema 2020-12.'
+							: 'In Settings → Languages & Frameworks → Schemas and DTDs → JSON Schema Mappings, add the schema URL and select JSON Schema 2020-12.'}
 					</p>
 				</article>
 
-				<article class="card">
-					<span class="pill pill-fox">Neovim</span>
-					<h3><code>nvim-lspconfig</code> (<code>jsonls</code>)</h3>
+				<article class="studio-panel studio-panel-fox">
+					<div class="card-header-row">
+						<SectionHeading id="editor-neovim" level="h3" locale={locale}>
+							<code>nvim-lspconfig</code> (<code>jsonls</code>)
+						</SectionHeading>
+						<span class="pill pill-fox">Neovim</span>
+					</div>
 					<p>
 						{isEs
-							? 'Configura jsonls con los archivos de Vulpi para validación sin conexión o en línea:'
-							: 'Attach Vulpi schemas directly inside your jsonls LSP setup in Lua:'}
+							? 'Adjunta los esquemas en tu configuración jsonls en Lua:'
+							: 'Attach Vulpi schemas inside your jsonls LSP config in Lua:'}
 					</p>
 					<CodeBlock code={neovimSnippet} lang="lua" filename="init.lua" locale={locale} marginless />
 				</article>
 			</div>
 
-			<h2 id="offline-cli-validation" style="margin-top: 2.5rem;">{isEs ? 'Validación offline y migración desde el CLI' : 'Offline CLI Validation & Migration'}</h2>
+			<div style="margin-top: 2.5rem;">
+				<SectionHeading id="offline-cli-validation" level="h2" locale={locale}>
+					{isEs ? 'Validación offline y migración desde el CLI' : 'Offline CLI Validation & Migration'}
+				</SectionHeading>
+			</div>
 			<p>
 				{isEs
-					? 'El CLI nativo distribuido en @vulpi-apps/cli incluye los 4 esquemas compilados en el binario para validar y exportar sin conexión a internet y sin necesitar V instalado (los usuarios de Homebrew/AUR pueden omitir npx):'
-					: 'The native CLI shipped in @vulpi-apps/cli embeds all 4 Draft 2020-12 schemas directly in the binary for zero-network validation and export without V installed (Homebrew/AUR users can omit npx):'}
+					? 'El CLI nativo embebe los 4 esquemas Draft 2020-12 en el binario para validar y exportar sin conexión a internet (los usuarios de Homebrew/AUR pueden omitir npx):'
+					: 'The native CLI embeds all 4 Draft 2020-12 schemas in the binary for zero-network validation and export (Homebrew/AUR users can omit npx):'}
 			</p>
 			<CodeBlock code={offlineCliSnippet} lang="bash" filename="vulpi schema & check" locale={locale} />
 
@@ -243,4 +329,23 @@ const schemas = [
 			</div>
 		</div>
 	</section>
+
+	<script>
+		const schemaRoot = document.querySelector<HTMLElement>('[data-schema-tabs-root]');
+		if (schemaRoot) {
+			const tabs = Array.from(schemaRoot.querySelectorAll<HTMLButtonElement>('[data-schema-tab]'));
+			const panels = Array.from(schemaRoot.querySelectorAll<HTMLElement>('[data-schema-panel]'));
+			for (const tab of tabs) {
+				tab.addEventListener('click', () => {
+					const target = tab.dataset.schemaTab;
+					for (const t of tabs) {
+						t.setAttribute('aria-selected', String(t === tab));
+					}
+					for (const p of panels) {
+						p.toggleAttribute('hidden', p.dataset.schemaPanel !== target);
+					}
+				});
+			}
+		}
+	</script>
 </BaseLayout>

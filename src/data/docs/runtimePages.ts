@@ -183,8 +183,8 @@ export const IPC_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Every call from JavaScript (`invoke("command", payload)`) passes through a sealed, per-webview bridge envelope verified with a CSPRNG bridge token and origin check before reaching `ipc.Router`. Unknown commands fail closed, and every command is checked against the active window’s `PermissionSet`.',
-					es: 'Cada llamada desde JavaScript (`invoke("comando", payload)`) atraviesa un sobre sellado por WebView verificado con un token CSPRNG y comprobación de origen antes de llegar a `ipc.Router`. Los comandos desconocidos fallan cerrados y cada comando se valida contra el `PermissionSet` de la ventana activa.',
+					en: 'Every call from JavaScript (`invoke("command", payload)`) passes through a sealed, per-webview bridge envelope verified with a CSPRNG bridge token and origin check before reaching `ipc.Router`. Unknown commands fail closed, and `PermissionSet` checks every call against the active window.',
+					es: 'Cada llamada desde JavaScript (`invoke("comando", payload)`) pasa por un sobre sellado por WebView verificado con token CSPRNG y origen antes de llegar a `ipc.Router`. Los comandos desconocidos fallan de forma cerrada y `PermissionSet` valida cada llamada por ventana.',
 				},
 				{
 					type: 'code',
@@ -241,8 +241,8 @@ const unlisten = await listen<{ progress: number }>('sync:progress', (payload) =
 			blocks: [
 				{
 					type: 'p',
-					en: 'Encoding megabytes of binary data as JSON + Base64 wastes CPU and memory. Vulpi provides `BinaryStore` over the internal `vulpi://ipc-bin/` protocol and `@vulpi-apps/api`’s `invokeBinary` helper, transferring raw `Uint8Array` / `ArrayBuffer` payloads directly across the WebView boundary.',
-					es: 'Codificar megabytes binarios como JSON + Base64 desperdicia CPU y memoria. Vulpi ofrece `BinaryStore` sobre el protocolo interno `vulpi://ipc-bin/` y el helper `invokeBinary` en `@vulpi-apps/api`, transfiriendo buffers `Uint8Array` / `ArrayBuffer` crudos directamente.',
+					en: 'Encoding megabytes of binary data as JSON + Base64 wastes CPU and memory. `BinaryStore` over `vulpi://ipc-bin/` and `invokeBinary` from `@vulpi-apps/api` transfer raw `Uint8Array` and `ArrayBuffer` payloads directly across the WebView boundary.',
+					es: 'Codificar megabytes binarios como JSON + Base64 desperdicia CPU y memoria. `BinaryStore` sobre `vulpi://ipc-bin/` e `invokeBinary` en `@vulpi-apps/api` transfieren buffers `Uint8Array` y `ArrayBuffer` crudos a través del límite WebView.',
 				},
 				{
 					type: 'table',
@@ -325,8 +325,8 @@ export const PLUGINS_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Beyond plugins, `WebviewDesktopHost` (decoupled via `vulpi.plugins.hosts`) wires native desktop surfaces cleanly across Linux, macOS, and Windows:',
-					es: 'Además de los plugins, `WebviewDesktopHost` (desacoplado mediante `vulpi.plugins.hosts`) conecta las superficies nativas de escritorio en Linux, macOS y Windows:',
+					en: 'Alongside plugins, `WebviewDesktopHost` (decoupled via `vulpi.plugins.hosts`) wires native desktop surfaces across Linux, macOS, and Windows:',
+					es: 'Junto a los plugins, `WebviewDesktopHost` (desacoplado vía `vulpi.plugins.hosts`) conecta las superficies nativas de escritorio en Linux, macOS y Windows:',
 				},
 				{
 					type: 'table',

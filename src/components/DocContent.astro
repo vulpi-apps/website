@@ -4,6 +4,7 @@ import type { DocSection } from '../data/docsTypes';
 import CodeBlock from './CodeBlock.astro';
 import PlatformsBannerFrame from './PlatformsBannerFrame.astro';
 import ScorecardBadge from './ScorecardBadge.astro';
+import SectionHeading from './SectionHeading.astro';
 
 interface Props {
 	locale: Locale;
@@ -32,19 +33,9 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 			const heading = isEs ? sec.headingEs : sec.headingEn;
 			return (
 				<section class="docs-section" aria-labelledby={sec.id}>
-					<h2 id={sec.id} class="docs-h2">
-						<span>{heading}</span>
-						<a
-							class="heading-anchor docs-anchor"
-							href={`#${sec.id}`}
-							data-copy-anchor
-							data-anchor-title={heading}
-							aria-label={isEs ? `Copiar enlace a la sección: ${heading}` : `Copy link to section: ${heading}`}
-							title={isEs ? 'Copiar enlace a esta sección' : 'Copy link to this section'}
-						>
-							<span class="heading-anchor-glyph" aria-hidden="true">#</span>
-						</a>
-					</h2>
+					<SectionHeading id={sec.id} level="h2" class="docs-h2" locale={locale}>
+						{heading}
+					</SectionHeading>
 
 					{sec.blocks.map((block) => {
 						if (block.type === 'p') {
@@ -71,7 +62,7 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 							const body = isEs ? block.bodyEs : block.bodyEn;
 							const linkLabel = isEs ? block.linkLabelEs : block.linkLabelEn;
 							return (
-								<div class={`callout ${toneClass}`}>
+								<div class={`callout studio-callout ${toneClass}`}>
 									<p>
 										<strong>{title}:</strong>{' '}
 										{splitInlineCode(body).map((seg) =>
@@ -118,7 +109,7 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 											<li>
 												{item.code && (
 													<>
-														<code>{item.code}</code>{' — '}
+														<code>{item.code}</code>{' · '}
 													</>
 												)}
 												{lead && (
@@ -140,7 +131,7 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 							const caption = isEs ? block.captionEs : block.captionEn;
 							const headers = isEs ? block.headersEs : block.headersEn;
 							return (
-								<div class="table-scroll" tabindex="0" role="region" aria-label={caption}>
+								<div class="studio-table table-scroll" tabindex="0" role="region" aria-label={caption}>
 									<table>
 										<caption>{caption}</caption>
 										<thead>
@@ -183,15 +174,21 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 							const gridClass = block.cols === 3 ? 'docs-cards-3' : 'docs-cards-2';
 							return (
 								<div class={`docs-cards ${gridClass}`}>
-									{block.items.map((card) => {
+									{block.items.map((rawCard) => {
+										const card = rawCard as typeof rawCard & {
+											leadEn?: string;
+											leadEs?: string;
+											textEn?: string;
+											textEs?: string;
+										};
 										const pill = isEs ? card.pillEs : card.pillEn;
-										const title = isEs ? card.titleEs : card.titleEn;
-										const body = isEs ? card.bodyEs : card.bodyEn;
+										const title = (isEs ? card.titleEs : card.titleEn) || (isEs ? card.leadEs : card.leadEn) || '';
+										const body = (isEs ? card.bodyEs : card.bodyEn) || (isEs ? card.textEs : card.textEn) || '';
 										const href = card.slug
 											? localizedHref(locale, card.slug)
 											: card.externalHref;
 										return (
-											<div class="docs-card">
+											<div class="studio-panel docs-card">
 												{pill && (
 													<span class={`pill pill-${card.pillTone || 'info'}`}>{pill}</span>
 												)}
@@ -207,7 +204,11 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 														title
 													)}
 												</h3>
-												<p>{body}</p>
+												<p>
+													{splitInlineCode(body).map((seg) =>
+														seg.isCode ? <code>{seg.text}</code> : seg.text,
+													)}
+												</p>
 											</div>
 										);
 									})}
@@ -218,7 +219,7 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 						if (block.type === 'scorecard') {
 							const chips = isEs ? block.chipsEs : block.chipsEn;
 							return (
-								<div class="card security-trust-card" role="region" aria-label={isEs ? block.titleEs : block.titleEn}>
+								<div class="studio-panel card security-trust-card reticle-box" role="region" aria-label={isEs ? block.titleEs : block.titleEn}>
 									<div class="card-header-row">
 										<span class="pill pill-ok">{isEs ? block.eyebrowEs : block.eyebrowEn}</span>
 										<ScorecardBadge locale={locale} />

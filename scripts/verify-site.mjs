@@ -305,6 +305,27 @@ function verify() {
 		}
 	}
 
+	// Verify 3D/shader stage markers are present in static HTML across primary 3D routes (EN & ES)
+	const STAGE_3D_PAGES = [
+		'index.html',
+		'es/index.html',
+		'architecture/index.html',
+		'es/architecture/index.html',
+		'benchmarks/index.html',
+		'es/benchmarks/index.html',
+		'platforms/index.html',
+		'es/platforms/index.html',
+	];
+	for (const stagePage of STAGE_3D_PAGES) {
+		const stagePath = path.join(distDir, stagePage);
+		if (fs.existsSync(stagePath)) {
+			const html = fs.readFileSync(stagePath, 'utf8');
+			if (!html.includes('data-3d-stage') || !html.includes('data-3d-canvas')) {
+				errors.push(`${stagePage}: missing data-3d-stage or data-3d-canvas 3D/shader markers`);
+			}
+		}
+	}
+
 	if (releasesData) {
 		for (const relPage of ['es/index.html', 'releases/index.html', 'es/releases/index.html']) {
 			const pagePath = path.join(distDir, relPage);
@@ -325,8 +346,21 @@ function verify() {
 			}
 		}
 
-		// Ensure no .ts/.astro source file duplicates the current version literal instead of deriving from releases.json
-		for (const srcFile of collectSourceFiles(path.join(REPO_ROOT, 'src'))) {
+		// Ensure no .ts/.astro source file (including src/lib/gl/*.ts) duplicates the current version literal
+		const srcFiles = collectSourceFiles(path.join(REPO_ROOT, 'src'));
+		const libDir = path.join(REPO_ROOT, 'src', 'lib');
+		if (fs.existsSync(libDir)) {
+			for (const libFile of collectSourceFiles(libDir)) {
+				if (!srcFiles.includes(libFile)) {
+					srcFiles.push(libFile);
+				}
+			}
+		}
+		const glFiles = srcFiles.filter((f) => f.includes(`${path.sep}src${path.sep}lib${path.sep}gl${path.sep}`));
+		if (glFiles.length === 0) {
+			errors.push('src/lib/gl: expected WebGL2/shader TypeScript modules, found 0');
+		}
+		for (const srcFile of srcFiles) {
 			const relSrc = path.relative(REPO_ROOT, srcFile);
 			const srcText = fs.readFileSync(srcFile, 'utf8');
 			if (srcText.includes(releasesData.latestVersion)) {

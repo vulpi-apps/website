@@ -76,8 +76,8 @@ export const CORE_PLUGINS: CorePlugin[] = [
 		jsExport: '@vulpi-apps/api',
 		capability: 'opener',
 		status: 'official',
-		descEn: 'Safely open allowlisted external URLs or reveal scoped files in the native OS file manager.',
-		descEs: 'Abre de forma segura URLs externas permitidas o muestra archivos autorizados en el gestor de archivos del SO.',
+		descEn: 'Safely open allowlisted external URLs or reveal scoped files in the host OS file manager.',
+		descEs: 'Abre URLs externas permitidas o muestra archivos autorizados en el gestor de archivos del SO.',
 		commands: ['opener.open_url', 'opener.reveal_path'],
 	},
 	{
@@ -96,8 +96,8 @@ export const CORE_PLUGINS: CorePlugin[] = [
 		jsExport: '@vulpi-apps/api',
 		capability: 'paths',
 		status: 'official',
-		descEn: 'Resolve canonical OS directories (appData, config, cache, logs, downloads, temp) consistently across Linux, macOS, and Windows.',
-		descEs: 'Resuelve directorios canónicos del SO (appData, config, cache, logs, downloads, temp) en Linux, macOS y Windows.',
+		descEn: 'Resolve OS directories (appData, config, cache, logs, downloads, temp) across Linux, macOS, and Windows.',
+		descEs: 'Resuelve directorios del SO (appData, config, cache, logs, downloads, temp) en Linux, macOS y Windows.',
 		commands: ['paths.resolve', 'paths.app_dirs'],
 	},
 	{
@@ -177,8 +177,8 @@ export const DESKTOP_FEATURES: DesktopFeature[] = [
 		nameEn: 'System Tray',
 		nameEs: 'Bandeja del sistema',
 		surface: 'X11 · Wayland SNI · Cocoa · Win32',
-		descEn: 'Keep background apps alive on close, update tray icons, and restore windows via native status items.',
-		descEs: 'Mantén aplicaciones activas al cerrar ventanas, actualiza íconos y restaura desde la bandeja nativa.',
+		descEn: 'Keep background apps running on close, update tray icons, and restore windows from native status items.',
+		descEs: 'Mantiene apps en segundo plano al cerrar la ventana, actualiza íconos y restaura desde la bandeja nativa.',
 	},
 	{
 		id: 'native-menus',

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { type Locale } from '../data/site';
 import { CORE_PLUGINS, DESKTOP_FEATURES } from '../data/plugins';
 
@@ -12,79 +13,119 @@ const isEs = locale === 'es';
 ---
 
 <BaseLayout
-	title={isEs ? 'Plugins y capacidades de escritorio — Vulpi' : 'Plugins & Desktop Capabilities — Vulpi'}
+	title={isEs ? 'Plugins y capacidades de escritorio · Vulpi' : 'Plugins & Desktop Capabilities · Vulpi'}
 	description={isEs
 		? 'Catálogo oficial de plugins de Vulpi (fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info) y capacidades nativas.'
 		: 'Official Vulpi plugin catalog (fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info) and native desktop capabilities.'}
 	locale={locale}
 	currentSlug="plugins/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head" aria-labelledby="plugins-title">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Ecosistema de plugins' : 'Plugin Ecosystem'}</p>
-			<h1>{isEs ? 'Plugins oficiales y capacidades de escritorio' : 'Official Plugins & Desktop Capabilities'}</h1>
+			<p class="eyebrow studio-eyebrow">{isEs ? 'Ecosistema de plugins' : 'Plugin Ecosystem'}</p>
+			<h1 id="plugins-title">{isEs ? 'Plugins oficiales y capacidades de escritorio' : 'Official Plugins & Desktop Capabilities'}</h1>
 			<p>
 				{isEs
-					? 'Módulos nativos en V emparejados con clientes TypeScript tipados (@vulpi-apps/plugin-*) y protegidos por capacidades denegadas por defecto.'
-					: 'Native V plugin modules paired with typed TypeScript clients (@vulpi-apps/plugin-*) and gated by deny-by-default capabilities.'}
+					? '15 módulos nativos en V emparejados con clientes TypeScript (@vulpi-apps/plugin-*) y protegidos por permisos denegados por defecto.'
+					: '15 native V plugin modules paired with typed TypeScript clients (@vulpi-apps/plugin-*) and deny-by-default permissions.'}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Secciones de plugins' : 'Plugin sections'}>
+				<a href="#official-plugins">{isEs ? 'Plugins oficiales (15)' : 'Official plugins (15)'}</a>
+				<a href="#desktop-features">{isEs ? 'Capacidades de escritorio (14)' : 'Desktop features (14)'}</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
 			<div class="section-head">
-				<h2 id="official-plugins">{isEs ? 'Plugins oficiales' : 'Official Plugins'}</h2>
+				<SectionHeading id="official-plugins" level="h2" locale={locale}>
+					{isEs ? 'Plugins oficiales (103 CommandSpecs)' : 'Official Plugins (103 CommandSpecs)'}
+				</SectionHeading>
 				<p>
 					{isEs
-						? 'Cada plugin expone comandos declarativos en V (103 CommandSpecs) y clientes TypeScript bajo @vulpi-apps/*.'
-						: 'Each plugin exposes capability-scoped V command handlers (103 CommandSpecs) and matching TypeScript clients under @vulpi-apps/*.'}
+						? 'Cada módulo expone manejadores en V acotados por capacidad y un paquete cliente en TypeScript.'
+						: 'Each module exposes capability-scoped V command handlers and a matching TypeScript client.'}
 				</p>
 			</div>
 
-			<div class="grid-2">
-				{
-					CORE_PLUGINS.map((p) => (
-						<article class="card" id={`plugin-${p.id}`}>
-							<div class="card-header-row">
-								<h3 style="margin:0;"><code>{p.vModule}</code></h3>
-								<span class={p.status === 'core' ? 'pill pill-ok' : 'pill pill-info'}>
-									{p.status === 'core'
-										? isEs ? 'Módulo central' : 'Core module'
-										: isEs ? 'Plugin oficial' : 'Official plugin'}
-								</span>
-							</div>
-							<p>{isEs ? p.descEs : p.descEn}</p>
-							<p style="font-size:0.86rem;">
-								<strong>TS:</strong> <code>{p.jsExport}</code> &middot;{' '}
-								<strong>{isEs ? 'Comandos:' : 'Commands:'}</strong> <code>{p.commands.join(', ')}</code>
-							</p>
-						</article>
-					))
-				}
+			<div
+				class="studio-table table-scroll"
+				tabindex="0"
+				role="region"
+				aria-label={isEs ? 'Tabla de plugins oficiales de Vulpi' : 'Official Vulpi plugins table'}
+			>
+				<table>
+					<caption>{isEs ? 'Módulos centrales y plugins oficiales' : 'Core modules and official plugins'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Módulo V' : 'V Module'}</th>
+							<th scope="col">{isEs ? 'Paquete TS' : 'TypeScript Package'}</th>
+							<th scope="col">{isEs ? 'Nivel' : 'Tier'}</th>
+							<th scope="col">{isEs ? 'Comandos' : 'Commands'}</th>
+							<th scope="col">{isEs ? 'Alcance' : 'Capabilities'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							CORE_PLUGINS.map((p) => (
+								<tr id={`plugin-${p.id}`}>
+									<th scope="row"><code>{p.vModule}</code></th>
+									<td><code>{p.jsExport}</code></td>
+									<td>
+										<span class={p.status === 'core' ? 'pill pill-ok' : 'pill pill-info'}>
+											{p.status === 'core'
+												? isEs ? 'Módulo central' : 'Core module'
+												: isEs ? 'Plugin oficial' : 'Official plugin'}
+										</span>
+									</td>
+									<td><code>{p.commands.join(', ')}</code></td>
+									<td>{isEs ? p.descEs : p.descEn}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
 			</div>
 
-			<div class="section-head" style="margin-top: 3rem;">
-				<h2 id="desktop-features">
-					{isEs ? 'Capacidades nativas de escritorio' : 'Native Desktop Features'}
-				</h2>
+			<div class="section-head" style="margin-top: 2.75rem;">
+				<SectionHeading id="desktop-features" level="h2" locale={locale}>
+					{isEs ? 'Capacidades nativas de escritorio' : 'Native Desktop Capabilities'}
+				</SectionHeading>
 				<p>
 					{isEs
-						? 'Superficie de integración nativa para aplicaciones de escritorio en Linux, macOS y Windows.'
-						: 'Native OS integration surface designed for cross-platform desktop applications on Linux, macOS, and Windows.'}
+						? 'Integraciones de sistema operativo en Linux, macOS y Windows a través de WebviewDesktopHost.'
+						: 'OS integration across Linux, macOS, and Windows through WebviewDesktopHost.'}
 				</p>
 			</div>
 
-			<div class="grid-3">
-				{
-					DESKTOP_FEATURES.map((feat) => (
-						<article class="card" id={`feature-${feat.id}`}>
-							<span class="pill pill-fox">{feat.surface}</span>
-							<h3>{isEs ? feat.nameEs : feat.nameEn}</h3>
-							<p>{isEs ? feat.descEs : feat.descEn}</p>
-						</article>
-					))
-				}
+			<div
+				class="studio-table table-scroll"
+				tabindex="0"
+				role="region"
+				aria-label={isEs ? 'Matriz de capacidades de escritorio' : 'Desktop capabilities matrix'}
+			>
+				<table>
+					<caption>{isEs ? 'Superficie de escritorio nativa' : 'Native desktop surface'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Capacidad' : 'Capability'}</th>
+							<th scope="col">{isEs ? 'Superficie' : 'Surface'}</th>
+							<th scope="col">{isEs ? 'Descripción' : 'Behavior'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							DESKTOP_FEATURES.map((feat) => (
+								<tr id={`feature-${feat.id}`}>
+									<th scope="row">{isEs ? feat.nameEs : feat.nameEn}</th>
+									<td><span class="pill pill-fox">{feat.surface}</span></td>
+									<td>{isEs ? feat.descEs : feat.descEn}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
 			</div>
 		</div>
 	</section>

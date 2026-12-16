@@ -74,8 +74,8 @@ export const EXAMPLES: ExampleApp[] = [
 		featured: true,
 		modeEn: 'Reference App · asset:// 206 Range + GrantRegistry',
 		modeEs: 'App de referencia · asset:// Range 206 + GrantRegistry',
-		descEn: 'Demonstrates high-throughput asset:// HTTP 206 Partial Content media streaming, GrantRegistry dynamic file grants, fs.export_file, and multi-monitor window controls.',
-		descEs: 'Demuestra streaming multimedia asset:// HTTP 206 Partial Content, permisos dinámicos GrantRegistry, fs.export_file y control de ventanas/monitores.',
+		descEn: 'Streams media over asset:// HTTP 206 Partial Content with GrantRegistry dynamic file grants, fs.export_file, and multi-monitor window controls.',
+		descEs: 'Transmite multimedia con asset:// HTTP 206 Partial Content, permisos dinámicos GrantRegistry, fs.export_file y control de ventanas/monitores.',
 		testCmd: 'v test multimedia-studio/',
 	},
 	{
@@ -85,8 +85,8 @@ export const EXAMPLES: ExampleApp[] = [
 		featured: true,
 		modeEn: 'Reference App · SchemeGate + Confinement',
 		modeEs: 'App de referencia · SchemeGate + Confinamiento',
-		descEn: 'Sandboxed AI workspace combining custom sandboxapp:// scheme routing with 503 → 200 SchemeGate readiness, isolated data roots, ContentRuleList, and OS confinement.',
-		descEs: 'Entorno AI aislado que combina esquema sandboxapp:// con compuerta 503 → 200 SchemeGate, raíces aisladas, ContentRuleList y confinamiento del SO.',
+		descEn: 'Sandboxed AI workspace pairing custom sandboxapp:// routing with 503 -> 200 SchemeGate readiness, isolated data roots, ContentRuleList, and OS confinement.',
+		descEs: 'Entorno AI aislado con esquema sandboxapp://, compuerta 503 -> 200 SchemeGate, raíces aisladas, ContentRuleList y confinamiento del SO.',
 		testCmd: 'v test ai-app-playground/',
 	},
 	{
@@ -96,8 +96,8 @@ export const EXAMPLES: ExampleApp[] = [
 		featured: true,
 		modeEn: 'Reference App · SSE Channel + BinaryStore',
 		modeEs: 'App de referencia · Canal SSE + BinaryStore',
-		descEn: 'Showcases http.stream SSE over ipc.Channel, http.cancel, atomic 0600 http.download, zero-copy vulpi://ipc-bin/ transfers, and opener/idle plugins.',
-		descEs: 'Muestra http.stream SSE sobre ipc.Channel, http.cancel, http.download atómico 0600, transferencias binarias vulpi://ipc-bin/ y plugins opener/idle.',
+		descEn: 'Exercises http.stream SSE over ipc.Channel, http.cancel, atomic 0600 http.download, zero-copy vulpi://ipc-bin/ transfers, and opener/idle plugins.',
+		descEs: 'Usa http.stream SSE sobre ipc.Channel, http.cancel, http.download atómico 0600, transferencias vulpi://ipc-bin/ y plugins opener/idle.',
 		testCmd: 'v test streaming-workbench/',
 	},
 	{

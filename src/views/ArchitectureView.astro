@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
+import ArchScene3D from '../components/ArchScene3D.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import ScorecardBadge from '../components/ScorecardBadge.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import { HEAD_TO_HEAD_METRICS, DEZ_COMPARISON_METRICS } from '../data/benchmarks';
@@ -18,31 +21,42 @@ const minDistRatioVsTauri = (tauriMin.distributionSizeBytes / vulpiMin.distribut
 const minDistRatioVsElectron = (electronMin.distributionSizeBytes / vulpiMin.distributionSizeBytes).toFixed(2);
 const dezBinaryRatio = (DEZ_COMPARISON_METRICS.tauri.binarySizeBytes / DEZ_COMPARISON_METRICS.vulpi.binarySizeBytes).toFixed(2);
 const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DEZ_COMPARISON_METRICS.vulpi.combinedBuildCacheBytes).toFixed(2);
+
+const title = isEs ? 'Arquitectura y seguridad: Vulpi' : 'Architecture & Security: Vulpi';
+const description = isEs
+	? 'Modelo de seguridad denegado por defecto, confinamiento SO, GrantRegistry, asset:// Range streaming, BinaryStore, IPC tipado y actualizador Ed25519.'
+	: 'Deny-by-default security model, OS confinement, GrantRegistry, asset:// Range streaming, BinaryStore, typed IPC, and Ed25519 signed updater.';
 ---
 
-<BaseLayout
-	title={isEs ? 'Arquitectura y seguridad — Vulpi' : 'Architecture & Security — Vulpi'}
-	description={isEs
-		? 'Modelo de seguridad denegado por defecto, confinamiento OS, GrantRegistry, asset:// Range streaming, BinaryStore, IPC tipado y actualizador Ed25519.'
-		: 'Deny-by-default security model, OS confinement, GrantRegistry, asset:// Range streaming, BinaryStore, typed IPC, and Ed25519 signed updater.'}
-	locale={locale}
-	currentSlug="architecture/"
->
-	<section class="page-hero">
+<BaseLayout title={title} description={description} locale={locale} currentSlug="architecture/">
+	<section class="studio-page-head">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Diseño y seguridad' : 'Design & Security'}</p>
+			<p class="studio-eyebrow">{isEs ? 'Diseño y seguridad' : 'Design & Security'}</p>
 			<h1>{isEs ? 'Arquitectura y modelo de seguridad' : 'Architecture & Security Model'}</h1>
 			<p>
 				{isEs
 					? 'Superficie nativa mínima en V puro, sin puertos localhost abiertos por defecto, con permisos verificados por origen y confinamiento a nivel de sistema operativo.'
 					: 'Minimal pure-V native surface with deny-by-default permissions, per-window origin isolation, and OS-level confinement.'}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Saltar a sección' : 'Jump to section'}>
+				<a href="#module-dag">{isEs ? 'DAG modular 3D' : '3D Module DAG'}</a>
+				<a href="#security-pillars">{isEs ? 'Pilares de seguridad' : 'Security Pillars'}</a>
+				<a href="#security-posture">{isEs ? 'Postura y auditoría' : 'Audit Posture'}</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<h2 id="module-dag">{isEs ? 'Arquitectura modular acíclica' : 'Acyclic Module Dependency DAG'}</h2>
+			<SectionHeading id="module-dag" locale={locale}>
+				{isEs ? 'Arquitectura modular acíclica y jaula de confinamiento' : 'Acyclic Module Dependency DAG & Confinement Cage'}
+			</SectionHeading>
+
+			<div style="margin-bottom: 1.25rem;">
+				<ArchScene3D locale={locale} />
+			</div>
+
 			<pre><code>platform, capabilities, ipc, window, updater, bundler, confinement   (core leaves)
    ├──▶ webview  (Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView JNI, iOS WKWebView)
    ├──▶ runtime  (window + webview + ipc + GrantRegistry + AssetRegistry + SchemeGate)
@@ -50,56 +64,72 @@ const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DE
    ├──▶ plugins/adapters  (103 capability-gated IPC bridge commands + TS codegen)
    └──▶ cmd/vulpi  (CLI: doctor, info, build --target, dev --target + QR, check, lint, bundle, package, schema, migrate, ...)</code></pre>
 
-			<h2 id="security-pillars" style="margin-top: 2rem;">{isEs ? 'Principios de seguridad y renderizado' : 'Security & Rendering Pillars'}</h2>
+			<div style="margin-top: 2.25rem;">
+				<SectionHeading id="security-pillars" locale={locale}>
+					{isEs ? 'Principios de seguridad y renderizado' : 'Security & Rendering Pillars'}
+				</SectionHeading>
+			</div>
 			<div class="grid-2">
-				<article class="card">
+				<article class="studio-panel studio-panel-ok">
 					<span class="pill pill-ok">{isEs ? 'Permisos' : 'Permissions'}</span>
-					<h3>{isEs ? 'Capacidades denegadas por defecto y GrantRegistry' : 'Deny-by-Default & GrantRegistry'}</h3>
+					<SectionHeading id="pillar-permissions" level="h3" locale={locale}>
+						{isEs ? 'Capacidades denegadas por defecto y GrantRegistry' : 'Deny-by-Default & GrantRegistry'}
+					</SectionHeading>
 					<p>
 						{isEs
 							? 'Las aplicaciones no reciben capacidades salvo declaración y concesión explícita por ventana, comando y origen. GrantRegistry administra permisos dinámicos persistentes o temporales con expiración.'
 							: 'Applications receive zero native permissions unless explicitly granted per window, command, and origin. GrantRegistry manages scoped dynamic grants with optional expiry.'}
 					</p>
 				</article>
-				<article class="card">
+				<article class="studio-panel studio-panel-v">
 					<span class="pill pill-info">{isEs ? 'Puente V ↔ TS' : 'V ↔ TS Bridge'}</span>
-					<h3>{isEs ? 'IPC tipado, ChannelFrame y BinaryStore' : 'Typed IPC, ChannelFrame & BinaryStore'}</h3>
+					<SectionHeading id="pillar-ipc" level="h3" locale={locale}>
+						{isEs ? 'IPC tipado, ChannelFrame y BinaryStore' : 'Typed IPC, ChannelFrame & BinaryStore'}
+					</SectionHeading>
 					<p>
 						{isEs
 							? 'Las llamadas invoke(), invokeBinary(), listen(), emit() y createStreamChannel() operan sobre ipc.Router con cargas binarias sin copia vía vulpi://ipc-bin/.'
 							: 'Frontend invoke(), invokeBinary(), listen(), emit(), and createStreamChannel() calls route through ipc.Router with raw binary payloads via vulpi://ipc-bin/.'}
 					</p>
 				</article>
-				<article class="card">
+				<article class="studio-panel studio-panel-ok">
 					<span class="pill pill-ok">{isEs ? 'Confinamiento y contención' : 'Confinement & Containment'}</span>
-					<h3>{isEs ? 'Confinamiento SO, rutas y SSRF' : 'OS Confinement, Paths & SSRF Guards'}</h3>
+					<SectionHeading id="pillar-confinement" level="h3" locale={locale}>
+						{isEs ? 'Confinamiento SO, rutas y SSRF' : 'OS Confinement, Paths & SSRF Guards'}
+					</SectionHeading>
 					<p>
 						{isEs
 							? 'Confinamiento nativo (Landlock + Seccomp-BPF, Seatbelt y Win32 Job Objects), fs multiraíz contra escapes por symlink y cliente HTTP con protección SSRF/DNS-rebinding.'
 							: 'OS confinement (Landlock + Seccomp-BPF, Seatbelt, and Win32 Job Objects), multi-root fs rejecting symlink escapes, and HTTP SSRF/DNS-rebinding protection.'}
 					</p>
 				</article>
-				<article class="card">
+				<article class="studio-panel studio-panel-warn">
 					<span class="pill pill-warn">{isEs ? 'Actualizaciones' : 'Updates'}</span>
-					<h3>{isEs ? 'Actualizador firmado con Ed25519' : 'Ed25519 Signed Updater'}</h3>
+					<SectionHeading id="pillar-updater" level="h3" locale={locale}>
+						{isEs ? 'Actualizador firmado con Ed25519' : 'Ed25519 Signed Updater'}
+					</SectionHeading>
 					<p>
 						{isEs
 							? 'Valida firmas Ed25519 sobre manifiestos HTTPS antes de descargar, comprueba resúmenes SHA-256, ordenamiento SemVer y protección contra retrocesos.'
 							: 'Verifies Ed25519 signatures over HTTPS manifests prior to download, checks SHA-256 digests, enforces SemVer channel matching, and blocks downgrades.'}
 					</p>
 				</article>
-				<article class="card">
+				<article class="studio-panel studio-panel-v">
 					<span class="pill pill-info">{isEs ? 'Renderizador y streaming' : 'Renderer & Streaming'}</span>
-					<h3>{isEs ? 'WebView nativo, asset:// Range y SchemeGate' : 'OS WebView, asset:// Range & SchemeGate'}</h3>
+					<SectionHeading id="pillar-renderer" level="h3" locale={locale}>
+						{isEs ? 'WebView nativo, asset:// Range y SchemeGate' : 'OS WebView, asset:// Range & SchemeGate'}
+					</SectionHeading>
 					<p>
 						{isEs
 							? 'Usa WebKitGTK 4.1, WKWebView, WebView2, Android WebView e iOS WKWebView sin Chromium empaquetado. AssetRegistry sirve multimedia con Range 206 en memoria constante O(1), y SchemeGate controla esquemas personalizados.'
 							: 'Uses WebKitGTK 4.1, WKWebView, WebView2, Android WebView, and iOS WKWebView with zero bundled Chromium. AssetRegistry serves HTTP 206 Range media with O(1) memory, alongside SchemeGate custom schemes.'}
 					</p>
 				</article>
-				<article class="card">
+				<article class="studio-panel studio-panel-fox">
 					<span class="pill pill-fox">{isEs ? 'Validación estática' : 'Static Validation'}</span>
-					<h3>{isEs ? 'Esquemas JSON Draft 2020-12' : 'Draft 2020-12 JSON Schemas'}</h3>
+					<SectionHeading id="pillar-schemas" level="h3" locale={locale}>
+						{isEs ? 'Esquemas JSON Draft 2020-12' : 'Draft 2020-12 JSON Schemas'}
+					</SectionHeading>
 					<p>
 						{isEs
 							? 'Manifiestos vulpi.config.json, capabilities/*.json, updater y resource-manifest validados por el CLI (`vulpi check`) y en tu IDE vía /schemas/v1/.'
@@ -109,21 +139,23 @@ const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DE
 			</div>
 
 			<div class="section-head-split" style="margin-top: 2.5rem; margin-bottom: 1rem;">
-				<h2 id="security-posture" style="margin: 0;">
+				<SectionHeading id="security-posture" locale={locale}>
 					{isEs ? 'Postura de seguridad, endurecimiento y estado de auditoría' : 'Security & Audit Posture'}
-				</h2>
+				</SectionHeading>
 				<ScorecardBadge locale={locale} />
 			</div>
 			<p>
 				{isEs
-					? `Una duda razonable ante distribuciones mínimas ${minDistRatioVsTauri}×–${minDistRatioVsElectron}× más pequeñas (y binario ${dezBinaryRatio}× menor en Dez) y cachés dev+release de compilación ${dezCacheRatio}× menores es si se recortaron controles de seguridad. En Vulpi, el ahorro proviene de delegar el renderizado al WebView del sistema operativo y compilar V a código nativo, nunca de omitir verificaciones.`
-					: `A healthy question when minimal distributions are ${minDistRatioVsTauri}×–${minDistRatioVsElectron}× smaller (and the Dez binary ${dezBinaryRatio}× smaller) and dev+release compiler caches ${dezCacheRatio}× leaner is whether runtime security checks were stripped out. In Vulpi, footprint gains come from OS-native WebViews and ahead-of-time compiled V — never from disabling security enforcement.`}
+					? `Una duda razonable ante distribuciones mínimas ${minDistRatioVsTauri}× a ${minDistRatioVsElectron}× más pequeñas (y binario ${dezBinaryRatio}× menor en Dez) y cachés dev+release ${dezCacheRatio}× menores es si se recortaron controles de seguridad. En Vulpi, el ahorro proviene de delegar el renderizado al WebView del sistema operativo y compilar V a código nativo, nunca de omitir verificaciones.`
+					: `When minimal distributions are ${minDistRatioVsTauri}× to ${minDistRatioVsElectron}× smaller (and the Dez binary ${dezBinaryRatio}× smaller) with ${dezCacheRatio}× leaner dev+release caches, it is fair to ask whether runtime checks were removed. In Vulpi, footprint gains come from OS-native WebViews and ahead-of-time compiled V, never from disabling security enforcement.`}
 			</p>
 
 			<div class="grid-2" style="margin-bottom: 1.5rem;">
-				<article class="card">
+				<article class="studio-panel studio-panel-ok">
 					<span class="pill pill-ok">{isEs ? 'Por qué no se debilitan los controles' : 'Why Speed & Size Preserve Security'}</span>
-					<h3>{isEs ? 'WebView del SO + compilación V en --prod' : 'OS WebViews + Full Checks in --prod'}</h3>
+					<SectionHeading id="posture-prod-checks" level="h3" locale={locale}>
+						{isEs ? 'WebView del SO y compilación V en --prod' : 'OS WebViews & Full Checks in --prod'}
+					</SectionHeading>
 					<ul>
 						<li>
 							{isEs
@@ -138,25 +170,27 @@ const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DE
 					</ul>
 				</article>
 
-				<article class="card">
+				<article class="studio-panel studio-panel-v">
 					<span class="pill pill-info">{isEs ? 'Controles aplicados en CI' : 'Enforced & CI-Verified Controls'}</span>
-					<h3>{isEs ? 'Aislamiento por ventana, rutas, sidecars y npm' : 'Bridge, Path, Sidecar & Supply-Chain Hardening'}</h3>
+					<SectionHeading id="posture-hardening" level="h3" locale={locale}>
+						{isEs ? 'Aislamiento por ventana, rutas, sidecars y npm' : 'Bridge, Path, Sidecar & Supply-Chain Hardening'}
+					</SectionHeading>
 					<ul>
 						<li>
 							{isEs
 								? 'IPC sellado y filtros de navegación: validación de token de puente y origen, rechazo a marcos opacos (window.origin === "null"), serialización primitiva resistente a Object.prototype.toJSON, navigation_filter por frame, CSP estricto y rechazo de traversal (%2e%2e / NUL).'
-								: 'Sealed IPC & navigation_filter: per-webview bridge token and origin checks, opaque-origin iframe refusal, prototype-safe JSON serialization, per-frame navigation_filter, strict CSP, and fail-closed path traversal (%2e%2e / NUL) rejection.'}
+								: 'Sealed IPC and navigation_filter: per-webview bridge token and origin checks, opaque-origin iframe refusal, prototype-safe JSON serialization, per-frame navigation_filter, strict CSP, and fail-closed path traversal (%2e%2e / NUL) rejection.'}
 						</li>
 						<li>
 							{isEs
 								? 'Confinamiento SO y cadena de suministro: Landlock + Seccomp-BPF + rlimits (Linux), Seatbelt SBPL (macOS), Job Objects (Windows), actualizador Ed25519, paquetes npm sin postinstall probados con --ignore-scripts y procedencia OIDC SLSA v1.'
-								: 'OS confinement & supply chain: Landlock + Seccomp-BPF + rlimits (Linux), Seatbelt SBPL (macOS), Job Objects (Windows), Ed25519 updater, zero-postinstall npm packages verified under --ignore-scripts, and SLSA v1 OIDC provenance.'}
+								: 'OS confinement and supply chain: Landlock + Seccomp-BPF + rlimits (Linux), Seatbelt SBPL (macOS), Job Objects (Windows), Ed25519 updater, zero-postinstall npm packages verified under --ignore-scripts, and SLSA v1 OIDC provenance.'}
 						</li>
 					</ul>
 				</article>
 			</div>
 
-			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Evidencia de CI y controles de seguridad verificados' : 'Verified CI security controls and evidence'}>
+			<div class="studio-table" tabindex="0" role="region" aria-label={isEs ? 'Evidencia de CI y controles de seguridad verificados' : 'Verified CI security controls and evidence'}>
 				<table>
 					<caption>{isEs ? 'Controles automatizados y remediaciones verificadas en CI' : 'Automated security scans and CI-verified hardening evidence'}</caption>
 					<thead>
@@ -220,7 +254,7 @@ const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DE
 				</table>
 			</div>
 
-			<div class="callout callout-v" role="note">
+			<div class="studio-callout callout-v" role="note">
 				<p>
 					<strong>{isEs ? `Estado honesto de auditoría externa (${SITE_CONFIG.latestTag}):` : `Honest External Audit Status (${SITE_CONFIG.latestTag}):`}</strong>{' '}
 					{isEs

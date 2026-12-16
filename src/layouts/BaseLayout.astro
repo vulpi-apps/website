@@ -18,8 +18,8 @@ const canonicalUrl = locale === 'es' ? esUrl : enUrl;
 const ogImage = new URL('/brand/vulpi-og-card.png', SITE_CONFIG.canonicalOrigin).toString();
 const ogImageAlt =
 	locale === 'es'
-		? 'Vulpi — Interfaces web. Potencia nativa. Hecho en V.'
-		: 'Vulpi — Web technologies. Native power. Built with V.';
+		? 'Vulpi: Interfaces web con potencia nativa en V.'
+		: 'Vulpi: Web interfaces with native V power.';
 ---
 
 <!doctype html>
@@ -78,7 +78,7 @@ const ogImageAlt =
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
 			rel="stylesheet"
 		/>
 	</head>
@@ -132,7 +132,7 @@ const ogImageAlt =
 				const btn = target?.closest<HTMLButtonElement>('[data-copy-code]');
 				if (!btn) return;
 
-				const container = btn.closest('.docs-code-block, .code-pane');
+				const container = btn.closest('.docs-code-block, .code-pane, .studio-code-block');
 				const codeEl = container?.querySelector('pre code') || container?.querySelector('pre');
 				const text = btn.dataset.copyValue ?? codeEl?.textContent ?? '';
 				if (!text) return;
@@ -156,211 +156,216 @@ const ogImageAlt =
 				void writeClipboardText(text);
 			});
 
-			// Universal deep linking for all <main> headings (h2, h3)
-			const isEsDoc = document.documentElement.lang === 'es';
-			const copySectionLabelPrefix = isEsDoc ? 'Copiar enlace a la sección: ' : 'Copy link to section: ';
-			const copySectionTitleAttr = isEsDoc ? 'Copiar enlace a esta sección' : 'Copy link to this section';
-			const copiedSectionLabel = isEsDoc ? '¡Enlace copiado!' : 'Link copied!';
+			function initUniversalSectionAnchors(): void {
+				const isEsDoc = document.documentElement.lang === 'es';
+				const copySectionLabelPrefix = isEsDoc ? 'Copiar enlace a la sección: ' : 'Copy link to section: ';
+				const copySectionTitleAttr = isEsDoc ? 'Copiar enlace a esta sección' : 'Copy link to this section';
+				const copiedSectionLabel = isEsDoc ? '¡Enlace copiado!' : 'Link copied!';
 
-			const usedIds = new Set<string>();
-			document.querySelectorAll<HTMLElement>('[id]').forEach((el) => {
-				if (el.id) usedIds.add(el.id);
-			});
-
-			function slugifyHeading(raw: string): string {
-				const normalized = raw
-					.normalize('NFKD')
-					.replace(/[\u0300-\u036f]/g, '')
-					.toLowerCase()
-					.replace(/[^a-z0-9]+/g, '-')
-					.replace(/^-+|-+$/g, '')
-					.slice(0, 72)
-					.replace(/-+$/g, '');
-				return normalized || 'section';
-			}
-
-			function getHeadingTitle(heading: HTMLElement): string {
-				const clone = heading.cloneNode(true) as HTMLElement;
-				clone
-					.querySelectorAll('.heading-anchor, .docs-anchor, .heading-copy-feedback, .sr-only')
-					.forEach((el) => el.remove());
-				return (clone.textContent || '').replace(/\s+/g, ' ').trim();
-			}
-
-			function isExcludedHeading(heading: HTMLElement): boolean {
-				if (heading.classList.contains('sr-only') || heading.getAttribute('aria-hidden') === 'true') {
-					return true;
-				}
-				return Boolean(heading.closest('a, button, .sr-only, [aria-hidden="true"]'));
-			}
-
-			const mainEl = document.querySelector('main');
-			if (mainEl) {
-				mainEl.querySelectorAll<HTMLElement>('h2, h3').forEach((heading) => {
-					if (isExcludedHeading(heading)) return;
-					const title = getHeadingTitle(heading);
-					if (!title) return;
-
-					if (!heading.id) {
-						const base = slugifyHeading(title);
-						let candidate = base;
-						let counter = 2;
-						while (usedIds.has(candidate)) {
-							candidate = `${base}-${counter}`;
-							counter += 1;
-						}
-						heading.id = candidate;
-						usedIds.add(candidate);
-					}
-
-					const ariaLabel = `${copySectionLabelPrefix}${title}`;
-					let anchor = heading.querySelector<HTMLAnchorElement>('.heading-anchor, .docs-anchor');
-					if (!anchor) {
-						anchor = document.createElement('a');
-						anchor.className = 'heading-anchor';
-						anchor.href = `#${heading.id}`;
-						const glyph = document.createElement('span');
-						glyph.className = 'heading-anchor-glyph';
-						glyph.setAttribute('aria-hidden', 'true');
-						glyph.textContent = '#';
-						anchor.appendChild(glyph);
-						heading.appendChild(anchor);
-					} else {
-						anchor.classList.add('heading-anchor');
-						anchor.setAttribute('href', `#${heading.id}`);
-					}
-
-					anchor.setAttribute('data-copy-anchor', '');
-					anchor.setAttribute('data-anchor-title', title);
-					anchor.setAttribute('aria-label', ariaLabel);
-					anchor.setAttribute('title', copySectionTitleAttr);
+				const usedIds = new Set<string>();
+				document.querySelectorAll<HTMLElement>('[id]').forEach((el) => {
+					if (el.id) usedIds.add(el.id);
 				});
-			}
 
-			const highlightTimers = new WeakMap<HTMLElement, number>();
-			function highlightTarget(target: HTMLElement): void {
-				target.classList.remove('anchor-highlight');
-				void target.offsetWidth;
-				target.classList.add('anchor-highlight');
-				const prev = highlightTimers.get(target);
-				if (prev) window.clearTimeout(prev);
-				const timer = window.setTimeout(() => {
-					target.classList.remove('anchor-highlight');
-				}, 1800);
-				highlightTimers.set(target, timer);
-			}
+				function slugifyHeading(raw: string): string {
+					const normalized = raw
+						.normalize('NFKD')
+						.replace(/[\u0300-\u036f]/g, '')
+						.toLowerCase()
+						.replace(/[^a-z0-9]+/g, '-')
+						.replace(/^-+|-+$/g, '')
+						.slice(0, 72)
+						.replace(/-+$/g, '');
+					return normalized || 'section';
+				}
 
-			const anchorFeedbackTimers = new WeakMap<HTMLElement, number>();
-			function showAnchorCopiedFeedback(anchor: HTMLAnchorElement): void {
-				anchor.classList.add('is-copied');
-				const parent = anchor.parentElement;
-				let badge = parent?.querySelector<HTMLElement>('.heading-copy-feedback') || null;
-				if (parent && !badge) {
-					badge = document.createElement('span');
-					badge.className = 'heading-copy-feedback';
-					badge.setAttribute('aria-hidden', 'true');
-					anchor.insertAdjacentElement('afterend', badge);
+				function getHeadingTitle(heading: HTMLElement): string {
+					const clone = heading.cloneNode(true) as HTMLElement;
+					clone
+						.querySelectorAll('.heading-anchor, .docs-anchor, .heading-copy-feedback, .sr-only')
+						.forEach((el) => el.remove());
+					return (clone.textContent || '').replace(/\s+/g, ' ').trim();
 				}
-				if (badge) {
-					badge.textContent = copiedSectionLabel;
+
+				function isExcludedHeading(heading: HTMLElement): boolean {
+					if (heading.classList.contains('sr-only') || heading.getAttribute('aria-hidden') === 'true') {
+						return true;
+					}
+					return Boolean(heading.closest('a, button, .sr-only, [aria-hidden="true"]'));
 				}
-				if (copyAnnouncer) {
-					copyAnnouncer.textContent = '';
-					window.requestAnimationFrame(() => {
-						copyAnnouncer.textContent = copiedSectionLabel;
+
+				const mainEl = document.querySelector('main');
+				if (mainEl) {
+					mainEl.querySelectorAll<HTMLElement>('h2, h3').forEach((heading) => {
+						if (isExcludedHeading(heading)) return;
+						const title = getHeadingTitle(heading);
+						if (!title) return;
+
+						if (!heading.id) {
+							const base = slugifyHeading(title);
+							let candidate = base;
+							let counter = 2;
+							while (usedIds.has(candidate)) {
+								candidate = `${base}-${counter}`;
+								counter += 1;
+							}
+							heading.id = candidate;
+							usedIds.add(candidate);
+						}
+
+						const ariaLabel = `${copySectionLabelPrefix}${title}`;
+						let anchor = heading.querySelector<HTMLAnchorElement>('.heading-anchor, .docs-anchor');
+						if (!anchor) {
+							anchor = document.createElement('a');
+							anchor.className = 'heading-anchor';
+							anchor.href = `#${heading.id}`;
+							const glyph = document.createElement('span');
+							glyph.className = 'heading-anchor-glyph';
+							glyph.setAttribute('aria-hidden', 'true');
+							glyph.textContent = '#';
+							anchor.appendChild(glyph);
+							heading.appendChild(anchor);
+						} else {
+							anchor.classList.add('heading-anchor');
+							anchor.setAttribute('href', `#${heading.id}`);
+						}
+
+						anchor.setAttribute('data-copy-anchor', '');
+						anchor.setAttribute('data-anchor-title', title);
+						anchor.setAttribute('aria-label', ariaLabel);
+						anchor.setAttribute('title', copySectionTitleAttr);
 					});
 				}
 
-				const prev = anchorFeedbackTimers.get(anchor);
-				if (prev) window.clearTimeout(prev);
-				const timer = window.setTimeout(() => {
-					anchor.classList.remove('is-copied');
-					if (badge && badge.parentElement) {
-						badge.remove();
+				const highlightTimers = new WeakMap<HTMLElement, number>();
+				function highlightTarget(target: HTMLElement): void {
+					target.classList.remove('anchor-highlight');
+					void target.offsetWidth;
+					target.classList.add('anchor-highlight');
+					const prev = highlightTimers.get(target);
+					if (prev) window.clearTimeout(prev);
+					const timer = window.setTimeout(() => {
+						target.classList.remove('anchor-highlight');
+					}, 1800);
+					highlightTimers.set(target, timer);
+				}
+
+				const anchorFeedbackTimers = new WeakMap<HTMLElement, number>();
+				function showAnchorCopiedFeedback(anchor: HTMLAnchorElement): void {
+					anchor.classList.add('is-copied');
+					const parent = anchor.parentElement;
+					let badge = parent?.querySelector<HTMLElement>('.heading-copy-feedback') || null;
+					if (parent && !badge) {
+						badge = document.createElement('span');
+						badge.className = 'heading-copy-feedback';
+						badge.setAttribute('aria-hidden', 'true');
+						anchor.insertAdjacentElement('afterend', badge);
 					}
-				}, 1800);
-				anchorFeedbackTimers.set(anchor, timer);
+					if (badge) {
+						badge.textContent = copiedSectionLabel;
+					}
+					if (copyAnnouncer) {
+						copyAnnouncer.textContent = '';
+						window.requestAnimationFrame(() => {
+							copyAnnouncer.textContent = copiedSectionLabel;
+						});
+					}
+
+					const prev = anchorFeedbackTimers.get(anchor);
+					if (prev) window.clearTimeout(prev);
+					const timer = window.setTimeout(() => {
+						anchor.classList.remove('is-copied');
+						if (badge && badge.parentElement) {
+							badge.remove();
+						}
+					}, 1800);
+					anchorFeedbackTimers.set(anchor, timer);
+				}
+
+				document.addEventListener('click', (event) => {
+					const target = event.target as HTMLElement | null;
+					const anchor = target?.closest<HTMLAnchorElement>('[data-copy-anchor]');
+					if (!anchor) return;
+
+					const rawHref = anchor.getAttribute('href') || '';
+					const targetId = rawHref.startsWith('#') ? rawHref.slice(1) : '';
+					if (!targetId) return;
+
+					event.preventDefault();
+					const nextHash = `#${targetId}`;
+					try {
+						window.history.replaceState(
+							null,
+							'',
+							`${window.location.pathname}${window.location.search}${nextHash}`,
+						);
+					} catch {
+						window.location.hash = nextHash;
+					}
+
+					const canonicalLink = `${window.location.origin}${window.location.pathname}${nextHash}`;
+					void writeClipboardText(canonicalLink);
+
+					const headingTarget =
+						document.getElementById(targetId) || anchor.closest<HTMLElement>('h2, h3');
+					if (headingTarget) {
+						const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+						headingTarget.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+						highlightTarget(headingTarget);
+					}
+					showAnchorCopiedFeedback(anchor);
+				});
+
+				function revealAndFocusHash(rawHash: string, scrollBehavior: ScrollBehavior): void {
+					if (!rawHash || rawHash === '#') return;
+					let decodedId = rawHash.replace(/^#/, '');
+					try {
+						decodedId = decodeURIComponent(decodedId);
+					} catch {
+						// keep raw fragment
+					}
+					if (!decodedId) return;
+
+					const target = document.getElementById(decodedId);
+					if (!target) return;
+
+					const hiddenBenchPanel = target.closest<HTMLElement>('[data-bench-panel][hidden]');
+					if (hiddenBenchPanel?.dataset.benchPanel) {
+						const benchRoot = hiddenBenchPanel.closest('[data-bench-root]') || document;
+						const benchTab = benchRoot.querySelector<HTMLButtonElement>(
+							`[data-bench-tab="${hiddenBenchPanel.dataset.benchPanel}"]`,
+						);
+						benchTab?.click();
+					}
+
+					const hiddenWbPanel = target.closest<HTMLElement>('[data-wb-panel][hidden]');
+					if (hiddenWbPanel?.dataset.wbPanel) {
+						const wbTab = document.querySelector<HTMLButtonElement>(
+							`[data-wb-tab="${hiddenWbPanel.dataset.wbPanel}"]`,
+						);
+						wbTab?.click();
+					}
+
+					target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+					highlightTarget(target);
+				}
+
+				if (window.location.hash) {
+					const runInitialHash = () => revealAndFocusHash(window.location.hash, 'auto');
+					if (document.readyState === 'loading') {
+						document.addEventListener('DOMContentLoaded', runInitialHash, { once: true });
+					} else {
+						queueMicrotask(runInitialHash);
+					}
+				}
+
+				window.addEventListener('hashchange', () => {
+					const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+					revealAndFocusHash(window.location.hash, reduced ? 'auto' : 'smooth');
+				});
 			}
 
-			document.addEventListener('click', (event) => {
-				const target = event.target as HTMLElement | null;
-				const anchor = target?.closest<HTMLAnchorElement>('[data-copy-anchor]');
-				if (!anchor) return;
-
-				const rawHref = anchor.getAttribute('href') || '';
-				const targetId = rawHref.startsWith('#') ? rawHref.slice(1) : '';
-				if (!targetId) return;
-
-				event.preventDefault();
-				const nextHash = `#${targetId}`;
-				try {
-					window.history.replaceState(
-						null,
-						'',
-						`${window.location.pathname}${window.location.search}${nextHash}`,
-					);
-				} catch {
-					window.location.hash = nextHash;
-				}
-
-				const canonicalLink = `${window.location.origin}${window.location.pathname}${nextHash}`;
-				void writeClipboardText(canonicalLink);
-
-				const headingTarget =
-					document.getElementById(targetId) || anchor.closest<HTMLElement>('h2, h3');
-				if (headingTarget) {
-					highlightTarget(headingTarget);
-				}
-				showAnchorCopiedFeedback(anchor);
-			});
-
-			function revealAndFocusHash(rawHash: string, scrollBehavior: ScrollBehavior): void {
-				if (!rawHash || rawHash === '#') return;
-				let decodedId = rawHash.replace(/^#/, '');
-				try {
-					decodedId = decodeURIComponent(decodedId);
-				} catch {
-					// keep raw fragment
-				}
-				if (!decodedId) return;
-
-				const target = document.getElementById(decodedId);
-				if (!target) return;
-
-				const hiddenBenchPanel = target.closest<HTMLElement>('[data-bench-panel][hidden]');
-				if (hiddenBenchPanel?.dataset.benchPanel) {
-					const benchRoot = hiddenBenchPanel.closest('[data-bench-root]') || document;
-					const benchTab = benchRoot.querySelector<HTMLButtonElement>(
-						`[data-bench-tab="${hiddenBenchPanel.dataset.benchPanel}"]`,
-					);
-					benchTab?.click();
-				}
-
-				const hiddenWbPanel = target.closest<HTMLElement>('[data-wb-panel][hidden]');
-				if (hiddenWbPanel?.dataset.wbPanel) {
-					const wbTab = document.querySelector<HTMLButtonElement>(
-						`[data-wb-tab="${hiddenWbPanel.dataset.wbPanel}"]`,
-					);
-					wbTab?.click();
-				}
-
-				target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
-				highlightTarget(target);
-			}
-
-			if (window.location.hash) {
-				const runInitialHash = () => revealAndFocusHash(window.location.hash, 'auto');
-				if (document.readyState === 'loading') {
-					document.addEventListener('DOMContentLoaded', runInitialHash, { once: true });
-				} else {
-					queueMicrotask(runInitialHash);
-				}
-			}
-
-			window.addEventListener('hashchange', () => {
-				const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-				revealAndFocusHash(window.location.hash, reduced ? 'auto' : 'smooth');
-			});
+			initUniversalSectionAnchors();
 		</script>
 	</body>
 </html>

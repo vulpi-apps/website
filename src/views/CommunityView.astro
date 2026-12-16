@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CodeBlock from '../components/CodeBlock.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, type Locale } from '../data/site';
 
 interface Props {
@@ -12,75 +13,103 @@ const isEs = locale === 'es';
 ---
 
 <BaseLayout
-	title={isEs ? 'Comunidad, contribución y diagnóstico — Vulpi' : 'Community, Contributing & Support — Vulpi'}
+	title={isEs ? 'Comunidad, contribución y diagnóstico · Vulpi' : 'Community, Contributing & Support · Vulpi'}
 	description={isEs
 		? 'Guías de contribución a Vulpi, política de seguridad, enlaces a GitHub y solución de problemas comunes.'
 		: 'Vulpi contributing guidelines, security disclosure policy, GitHub links, and common troubleshooting steps.'}
 	locale={locale}
 	currentSlug="community/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head" aria-labelledby="community-title">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Comunidad y soporte' : 'Community & Support'}</p>
-			<h1>{isEs ? 'Comunidad, contribución y diagnóstico' : 'Community, Contributing & Troubleshooting'}</h1>
+			<p class="eyebrow studio-eyebrow">{isEs ? 'Comunidad y soporte' : 'Community & Support'}</p>
+			<h1 id="community-title">{isEs ? 'Comunidad, contribución y diagnóstico' : 'Community, Contributing & Troubleshooting'}</h1>
 			<p>
 				{isEs
-					? 'Cómo colaborar en los repositorios de vulpi-apps, reportar vulnerabilidades y resolver errores frecuentes de entorno.'
-					: 'How to contribute across vulpi-apps repositories, disclose security issues responsibly, and resolve common environment errors.'}
+					? 'Cómo colaborar en los repositorios vulpi-apps, reportar vulnerabilidades y resolver errores de entorno.'
+					: 'Contribute across vulpi-apps repositories, disclose security issues privately, and fix common host errors.'}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Secciones de comunidad' : 'Community sections'}>
+				<a href="#get-involved">{isEs ? 'Participar' : 'Get involved'}</a>
+				<a href="#troubleshooting">{isEs ? 'Diagnóstico' : 'Troubleshooting'}</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<h2 id="get-involved">{isEs ? 'Participar en el proyecto' : 'Get Involved'}</h2>
+			<SectionHeading id="get-involved" level="h2" locale={locale}>
+				{isEs ? 'Participar en el proyecto' : 'Get Involved'}
+			</SectionHeading>
+
 			<div class="grid-3">
-				<article class="card">
-					<h3 id="source-prs">{isEs ? 'Código fuente y PRs' : 'Source & Pull Requests'}</h3>
+				<article class="studio-panel studio-panel-fox">
+					<span class="pill pill-fox">PRs</span>
+					<SectionHeading id="source-prs" level="h3" locale={locale}>
+						{isEs ? 'Código fuente y PRs' : 'Source & Pull Requests'}
+					</SectionHeading>
 					<p>
 						{isEs
 							? 'Trabaja en ramas enfocadas y abre Pull Requests contra main con pruebas unitarias en V o Node.js.'
-							: 'Work on focused feature branches and open Pull Requests against main with passing V or Node.js test coverage.'}
+							: 'Open focused Pull Requests against main with passing V or Node.js test coverage.'}
 					</p>
-					<a href={SITE_CONFIG.contributingUrl}>CONTRIBUTING.md →</a>
+					<a href={SITE_CONFIG.contributingUrl} rel="noopener noreferrer">CONTRIBUTING.md →</a>
 				</article>
-				<article class="card">
-					<h3 id="security-disclosure">{isEs ? 'Seguridad' : 'Security Disclosure'}</h3>
+
+				<article class="studio-panel studio-panel-ok">
+					<span class="pill pill-ok">Security</span>
+					<SectionHeading id="security-disclosure" level="h3" locale={locale}>
+						{isEs ? 'Seguridad' : 'Security Disclosure'}
+					</SectionHeading>
 					<p>
 						{isEs
-							? 'Reporta vulnerabilidades en capacidades, contención de rutas o puente IPC de forma privada siguiendo nuestra política de seguridad.'
-							: 'Report capability bypasses, path containment issues, or IPC bridge vulnerabilities privately via our security policy.'}
+							? 'Reporta fallos en capacidades, contención de rutas o puente IPC en privado mediante nuestra política de seguridad.'
+							: 'Report capability bypasses, path containment issues, or IPC bridge bugs privately via our security policy.'}
 					</p>
-					<a href={SITE_CONFIG.securityUrl}>SECURITY.md →</a>
+					<a href={SITE_CONFIG.securityUrl} rel="noopener noreferrer">SECURITY.md →</a>
 				</article>
-				<article class="card">
-					<h3 id="verified-status">{isEs ? 'Estado verificado' : 'Verified Status'}</h3>
+
+				<article class="studio-panel studio-panel-v">
+					<span class="pill pill-info">Status</span>
+					<SectionHeading id="verified-status" level="h3" locale={locale}>
+						{isEs ? 'Estado verificado' : 'Verified Status'}
+					</SectionHeading>
 					<p>
 						{isEs
-							? 'Consulta la matriz de madurez actualizada con evidencia real por plataforma y subsistema en el repositorio principal.'
-							: 'Inspect the live per-subsystem maturity evidence table maintained directly alongside the core source code.'}
+							? 'Consulta la matriz de madurez actualizada con evidencia por plataforma y subsistema en el repositorio principal.'
+							: 'Inspect the per-subsystem maturity table maintained directly alongside the core source.'}
 					</p>
-					<a href={SITE_CONFIG.statusUrl}>STATUS.md →</a>
+					<a href={SITE_CONFIG.statusUrl} rel="noopener noreferrer">STATUS.md →</a>
 				</article>
 			</div>
 
-			<h2 id="troubleshooting" style="margin-top: 2.5rem;">{isEs ? 'Solución de problemas frecuentes' : 'Troubleshooting'}</h2>
+			<div style="margin-top: 2.5rem;">
+				<SectionHeading id="troubleshooting" level="h2" locale={locale}>
+					{isEs ? 'Solución de problemas frecuentes' : 'Troubleshooting'}
+				</SectionHeading>
+			</div>
+
 			<div class="grid-2">
-				<article class="card">
-					<h3 id="nodisplayerror-linux">NoDisplayError (Linux)</h3>
+				<article class="studio-panel studio-panel-v">
+					<SectionHeading id="nodisplayerror-linux" level="h3" locale={locale}>
+						NoDisplayError (Linux)
+					</SectionHeading>
 					<p>
 						{isEs
-							? 'Vulpi falla explícitamente si DISPLAY y WAYLAND_DISPLAY están vacíos. Usa xvfb-run para pruebas en vivo o MockBackend en pruebas unitarias.'
+							? 'Vulpi falla explícitamente si DISPLAY y WAYLAND_DISPLAY están vacíos. Usa xvfb-run para pruebas GUI o MockBackend en pruebas unitarias.'
 							: 'Vulpi fails explicitly when DISPLAY and WAYLAND_DISPLAY are unset. Use xvfb-run for live GUI checks or MockBackend for unit tests.'}
 					</p>
 					<CodeBlock code="xvfb-run -a v run examples/bridge-probe/" lang="bash" filename="Linux Xvfb" locale={locale} marginless />
 				</article>
-				<article class="card">
-					<h3 id="webview2loader-windows">WebView2Loader.dll (Windows)</h3>
+
+				<article class="studio-panel studio-panel-warn">
+					<SectionHeading id="webview2loader-windows" level="h3" locale={locale}>
+						WebView2Loader.dll (Windows)
+					</SectionHeading>
 					<p>
 						{isEs
-							? 'En Windows, el ejecutable compilado requiere WebView2Loader.dll junto al binario final. Verifica tu entorno con vulpi doctor --json.'
-							: 'On Windows, compiled binaries require WebView2Loader.dll alongside the executable. Verify your toolchain with vulpi doctor --json.'}
+							? 'En Windows, el ejecutable requiere WebView2Loader.dll junto al binario final. Verifica tu entorno con vulpi doctor --json.'
+							: 'On Windows, built binaries require WebView2Loader.dll alongside the executable. Verify with vulpi doctor --json.'}
 					</p>
 					<CodeBlock code="vulpi doctor --json" lang="powershell" filename="Windows" locale={locale} marginless />
 				</article>

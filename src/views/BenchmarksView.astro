@@ -1,5 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
+import BenchStage3D from '../components/BenchStage3D.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import BenchmarkCharts from '../components/BenchmarkCharts.astro';
 import { type Locale } from '../data/site';
 import {
@@ -8,8 +11,7 @@ import {
 	HEAD_TO_HEAD_METRICS,
 	DEZ_COMPARISON_METRICS,
 	MOBILE_BENCHMARK_METRICS,
-	BIG_NUMBERS,
-	MOBILE_BIG_NUMBERS,
+	ECOSYSTEM_NUMBERS,
 	BIG_FACTS,
 } from '../data/benchmarks';
 
@@ -19,6 +21,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const isEs = locale === 'es';
+const d = ECOSYSTEM_NUMBERS.desktop;
+const m = ECOSYSTEM_NUMBERS.mobile;
 
 const frameworkVersionsLabel = HEAD_TO_HEAD_METRICS.frameworks
 	.map((f) => `${f.name} (${f.version})`)
@@ -26,22 +30,51 @@ const frameworkVersionsLabel = HEAD_TO_HEAD_METRICS.frameworks
 const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 	.map((p) => `${p.name} (${p.pssMib})`)
 	.join(' + ');
+
+const telemetrySlots = [
+	{
+		label: isEs ? 'Binario mínimo' : 'Minimal binary',
+		value: d.vulpiBinaryMib,
+		delta: isEs ? `${d.distRatioVsElectronRounded} menor vs Electron` : `${d.distRatioVsElectronRounded} smaller vs Electron`,
+	},
+	{
+		label: isEs ? 'Build limpio' : 'Clean build',
+		value: d.vulpiCleanBuildS,
+		delta: isEs ? `${d.cleanBuildRatioVsTauri} más rápido vs Tauri` : `${d.cleanBuildRatioVsTauri} faster vs Tauri`,
+	},
+	{
+		label: isEs ? 'IPC E2E vivo' : 'Live E2E IPC',
+		value: d.vulpiIpcOps,
+		delta: `${d.vulpiIpcP50Us} p50 · ${d.ipcRatioVsTauri} vs Tauri`,
+	},
+	{
+		label: isEs ? 'Caché Dez' : 'Dez cache',
+		value: d.dezCombinedCacheVulpi,
+		delta: isEs ? `${d.dezCombinedCacheRatio} menor vs ${d.dezCombinedCacheTauri}` : `${d.dezCombinedCacheRatio} smaller vs ${d.dezCombinedCacheTauri}`,
+	},
+	{
+		label: isEs ? 'Móvil APK / .ipa' : 'Mobile APK / .ipa',
+		value: `${m.androidApkMib} / ${m.iosIpaMib}`,
+		delta: `Android ${m.androidCleanBuildS} · iOS ${m.iosCleanBuildS}`,
+	},
+];
 ---
 
 <BaseLayout
 	title={isEs
-		? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} (Escritorio y Móvil) — Vulpi`
-		: `${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks (Desktop & Mobile) — Vulpi`}
+		? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} (Escritorio y Móvil): Vulpi`
+		: `${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks (Desktop & Mobile): Vulpi`}
 	description={isEs
 		? `Mediciones reales en CI (${HEAD_TO_HEAD_METRICS.vulpiVersion}): comparativa 5-way escritorio, app real Dez, Android APK y iOS .app/.ipa/Simulator, BinaryStore y streaming ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib}.`
 		: `Reproducible CI benchmarks (${HEAD_TO_HEAD_METRICS.vulpiVersion}): 5-way desktop, real-app Dez, Android APK & iOS .app/.ipa/Simulator, BinaryStore, and ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib} streaming.`}
 	locale={locale}
 	currentSlug="benchmarks/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap page-hero-with-mascot">
 			<div>
-				<p class="eyebrow">
+				<p class="studio-eyebrow">
 					{isEs
 						? `Mediciones reproducibles · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (Escritorio + Móvil) + ${RECORDED_BENCHMARKS.version}`
 						: `Reproducible Measurements · ${HEAD_TO_HEAD_METRICS.vulpiVersion} (Desktop + Mobile) + ${RECORDED_BENCHMARKS.version}`}
@@ -49,8 +82,8 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 				<h1>{isEs ? 'Benchmarks honestos: Escritorio y Móvil' : 'Honest Benchmarks: Desktop & Mobile'}</h1>
 				<p>
 					{isEs
-						? `Cada cifra proviene de head_to_head.json, dez_comparison.json, mobile_head_to_head.json y latest.json en vulpi-apps/benchmarks. Cero cifras inventadas; cualquier sonda sin ejecutar muestra su motivo exacto.`
-						: `Every figure comes verbatim from head_to_head.json, dez_comparison.json, mobile_head_to_head.json, and latest.json in vulpi-apps/benchmarks. Zero fabricated numbers; unrun probes stay transparently marked skipped.`}
+						? 'Cada cifra proviene de head_to_head.json, dez_comparison.json, mobile_head_to_head.json y latest.json en vulpi-apps/benchmarks. Cero cifras inventadas; cualquier sonda sin ejecutar muestra su motivo exacto.'
+						: 'Every figure comes verbatim from head_to_head.json, dez_comparison.json, mobile_head_to_head.json, and latest.json in vulpi-apps/benchmarks. Zero fabricated numbers; unrun probes stay marked skipped.'}
 				</p>
 				<div class="actions">
 					<a class="btn btn-primary" href="#bench-mobile">
@@ -89,8 +122,10 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 	<section class="section" aria-labelledby="big-numbers-heading">
 		<div class="wrap">
 			<div class="section-head">
-				<p class="eyebrow eyebrow-v">{isEs ? 'Cifras clave medidas' : 'Measured KPIs'}</p>
-				<h2 id="big-numbers-heading">{isEs ? 'Escritorio y móvil en números' : 'Desktop & Mobile at a Glance'}</h2>
+				<p class="eyebrow eyebrow-v">{isEs ? 'Escena 3D y telemetría CI' : '3D Stage & CI Telemetry'}</p>
+				<SectionHeading id="big-numbers-heading" locale={locale}>
+					{isEs ? 'Escritorio y móvil en el mismo host' : 'Desktop & Mobile on the Same CI Host'}
+				</SectionHeading>
 				<p>
 					{isEs
 						? `Escritorio: ${HEAD_TO_HEAD_METRICS.hostSummaryEs} · Android: ${MOBILE_BENCHMARK_METRICS.android.hostSummaryEs} · iOS: ${MOBILE_BENCHMARK_METRICS.ios.hostSummaryEs}.`
@@ -98,31 +133,19 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 				</p>
 			</div>
 
-			<div class="grid-3 kpi-grid" style="margin-bottom: 1.25rem;">
+			<div class="telemetry-strip" style="margin-bottom: 1.5rem;">
 				{
-					BIG_NUMBERS.map((kpi) => (
-						<article class={`card kpi-card kpi-tone-${kpi.tone}`}>
-							<span class={`pill pill-${kpi.tone}`}>{isEs ? kpi.eyebrowEs : kpi.eyebrowEn}</span>
-							<p class="stat-card-value">{kpi.value}</p>
-							<p class="kpi-delta">{isEs ? kpi.deltaEs : kpi.deltaEn}</p>
-							<p class="kpi-caption">{isEs ? kpi.captionEs : kpi.captionEn}</p>
-						</article>
+					telemetrySlots.map((slot) => (
+						<div class="telemetry-cell">
+							<span class="telemetry-label">{slot.label}</span>
+							<strong class="telemetry-value">{slot.value}</strong>
+							<span class="telemetry-delta">{slot.delta}</span>
+						</div>
 					))
 				}
 			</div>
 
-			<div class="grid-3 kpi-grid">
-				{
-					MOBILE_BIG_NUMBERS.map((kpi) => (
-						<article class={`card kpi-card kpi-card-mobile kpi-tone-${kpi.tone}`}>
-							<span class={`pill pill-${kpi.tone}`}>{isEs ? kpi.eyebrowEs : kpi.eyebrowEn}</span>
-							<p class="stat-card-value">{kpi.value}</p>
-							<p class="kpi-delta">{isEs ? kpi.deltaEs : kpi.deltaEn}</p>
-							<p class="kpi-caption">{isEs ? kpi.captionEs : kpi.captionEn}</p>
-						</article>
-					))
-				}
-			</div>
+			<BenchStage3D locale={locale} />
 		</div>
 	</section>
 
@@ -130,9 +153,9 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 		<div class="wrap">
 			<div class="section-head">
 				<p class="eyebrow">{isEs ? 'Gráficos accesibles SVG + HTML' : 'Accessible SVG + HTML Charts'}</p>
-				<h2 id="charts-heading">
+				<SectionHeading id="charts-heading" locale={locale}>
 					{isEs ? 'Escritorio (5-way + Dez) y Móvil (Android + iOS)' : 'Desktop (5-Way + Dez) & Mobile (Android + iOS)'}
-				</h2>
+				</SectionHeading>
 				<p>
 					{isEs
 						? `Muestras exactas de escritorio (${frameworkVersionsLabel}) y móvil (Vulpi, Tauri v2, Capacitor, React Native y Flutter).`
@@ -148,15 +171,19 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 		<div class="wrap">
 			<div class="section-head">
 				<p class="eyebrow eyebrow-v">{isEs ? 'Conclusiones verificadas' : 'Verified Engineering Facts'}</p>
-				<h2 id="big-facts-heading">{isEs ? 'Hechos clave detrás de las métricas' : 'Big Facts Behind the Numbers'}</h2>
+				<SectionHeading id="big-facts-heading" locale={locale}>
+					{isEs ? 'Hechos clave detrás de las métricas' : 'Big Facts Behind the Numbers'}
+				</SectionHeading>
 			</div>
 
 			<div class="grid-3">
 				{
 					BIG_FACTS.map((fact) => (
-						<article class="card fact-card">
+						<article class="studio-panel fact-card">
 							<span class="pill pill-info">{isEs ? fact.pillEs : fact.pillEn}</span>
-							<h3>{isEs ? fact.titleEs : fact.titleEn}</h3>
+							<SectionHeading id={`fact-${fact.id}`} level="h3" locale={locale}>
+								{isEs ? fact.titleEs : fact.titleEn}
+							</SectionHeading>
 							<p>{isEs ? fact.bodyEs : fact.bodyEn}</p>
 						</article>
 					))
@@ -167,12 +194,16 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 
 	<section class="section section-muted" aria-labelledby="methodology-heading">
 		<div class="wrap">
-			<h2 id="methodology-heading">{isEs ? 'Reglas metodológicas (Escritorio y Móvil)' : 'Methodology Rules (Desktop & Mobile)'}</h2>
+			<SectionHeading id="methodology-heading" locale={locale}>
+				{isEs ? 'Reglas metodológicas (Escritorio y Móvil)' : 'Methodology Rules (Desktop & Mobile)'}
+			</SectionHeading>
 			<div class="grid-2">
 				{
 					(isEs ? HEAD_TO_HEAD_METRICS.methodologyNotesEs : HEAD_TO_HEAD_METRICS.methodologyNotesEn).map((note, idx) => (
-						<article class="card">
-							<h3>{isEs ? `Escritorio · Regla ${idx + 1}` : `Desktop · Rule ${idx + 1}`}</h3>
+						<article class="studio-panel">
+							<SectionHeading id={`methodology-desktop-${idx + 1}`} level="h3" locale={locale}>
+								{isEs ? `Escritorio · Regla ${idx + 1}` : `Desktop · Rule ${idx + 1}`}
+							</SectionHeading>
 							<p>{note}</p>
 						</article>
 					))
@@ -182,21 +213,25 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 			<div class="grid-2" style="margin-top: 1.15rem;">
 				{
 					(isEs ? MOBILE_BENCHMARK_METRICS.methodologyNotesEs : MOBILE_BENCHMARK_METRICS.methodologyNotesEn).map((note, idx) => (
-						<article class="card">
-							<h3>{isEs ? `Móvil · Regla ${idx + 1}` : `Mobile · Rule ${idx + 1}`}</h3>
+						<article class="studio-panel">
+							<SectionHeading id={`methodology-mobile-${idx + 1}`} level="h3" locale={locale}>
+								{isEs ? `Móvil · Regla ${idx + 1}` : `Mobile · Rule ${idx + 1}`}
+							</SectionHeading>
 							<p>{note}</p>
 						</article>
 					))
 				}
 			</div>
 
-			<h2 id="workstation-baseline" style="margin-top: 2.5rem;">
-				{isEs
-					? `1. Baseline detallado en estación de trabajo (${RECORDED_BENCHMARKS.version})`
-					: `1. Detailed Workstation Baseline (${RECORDED_BENCHMARKS.version})`}
-			</h2>
+			<div style="margin-top: 2.5rem;">
+				<SectionHeading id="workstation-baseline" locale={locale}>
+					{isEs
+						? `1. Baseline detallado en estación de trabajo (${RECORDED_BENCHMARKS.version})`
+						: `1. Detailed Workstation Baseline (${RECORDED_BENCHMARKS.version})`}
+				</SectionHeading>
+			</div>
 			<p>{isEs ? RECORDED_BENCHMARKS.minimal.scopeEs : RECORDED_BENCHMARKS.minimal.scopeEn}</p>
-			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Métricas de binarios y memoria' : 'Binary and memory metrics'}>
+			<div class="studio-table" tabindex="0" role="region" aria-label={isEs ? 'Métricas de binarios y memoria' : 'Binary and memory metrics'}>
 				<table>
 					<caption>{RECORDED_BENCHMARKS.host}</caption>
 					<thead>
@@ -231,9 +266,13 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 				</table>
 			</div>
 
-			<h2 id="in-process-ipc" style="margin-top: 2.5rem;">{isEs ? '2. Despacho IPC en proceso y RTT E2E en WebKitGTK vivo' : '2. In-Process IPC & Live WebKitGTK E2E RTT'}</h2>
+			<div style="margin-top: 2.5rem;">
+				<SectionHeading id="in-process-ipc" locale={locale}>
+					{isEs ? '2. Despacho IPC en proceso y RTT E2E en WebKitGTK vivo' : '2. In-Process IPC & Live WebKitGTK E2E RTT'}
+				</SectionHeading>
+			</div>
 			<p>{isEs ? RECORDED_BENCHMARKS.ipcE2eWebview.scopeEs : RECORDED_BENCHMARKS.ipcE2eWebview.scopeEn}</p>
-			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Resultados de IPC' : 'IPC benchmark results'}>
+			<div class="studio-table" tabindex="0" role="region" aria-label={isEs ? 'Resultados de IPC' : 'IPC benchmark results'}>
 				<table>
 					<caption>
 						{isEs
@@ -269,8 +308,12 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 				</table>
 			</div>
 
-			<h2 id="binarystore-vs-json" style="margin-top: 2.5rem;">{isEs ? '3. BinaryStore (vulpi://ipc-bin/) vs JSON+Base64' : '3. BinaryStore (vulpi://ipc-bin/) vs JSON+Base64'}</h2>
-			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Comparativa BinaryStore' : 'BinaryStore comparison'}>
+			<div style="margin-top: 2.5rem;">
+				<SectionHeading id="binarystore-vs-json" locale={locale}>
+					3. BinaryStore (vulpi://ipc-bin/) vs JSON+Base64
+				</SectionHeading>
+			</div>
+			<div class="studio-table" tabindex="0" role="region" aria-label={isEs ? 'Comparativa BinaryStore' : 'BinaryStore comparison'}>
 				<table>
 					<caption>{isEs ? 'Transferencia directa []u8 sin expansión Base64' : 'Raw []u8 transfer without Base64 expansion'}</caption>
 					<thead>
@@ -296,32 +339,36 @@ const minimalProcessBreakdown = RECORDED_BENCHMARKS.minimal.processes
 				</table>
 			</div>
 
-			<h2 id="range-streaming" style="margin-top: 2.5rem;">
-				{isEs
-					? `4. Streaming 206 Range en disco (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib})`
-					: `4. Disk-Backed 206 Range Streaming (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib})`}
-			</h2>
+			<div style="margin-top: 2.5rem;">
+				<SectionHeading id="range-streaming" locale={locale}>
+					{isEs
+						? `4. Streaming 206 Range en disco (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib})`
+						: `4. Disk-Backed 206 Range Streaming (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib})`}
+				</SectionHeading>
+			</div>
 			<p>{isEs ? RECORDED_BENCHMARKS.binaryAndStreaming.streaming.scopeEs : RECORDED_BENCHMARKS.binaryAndStreaming.streaming.scopeEn}</p>
 			<div class="grid-3" style="margin-bottom: 2rem;">
-				<article class="card">
+				<article class="studio-panel studio-panel-v">
 					<span class="pill pill-info">{isEs ? 'Archivo de prueba' : 'Sparse Fixture'}</span>
 					<p class="stat-card-value">{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib}</p>
 					<p>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.chunks} × {RECORDED_BENCHMARKS.binaryAndStreaming.streaming.chunkSizeKib} Range slices ({RECORDED_BENCHMARKS.binaryAndStreaming.streaming.bytesStreamedMib} read)</p>
 				</article>
-				<article class="card">
+				<article class="studio-panel studio-panel-ok">
 					<span class="pill pill-ok">{isEs ? 'Rendimiento' : 'Throughput'}</span>
 					<p class="stat-card-value">{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.throughputMibS}</p>
 					<p>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.elapsedMs} ms total elapsed</p>
 				</article>
-				<article class="card">
+				<article class="studio-panel studio-panel-fox">
 					<span class="pill pill-fox">{isEs ? 'Pico RSS acotado O(1)' : 'Bounded O(1) Peak RSS'}</span>
 					<p class="stat-card-value">{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.peakRssMib}</p>
 					<p>VmHWM {RECORDED_BENCHMARKS.binaryAndStreaming.streaming.rssHwmKb.toLocaleString()} KiB</p>
 				</article>
 			</div>
 
-			<h2 id="architecture-comparison">{isEs ? 'Comparativa arquitectónica de referencia' : 'Reference Architecture Comparison'}</h2>
-			<div class="table-scroll" tabindex="0" role="region" aria-label={isEs ? 'Tabla de plataformas comparadas' : 'Framework comparison table'}>
+			<SectionHeading id="architecture-comparison" locale={locale}>
+				{isEs ? 'Comparativa arquitectónica de referencia' : 'Reference Architecture Comparison'}
+			</SectionHeading>
+			<div class="studio-table" tabindex="0" role="region" aria-label={isEs ? 'Tabla de plataformas comparadas' : 'Framework comparison table'}>
 				<table>
 					<caption>{isEs ? 'Versiones y arquitecturas de escritorio comparadas' : 'Tracked desktop framework architectures'}</caption>
 					<thead>

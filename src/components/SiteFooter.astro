@@ -15,38 +15,39 @@ const isEs = locale === 'es';
 		<div class="footer-top">
 			<div class="footer-brand">
 				<a class="brand-link" href={localizedHref(locale, '')}>
-					<img src="/brand/vulpi-logo.svg" alt="" width="34" height="34" />
+					<img src="/brand/vulpi-logo.svg" alt="" width="30" height="30" />
 					<span class="brand-wordmark">{SITE_CONFIG.wordmark}</span>
+					<span class="brand-badge">{SITE_CONFIG.latestTag}</span>
 				</a>
 				<p class="footer-tagline">
 					{isEs
-						? 'Tecnologías web. Potencia nativa. Construido con V sobre WebViews del sistema operativo.'
-						: 'Web technologies. Native power. Built with V on top of OS-native webviews.'}
+						? 'Interfaces web con potencia nativa en V sobre WebViews del sistema operativo.'
+						: 'Web interfaces with native V power over OS-native WebViews.'}
 				</p>
 			</div>
 
 			<div class="footer-grid">
 				<div class="footer-col">
-					<h2>{isEs ? 'Primeros pasos' : 'Get Started'}</h2>
+					<h2>{isEs ? 'Inicio' : 'Start'}</h2>
 					<ul>
 						<li><a href={localizedHref(locale, 'getting-started/')}>{isEs ? 'Guía de inicio' : 'Getting Started'}</a></li>
 						<li><a href={localizedHref(locale, 'installation/')}>{isEs ? 'Instalación' : 'Installation'}</a></li>
 						<li><a href={localizedHref(locale, 'templates/')}>{isEs ? 'Plantillas CVA y CNA' : 'CVA & CNA Starters'}</a></li>
-						<li><a href={localizedHref(locale, 'examples/')}>{isEs ? 'Ejemplos' : 'Examples'}</a></li>
+						<li><a href={localizedHref(locale, 'examples/')}>{isEs ? 'Casos de uso' : 'Showcase'}</a></li>
 						<li><a href={localizedHref(locale, 'migrate/')}>{isEs ? 'Guías de migración' : 'Migration Guides'}</a></li>
-						<li><a href={localizedHref(locale, 'oss-program/')}>{isEs ? 'Programa de Migración OSS' : 'OSS Migration Program'}</a></li>
+						<li><a href={localizedHref(locale, 'oss-program/')}>{isEs ? 'Programa OSS' : 'OSS Program'}</a></li>
 					</ul>
 				</div>
 
 				<div class="footer-col">
-					<h2>{isEs ? 'Marco y APIs' : 'Framework'}</h2>
+					<h2>{isEs ? 'Arquitectura' : 'Framework'}</h2>
 					<ul>
-						<li><a href={localizedHref(locale, 'platforms/')}>{isEs ? 'Soporte de plataformas' : 'Platform Support'}</a></li>
+						<li><a href={localizedHref(locale, 'platforms/')}>{isEs ? 'Plataformas' : 'Platforms'}</a></li>
 						<li><a href={localizedHref(locale, 'architecture/')}>{isEs ? 'Arquitectura y seguridad' : 'Architecture & Security'}</a></li>
-						<li><a href={localizedHref(locale, 'schemas/')}>{isEs ? 'Esquemas JSON e IDE' : 'JSON Schemas & IDE'}</a></li>
-						<li><a href={localizedHref(locale, 'plugins/')}>{isEs ? 'Plugins y capacidades' : 'Plugins & Capabilities'}</a></li>
-						<li><a href={localizedHref(locale, 'docs/')}>{isEs ? 'Centro de Documentación' : 'Documentation Hub'}</a></li>
-						<li><a href={localizedHref(locale, 'docs/security/')}>{isEs ? 'Seguridad y Auditoría' : 'Security & Audit Posture'}</a></li>
+						<li><a href={localizedHref(locale, 'schemas/')}>{isEs ? 'Esquemas JSON' : 'JSON Schemas'}</a></li>
+						<li><a href={localizedHref(locale, 'plugins/')}>{isEs ? 'Plugins' : 'Plugins'}</a></li>
+						<li><a href={localizedHref(locale, 'docs/')}>{isEs ? 'Documentación' : 'Documentation'}</a></li>
+						<li><a href={localizedHref(locale, 'docs/security/')}>{isEs ? 'Seguridad' : 'Security Posture'}</a></li>
 						<li><a href={localizedHref(locale, 'benchmarks/')}>{isEs ? 'Benchmarks' : 'Benchmarks'}</a></li>
 					</ul>
 				</div>
@@ -56,20 +57,20 @@ const isEs = locale === 'es';
 					<ul>
 						<li><a href={localizedHref(locale, 'blog/')}>{isEs ? 'Blog de Ingeniería' : 'Engineering Blog'}</a></li>
 						<li><a href={localizedHref(locale, 'ecosystem/')}>{isEs ? 'Repositorios' : 'Repositories'}</a></li>
-						<li><a href={localizedHref(locale, 'releases/')}>{isEs ? 'Notas de lanzamiento' : 'Release Notes'}</a></li>
+						<li><a href={localizedHref(locale, 'releases/')}>{isEs ? 'Lanzamientos' : 'Release Notes'}</a></li>
 						<li><a href={localizedHref(locale, 'roadmap/')}>{isEs ? 'Hoja de ruta' : 'Roadmap'}</a></li>
-						<li><a href={localizedHref(locale, 'community/')}>{isEs ? 'Comunidad y soporte' : 'Community & Support'}</a></li>
+						<li><a href={localizedHref(locale, 'community/')}>{isEs ? 'Comunidad' : 'Community'}</a></li>
 						<li><a href={localizedHref(locale, 'search/')}>{isEs ? 'Buscar' : 'Search'}</a></li>
 					</ul>
 				</div>
 
 				<div class="footer-col">
-					<h2>{isEs ? 'Código y estado' : 'Source & Status'}</h2>
+					<h2>{isEs ? 'Fuentes' : 'Source'}</h2>
 					<ul>
-						<li><a href={SITE_CONFIG.coreRepoUrl}>vulpi-apps/vulpi</a></li>
-						<li><a href={SITE_CONFIG.jsRepoUrl}>vulpi-apps/js</a></li>
-						<li><a href={SITE_CONFIG.statusUrl}>STATUS.md</a></li>
-						<li><a href={SITE_CONFIG.contributingUrl}>CONTRIBUTING.md</a></li>
+						<li><a href={SITE_CONFIG.coreRepoUrl} rel="noopener noreferrer">vulpi-apps/vulpi</a></li>
+						<li><a href={SITE_CONFIG.jsRepoUrl} rel="noopener noreferrer">vulpi-apps/js</a></li>
+						<li><a href={SITE_CONFIG.statusUrl} rel="noopener noreferrer">STATUS.md</a></li>
+						<li><a href={SITE_CONFIG.contributingUrl} rel="noopener noreferrer">CONTRIBUTING.md</a></li>
 						<li><a href={localizedHref(locale === 'en' ? 'es' : 'en', '')}>{locale === 'en' ? 'Español (/es/)' : 'English (/)'}</a></li>
 					</ul>
 				</div>
@@ -80,13 +81,13 @@ const isEs = locale === 'es';
 			<div class="footer-trust-badges">
 				<ScorecardBadge locale={locale} compact />
 				<a class="trust-chip" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
-					{isEs ? 'Procedencia SLSA v1 + Cosign' : 'SLSA v1 + Cosign Provenance'}
+					{isEs ? 'SLSA v1 + Cosign' : 'SLSA v1 + Cosign'}
 				</a>
 				<a class="trust-chip" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
 					{isEs ? 'CodeQL SAST + Fuzzing' : 'CodeQL SAST + Fuzzing'}
 				</a>
 				<a class="trust-chip" href={localizedHref(locale, 'docs/security/')}>
-					{isEs ? 'Postura de Seguridad →' : 'Security Posture →'}
+					{isEs ? 'Postura de seguridad →' : 'Security Posture →'}
 				</a>
 			</div>
 		</div>
@@ -94,15 +95,15 @@ const isEs = locale === 'es';
 		<div class="footer-meta">
 			<p>
 				<strong>{SITE_CONFIG.wordmark}</strong> &middot; {isEs ? 'Licencia MIT' : 'MIT Licensed'} &middot;{' '}
-				{isEs ? 'Último prelanzamiento:' : 'Latest release:'}{' '}
-				<a href={SITE_CONFIG.latestReleaseUrl}>{SITE_CONFIG.latestTag}</a>
+				{isEs ? 'Versión:' : 'Release:'}{' '}
+				<a href={SITE_CONFIG.latestReleaseUrl} rel="noopener noreferrer">{SITE_CONFIG.latestTag}</a>
 			</p>
 			<p>
-				{isEs ? 'Portal oficial en' : 'Official portal:'}{' '}
+				{isEs ? 'Portal oficial:' : 'Official portal:'}{' '}
 				<a href={SITE_CONFIG.canonicalOrigin}>{SITE_CONFIG.canonicalOrigin}</a>{' '}
-				({isEs ? 'proyecto independiente en V, sin afiliación con' : 'independent V desktop framework, unrelated to'}{' '}
+				({isEs ? 'proyecto independiente en V, sin afiliación con' : 'independent V framework, unrelated to'}{' '}
 				<code>{SITE_CONFIG.brandingNote.thirdPartyDomain}</code>) &middot;{' '}
-				{isEs ? 'Mascota Veasel (vlang/v-mascot, CC BY-NC 4.0) y logotipo V (MIT).' : 'Veasel mascot (vlang/v-mascot, CC BY-NC 4.0) & V logo (MIT).'}
+				{isEs ? 'Mascota Veasel (vlang/v-mascot, CC BY-NC 4.0) y logo V (MIT).' : 'Veasel mascot (vlang/v-mascot, CC BY-NC 4.0) & V logo (MIT).'}
 			</p>
 		</div>
 	</div>

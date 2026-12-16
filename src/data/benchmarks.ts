@@ -615,10 +615,10 @@ export const BIG_FACTS: BigFactCard[] = [
 		id: 'fastest-e2e-ipc',
 		pillEn: 'Synchronous Bridge Replies',
 		pillEs: 'Respuestas síncronas',
-		titleEn: `${vulpiIpcOps} ops/s E2E WebView IPC — fastest of all ${HEAD_TO_HEAD_METRICS.frameworks.length} frameworks`,
-		titleEs: `${vulpiIpcOps} ops/s en IPC E2E WebView — líder entre los ${HEAD_TO_HEAD_METRICS.frameworks.length} frameworks`,
-		bodyEn: `Synchronous native replies across WebKitGTK/WKWebView/WebView2, fast-path JSON literal reuse, and single-lookup dispatch in ${HEAD_TO_HEAD_METRICS.vulpiVersion} pushed live CI E2E IPC to ${vulpiIpcOps} ops/s (${vulpiIpcP50} µs p50), surpassing Electron (${electronIpcOps} ops/s) and Tauri (${tauriIpcOps} ops/s).`,
-		bodyEs: `Las respuestas síncronas nativas en WebKitGTK/WKWebView/WebView2, la reutilización de literales JSON y el despacho en búsqueda única en ${HEAD_TO_HEAD_METRICS.vulpiVersion} llevaron el IPC E2E en CI a ${vulpiIpcOps} ops/s (${vulpiIpcP50} µs p50), superando a Electron (${electronIpcOps} ops/s) y Tauri (${tauriIpcOps} ops/s).`,
+		titleEn: `${vulpiIpcOps} ops/s E2E WebView IPC (fastest of ${HEAD_TO_HEAD_METRICS.frameworks.length} frameworks)`,
+		titleEs: `${vulpiIpcOps} ops/s en IPC E2E WebView (el más rápido de ${HEAD_TO_HEAD_METRICS.frameworks.length} frameworks)`,
+		bodyEn: `Synchronous native replies across WebKitGTK/WKWebView/WebView2, fast-path JSON literal reuse, and single-lookup dispatch in ${HEAD_TO_HEAD_METRICS.vulpiVersion} pushed live CI E2E IPC to ${vulpiIpcOps} ops/s (${vulpiIpcP50} µs p50), ahead of Electron (${electronIpcOps} ops/s) and Tauri (${tauriIpcOps} ops/s).`,
+		bodyEs: `Las respuestas síncronas nativas en WebKitGTK/WKWebView/WebView2, la reutilización de literales JSON y el despacho en búsqueda única en ${HEAD_TO_HEAD_METRICS.vulpiVersion} llevaron el IPC E2E en CI a ${vulpiIpcOps} ops/s (${vulpiIpcP50} µs p50), por delante de Electron (${electronIpcOps} ops/s) y Tauri (${tauriIpcOps} ops/s).`,
 	},
 	{
 		id: 'faster-compile',
@@ -655,7 +655,7 @@ export const BIG_FACTS: BigFactCard[] = [
 		pillEs: 'PSS de árbol completo',
 		titleEn: 'Transparent /proc/<pid>/smaps_rollup memory in minimal & Dez',
 		titleEs: 'Contabilidad transparente de memoria en app mínima y Dez',
-		bodyEn: `On Linux Xvfb, shared WebKitGTK 4.1 processes set the baseline: ${fmtKibAsMib(vulpiFw.liveWebviewTreePssKib)} PSS (minimal) and ${fmtKibAsMib(dezVulpi.liveWebviewTreePssKib)} PSS (Dez) vs Tauri’s ${fmtKibAsMib(tauriFw.liveWebviewTreePssKib)} and ${fmtKibAsMib(dezTauri.liveWebviewTreePssKib)}, while Electron spawns ${electronFw.processCount} Chromium processes at ${fmtKibAsMib(electronFw.liveWebviewTreeRssKib)} RSS.`,
+		bodyEn: `On Linux Xvfb, shared WebKitGTK 4.1 processes set the baseline: ${fmtKibAsMib(vulpiFw.liveWebviewTreePssKib)} PSS (minimal) and ${fmtKibAsMib(dezVulpi.liveWebviewTreePssKib)} PSS (Dez) vs Tauri's ${fmtKibAsMib(tauriFw.liveWebviewTreePssKib)} and ${fmtKibAsMib(dezTauri.liveWebviewTreePssKib)}, while Electron spawns ${electronFw.processCount} Chromium processes at ${fmtKibAsMib(electronFw.liveWebviewTreeRssKib)} RSS.`,
 		bodyEs: `En Linux Xvfb, WebKitGTK 4.1 fija la base compartida: ${fmtKibAsMib(vulpiFw.liveWebviewTreePssKib)} PSS (mínima) y ${fmtKibAsMib(dezVulpi.liveWebviewTreePssKib)} PSS (Dez) frente a ${fmtKibAsMib(tauriFw.liveWebviewTreePssKib)} y ${fmtKibAsMib(dezTauri.liveWebviewTreePssKib)} en Tauri; Electron lanza ${electronFw.processCount} procesos Chromium con ${fmtKibAsMib(electronFw.liveWebviewTreeRssKib)} RSS.`,
 	},
 ];

@@ -92,8 +92,8 @@ npx vulpi bundle . --format ipa      # macOS + Xcode`,
 			blocks: [
 				{
 					type: 'p',
-					en: 'Vulpi’s `vulpi.updater` module verifies RFC 8032 Ed25519 signatures on `latest.json` update manifests before downloading any bytes. It enforces SemVer 2.0.0 anti-downgrade ordering, channel binding, HTTPS-only download URLs, `max_bytes` streaming limits, SHA-256 artifact verification, and atomic binary swap with crash-recovery rollback markers.',
-					es: 'El módulo `vulpi.updater` verifica firmas Ed25519 (RFC 8032) sobre manifiestos `latest.json` antes de descargar cualquier byte. Exige ordenación anti-downgrade SemVer 2.0.0, enlace de canal, URLs HTTPS obligatorias, límite `max_bytes`, verificación SHA-256 e intercambio atómico con marcadores de rollback.',
+					en: '`vulpi.updater` verifies RFC 8032 Ed25519 signatures on `latest.json` before downloading bytes. It enforces SemVer 2.0.0 anti-downgrade ordering, channel binding, HTTPS URLs, `max_bytes` streaming caps, SHA-256 verification, and atomic swap with crash rollback.',
+					es: '`vulpi.updater` verifica firmas Ed25519 (RFC 8032) sobre `latest.json` antes de descargar bytes. Exige anti-downgrade SemVer 2.0.0, canal fijo, URLs HTTPS, límite `max_bytes`, verificación SHA-256 e intercambio atómico con rollback.',
 				},
 				{
 					type: 'code',
@@ -166,8 +166,8 @@ export const MOBILE_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Vulpi extends the exact same `runtime.App`, `capabilities.PermissionSet`, and `ipc.Router` contracts to Android and iOS without bundling Chromium, Node.js, or `sokol` `NativeActivity`. Your `main.v` stays identical across Linux, macOS, Windows, Android, and iOS.',
-					es: 'Vulpi extiende exactamente los mismos contratos `runtime.App`, `capabilities.PermissionSet` e `ipc.Router` a Android e iOS sin empaquetar Chromium, Node.js ni `sokol` `NativeActivity`. Tu `main.v` se mantiene idéntico entre Linux, macOS, Windows, Android e iOS.',
+					en: 'Android and iOS share the same `runtime.App`, `capabilities.PermissionSet`, and `ipc.Router` contracts as desktop without bundling Chromium, Node.js, or `sokol` `NativeActivity`.',
+					es: 'Android e iOS comparten los mismos contratos `runtime.App`, `capabilities.PermissionSet` e `ipc.Router` que escritorio, sin empaquetar Chromium, Node.js ni `sokol` `NativeActivity`.',
 				},
 				{
 					type: 'banner',
@@ -212,8 +212,8 @@ export const MOBILE_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Configure Android SDK levels, target ABIs, and permissions alongside iOS deployment targets directly inside `vulpi.config.json` with full Draft 2020-12 JSON Schema autocomplete:',
-					es: 'Configura niveles de SDK Android, ABIs y permisos junto con el objetivo de despliegue iOS directamente en `vulpi.config.json` con autocompletado completo del esquema JSON Draft 2020-12:',
+					en: 'Set Android SDK levels, ABIs, permissions, and iOS deployment targets in `vulpi.config.json` with Draft 2020-12 JSON Schema autocomplete:',
+					es: 'Configura niveles de SDK Android, ABIs, permisos y objetivo iOS en `vulpi.config.json` con autocompletado Draft 2020-12:',
 				},
 				{
 					type: 'code',
@@ -250,8 +250,8 @@ export const MOBILE_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Vulpi orchestrates standard Android SDK/NDK tools (`clang`, `javac`, `d8`, `aapt2`, `zipalign`, `apksigner`, `keytool`) and macOS Xcode (`xcrun`, `clang`, `codesign`, `simctl`) directly with zero external `vpm` dependencies. Development and CI builds work with zero private Play Store or Apple Developer credentials.',
-					es: 'Vulpi orquesta directamente las herramientas estándar de Android SDK/NDK (`clang`, `javac`, `d8`, `aapt2`, `zipalign`, `apksigner`, `keytool`) y macOS Xcode (`xcrun`, `clang`, `codesign`, `simctl`) sin dependencias `vpm` externas. Las compilaciones de desarrollo y CI funcionan sin credenciales privadas de Play Store o Apple Developer.',
+					en: 'Vulpi invokes standard Android SDK/NDK tools (`clang`, `javac`, `d8`, `aapt2`, `zipalign`, `apksigner`, `keytool`) and macOS Xcode (`xcrun`, `clang`, `codesign`, `simctl`) directly with zero `vpm` dependencies or store credentials needed for dev/CI builds.',
+					es: 'Vulpi invoca directamente Android SDK/NDK (`clang`, `javac`, `d8`, `aapt2`, `zipalign`, `apksigner`, `keytool`) y Xcode en macOS (`xcrun`, `clang`, `codesign`, `simctl`) sin dependencias `vpm` ni credenciales de tienda para builds dev o CI.',
 				},
 				{
 					type: 'code',
@@ -284,8 +284,8 @@ npx vulpi bundle . --format ipa`,
 			blocks: [
 				{
 					type: 'p',
-					en: 'Run `vulpi dev --target <android|ios|ios-sim>` to build your mobile artifact, start a pure-V token-gated LAN HTTP server (`MobileDevServer`), and render an ISO/IEC 18004 QR code directly in your terminal using Vulpi’s built-in pure-V QR encoder (`cmd/vulpi/qr.v`). Scan the QR code from your phone on the same LAN to open `/install?token=<t>`, download the APK or `.ipa`, and watch `build_seq` rebuilds on file changes.',
-					es: 'Ejecuta `vulpi dev --target <android|ios|ios-sim>` para compilar tu artefacto móvil, iniciar un servidor HTTP LAN con token (`MobileDevServer`) y renderizar un código QR ISO/IEC 18004 en tu terminal con el codificador QR puro en V (`cmd/vulpi/qr.v`). Escanea el QR desde tu teléfono en la misma red para abrir `/install?token=<t>`, descargar el APK o `.ipa` y observar recompilaciones en `build_seq`.',
+					en: '`vulpi dev --target <android|ios|ios-sim>` builds the mobile artifact, starts a token-gated LAN HTTP server (`MobileDevServer`), and prints an ISO/IEC 18004 QR code from `cmd/vulpi/qr.v`. Scan it on the same LAN to open `/install?token=<t>`, fetch the APK or `.ipa`, and track `build_seq` rebuilds.',
+					es: '`vulpi dev --target <android|ios|ios-sim>` compila el artefacto móvil, levanta un servidor HTTP LAN con token (`MobileDevServer`) e imprime un código QR ISO/IEC 18004 desde `cmd/vulpi/qr.v`. Escanéalo en la misma red para abrir `/install?token=<t>`, descargar el APK o `.ipa` y seguir recompilaciones `build_seq`.',
 				},
 				{
 					type: 'code',
@@ -307,10 +307,10 @@ npx vulpi dev . --target android --json`,
 				{
 					type: 'callout',
 					tone: 'info',
-					titleEn: 'Honest note on iOS over-the-air (OTA) installation',
-					titleEs: 'Nota transparente sobre instalación OTA en iOS',
-					bodyEn: 'Apple’s itms-services:// OTA installer requires a trusted HTTPS URL and valid provisioning/signing. Over local LAN HTTP, /install provides direct .ipa sideload guidance alongside /manifest.plist (usable behind an HTTPS tunnel), while --target ios-sim installs and launches directly via xcrun simctl.',
-					bodyEs: 'El instalador OTA itms-services:// de Apple exige una URL HTTPS confiable y firma/aprovisionamiento válido. En HTTP local LAN, /install ofrece descarga directa de .ipa y guía de sideload junto a /manifest.plist (usable tras un túnel HTTPS), mientras --target ios-sim instala y lanza directamente vía xcrun simctl.',
+					titleEn: 'iOS over-the-air (OTA) note',
+					titleEs: 'Nota sobre instalación OTA en iOS',
+					bodyEn: 'Apple itms-services:// OTA requires HTTPS and valid signing. Over LAN HTTP, /install provides direct .ipa sideload guidance and /manifest.plist (usable behind an HTTPS tunnel), while --target ios-sim launches directly via xcrun simctl.',
+					bodyEs: 'itms-services:// de Apple exige HTTPS y firma válida. En HTTP LAN, /install ofrece descarga .ipa y /manifest.plist (usable tras un túnel HTTPS), y --target ios-sim lanza directo vía xcrun simctl.',
 				},
 			],
 		},
@@ -340,8 +340,8 @@ export const TESTING_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Factor your app initialization into `build_app(backend runtime.Backend)` so you can test capability grants, IPC handlers, storage persistence across restarts, and error paths in milliseconds using `runtime.MockBackend` — without launching a GUI display server.',
-					es: 'Extrae la inicialización de tu app en `build_app(backend runtime.Backend)` para probar permisos, manejadores IPC, persistencia entre reinicios y casos de error en milisegundos con `runtime.MockBackend` — sin abrir un servidor gráfico.',
+					en: 'Factor app wiring into `build_app(backend runtime.Backend)` to test capability grants, IPC handlers, storage persistence, and error paths in milliseconds via `runtime.MockBackend` with no display server.',
+					es: 'Extrae la inicialización en `build_app(backend runtime.Backend)` para probar permisos, manejadores IPC, persistencia y errores en milisegundos con `runtime.MockBackend` sin servidor gráfico.',
 				},
 				{
 					type: 'code',
@@ -373,8 +373,8 @@ fn test_granted_command_and_ungranted_denial() {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Vulpi wires Linux WebKitGTK 4.1 automation sessions (`is-controlled-by-automation` + `WebKitAutomationSession`) so `@vulpi-apps/automation` can drive your real compiled binary via W3C WebDriver — including async `invoke` and `emit` round-trips, DOM assertions, and Xvfb CI runs.',
-					es: 'Vulpi conecta sesiones de automatización WebKitGTK 4.1 en Linux (`is-controlled-by-automation` + `WebKitAutomationSession`) para que `@vulpi-apps/automation` controle tu binario real vía W3C WebDriver — incluyendo `invoke`/`emit` asíncronos, aserciones DOM y ejecución en CI con Xvfb.',
+					en: 'Vulpi wires Linux WebKitGTK 4.1 automation (`is-controlled-by-automation` + `WebKitAutomationSession`) so `@vulpi-apps/automation` drives your compiled binary via W3C WebDriver (`invoke`, `emit`, DOM assertions, and Xvfb CI).',
+					es: 'Vulpi conecta sesiones de automatización WebKitGTK 4.1 en Linux (`is-controlled-by-automation` + `WebKitAutomationSession`) para que `@vulpi-apps/automation` controle tu binario compilado vía W3C WebDriver (`invoke`, `emit`, DOM y Xvfb en CI).',
 				},
 				{
 					type: 'code',
@@ -493,8 +493,8 @@ cp -r /tmp/vulpi/skills/* .agents/skills/`,
 			blocks: [
 				{
 					type: 'p',
-					en: 'Install `@vulpi-apps/cli` (dev) and `@vulpi-apps/api`, then run `npx vulpi migrate` against an existing Tauri, Electron, Wails, or Neutralinojs repository to inspect your configuration and generate typed `vulpi.config.json` and `vulpi.capabilities.json` manifests with `$schema` headers. Because `@vulpi-apps/cli` ships the prebuilt native binary with zero `postinstall` scripts, `migrate` and `check` work immediately without V installed.',
-					es: 'Instala `@vulpi-apps/cli` (dev) y `@vulpi-apps/api`, y ejecuta `npx vulpi migrate` sobre un proyecto existente de Tauri, Electron, Wails o Neutralinojs para inspeccionar su configuración y generar manifiestos tipados `vulpi.config.json` y `vulpi.capabilities.json` con cabeceras `$schema`. Como `@vulpi-apps/cli` incluye el binario nativo precompilado sin scripts `postinstall`, `migrate` y `check` funcionan al instante sin tener V instalado.',
+					en: 'Install `@vulpi-apps/cli` (dev) and `@vulpi-apps/api`, then run `npx vulpi migrate` to inspect an existing Tauri, Electron, Wails, or Neutralinojs repo and write schema-validated `vulpi.config.json` and `vulpi.capabilities.json` files. `@vulpi-apps/cli` ships the prebuilt binary with zero `postinstall` scripts, so `migrate` and `check` run immediately without V installed.',
+					es: 'Instala `@vulpi-apps/cli` (dev) y `@vulpi-apps/api`, y ejecuta `npx vulpi migrate` para inspeccionar un proyecto Tauri, Electron, Wails o Neutralinojs y generar `vulpi.config.json` y `vulpi.capabilities.json` con `$schema`. `@vulpi-apps/cli` incluye el binario precompilado sin scripts `postinstall`, por lo que `migrate` y `check` funcionan al instante sin V instalado.',
 				},
 				{
 					type: 'code',

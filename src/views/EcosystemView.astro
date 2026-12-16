@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import { type Locale } from '../data/site';
 import { REPOS, EXTERNAL_SCAFFOLDING } from '../data/repos';
 
@@ -12,54 +13,92 @@ const isEs = locale === 'es';
 ---
 
 <BaseLayout
-	title={isEs ? 'Ecosistema y repositorios — Vulpi' : 'Ecosystem & Repositories — Vulpi'}
+	title={isEs ? 'Ecosistema y repositorios · Vulpi' : 'Ecosystem & Repositories · Vulpi'}
 	description={isEs
-		? 'Mapa completo de los repositorios vulpi-apps e integraciones oficiales con Create-Vlang-App y Create-Node-App.'
-		: 'Complete directory of vulpi-apps repositories and official integrations with Create-Vlang-App and Create-Node-App.'}
+		? 'Directorio completo de repositorios vulpi-apps e integraciones oficiales con Create-Vlang-App y Create-Node-App.'
+		: 'Directory of vulpi-apps repositories and official integrations with Create-Vlang-App and Create-Node-App.'}
 	locale={locale}
 	currentSlug="ecosystem/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head" aria-labelledby="ecosystem-title">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Mapa de repositorios' : 'Ecosystem Directory'}</p>
-			<h1>{isEs ? 'Ecosistema vulpi-apps' : 'The vulpi-apps Ecosystem'}</h1>
+			<p class="eyebrow studio-eyebrow">{isEs ? 'Mapa de repositorios' : 'Ecosystem Directory'}</p>
+			<h1 id="ecosystem-title">{isEs ? 'Ecosistema vulpi-apps' : 'The vulpi-apps Ecosystem'}</h1>
 			<p>
 				{isEs
-					? 'Cada repositorio mantiene límites claros de artefacto y ciclo de vida sin fragmentación ni ciclos de dependencia.'
-					: 'Each repository owns a clean artifact and lifecycle boundary without artificial fragmentation or dependency cycles.'}
+					? 'Cada repositorio mantiene límites claros de artefacto y ciclo de vida sin ciclos de dependencia.'
+					: 'Each repository owns a distinct artifact and release boundary without dependency cycles.'}
 			</p>
+			<nav class="studio-jump-nav" aria-label={isEs ? 'Secciones del ecosistema' : 'Ecosystem sections'}>
+				<a href="#core-repositories">{isEs ? 'Repositorios principales' : 'Core repositories'}</a>
+				<a href="#scaffolding-integrations">{isEs ? 'Plantillas oficiales' : 'Official scaffolding'}</a>
+			</nav>
 		</div>
 	</section>
 
 	<section class="section">
 		<div class="wrap">
-			<h2 id="core-repositories">{isEs ? 'Repositorios principales' : 'Core Repositories'}</h2>
-			<div class="grid-2">
-				{
-					REPOS.map((repo) => (
-						<article class="card" id={`repo-${repo.name.replace(/\./g, '-')}`}>
-							<div class="card-header-row">
-								<h3 style="margin:0;"><a href={repo.url}>{repo.fullName}</a></h3>
-								<span class="pill pill-info">{repo.stack}</span>
-							</div>
-							<p>{isEs ? repo.roleEs : repo.roleEn}</p>
-							<ul>
-								{(isEs ? repo.highlightsEs : repo.highlightsEn).map((h) => (
-									<li>{h}</li>
-								))}
-							</ul>
-						</article>
-					))
-				}
+			<SectionHeading id="core-repositories" level="h2" locale={locale}>
+				{isEs ? 'Repositorios principales' : 'Core Repositories'}
+			</SectionHeading>
+
+			<div
+				class="studio-table table-scroll"
+				tabindex="0"
+				role="region"
+				aria-label={isEs ? 'Índice de repositorios vulpi-apps' : 'vulpi-apps repository index'}
+			>
+				<table>
+					<caption>{isEs ? 'Repositorios de la organización vulpi-apps' : 'vulpi-apps organization repositories'}</caption>
+					<thead>
+						<tr>
+							<th scope="col">{isEs ? 'Repositorio' : 'Repository'}</th>
+							<th scope="col">{isEs ? 'Stack' : 'Stack'}</th>
+							<th scope="col">{isEs ? 'Rol' : 'Role'}</th>
+							<th scope="col">{isEs ? 'Aspectos clave' : 'Key Highlights'}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							REPOS.map((repo) => (
+								<tr id={`repo-${repo.name.replace(/\./g, '-')}`}>
+									<th scope="row">
+										<a href={repo.url} rel="noopener noreferrer">
+											<code>{repo.fullName}</code>
+										</a>
+									</th>
+									<td>
+										<span class="pill pill-info">{repo.stack}</span>
+									</td>
+									<td>{isEs ? repo.roleEs : repo.roleEn}</td>
+									<td>
+										<ul style="margin:0;padding-left:1.1rem;">
+											{(isEs ? repo.highlightsEs : repo.highlightsEn).map((h) => (
+												<li>{h}</li>
+											))}
+										</ul>
+									</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
 			</div>
 
-			<h2 id="scaffolding-integrations" style="margin-top: 2.25rem;">{isEs ? 'Integraciones oficiales de plantillas' : 'Official Scaffolding Integrations'}</h2>
-			<div class="grid-2">
+			<div style="margin-top: 2.25rem;">
+				<SectionHeading id="scaffolding-integrations" level="h2" locale={locale}>
+					{isEs ? 'Integraciones oficiales de plantillas' : 'Official Scaffolding Integrations'}
+				</SectionHeading>
+			</div>
+
+			<div class="dispatch-split">
 				{
-					EXTERNAL_SCAFFOLDING.map((ext) => (
-						<article class="card">
+					EXTERNAL_SCAFFOLDING.map((ext, idx) => (
+						<article class={`studio-panel ${idx === 0 ? 'studio-panel-v' : 'studio-panel-fox'}`}>
 							<div class="card-header-row">
-								<h3 style="margin:0;"><a href={ext.url}>{ext.org}</a></h3>
+								<SectionHeading id={`scaffolding-${ext.org.toLowerCase()}`} level="h3" locale={locale}>
+									<a href={ext.url} rel="noopener noreferrer">{ext.org}</a>
+								</SectionHeading>
 								<span class="pill pill-ok">{ext.repos.join(' · ')}</span>
 							</div>
 							<p>{isEs ? ext.roleEs : ext.roleEn}</p>

@@ -14,17 +14,17 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 ---
 
 <BaseLayout
-	title={isEs ? 'Buscar en Vulpi — Documentación' : 'Search Vulpi — Documentation'}
+	title={isEs ? 'Buscar en Vulpi · Documentación' : 'Search Vulpi · Documentation'}
 	description={isEs
 		? 'Búsqueda instantánea en cliente por páginas, comandos CLI, plugins, capacidades de escritorio y ejemplos de Vulpi.'
 		: 'Instant client-side search across Vulpi pages, CLI commands, plugins, desktop features, examples, and repositories.'}
 	locale={locale}
 	currentSlug="search/"
 >
-	<section class="page-hero">
+	<section class="studio-page-head" aria-labelledby="search-title">
 		<div class="wrap">
-			<p class="eyebrow">{isEs ? 'Búsqueda local' : 'Client-Side Search'}</p>
-			<h1>{isEs ? 'Buscar en el portal Vulpi' : 'Search Vulpi Documentation'}</h1>
+			<p class="eyebrow studio-eyebrow">{isEs ? 'Búsqueda local' : 'Client-Side Search'}</p>
+			<h1 id="search-title">{isEs ? 'Buscar en el portal Vulpi' : 'Search Vulpi Documentation'}</h1>
 			<p>
 				{isEs
 					? 'Filtra al instante por comandos CLI, plugins oficiales, capacidades de escritorio, ejemplos o repositorios.'
@@ -66,16 +66,16 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 				}
 			</div>
 
-			<p id="vulpi-search-status" role="status" aria-live="polite" style="font-weight:600;color:var(--ink-primary);">
+			<p id="vulpi-search-status" role="status" aria-live="polite" style="font-weight:600;color:var(--ink-primary);font-variant-numeric:tabular-nums;">
 				{isEs ? `Mostrando ${docs.length} entradas.` : `Showing ${docs.length} entries.`}
 			</p>
 
 			<div id="vulpi-search-results" class="grid-2">
 				{
-					docs.map((item) => (
-						<article class="card" data-search-item data-category={item.category} data-haystack={`${item.title} ${item.category} ${item.summary} ${item.keywords}`.toLowerCase()}>
+					docs.map((item, idx) => (
+						<article class="studio-panel" data-search-item data-category={item.category} data-haystack={`${item.title} ${item.category} ${item.summary} ${item.keywords}`.toLowerCase()}>
 							<span class="pill pill-info">{item.category}</span>
-							<h2 style="font-size:1.12rem;margin:0;"><a href={item.url}>{item.title}</a></h2>
+							<h2 id={`search-item-${idx}`} style="font-size:1.12rem;margin:0;"><a href={item.url}>{item.title}</a></h2>
 							<p>{item.summary}</p>
 						</article>
 					))
