@@ -828,6 +828,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 	</div>
 
 	<div class="bench-panel" id="bench-mobile" data-bench-panel="mobile" data-mobile-benchmarks hidden={!isFull}>
+		<div id="mobile-benchmarks" class="bench-charts-stack">
 		<!-- CHART 5: MOBILE ANDROID (5-WAY CI) -->
 		<figure class="chart-card" id="chart-mobile-android" aria-labelledby="chart-mobile-android-title">
 			<div class="chart-head">
@@ -1236,6 +1237,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 					: `iOS (${iosMob.runnerOs}): Vulpi builds in ${(iosVulpi.cleanBuildS ?? 0).toFixed(2)} s yielding a ${toMib(iosVulpi.artifactSizeBytes ?? 0).toFixed(2)} MiB .app (${toMib(iosVulpi.ipaUnsignedBytes ?? 0).toFixed(2)} MiB .ipa) and ${toMib(iosVulpi.devWorkspaceBytes ?? 0).toFixed(2)} MiB workspace, with ${kibToMib(iosVulpi.memoryFootprintKib ?? 0).toFixed(1)} MiB Simulator footprint. Tauri v2 build failure and Flutter Simulator --release restriction stay transparently marked skipped.`}
 			</figcaption>
 		</figure>
+		</div>
 	</div>
 </div>
 

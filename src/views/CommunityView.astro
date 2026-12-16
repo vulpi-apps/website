@@ -33,10 +33,10 @@ const isEs = locale === 'es';
 
 	<section class="section">
 		<div class="wrap">
-			<h2>{isEs ? 'Participar en el proyecto' : 'Get Involved'}</h2>
+			<h2 id="get-involved">{isEs ? 'Participar en el proyecto' : 'Get Involved'}</h2>
 			<div class="grid-3">
 				<article class="card">
-					<h3>{isEs ? 'Código fuente y PRs' : 'Source & Pull Requests'}</h3>
+					<h3 id="source-prs">{isEs ? 'Código fuente y PRs' : 'Source & Pull Requests'}</h3>
 					<p>
 						{isEs
 							? 'Trabaja en ramas enfocadas y abre Pull Requests contra main con pruebas unitarias en V o Node.js.'
@@ -45,7 +45,7 @@ const isEs = locale === 'es';
 					<a href={SITE_CONFIG.contributingUrl}>CONTRIBUTING.md →</a>
 				</article>
 				<article class="card">
-					<h3>{isEs ? 'Seguridad' : 'Security Disclosure'}</h3>
+					<h3 id="security-disclosure">{isEs ? 'Seguridad' : 'Security Disclosure'}</h3>
 					<p>
 						{isEs
 							? 'Reporta vulnerabilidades en capacidades, contención de rutas o puente IPC de forma privada siguiendo nuestra política de seguridad.'
@@ -54,7 +54,7 @@ const isEs = locale === 'es';
 					<a href={SITE_CONFIG.securityUrl}>SECURITY.md →</a>
 				</article>
 				<article class="card">
-					<h3>{isEs ? 'Estado verificado' : 'Verified Status'}</h3>
+					<h3 id="verified-status">{isEs ? 'Estado verificado' : 'Verified Status'}</h3>
 					<p>
 						{isEs
 							? 'Consulta la matriz de madurez actualizada con evidencia real por plataforma y subsistema en el repositorio principal.'
@@ -64,10 +64,10 @@ const isEs = locale === 'es';
 				</article>
 			</div>
 
-			<h2 style="margin-top: 2.5rem;">{isEs ? 'Solución de problemas frecuentes' : 'Troubleshooting'}</h2>
+			<h2 id="troubleshooting" style="margin-top: 2.5rem;">{isEs ? 'Solución de problemas frecuentes' : 'Troubleshooting'}</h2>
 			<div class="grid-2">
 				<article class="card">
-					<h3>NoDisplayError (Linux)</h3>
+					<h3 id="nodisplayerror-linux">NoDisplayError (Linux)</h3>
 					<p>
 						{isEs
 							? 'Vulpi falla explícitamente si DISPLAY y WAYLAND_DISPLAY están vacíos. Usa xvfb-run para pruebas en vivo o MockBackend en pruebas unitarias.'
@@ -76,7 +76,7 @@ const isEs = locale === 'es';
 					<CodeBlock code="xvfb-run -a v run examples/bridge-probe/" lang="bash" filename="Linux Xvfb" locale={locale} marginless />
 				</article>
 				<article class="card">
-					<h3>WebView2Loader.dll (Windows)</h3>
+					<h3 id="webview2loader-windows">WebView2Loader.dll (Windows)</h3>
 					<p>
 						{isEs
 							? 'En Windows, el ejecutable compilado requiere WebView2Loader.dll junto al binario final. Verifica tu entorno con vulpi doctor --json.'

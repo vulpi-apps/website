@@ -34,7 +34,7 @@ const isEs = locale === 'es';
 
 	<section class="section">
 		<div class="wrap">
-			<h2>{isEs ? 'Aplicaciones en producción e integraciones' : 'Production Applications & Ecosystem Integrations'}</h2>
+			<h2 id="production-applications">{isEs ? 'Aplicaciones en producción e integraciones' : 'Production Applications & Ecosystem Integrations'}</h2>
 			<div class="grid-2" style="margin-bottom: 2.5rem;">
 				{
 					PRODUCTION_SHOWCASE.map((item) => (
@@ -54,7 +54,7 @@ const isEs = locale === 'es';
 				}
 			</div>
 
-			<h2>{isEs ? 'Aplicaciones de referencia (vulpi-apps/examples)' : 'Reference Applications (vulpi-apps/examples)'}</h2>
+			<h2 id="reference-applications">{isEs ? 'Aplicaciones de referencia (vulpi-apps/examples)' : 'Reference Applications (vulpi-apps/examples)'}</h2>
 			<div class="grid-2">
 				{
 					EXAMPLES.map((ex) => (

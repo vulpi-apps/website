@@ -66,7 +66,7 @@ v run examples/bridge-probe/`;
 
 	<section class="section">
 		<div class="wrap">
-			<h2>{isEs ? '1. Genera una app nueva con npm (recomendado)' : '1. Scaffold a New App with npm (Recommended)'}</h2>
+			<h2 id="scaffold-npm">{isEs ? '1. Genera una app nueva con npm (recomendado)' : '1. Scaffold a New App with npm (Recommended)'}</h2>
 			<CodeBlock code={cnaSnippet} lang="bash" filename="Create Node App (vulpi-vite-starter)" locale={locale} />
 			<p>
 				{isEs
@@ -74,7 +74,7 @@ v run examples/bridge-probe/`;
 					: `JS/TS applications use @vulpi-apps/cli, @vulpi-apps/api, and @vulpi-apps/vite-plugin (live on npm at ${SITE_CONFIG.npmVersion} with ${SITE_CONFIG.latestTag} native binaries) across React, Vue, Svelte, Solid, Preact, or Astro.`}
 			</p>
 
-			<h2>{isEs ? '2. O agrega Vulpi a un proyecto JS/TS existente' : '2. Or Add Vulpi to an Existing JS/TS Project'}</h2>
+			<h2 id="add-to-existing-project">{isEs ? '2. O agrega Vulpi a un proyecto JS/TS existente' : '2. Or Add Vulpi to an Existing JS/TS Project'}</h2>
 			<CodeBlock code={existingJsSnippet} lang="bash" filename="npm (@vulpi-apps/cli + @vulpi-apps/api)" locale={locale} />
 			<div class="callout callout-v">
 				<p style="margin: 0;">
@@ -85,7 +85,7 @@ v run examples/bridge-probe/`;
 				</p>
 			</div>
 
-			<h2>{isEs ? '3. Opciones secundarias: Create-Vlang-App, Homebrew y AUR' : '3. Secondary Options: Create-Vlang-App, Homebrew & AUR'}</h2>
+			<h2 id="secondary-options">{isEs ? '3. Opciones secundarias: Create-Vlang-App, Homebrew y AUR' : '3. Secondary Options: Create-Vlang-App, Homebrew & AUR'}</h2>
 			<CodeBlock code={secondarySnippet} lang="bash" filename="Create Vlang App / Homebrew / AUR" locale={locale} />
 			<p>
 				{isEs
@@ -93,7 +93,7 @@ v run examples/bridge-probe/`;
 					: 'The official template in Create-Vlang-App/cva-templates scaffolds a pure-V project wired to vulpi.runtime, schema-validated config, and headless MockBackend unit tests.'}
 			</p>
 
-			<h2>{isEs ? '4. Sonda en vivo desde el repositorio central' : '4. Run the Live Bridge Probe from Core'}</h2>
+			<h2 id="live-bridge-probe">{isEs ? '4. Sonda en vivo desde el repositorio central' : '4. Run the Live Bridge Probe from Core'}</h2>
 			<CodeBlock code={probeSnippet} lang="bash" filename="examples/bridge-probe" locale={locale} />
 			<p>
 				{isEs

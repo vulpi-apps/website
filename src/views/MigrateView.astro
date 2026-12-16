@@ -53,7 +53,7 @@ const migrationPrompt = isEs
 						<p class="eyebrow" style="margin-bottom: 0.25rem;">
 							{isEs ? 'Programa de Migración Open Source' : 'Open-Source Migration Program'}
 						</p>
-						<h2 style="font-size: clamp(1.15rem, 2vw, 1.4rem); margin: 0 0 0.3rem;">
+						<h2 id="oss-migration-callout" style="font-size: clamp(1.15rem, 2vw, 1.4rem); margin: 0 0 0.3rem;">
 							{isEs
 								? '¿Mantienes una app Open Source? Te ayudamos a migrarla gratis.'
 								: 'Maintaining an Open-Source app? Apply for hands-on migration support.'}
@@ -95,7 +95,7 @@ const migrationPrompt = isEs
 				<p class="eyebrow" style="margin-bottom: 0.3rem;">
 					{isEs ? 'Skills Oficiales para Agentes IA' : 'Official AI Agent Skills'}
 				</p>
-				<h2 style="margin-top: 0;">
+				<h2 id="ai-agent-skills-heading" style="margin-top: 0;">
 					{isEs
 						? 'Migra con Agentes de Código IA — Skills Oficiales de Vulpi'
 						: 'Migrate with AI Coding Agents — Official Vulpi Skills'}
@@ -200,7 +200,7 @@ const migrationPrompt = isEs
 			<div class="grid-2" style="margin-top: 1.5rem;">
 				<article class="card">
 					<span class="pill pill-fox">Chromium + Node → OS WebView + V</span>
-					<h2>{isEs ? 'Desde Electron' : 'From Electron'}</h2>
+					<h2 id="from-electron">{isEs ? 'Desde Electron' : 'From Electron'}</h2>
 					<p>
 						{isEs
 							? 'Vulpi elimina Chromium y Node.js empaquetados por defecto, moviendo la lógica privilegiada a V nativo detrás de capacidades denegadas por defecto.'
@@ -216,7 +216,7 @@ const migrationPrompt = isEs
 
 				<article class="card">
 					<span class="pill pill-info">Rust → V</span>
-					<h2>{isEs ? 'Desde Tauri' : 'From Tauri'}</h2>
+					<h2 id="from-tauri">{isEs ? 'Desde Tauri' : 'From Tauri'}</h2>
 					<p>
 						{isEs
 							? 'Ambos usan el WebView del sistema operativo y permisos explícitos, pero Vulpi reemplaza la cadena Rust/Cargo por módulos V puros de compilación rápida y shims C/ObjC/C++ mínimos.'
@@ -232,7 +232,7 @@ const migrationPrompt = isEs
 
 				<article class="card">
 					<span class="pill pill-ok">Go → V</span>
-					<h2>{isEs ? 'Desde Wails' : 'From Wails'}</h2>
+					<h2 id="from-wails">{isEs ? 'Desde Wails' : 'From Wails'}</h2>
 					<p>
 						{isEs
 							? 'En lugar de enlazar métodos Go vía reflexión, Vulpi registra comandos tipados con control de capacidades explícito por ventana, comando y origen.'
@@ -247,7 +247,7 @@ const migrationPrompt = isEs
 
 				<article class="card">
 					<span class="pill pill-warn">WebSocket Daemon → Compiled V</span>
-					<h2>{isEs ? 'Desde Neutralinojs' : 'From Neutralinojs'}</h2>
+					<h2 id="from-neutralinojs">{isEs ? 'Desde Neutralinojs' : 'From Neutralinojs'}</h2>
 					<p>
 						{isEs
 							? 'Vulpi permite escribir extensiones nativas compiladas directamente en el binario V junto a los plugins de sistema, sin depender únicamente de demonios WebSocket locales.'

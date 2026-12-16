@@ -143,7 +143,7 @@ const schemas = [
 
 	<section class="section">
 		<div class="wrap">
-			<h2>{isEs ? 'Esquemas publicados (/schemas/v1/)' : 'Hosted Schemas (/schemas/v1/)'}</h2>
+			<h2 id="hosted-schemas">{isEs ? 'Esquemas publicados (/schemas/v1/)' : 'Hosted Schemas (/schemas/v1/)'}</h2>
 			<p>
 				{isEs
 					? 'Cada esquema está alojado estáticamente bajo /schemas/v1/ (inmutable) y /schemas/ (última versión) para referenciarlo directamente desde "$schema".'
@@ -167,7 +167,7 @@ const schemas = [
 				}
 			</div>
 
-			<h2 style="margin-top: 2.5rem;">{isEs ? 'Uso directo con "$schema"' : 'Direct "$schema" Usage'}</h2>
+			<h2 id="direct-schema-usage" style="margin-top: 2.5rem;">{isEs ? 'Uso directo con "$schema"' : 'Direct "$schema" Usage'}</h2>
 			<div class="grid-2">
 				<article class="card">
 					<h3><code>vulpi.config.json</code></h3>
@@ -179,7 +179,7 @@ const schemas = [
 				</article>
 			</div>
 
-			<h2 style="margin-top: 2.5rem;">{isEs ? 'Configuración en editores (VS Code, Zed, JetBrains, Neovim)' : 'Editor Setup (VS Code, Zed, JetBrains, Neovim)'}</h2>
+			<h2 id="editor-setup" style="margin-top: 2.5rem;">{isEs ? 'Configuración en editores (VS Code, Zed, JetBrains, Neovim)' : 'Editor Setup (VS Code, Zed, JetBrains, Neovim)'}</h2>
 			<div class="grid-2">
 				<article class="card">
 					<span class="pill pill-ok">VS Code</span>
@@ -225,7 +225,7 @@ const schemas = [
 				</article>
 			</div>
 
-			<h2 style="margin-top: 2.5rem;">{isEs ? 'Validación offline y migración desde el CLI' : 'Offline CLI Validation & Migration'}</h2>
+			<h2 id="offline-cli-validation" style="margin-top: 2.5rem;">{isEs ? 'Validación offline y migración desde el CLI' : 'Offline CLI Validation & Migration'}</h2>
 			<p>
 				{isEs
 					? 'El CLI nativo distribuido en @vulpi-apps/cli incluye los 4 esquemas compilados en el binario para validar y exportar sin conexión a internet y sin necesitar V instalado (los usuarios de Homebrew/AUR pueden omitir npx):'

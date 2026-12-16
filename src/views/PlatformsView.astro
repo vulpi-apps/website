@@ -38,7 +38,7 @@ const isEs = locale === 'es';
 				<PlatformsBannerFrame locale={locale} />
 			</div>
 
-			<h2>{isEs ? 'Escala de madurez (1–10)' : 'Maturity Scale (1–10)'}</h2>
+			<h2 id="maturity-scale">{isEs ? 'Escala de madurez (1–10)' : 'Maturity Scale (1–10)'}</h2>
 			<div class="grid-2" style="margin-bottom: 1.75rem;">
 				{
 					MATURITY_SCALE.map((item) => (
@@ -75,7 +75,7 @@ const isEs = locale === 'es';
 				</table>
 			</div>
 
-			<h2 style="margin-top: 2.25rem;">{isEs ? 'Motores WebView por plataforma' : 'WebView Engines by Platform'}</h2>
+			<h2 id="webview-engines" style="margin-top: 2.25rem;">{isEs ? 'Motores WebView por plataforma' : 'WebView Engines by Platform'}</h2>
 			<div class="grid-2">
 				{
 					PLATFORM_DETAILS.map((p) => (

@@ -93,14 +93,14 @@ const milestones = [
 		<div class="wrap">
 			<div class="grid-2">
 				{
-					milestones.map((m) => (
+					milestones.map((m, idx) => (
 						<article class="card">
 							<div class="card-header-row">
 								<span class={m.status === 'completed' ? 'pill pill-ok' : m.status === 'active' ? 'pill pill-warn' : 'pill pill-info'}>
 									{m.phase}
 								</span>
 							</div>
-							<h3>{isEs ? m.titleEs : m.titleEn}</h3>
+							<h3 id={`milestone-${idx + 1}`}>{isEs ? m.titleEs : m.titleEn}</h3>
 							<p>{isEs ? m.descEs : m.descEn}</p>
 						</article>
 					))

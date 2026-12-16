@@ -318,38 +318,22 @@ async function main() {
 						};
 					});
 
-					// Run @axe-core/playwright WCAG 2.2 AA audit on key routes
-					if (
-						route.path === '/' ||
-						route.path === '/es/' ||
-						route.path === '/schemas/' ||
-						route.path === '/es/schemas/' ||
-						route.path === '/benchmarks/' ||
-						route.path === '/es/benchmarks/' ||
-						route.path === '/architecture/' ||
-						route.path === '/es/architecture/' ||
-						route.path === '/docs/' ||
-						route.path === '/es/docs/' ||
-						route.path === '/docs/security/' ||
-						route.path === '/es/docs/security/' ||
-						route.path === '/docs/ipc/' ||
-						route.path === '/blog/' ||
-						route.path === '/blog/migrating-dez-from-tauri-to-vulpi/' ||
-						route.path === '/examples/'
-					) {
-						const axeResults = await new AxeBuilder({ page })
-							.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-							.analyze();
-						const severe = axeResults.violations.filter(
-							(v) => v.impact === 'critical' || v.impact === 'serious',
+					// Run @axe-core/playwright WCAG 2.2 AA audit across all routes, viewports, and themes
+					const axeResults = await new AxeBuilder({ page })
+						.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+						.analyze();
+					if (axeResults.violations.length > 0) {
+						failures.push(
+							`${route.path} [${vp.name}/${theme}] axe violations: ${axeResults.violations
+								.map(
+									(v) =>
+										`${v.id}(${v.impact}:${v.nodes.length})[${v.nodes
+											.slice(0, 3)
+											.map((n) => n.target.join(' '))
+											.join(' | ')}]`,
+								)
+								.join(', ')}`,
 						);
-						if (severe.length > 0) {
-							failures.push(
-								`${route.path} [${vp.name}/${theme}] axe violations: ${severe
-									.map((v) => `${v.id}(${v.impact}:${v.nodes.length})`)
-									.join(', ')}`,
-							);
-						}
 					}
 
 					// Capture QA screenshots for visual review
@@ -466,6 +450,81 @@ async function main() {
 						}
 					}
 
+					// Universal deep-linking checks on key EN & ES routes
+					if (
+						theme === 'light' &&
+						(route.path === '/' ||
+							route.path === '/es/' ||
+							route.path === '/benchmarks/' ||
+							route.path === '/docs/security/')
+					) {
+						const anchorAudit = await page.evaluate(() => {
+							const headings = Array.from(document.querySelectorAll('main h2, main h3')).filter(
+								(h) =>
+									!h.classList.contains('sr-only') &&
+									h.getAttribute('aria-hidden') !== 'true' &&
+									!h.closest('a, button, .sr-only, [aria-hidden="true"]'),
+							);
+							const missingId = [];
+							const missingAnchor = [];
+							for (const h of headings) {
+								if (!h.id) {
+									missingId.push(h.textContent?.trim() || '(empty)');
+									continue;
+								}
+								const anchor = h.querySelector('a.heading-anchor[data-copy-anchor]');
+								if (
+									!anchor ||
+									anchor.getAttribute('href') !== `#${h.id}` ||
+									!anchor.getAttribute('aria-label')
+								) {
+									missingAnchor.push(h.id);
+								}
+							}
+							return { total: headings.length, missingId, missingAnchor };
+						});
+						if (anchorAudit.total === 0) {
+							failures.push(`${route.path} [${vp.name}/${theme}] expected main h2/h3 headings`);
+						}
+						if (anchorAudit.missingId.length > 0) {
+							failures.push(`${route.path} [${vp.name}/${theme}] headings missing id: ${anchorAudit.missingId.join(', ')}`);
+						}
+						if (anchorAudit.missingAnchor.length > 0) {
+							failures.push(`${route.path} [${vp.name}/${theme}] headings missing .heading-anchor: ${anchorAudit.missingAnchor.join(', ')}`);
+						}
+
+						const targetAnchorId =
+							route.path === '/benchmarks/'
+								? 'charts-heading'
+								: route.path === '/docs/security/'
+									? 'openssf-scorecard'
+									: 'pillars-heading';
+						const targetAnchor = page.locator(`#${targetAnchorId} a.heading-anchor[data-copy-anchor]`);
+						await targetAnchor.click();
+						await page.waitForTimeout(100);
+						const hashAfterClick = await page.evaluate(() => window.location.hash);
+						if (hashAfterClick !== `#${targetAnchorId}`) {
+							failures.push(`${route.path} [${vp.name}/${theme}] clicking #${targetAnchorId} anchor set hash "${hashAfterClick}"`);
+						}
+						const expectedLinkCopied = route.path.startsWith('/es/') ? '¡Enlace copiado!' : 'Link copied!';
+						const feedbackText = (await page.locator(`#${targetAnchorId} .heading-copy-feedback`).textContent())?.trim();
+						if (feedbackText !== expectedLinkCopied) {
+							failures.push(`${route.path} [${vp.name}/${theme}] expected anchor feedback "${expectedLinkCopied}", got "${feedbackText}"`);
+						}
+						const announcerText = (await page.locator('#vulpi-copy-announcer').textContent())?.trim();
+						if (announcerText !== expectedLinkCopied) {
+							failures.push(`${route.path} [${vp.name}/${theme}] #vulpi-copy-announcer expected "${expectedLinkCopied}", got "${announcerText}"`);
+						}
+						const hasHighlight = await page.locator(`#${targetAnchorId}.anchor-highlight`).count();
+						if (hasHighlight === 0) {
+							failures.push(`${route.path} [${vp.name}/${theme}] #${targetAnchorId} missing .anchor-highlight after click`);
+						}
+						const overflowAfterCopy = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+						if (overflowAfterCopy) {
+							failures.push(`${route.path} [${vp.name}/${theme}] horizontal overflow after showing anchor copy feedback`);
+						}
+					}
+
 					// Mobile drawer keyboard & toggle check
 					if (vp.name === 'mobile' && theme === 'light' && route.path === '/') {
 						await page.click('#mobile-menu-toggle');
@@ -545,6 +604,54 @@ async function main() {
 
 				await context.close();
 			}
+		}
+
+		// Direct #hash navigation positioning & sticky-header clearance checks
+		const deepLinkChecks = [
+			{ path: '/benchmarks/#mobile-benchmarks', id: 'mobile-benchmarks' },
+			{ path: '/docs/security/#openssf-scorecard', id: 'openssf-scorecard' },
+			{ path: '/es/#pillars-heading', id: 'pillars-heading' },
+			{ path: '/#bench-mobile', id: 'bench-mobile' },
+		];
+		for (const vp of VIEWPORTS) {
+			const ctx = await browser.newContext({
+				viewport: { width: vp.width, height: vp.height },
+				colorScheme: 'light',
+				reducedMotion: 'reduce',
+			});
+			const dlPage = await ctx.newPage();
+			for (const check of deepLinkChecks) {
+				await dlPage.goto(`${baseUrl}${check.path}`, { waitUntil: 'load', timeout: 30_000 });
+				await dlPage.waitForTimeout(150);
+				const pos = await dlPage.evaluate((targetId) => {
+					const target = document.getElementById(targetId);
+					const header = document.querySelector('.site-header');
+					if (!target) return { found: false };
+					const tr = target.getBoundingClientRect();
+					const hr = header ? header.getBoundingClientRect() : { bottom: 0 };
+					return {
+						found: true,
+						visible: tr.width > 0 && tr.height > 0,
+						targetTop: tr.top,
+						headerBottom: hr.bottom,
+						viewportHeight: window.innerHeight,
+						highlighted: target.classList.contains('anchor-highlight'),
+					};
+				}, check.id);
+				if (!pos.found || !pos.visible) {
+					failures.push(`Deep-link ${check.path} [${vp.name}] target #${check.id} not found or hidden`);
+				} else {
+					if (pos.targetTop < pos.headerBottom - 2 || pos.targetTop >= pos.viewportHeight) {
+						failures.push(
+							`Deep-link ${check.path} [${vp.name}] #${check.id} obscured/out-of-view (top=${pos.targetTop.toFixed(1)}, headerBottom=${pos.headerBottom.toFixed(1)}, vh=${pos.viewportHeight})`,
+						);
+					}
+					if (!pos.highlighted) {
+						failures.push(`Deep-link ${check.path} [${vp.name}] #${check.id} missing .anchor-highlight`);
+					}
+				}
+			}
+			await ctx.close();
 		}
 	} finally {
 		if (browser) await browser.close();
