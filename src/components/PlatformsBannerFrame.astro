@@ -15,8 +15,8 @@ const altText = isEs
 	: 'Veasel, the V mascot in a cozy orange fox hoodie holding a glowing blue V crystal in front of a desktop window, surrounded by five native platform tiles for Linux, macOS, Windows, Android, and iOS';
 
 const defaultCaption = isEs
-	? 'Un mismo núcleo en V sobre WebViews nativos del sistema operativo: Linux, macOS, Windows, Android e iOS sin Chromium empaquetado.'
-	: 'One V core running on each OS-native WebView: Linux, macOS, Windows, Android, and iOS with zero bundled Chromium.';
+	? 'Un núcleo en V sobre cada WebView nativo del SO — sin Chromium empaquetado.'
+	: 'One V core on each OS-native WebView — zero bundled Chromium.';
 ---
 
 <figure class={`platforms-banner-frame${compact ? ' is-compact' : ''}`}>
@@ -27,7 +27,8 @@ const defaultCaption = isEs
 			alt={altText}
 			width="1344"
 			height="756"
-			decoding="async"
+			decoding="sync"
+			fetchpriority="high"
 		/>
 	</div>
 	<figcaption class="platforms-banner-caption">

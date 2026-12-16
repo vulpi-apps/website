@@ -231,14 +231,9 @@ const quickstartModes = [
 							: 'Ship desktop and mobile apps from one V backend using each operating system’s built-in WebView, native installers, and QR dev streaming—with zero bundled Chromium.'}
 					</p>
 				</div>
-				<div class="actions" style="margin-top: 0;">
-					<a class="btn btn-secondary" href={localizedHref(locale, 'docs/installation/')}>
-						{isEs ? 'Guía Desktop →' : 'Desktop Setup →'}
-					</a>
-					<a class="btn btn-secondary" href={localizedHref(locale, 'docs/mobile/')}>
-						{isEs ? 'Móvil y QR Dev →' : 'Mobile & QR Dev →'}
-					</a>
-				</div>
+				<a class="btn btn-secondary" href={localizedHref(locale, 'platforms/')}>
+					{isEs ? 'Matriz completa de plataformas →' : 'Full platform matrix →'}
+				</a>
 			</div>
 
 			<PlatformsBannerFrame locale={locale} />
