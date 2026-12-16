@@ -131,7 +131,7 @@ async function launchChromiumWithWebgl(executablePath) {
 }
 
 async function captureFullPageClean(page, outPath) {
-	await page.evaluate(async () => {
+	const dims = await page.evaluate(async () => {
 		const style = document.createElement('style');
 		style.id = 'vulpi-fullpage-capture-override';
 		style.textContent =
@@ -139,15 +139,30 @@ async function captureFullPageClean(page, outPath) {
 		document.head.appendChild(style);
 		window.scrollTo(0, 0);
 		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		return {
+			scrollHeight: document.documentElement.scrollHeight,
+			innerHeight: window.innerHeight,
+		};
 	});
 	try {
 		await page.screenshot({
 			path: outPath,
 			fullPage: true,
 		});
+		if (dims.scrollHeight > 7800) {
+			const lowerY = Math.max(0, dims.scrollHeight - dims.innerHeight);
+			await page.evaluate(async (y) => {
+				window.scrollTo(0, y);
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			}, lowerY);
+			await page.screenshot({
+				path: outPath.replace(/\.png$/, '-lower.png'),
+			});
+		}
 	} finally {
 		await page.evaluate(() => {
 			document.getElementById('vulpi-fullpage-capture-override')?.remove();
+			window.scrollTo(0, 0);
 		});
 	}
 }
