@@ -65,7 +65,7 @@ const telemetrySlots = [
 		? `Benchmarks ${HEAD_TO_HEAD_METRICS.vulpiVersion} (Escritorio y Móvil): Vulpi`
 		: `${HEAD_TO_HEAD_METRICS.vulpiVersion} Benchmarks (Desktop & Mobile): Vulpi`}
 	description={isEs
-		? `Mediciones reales en CI (${HEAD_TO_HEAD_METRICS.vulpiVersion}): comparativa 5-way escritorio, app real Dez, Android APK y iOS .app/.ipa/Simulator, BinaryStore y streaming ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib}.`
+		? `Mediciones reales en CI (${HEAD_TO_HEAD_METRICS.vulpiVersion}): comparativa de 5 frameworks en escritorio, app real Dez, Android APK y iOS .app/.ipa/Simulator, BinaryStore y streaming ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib}.`
 		: `Reproducible CI benchmarks (${HEAD_TO_HEAD_METRICS.vulpiVersion}): 5-way desktop, real-app Dez, Android APK & iOS .app/.ipa/Simulator, BinaryStore, and ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib} streaming.`}
 	locale={locale}
 	currentSlug="benchmarks/"
@@ -154,7 +154,7 @@ const telemetrySlots = [
 			<div class="section-head">
 				<p class="eyebrow">{isEs ? 'Gráficos accesibles SVG + HTML' : 'Accessible SVG + HTML Charts'}</p>
 				<SectionHeading id="charts-heading" locale={locale}>
-					{isEs ? 'Escritorio (5-way + Dez) y Móvil (Android + iOS)' : 'Desktop (5-Way + Dez) & Mobile (Android + iOS)'}
+					{isEs ? 'Escritorio (5 frameworks + Dez) y Móvil (Android + iOS)' : 'Desktop (5-Way + Dez) & Mobile (Android + iOS)'}
 				</SectionHeading>
 				<p>
 					{isEs
@@ -245,22 +245,22 @@ const telemetrySlots = [
 						<tr>
 							<th scope="row"><code>vulpi-cli</code> ({isEs ? 'sin símbolos' : 'stripped'})</th>
 							<td>{RECORDED_BENCHMARKS.cli.strippedSizeMib}</td>
-							<td>{RECORDED_BENCHMARKS.cli.strippedSizeBytes.toLocaleString()} bytes ({RECORDED_BENCHMARKS.cli.defaultSizeMib} unstripped)</td>
+							<td>{RECORDED_BENCHMARKS.cli.strippedSizeBytes.toLocaleString()} bytes ({RECORDED_BENCHMARKS.cli.defaultSizeMib} {isEs ? 'sin strip' : 'unstripped'})</td>
 						</tr>
 						<tr>
 							<th scope="row"><code>vulpi-cli</code> ({isEs ? 'inicio en frío / cálido' : 'cold / warm startup'})</th>
 							<td>{RECORDED_BENCHMARKS.cli.coldStartupMs} ms / {RECORDED_BENCHMARKS.cli.warmMedianMs} ms</td>
-							<td>p95 warm {RECORDED_BENCHMARKS.cli.warmP95Ms} ms ({RECORDED_BENCHMARKS.cli.runs} runs) · peak RSS {RECORDED_BENCHMARKS.cli.peakRssMib}</td>
+							<td>{isEs ? 'p95 cálido' : 'p95 warm'} {RECORDED_BENCHMARKS.cli.warmP95Ms} ms ({RECORDED_BENCHMARKS.cli.runs} {isEs ? 'ejecuciones' : 'runs'}) · {isEs ? 'RSS pico' : 'peak RSS'} {RECORDED_BENCHMARKS.cli.peakRssMib}</td>
 						</tr>
 						<tr>
 							<th scope="row"><code>examples/minimal</code> ({isEs ? 'sin símbolos' : 'stripped'})</th>
 							<td>{RECORDED_BENCHMARKS.minimal.strippedSizeMib}</td>
-							<td>{RECORDED_BENCHMARKS.minimal.strippedSizeBytes.toLocaleString()} bytes ({RECORDED_BENCHMARKS.minimal.defaultSizeMib} unstripped)</td>
+							<td>{RECORDED_BENCHMARKS.minimal.strippedSizeBytes.toLocaleString()} bytes ({RECORDED_BENCHMARKS.minimal.defaultSizeMib} {isEs ? 'sin strip' : 'unstripped'})</td>
 						</tr>
 						<tr>
 							<th scope="row"><code>examples/minimal</code> ({isEs ? 'PSS árbol WebKitGTK vivo' : 'Live WebKitGTK tree PSS'})</th>
-							<td>{RECORDED_BENCHMARKS.minimal.liveWebviewPeakPssMib} peak ({RECORDED_BENCHMARKS.minimal.liveWebviewMedianPssMib} median)</td>
-							<td>{RECORDED_BENCHMARKS.minimal.processCount} processes: {minimalProcessBreakdown}</td>
+							<td>{RECORDED_BENCHMARKS.minimal.liveWebviewPeakPssMib} {isEs ? 'pico' : 'peak'} ({RECORDED_BENCHMARKS.minimal.liveWebviewMedianPssMib} {isEs ? 'mediana' : 'median'})</td>
+							<td>{RECORDED_BENCHMARKS.minimal.processCount} {isEs ? 'procesos:' : 'processes:'} {minimalProcessBreakdown}</td>
 						</tr>
 					</tbody>
 				</table>
@@ -299,7 +299,7 @@ const telemetrySlots = [
 							))
 						}
 						<tr>
-							<th scope="row"><code>window.__vulpi__.invoke</code> (live WebKitGTK E2E)</th>
+							<th scope="row"><code>window.__vulpi__.invoke</code> ({isEs ? 'WebKitGTK E2E en vivo' : 'live WebKitGTK E2E'})</th>
 							<td>{RECORDED_BENCHMARKS.ipcE2eWebview.iterations.toLocaleString()} ({RECORDED_BENCHMARKS.ipcE2eWebview.batches} × {RECORDED_BENCHMARKS.ipcE2eWebview.batchSize})</td>
 							<td>{RECORDED_BENCHMARKS.ipcE2eWebview.opsPerSec} ops/s</td>
 							<td>p50 = {RECORDED_BENCHMARKS.ipcE2eWebview.p50Us} µs · p95 = {RECORDED_BENCHMARKS.ipcE2eWebview.p95Us} µs · p99 = {RECORDED_BENCHMARKS.ipcE2eWebview.p99Us} µs</td>
@@ -328,7 +328,7 @@ const telemetrySlots = [
 						{
 							RECORDED_BENCHMARKS.binaryAndStreaming.payloads.map((p) => (
 								<tr>
-									<th scope="row">{p.label} ({p.iterations} runs)</th>
+									<th scope="row">{p.label} ({p.iterations} {isEs ? 'ejecuciones' : 'runs'})</th>
 									<td>{p.binaryMibS} ({p.binaryUs})</td>
 									<td>{p.jsonMibS} ({p.jsonUs})</td>
 									<td><strong>{p.speedup}</strong></td>
@@ -351,12 +351,12 @@ const telemetrySlots = [
 				<article class="studio-panel studio-panel-v">
 					<span class="pill pill-info">{isEs ? 'Archivo de prueba' : 'Sparse Fixture'}</span>
 					<p class="stat-card-value">{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib}</p>
-					<p>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.chunks} × {RECORDED_BENCHMARKS.binaryAndStreaming.streaming.chunkSizeKib} Range slices ({RECORDED_BENCHMARKS.binaryAndStreaming.streaming.bytesStreamedMib} read)</p>
+					<p>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.chunks} × {RECORDED_BENCHMARKS.binaryAndStreaming.streaming.chunkSizeKib} {isEs ? 'segmentos Range' : 'Range slices'} ({RECORDED_BENCHMARKS.binaryAndStreaming.streaming.bytesStreamedMib} {isEs ? 'leídos' : 'read'})</p>
 				</article>
 				<article class="studio-panel studio-panel-ok">
 					<span class="pill pill-ok">{isEs ? 'Rendimiento' : 'Throughput'}</span>
 					<p class="stat-card-value">{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.throughputMibS}</p>
-					<p>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.elapsedMs} ms total elapsed</p>
+					<p>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.elapsedMs} {isEs ? 'ms totales' : 'ms total elapsed'}</p>
 				</article>
 				<article class="studio-panel studio-panel-fox">
 					<span class="pill pill-fox">{isEs ? 'Pico RSS acotado O(1)' : 'Bounded O(1) Peak RSS'}</span>
@@ -406,3 +406,10 @@ const telemetrySlots = [
 		</div>
 	</section>
 </BaseLayout>
+
+<style>
+	.telemetry-delta {
+		white-space: nowrap;
+		font-size: 0.73rem;
+	}
+</style>

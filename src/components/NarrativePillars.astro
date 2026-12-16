@@ -110,6 +110,8 @@ const pillars = [
 		icon: 'crown',
 	},
 ];
+
+const initialPillar = pillars[0];
 ---
 
 <section class="section pillars-studio" aria-labelledby="pillars-heading" data-narrative-pillars>
@@ -120,7 +122,7 @@ const pillars = [
 					<svg class="studio-inline-svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 						<path d="M12 2l2.2 6.6L21 10.8l-6.8 2.2L12 20l-2.2-7L3 10.8l6.8-2.2L12 2z" />
 					</svg>
-					{isEs ? '4 Pilares · Evidencia en CI' : '4 Pillars · Same-Host CI Proof'}
+					{isEs ? '4 Pilares · Inspector de Evidencia' : '4 Pillars · Studio Proof Outliner'}
 				</p>
 				<SectionHeading id="pillars-heading" locale={locale}>
 					{isEs
@@ -145,76 +147,357 @@ const pillars = [
 					<span class="pill pill-fox">{SITE_CONFIG.latestTag} · MIT</span>
 					<strong>{isEs ? 'Ligero como un zorro.' : 'Quick like a fox.'}</strong>
 					<span class="tabular-nums">
-						{`${d.vulpiBinaryMib} desktop · ${m.androidApkMib} APK · ${m.iosIpaMib} .ipa`}
+						{isEs
+							? `${d.vulpiBinaryMib} escritorio · ${m.androidApkMib} APK · ${m.iosIpaMib} .ipa`
+							: `${d.vulpiBinaryMib} desktop · ${m.androidApkMib} APK · ${m.iosIpaMib} .ipa`}
 					</span>
 				</div>
 			</div>
 		</div>
 
-		<div class="grid-2 pillars-grid">
-			{
-				pillars.map((p) => (
-					<article class={`studio-panel pillar-card kpi-tone-${p.tone}`} data-narrative-pillar={p.id}>
-						<div class="pillar-top">
-							<span class={`pill pill-${p.tone}`}>
-								<span class="pillar-num">{p.num}</span>
-								{isEs ? p.badgeEs : p.badgeEn}
-							</span>
-							<span class={`pillar-studio-badge pillar-icon-${p.tone}`} aria-hidden="true">
-								{p.icon === 'sparkle' && (
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-										<path d="M12 2l2.1 6.3L20.5 10.5l-6.4 2.2L12 19l-2.1-6.3L3.5 10.5l6.4-2.2L12 2zm7 13l1.1 3.1L23 19.2l-2.9 1.1L19 23l-1.1-2.7L15 19.2l2.9-1.1L19 15z" />
-									</svg>
-								)}
-								{p.icon === 'paw' && (
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-										<circle cx="7" cy="8" r="2" />
-										<circle cx="12" cy="6.5" r="2" />
-										<circle cx="17" cy="8" r="2" />
-										<path d="M12 11.5c-3.2 0-5.5 2.4-5.5 4.8 0 1.6 1.2 2.7 2.8 2.7 1 0 1.8-.4 2.7-.4s1.7.4 2.7.4c1.6 0 2.8-1.1 2.8-2.7 0-2.4-2.3-4.8-5.5-4.8z" />
-									</svg>
-								)}
-								{p.icon === 'bolt' && (
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-										<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
-									</svg>
-								)}
-								{p.icon === 'crown' && (
-									<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-										<path d="M3 18h18v2H3v-2zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3z" />
-									</svg>
-								)}
-							</span>
-						</div>
-
-						<SectionHeading id={`pillar-${p.id}`} level="h3" locale={locale}>
-							{isEs ? p.titleEs : p.titleEn}
-						</SectionHeading>
-
-						<div class="pillar-stat-row">
-							{p.stats.map((st) => (
-								<div class="pillar-stat-chip">
-									<strong class="tabular-nums">{st.value}</strong>
-									<span>{isEs ? st.labelEs : st.labelEn}</span>
-								</div>
-							))}
-						</div>
-
-						<p class="pillar-body">{isEs ? p.bodyEs : p.bodyEn}</p>
-					</article>
-				))
-			}
-		</div>
-
-		<div class="pillars-footer-bar">
-			<div class="pillars-author-chips">
-				<a class="trust-chip" href="https://github.com/ulises-jeremias" rel="noopener noreferrer">@ulises-jeremias</a>
-				<a class="trust-chip" href="https://github.com/medvednikov" rel="noopener noreferrer">@medvednikov ({isEs ? 'Creador de V' : 'Creator of V'})</a>
-				<a class="trust-chip" href="https://github.com/vlang/v" rel="noopener noreferrer">vlang/v</a>
+		<div class="outliner-layout" data-pillar-outliner>
+			<div class="outliner-list" role="region" aria-label={isEs ? 'Índice de pilares técnicos' : 'Technical pillars outliner'}>
+				{
+					pillars.map((p, idx) => (
+						<article
+							class={`outliner-row kpi-tone-${p.tone}`}
+							data-narrative-pillar={p.id}
+							data-active={idx === 0 ? 'true' : 'false'}
+							data-payload={JSON.stringify({
+								id: p.id,
+								num: p.num,
+								tone: p.tone,
+								badge: isEs ? p.badgeEs : p.badgeEn,
+								title: isEs ? p.titleEs : p.titleEn,
+								stats: p.stats.map((st) => ({
+									value: st.value,
+									label: isEs ? st.labelEs : st.labelEn,
+								})),
+								body: isEs ? p.bodyEs : p.bodyEn,
+							})}
+						>
+							<div class="outliner-row-top">
+								<span class={`pill pill-${p.tone}`}>
+									<span class="pillar-num">{p.num}</span>
+									{isEs ? p.badgeEs : p.badgeEn}
+								</span>
+								<strong class="outliner-stat-preview tabular-nums">{p.stats[0].value}</strong>
+							</div>
+							<div class="outliner-row-main">
+								<SectionHeading id={`pillar-${p.id}`} level="h3" locale={locale}>
+									{isEs ? p.titleEs : p.titleEn}
+								</SectionHeading>
+								<button
+									type="button"
+									class="outliner-inspect-btn"
+									data-pillar-select={p.id}
+									aria-pressed={idx === 0 ? 'true' : 'false'}
+									aria-label={isEs ? `Inspeccionar pilar ${p.num}: ${p.titleEs}` : `Inspect pillar ${p.num}: ${p.titleEn}`}
+								>
+									{isEs ? 'Ver detalle' : 'Inspect'}
+								</button>
+							</div>
+							<p class="outliner-row-snippet">{isEs ? p.bodyEs : p.bodyEn}</p>
+						</article>
+					))
+				}
 			</div>
-			<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
-				{isEs ? 'Ver benchmarks Desktop y Móvil →' : 'View Desktop & Mobile benchmarks →'}
-			</a>
+
+			<aside
+				class="studio-panel proof-inspector reticle-box"
+				data-pillar-inspector
+				aria-live="polite"
+				aria-label={isEs ? 'Panel de evidencia activa' : 'Active proof inspector'}
+			>
+				<div class="inspector-chrome">
+					<span class="inspector-path">
+						<span class="viewport-status-dot" aria-hidden="true"></span>
+						<span>vulpi://proof/<span data-inspector-id>{initialPillar.id}</span></span>
+					</span>
+					<span class="pill pill-fox" data-inspector-badge>
+						{initialPillar.num} · {isEs ? initialPillar.badgeEs : initialPillar.badgeEn}
+					</span>
+				</div>
+
+				<div class="inspector-body-wrap">
+					<p class="inspector-title" data-inspector-title>
+						{isEs ? initialPillar.titleEs : initialPillar.titleEn}
+					</p>
+
+					<div class="pillar-stat-row inspector-stats">
+						<div class="pillar-stat-chip">
+							<strong class="tabular-nums" data-inspector-stat-val-0>{initialPillar.stats[0].value}</strong>
+							<span data-inspector-stat-lbl-0>
+								{isEs ? initialPillar.stats[0].labelEs : initialPillar.stats[0].labelEn}
+							</span>
+						</div>
+						<div class="pillar-stat-chip">
+							<strong class="tabular-nums" data-inspector-stat-val-1>{initialPillar.stats[1].value}</strong>
+							<span data-inspector-stat-lbl-1>
+								{isEs ? initialPillar.stats[1].labelEs : initialPillar.stats[1].labelEn}
+							</span>
+						</div>
+					</div>
+
+					<p class="inspector-copy" data-inspector-body>
+						{isEs ? initialPillar.bodyEs : initialPillar.bodyEn}
+					</p>
+				</div>
+
+				<div class="inspector-footer">
+					<div class="pillars-author-chips">
+						<a class="trust-chip" href="https://github.com/ulises-jeremias" rel="noopener noreferrer">@ulises-jeremias</a>
+						<a class="trust-chip" href="https://github.com/medvednikov" rel="noopener noreferrer">@medvednikov ({isEs ? 'Creador de V' : 'Creator of V'})</a>
+						<a class="trust-chip" href="https://github.com/vlang/v" rel="noopener noreferrer">vlang/v</a>
+					</div>
+					<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
+						{isEs ? 'Ver benchmarks Desktop y Móvil →' : 'View Desktop & Mobile benchmarks →'}
+					</a>
+				</div>
+			</aside>
 		</div>
 	</div>
 </section>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-pillar-outliner]').forEach((root) => {
+		const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-narrative-pillar]'));
+		const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pillar-select]'));
+		const idEl = root.querySelector<HTMLElement>('[data-inspector-id]');
+		const badgeEl = root.querySelector<HTMLElement>('[data-inspector-badge]');
+		const titleEl = root.querySelector<HTMLElement>('[data-inspector-title]');
+		const bodyEl = root.querySelector<HTMLElement>('[data-inspector-body]');
+		const val0 = root.querySelector<HTMLElement>('[data-inspector-stat-val-0]');
+		const lbl0 = root.querySelector<HTMLElement>('[data-inspector-stat-lbl-0]');
+		const val1 = root.querySelector<HTMLElement>('[data-inspector-stat-val-1]');
+		const lbl1 = root.querySelector<HTMLElement>('[data-inspector-stat-lbl-1]');
+
+		const selectPillar = (targetId: string) => {
+			const row = rows.find((r) => r.dataset.narrativePillar === targetId);
+			if (!row) return;
+			rows.forEach((r) => r.setAttribute('data-active', String(r === row)));
+			buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pillarSelect === targetId)));
+
+			try {
+				const payload = JSON.parse(row.dataset.payload || '{}');
+				if (idEl && payload.id) idEl.textContent = payload.id;
+				if (badgeEl && payload.badge) badgeEl.textContent = `${payload.num} · ${payload.badge}`;
+				if (titleEl && payload.title) titleEl.textContent = payload.title;
+				if (bodyEl && payload.body) bodyEl.textContent = payload.body;
+				if (payload.stats?.[0]) {
+					if (val0) val0.textContent = payload.stats[0].value;
+					if (lbl0) lbl0.textContent = payload.stats[0].label;
+				}
+				if (payload.stats?.[1]) {
+					if (val1) val1.textContent = payload.stats[1].value;
+					if (lbl1) lbl1.textContent = payload.stats[1].label;
+				}
+			} catch {
+				// Ignore invalid payload
+			}
+		};
+
+		rows.forEach((row) => {
+			row.addEventListener('click', (event) => {
+				const target = event.target as HTMLElement | null;
+				if (target?.closest('a')) return;
+				const id = row.dataset.narrativePillar;
+				if (id) selectPillar(id);
+			});
+		});
+
+		buttons.forEach((btn, idx) => {
+			btn.addEventListener('keydown', (e) => {
+				if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+					e.preventDefault();
+					const next = buttons[(idx + 1) % buttons.length];
+					if (next.dataset.pillarSelect) selectPillar(next.dataset.pillarSelect);
+					next.focus();
+				} else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+					e.preventDefault();
+					const prev = buttons[(idx - 1 + buttons.length) % buttons.length];
+					if (prev.dataset.pillarSelect) selectPillar(prev.dataset.pillarSelect);
+					prev.focus();
+				}
+			});
+		});
+	});
+</script>
+
+<style>
+	.outliner-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+		gap: 1.15rem;
+		align-items: stretch;
+	}
+
+	@media (max-width: 900px) {
+		.outliner-layout {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.outliner-list {
+		display: grid;
+		gap: 0.65rem;
+		min-width: 0;
+	}
+
+	.outliner-row {
+		padding: 0.85rem 1rem;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--border-hairline);
+		border-left: 3px solid var(--border-strong);
+		background: var(--bg-surface);
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		gap: 0.38rem;
+		min-width: 0;
+		transition: border-color var(--ease-studio), background-color var(--ease-studio);
+	}
+
+	.outliner-row:hover {
+		border-color: var(--accent-fox);
+	}
+
+	.outliner-row[data-active='true'] {
+		background: var(--bg-muted);
+		border-color: var(--accent-fox);
+		border-left-color: var(--accent-fox);
+		box-shadow: var(--shadow-sm);
+	}
+
+	.outliner-row-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+
+	.outliner-stat-preview {
+		font-family: var(--font-mono);
+		font-size: 0.84rem;
+		color: var(--ink-primary);
+	}
+
+	.outliner-row-main {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		flex-wrap: wrap;
+	}
+
+	.outliner-row-main :global(h3) {
+		margin: 0;
+		font-size: 1.04rem;
+	}
+
+	.outliner-inspect-btn {
+		min-height: 28px;
+		padding: 0.16rem 0.58rem;
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--border-strong);
+		background: var(--bg-surface);
+		color: var(--ink-primary);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+
+	.outliner-inspect-btn:hover {
+		border-color: var(--accent-fox);
+		color: var(--accent-fox-text);
+	}
+
+	.outliner-inspect-btn[aria-pressed='true'] {
+		background: var(--accent-fox);
+		border-color: var(--accent-fox);
+		color: var(--accent-fox-ink);
+	}
+
+	.outliner-row-snippet {
+		margin: 0;
+		font-size: 0.84rem;
+		line-height: 1.42;
+		color: var(--ink-secondary);
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.proof-inspector {
+		padding: 0;
+		gap: 0;
+		justify-content: space-between;
+		border-top: 2px solid var(--accent-fox);
+	}
+
+	.inspector-chrome {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding: 0.7rem 1rem;
+		background: var(--bg-muted);
+		border-bottom: 1px solid var(--border-hairline);
+	}
+
+	.inspector-path {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 600;
+		color: var(--ink-primary);
+	}
+
+	.inspector-body-wrap {
+		padding: 1.15rem 1.15rem 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.95rem;
+		flex: 1;
+	}
+
+	.inspector-title {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.28rem, 2.2vw, 1.65rem);
+		font-weight: 700;
+		line-height: 1.18;
+		color: var(--ink-primary);
+	}
+
+	.inspector-stats .pillar-stat-chip strong {
+		font-size: clamp(1.25rem, 2vw, 1.55rem);
+	}
+
+	.inspector-copy {
+		margin: 0;
+		font-size: 0.97rem;
+		line-height: 1.6;
+		color: var(--ink-secondary);
+	}
+
+	.inspector-footer {
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+		padding: 0.9rem 1.15rem 1.05rem;
+		border-top: 1px solid var(--border-hairline);
+		background: var(--bg-muted);
+	}
+
+	.inspector-footer .btn {
+		width: fit-content;
+	}
+</style>

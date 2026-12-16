@@ -123,7 +123,7 @@ const migrationPrompt = isEs
 				</div>
 
 				<div
-					class="studio-table table-scroll"
+					class="studio-table table-scroll skills-matrix-table"
 					tabindex="0"
 					role="region"
 					aria-label={isEs ? 'Skills oficiales de Vulpi' : 'Official Vulpi skills'}
@@ -181,7 +181,7 @@ const migrationPrompt = isEs
 					</table>
 				</div>
 
-				<div>
+				<div class="prompt-code-wrap">
 					<SectionHeading id="skills-prompt" level="h3" locale={locale}>
 						{isEs ? 'Prompt listo para copiar' : 'Ready-to-Paste Migration Prompt'}
 					</SectionHeading>
@@ -225,26 +225,26 @@ const migrationPrompt = isEs
 					<tbody>
 						<tr>
 							<th scope="row">{isEs ? 'Motor Web' : 'Web Engine'}</th>
-							<td>Bundled Chromium</td>
-							<td>OS WebView</td>
-							<td>OS WebView</td>
-							<td>OS WebView</td>
-							<td>OS WebView (opt. CEF)</td>
+							<td>{isEs ? 'Chromium integrado' : 'Bundled Chromium'}</td>
+							<td>{isEs ? 'WebView del SO' : 'OS WebView'}</td>
+							<td>{isEs ? 'WebView del SO' : 'OS WebView'}</td>
+							<td>{isEs ? 'WebView del SO' : 'OS WebView'}</td>
+							<td>{isEs ? 'WebView del SO (CEF opc.)' : 'OS WebView (opt. CEF)'}</td>
 						</tr>
 						<tr>
 							<th scope="row">{isEs ? 'Puente IPC' : 'IPC Bridge'}</th>
 							<td><code>ipcRenderer.invoke</code></td>
 							<td><code>#[tauri::command]</code></td>
-							<td>Go bound structs</td>
-							<td>WebSocket daemon</td>
+							<td>{isEs ? 'Structs Go enlazados' : 'Go bound structs'}</td>
+							<td>{isEs ? 'Daemon WebSocket' : 'WebSocket daemon'}</td>
 							<td><code>ipc.Router</code> + <code>@vulpi-apps/api</code></td>
 						</tr>
 						<tr>
 							<th scope="row">{isEs ? 'Permisos' : 'Capabilities'}</th>
-							<td>Manual preload</td>
+							<td>{isEs ? 'Preload manual' : 'Manual preload'}</td>
 							<td><code>capabilities/*.json</code></td>
-							<td>Go service scope</td>
-							<td>API allowlist</td>
+							<td>{isEs ? 'Ámbito de servicio Go' : 'Go service scope'}</td>
+							<td>{isEs ? 'Lista blanca de API' : 'API allowlist'}</td>
 							<td><code>vulpi.capabilities.json</code></td>
 						</tr>
 						<tr>
@@ -265,7 +265,7 @@ const migrationPrompt = isEs
 						<SectionHeading id="from-electron" level="h2" locale={locale}>
 							{isEs ? 'Desde Electron' : 'From Electron'}
 						</SectionHeading>
-						<span class="pill pill-fox">Chromium + Node → OS WebView + V</span>
+						<span class="pill pill-fox">{isEs ? 'Chromium + Node → WebView del SO + V' : 'Chromium + Node → OS WebView + V'}</span>
 					</div>
 					<p>
 						{isEs
@@ -274,7 +274,7 @@ const migrationPrompt = isEs
 					</p>
 					<ul>
 						<li><code>ipcMain.handle</code> → <code>ipc.Router</code></li>
-						<li><code>preload.js</code> → built-in <code>window.__vulpi__</code> bridge</li>
+						<li><code>preload.js</code> → {isEs ? <>bridge integrado <code>window.__vulpi__</code></> : <>built-in <code>window.__vulpi__</code> bridge</>}</li>
 						<li><code>ipcRenderer.invoke</code> → <code>@vulpi-apps/api</code> <code>invoke()</code> &amp; <code>createStreamChannel()</code></li>
 						<li><code>electron-builder</code> → <code>npx vulpi bundle</code> / <code>package</code> (.deb, AppImage, .dmg, NSIS, MSI)</li>
 					</ul>
@@ -315,7 +315,7 @@ const migrationPrompt = isEs
 					<ul>
 						<li><code>wails dev / build</code> → <code>npx vulpi dev / build</code></li>
 						<li><code>runtime.EventsEmit</code> → <code>emit()</code> / <code>listen()</code></li>
-						<li><code>Go structs</code> → <code>ipc.Router</code> + TS types (<code>npx vulpi codegen</code>)</li>
+						<li><code>Go structs</code> → <code>ipc.Router</code> + {isEs ? 'tipos TS' : 'TS types'} (<code>npx vulpi codegen</code>)</li>
 					</ul>
 				</article>
 
@@ -324,7 +324,7 @@ const migrationPrompt = isEs
 						<SectionHeading id="from-neutralinojs" level="h2" locale={locale}>
 							{isEs ? 'Desde Neutralinojs' : 'From Neutralinojs'}
 						</SectionHeading>
-						<span class="pill pill-warn">WebSocket Daemon → Compiled V</span>
+						<span class="pill pill-warn">{isEs ? 'Daemon WebSocket → V compilado' : 'WebSocket Daemon → Compiled V'}</span>
 					</div>
 					<p>
 						{isEs
@@ -332,9 +332,9 @@ const migrationPrompt = isEs
 							: 'Compiles native extensions straight into the V binary alongside official plugins without a local WebSocket daemon.'}
 					</p>
 					<ul>
-						<li><code>Neutralino.filesystem</code> → <code>vulpi.plugins.fs</code> + path containment</li>
+						<li><code>Neutralino.filesystem</code> → <code>vulpi.plugins.fs</code> + {isEs ? 'contención de rutas' : 'path containment'}</li>
 						<li><code>Neutralino.storage</code> → <code>vulpi.plugins.storage</code></li>
-						<li><code>Neutralino.os.execCommand</code> → <code>vulpi</code> confined sidecars</li>
+						<li><code>Neutralino.os.execCommand</code> → {isEs ? <>sidecars confinados en <code>vulpi</code></> : <><code>vulpi</code> confined sidecars</>}</li>
 					</ul>
 				</article>
 			</div>
@@ -350,3 +350,51 @@ const migrationPrompt = isEs
 		</div>
 	</section>
 </BaseLayout>
+
+<style>
+	.skills-matrix-table th:first-child,
+	.skills-matrix-table td:last-child {
+		white-space: nowrap;
+	}
+	.prompt-code-wrap :global(pre) {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		word-break: break-word;
+	}
+	@media (max-width: 640px) {
+		.skills-matrix-table thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+			border: 0;
+		}
+		.skills-matrix-table table,
+		.skills-matrix-table tbody {
+			display: block;
+			width: 100%;
+		}
+		.skills-matrix-table tbody tr {
+			display: flex;
+			flex-direction: column;
+			gap: 0.45rem;
+			padding: 0.85rem;
+			border-bottom: 1px solid var(--border-hairline);
+		}
+		.skills-matrix-table tbody tr:last-child {
+			border-bottom: 0;
+		}
+		.skills-matrix-table th,
+		.skills-matrix-table td {
+			display: block;
+			width: 100%;
+			padding: 0;
+			border: 0;
+			white-space: normal;
+		}
+	}
+</style>

@@ -153,7 +153,7 @@ export function mountArchScene3d(root: HTMLElement): () => void {
 	const readoutTitle = root.querySelector<HTMLElement>('[data-readout-title]');
 	const readoutModules = root.querySelector<HTMLElement>('[data-readout-modules]');
 	const readoutSummary = root.querySelector<HTMLElement>('[data-readout-summary]');
-	const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-3d-canvas]');
+	let canvas = root.querySelector<HTMLCanvasElement>('canvas[data-3d-canvas]');
 
 	let activeLayer = 0;
 	let yaw = 0.62;
@@ -164,11 +164,28 @@ export function mountArchScene3d(root: HTMLElement): () => void {
 	let lastX = 0;
 	let lastY = 0;
 
+	let activeGl: WebGL2RenderingContext | null = null;
 	let slabProg: WebGLProgram | null = null;
 	let wireProg: WebGLProgram | null = null;
 	let boxVao: ReturnType<typeof createVaoFromMesh> = null;
 	let wireVao: WebGLVertexArrayObject | null = null;
 	let wireVbo: WebGLBuffer | null = null;
+
+	const cleanupGl = () => {
+		if (activeGl && !activeGl.isContextLost()) {
+			boxVao?.cleanup();
+			if (wireVao) activeGl.deleteVertexArray(wireVao);
+			if (wireVbo) activeGl.deleteBuffer(wireVbo);
+			if (slabProg) activeGl.deleteProgram(slabProg);
+			if (wireProg) activeGl.deleteProgram(wireProg);
+		}
+		boxVao = null;
+		wireVao = null;
+		wireVbo = null;
+		slabProg = null;
+		wireProg = null;
+		activeGl = null;
+	};
 
 	const uSlab: Record<string, WebGLUniformLocation | null> = {};
 	const uWire: Record<string, WebGLUniformLocation | null> = {};
@@ -198,18 +215,83 @@ export function mountArchScene3d(root: HTMLElement): () => void {
 		return (idx - mid) * 0.58;
 	};
 
+	const syncToggleLabel = () => {
+		if (!toggleBtn) return;
+		const paused = lifecycle.isPaused || lifecycle.motion === 'reduced';
+		toggleBtn.textContent = paused
+			? toggleBtn.dataset.labelPlay || 'Play 3D'
+			: toggleBtn.dataset.labelPause || 'Pause 3D';
+		toggleBtn.setAttribute('aria-pressed', String(paused));
+	};
+
+	const onPointerDown = (ev: PointerEvent) => {
+		if (!canvas) return;
+		isDragging = true;
+		lastX = ev.clientX;
+		lastY = ev.clientY;
+		canvas.setPointerCapture?.(ev.pointerId);
+	};
+	const onPointerMove = (ev: PointerEvent) => {
+		if (!isDragging) return;
+		const dx = ev.clientX - lastX;
+		const dy = ev.clientY - lastY;
+		lastX = ev.clientX;
+		lastY = ev.clientY;
+		targetYaw -= dx * 0.011;
+		targetPitch = Math.max(-0.35, Math.min(1.0, targetPitch + dy * 0.009));
+		lifecycle.requestRender();
+	};
+	const onPointerUp = (ev: PointerEvent) => {
+		if (!isDragging) return;
+		isDragging = false;
+		canvas?.releasePointerCapture?.(ev.pointerId);
+	};
+	const onCanvasKeyDown = (e: KeyboardEvent) => {
+		if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+			e.preventDefault();
+			focusLayer(activeLayer + 1);
+		} else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+			e.preventDefault();
+			focusLayer(activeLayer - 1);
+		}
+	};
+
+	const bindCanvasEvents = (el: HTMLCanvasElement | null) => {
+		if (!el) return;
+		el.addEventListener('pointerdown', onPointerDown);
+		el.addEventListener('pointermove', onPointerMove);
+		el.addEventListener('pointerup', onPointerUp);
+		el.addEventListener('pointercancel', onPointerUp);
+		el.addEventListener('keydown', onCanvasKeyDown);
+	};
+	const unbindCanvasEvents = (el: HTMLCanvasElement | null) => {
+		if (!el) return;
+		el.removeEventListener('pointerdown', onPointerDown);
+		el.removeEventListener('pointermove', onPointerMove);
+		el.removeEventListener('pointerup', onPointerUp);
+		el.removeEventListener('pointercancel', onPointerUp);
+		el.removeEventListener('keydown', onCanvasKeyDown);
+	};
+
 	const lifecycle = initStageRuntime(root, 'arch-scene', {
 		onInit(ctx: StageFrameContext) {
 			if (ctx.mode !== 'webgl2' || !ctx.gl) return;
 			const gl = ctx.gl;
+			activeGl = gl;
 			slabProg = createProgram(gl, SLAB_VS, SLAB_FS);
 			wireProg = createProgram(gl, WIRE_VS, WIRE_FS);
-			if (!slabProg || !wireProg) return false;
+			if (!slabProg || !wireProg) {
+				cleanupGl();
+				return false;
+			}
 
 			boxVao = createVaoFromMesh(gl, createBoxGeometry());
 			wireVao = gl.createVertexArray();
 			wireVbo = gl.createBuffer();
-			if (!boxVao || !wireVao || !wireVbo) return false;
+			if (!boxVao || !wireVao || !wireVbo) {
+				cleanupGl();
+				return false;
+			}
 
 			gl.bindVertexArray(wireVao);
 			gl.bindBuffer(gl.ARRAY_BUFFER, wireVbo);
@@ -322,20 +404,22 @@ export function mountArchScene3d(root: HTMLElement): () => void {
 			}
 		},
 
+		onMotionChange() {
+			syncToggleLabel();
+		},
+
+		onCanvasReplaced(nextCanvas, prevCanvas) {
+			unbindCanvasEvents(prevCanvas);
+			canvas = nextCanvas;
+			bindCanvasEvents(nextCanvas);
+		},
+
 		onDestroy() {
-			boxVao?.cleanup();
+			cleanupGl();
 		},
 	});
 
-	const syncToggleLabel = () => {
-		if (!toggleBtn) return;
-		const paused = lifecycle.isPaused || lifecycle.motion === 'reduced';
-		toggleBtn.textContent = paused
-			? toggleBtn.dataset.labelPlay || 'Play 3D'
-			: toggleBtn.dataset.labelPause || 'Pause 3D';
-		toggleBtn.setAttribute('aria-pressed', String(paused));
-	};
-
+	canvas = lifecycle.getCanvas();
 	updateReadout(0);
 	syncToggleLabel();
 
@@ -366,43 +450,7 @@ export function mountArchScene3d(root: HTMLElement): () => void {
 		btnHandlers.push({ btn, onClick, onKeyDown });
 	});
 
-	const onPointerDown = (ev: PointerEvent) => {
-		if (!canvas) return;
-		isDragging = true;
-		lastX = ev.clientX;
-		lastY = ev.clientY;
-		canvas.setPointerCapture?.(ev.pointerId);
-	};
-	const onPointerMove = (ev: PointerEvent) => {
-		if (!isDragging) return;
-		const dx = ev.clientX - lastX;
-		const dy = ev.clientY - lastY;
-		lastX = ev.clientX;
-		lastY = ev.clientY;
-		targetYaw -= dx * 0.011;
-		targetPitch = Math.max(-0.35, Math.min(1.0, targetPitch + dy * 0.009));
-		lifecycle.requestRender();
-	};
-	const onPointerUp = (ev: PointerEvent) => {
-		if (!isDragging) return;
-		isDragging = false;
-		canvas?.releasePointerCapture?.(ev.pointerId);
-	};
-	const onCanvasKeyDown = (e: KeyboardEvent) => {
-		if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
-			e.preventDefault();
-			focusLayer(activeLayer + 1);
-		} else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
-			e.preventDefault();
-			focusLayer(activeLayer - 1);
-		}
-	};
-
-	canvas?.addEventListener('pointerdown', onPointerDown);
-	canvas?.addEventListener('pointermove', onPointerMove);
-	canvas?.addEventListener('pointerup', onPointerUp);
-	canvas?.addEventListener('pointercancel', onPointerUp);
-	canvas?.addEventListener('keydown', onCanvasKeyDown);
+	bindCanvasEvents(canvas);
 
 	return () => {
 		toggleBtn?.removeEventListener('click', onToggleClick);
@@ -410,11 +458,7 @@ export function mountArchScene3d(root: HTMLElement): () => void {
 			btn.removeEventListener('click', onClick);
 			btn.removeEventListener('keydown', onKeyDown);
 		});
-		canvas?.removeEventListener('pointerdown', onPointerDown);
-		canvas?.removeEventListener('pointermove', onPointerMove);
-		canvas?.removeEventListener('pointerup', onPointerUp);
-		canvas?.removeEventListener('pointercancel', onPointerUp);
-		canvas?.removeEventListener('keydown', onCanvasKeyDown);
+		unbindCanvasEvents(canvas);
 		lifecycle.destroy();
 	};
 }

@@ -98,7 +98,7 @@ npx vulpi bundle . --format ipa      # macOS + Xcode`,
 				{
 					type: 'code',
 					lang: 'json',
-					filename: 'latest.json — Signed update manifest',
+					filename: 'latest.json | Signed update manifest',
 					code: `{
   "$schema": "https://vulpi-apps.github.io/schemas/v1/updater.schema.json",
   "version": "1.2.0",
@@ -218,7 +218,7 @@ export const MOBILE_DOC: DocPageSpec = {
 				{
 					type: 'code',
 					lang: 'json',
-					filename: 'vulpi.config.json — mobile configuration',
+					filename: 'vulpi.config.json | mobile configuration',
 					code: `{
   "$schema": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json",
   "app_id": "dev.vulpi.myapp",
@@ -346,7 +346,7 @@ export const TESTING_DOC: DocPageSpec = {
 				{
 					type: 'code',
 					lang: 'v',
-					filename: 'app_test.v — Headless capability & IPC test',
+					filename: 'app_test.v | Headless capability & IPC test',
 					code: `import vulpi.ipc
 import vulpi.runtime
 

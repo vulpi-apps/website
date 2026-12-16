@@ -57,7 +57,7 @@ const isEs = locale === 'es';
 				</article>
 
 				<article class="studio-panel studio-panel-ok">
-					<span class="pill pill-ok">Security</span>
+					<span class="pill pill-ok">{isEs ? 'Seguridad' : 'Security'}</span>
 					<SectionHeading id="security-disclosure" level="h3" locale={locale}>
 						{isEs ? 'Seguridad' : 'Security Disclosure'}
 					</SectionHeading>
@@ -70,7 +70,7 @@ const isEs = locale === 'es';
 				</article>
 
 				<article class="studio-panel studio-panel-v">
-					<span class="pill pill-info">Status</span>
+					<span class="pill pill-info">{isEs ? 'Estado' : 'Status'}</span>
 					<SectionHeading id="verified-status" level="h3" locale={locale}>
 						{isEs ? 'Estado verificado' : 'Verified Status'}
 					</SectionHeading>

@@ -309,8 +309,11 @@ const labels = isEs
 	}
 
 	.studio-chip-btn {
-		min-height: 36px;
-		padding: 0.35rem 0.75rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 40px;
+		padding: 0.35rem 0.72rem;
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--border-hairline);
 		background: var(--bg-surface);
@@ -318,8 +321,25 @@ const labels = isEs
 		font-family: var(--font-mono);
 		font-size: 0.78rem;
 		font-weight: 600;
+		white-space: nowrap;
 		cursor: pointer;
 		transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	@media (max-width: 440px) {
+		.studio-stage-controls {
+			flex-wrap: nowrap;
+			gap: 0.25rem;
+			padding: 0.55rem 0.55rem;
+		}
+
+		.studio-chip-btn {
+			flex: 1 1 auto;
+			min-width: 0;
+			min-height: 40px;
+			padding: 0.3rem 0.36rem;
+			font-size: 0.7rem;
+		}
 	}
 
 	.studio-chip-btn:hover {

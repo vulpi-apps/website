@@ -128,7 +128,7 @@ export function mountKernelStage3d(root: HTMLElement): () => void {
 	const readoutTitle = root.querySelector<HTMLElement>('[data-readout-title]');
 	const readoutDetail = root.querySelector<HTMLElement>('[data-readout-detail]');
 	const readoutMetrics = root.querySelector<HTMLElement>('[data-readout-metrics]');
-	const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-3d-canvas]');
+	let canvas = root.querySelector<HTMLCanvasElement>('canvas[data-3d-canvas]');
 
 	let activeIndex = 0;
 	let yaw = 0.55;
@@ -139,12 +139,31 @@ export function mountKernelStage3d(root: HTMLElement): () => void {
 	let lastPointerX = 0;
 	let lastPointerY = 0;
 
+	let activeGl: WebGL2RenderingContext | null = null;
 	let meshProg: WebGLProgram | null = null;
 	let lineProg: WebGLProgram | null = null;
 	let octVao: ReturnType<typeof createVaoFromMesh> = null;
 	let boxVao: ReturnType<typeof createVaoFromMesh> = null;
 	let lineVao: WebGLVertexArrayObject | null = null;
 	let lineVbo: WebGLBuffer | null = null;
+
+	const cleanupGl = () => {
+		if (activeGl && !activeGl.isContextLost()) {
+			octVao?.cleanup();
+			boxVao?.cleanup();
+			if (lineVao) activeGl.deleteVertexArray(lineVao);
+			if (lineVbo) activeGl.deleteBuffer(lineVbo);
+			if (meshProg) activeGl.deleteProgram(meshProg);
+			if (lineProg) activeGl.deleteProgram(lineProg);
+		}
+		octVao = null;
+		boxVao = null;
+		lineVao = null;
+		lineVbo = null;
+		meshProg = null;
+		lineProg = null;
+		activeGl = null;
+	};
 
 	const uMesh: Record<string, WebGLUniformLocation | null> = {};
 	const uLine: Record<string, WebGLUniformLocation | null> = {};
@@ -179,19 +198,84 @@ export function mountKernelStage3d(root: HTMLElement): () => void {
 		return [Math.cos(angle) * ORBIT_RADIUS, bob, Math.sin(angle) * ORBIT_RADIUS];
 	};
 
+	const syncToggleLabel = () => {
+		if (!toggleBtn) return;
+		const paused = lifecycle.isPaused || lifecycle.motion === 'reduced';
+		const pauseLabel = toggleBtn.dataset.labelPause || 'Pause 3D';
+		const playLabel = toggleBtn.dataset.labelPlay || 'Play 3D';
+		toggleBtn.textContent = paused ? playLabel : pauseLabel;
+		toggleBtn.setAttribute('aria-pressed', String(paused));
+	};
+
+	const onPointerDown = (ev: PointerEvent) => {
+		if (!canvas) return;
+		isDragging = true;
+		lastPointerX = ev.clientX;
+		lastPointerY = ev.clientY;
+		canvas.setPointerCapture?.(ev.pointerId);
+	};
+	const onPointerMove = (ev: PointerEvent) => {
+		if (!isDragging) return;
+		const dx = ev.clientX - lastPointerX;
+		const dy = ev.clientY - lastPointerY;
+		lastPointerX = ev.clientX;
+		lastPointerY = ev.clientY;
+		targetYaw -= dx * 0.011;
+		targetPitch = Math.max(-0.45, Math.min(1.05, targetPitch + dy * 0.009));
+		lifecycle.requestRender();
+	};
+	const onPointerUp = (ev: PointerEvent) => {
+		if (!isDragging) return;
+		isDragging = false;
+		canvas?.releasePointerCapture?.(ev.pointerId);
+	};
+	const onCanvasKeyDown = (e: KeyboardEvent) => {
+		if (e.key === 'ArrowRight') {
+			e.preventDefault();
+			focusTarget(activeIndex + 1);
+		} else if (e.key === 'ArrowLeft') {
+			e.preventDefault();
+			focusTarget(activeIndex - 1);
+		}
+	};
+
+	const bindCanvasEvents = (el: HTMLCanvasElement | null) => {
+		if (!el) return;
+		el.addEventListener('pointerdown', onPointerDown);
+		el.addEventListener('pointermove', onPointerMove);
+		el.addEventListener('pointerup', onPointerUp);
+		el.addEventListener('pointercancel', onPointerUp);
+		el.addEventListener('keydown', onCanvasKeyDown);
+	};
+	const unbindCanvasEvents = (el: HTMLCanvasElement | null) => {
+		if (!el) return;
+		el.removeEventListener('pointerdown', onPointerDown);
+		el.removeEventListener('pointermove', onPointerMove);
+		el.removeEventListener('pointerup', onPointerUp);
+		el.removeEventListener('pointercancel', onPointerUp);
+		el.removeEventListener('keydown', onCanvasKeyDown);
+	};
+
 	const lifecycle = initStageRuntime(root, 'kernel-stage', {
 		onInit(ctx: StageFrameContext) {
 			if (ctx.mode !== 'webgl2' || !ctx.gl) return;
 			const gl = ctx.gl;
+			activeGl = gl;
 			meshProg = createProgram(gl, MESH_VS, MESH_FS);
 			lineProg = createProgram(gl, LINE_VS, LINE_FS);
-			if (!meshProg || !lineProg) return false;
+			if (!meshProg || !lineProg) {
+				cleanupGl();
+				return false;
+			}
 
 			octVao = createVaoFromMesh(gl, createOctahedronGeometry());
 			boxVao = createVaoFromMesh(gl, createBoxGeometry());
 			lineVao = gl.createVertexArray();
 			lineVbo = gl.createBuffer();
-			if (!octVao || !boxVao || !lineVao || !lineVbo) return false;
+			if (!octVao || !boxVao || !lineVao || !lineVbo) {
+				cleanupGl();
+				return false;
+			}
 
 			gl.bindVertexArray(lineVao);
 			gl.bindBuffer(gl.ARRAY_BUFFER, lineVbo);
@@ -344,21 +428,22 @@ export function mountKernelStage3d(root: HTMLElement): () => void {
 			}
 		},
 
+		onMotionChange() {
+			syncToggleLabel();
+		},
+
+		onCanvasReplaced(nextCanvas, prevCanvas) {
+			unbindCanvasEvents(prevCanvas);
+			canvas = nextCanvas;
+			bindCanvasEvents(nextCanvas);
+		},
+
 		onDestroy() {
-			octVao?.cleanup();
-			boxVao?.cleanup();
+			cleanupGl();
 		},
 	});
 
-	const syncToggleLabel = () => {
-		if (!toggleBtn) return;
-		const paused = lifecycle.isPaused || lifecycle.motion === 'reduced';
-		const pauseLabel = toggleBtn.dataset.labelPause || 'Pause 3D';
-		const playLabel = toggleBtn.dataset.labelPlay || 'Play 3D';
-		toggleBtn.textContent = paused ? playLabel : pauseLabel;
-		toggleBtn.setAttribute('aria-pressed', String(paused));
-	};
-
+	canvas = lifecycle.getCanvas();
 	updateReadout(0);
 	syncToggleLabel();
 
@@ -389,43 +474,7 @@ export function mountKernelStage3d(root: HTMLElement): () => void {
 		btnHandlers.push({ btn, onClick, onKeyDown });
 	});
 
-	const onPointerDown = (ev: PointerEvent) => {
-		if (!canvas) return;
-		isDragging = true;
-		lastPointerX = ev.clientX;
-		lastPointerY = ev.clientY;
-		canvas.setPointerCapture?.(ev.pointerId);
-	};
-	const onPointerMove = (ev: PointerEvent) => {
-		if (!isDragging) return;
-		const dx = ev.clientX - lastPointerX;
-		const dy = ev.clientY - lastPointerY;
-		lastPointerX = ev.clientX;
-		lastPointerY = ev.clientY;
-		targetYaw -= dx * 0.011;
-		targetPitch = Math.max(-0.45, Math.min(1.05, targetPitch + dy * 0.009));
-		lifecycle.requestRender();
-	};
-	const onPointerUp = (ev: PointerEvent) => {
-		if (!isDragging) return;
-		isDragging = false;
-		canvas?.releasePointerCapture?.(ev.pointerId);
-	};
-	const onCanvasKeyDown = (e: KeyboardEvent) => {
-		if (e.key === 'ArrowRight') {
-			e.preventDefault();
-			focusTarget(activeIndex + 1);
-		} else if (e.key === 'ArrowLeft') {
-			e.preventDefault();
-			focusTarget(activeIndex - 1);
-		}
-	};
-
-	canvas?.addEventListener('pointerdown', onPointerDown);
-	canvas?.addEventListener('pointermove', onPointerMove);
-	canvas?.addEventListener('pointerup', onPointerUp);
-	canvas?.addEventListener('pointercancel', onPointerUp);
-	canvas?.addEventListener('keydown', onCanvasKeyDown);
+	bindCanvasEvents(canvas);
 
 	return () => {
 		toggleBtn?.removeEventListener('click', onToggleClick);
@@ -433,11 +482,7 @@ export function mountKernelStage3d(root: HTMLElement): () => void {
 			btn.removeEventListener('click', onClick);
 			btn.removeEventListener('keydown', onKeyDown);
 		});
-		canvas?.removeEventListener('pointerdown', onPointerDown);
-		canvas?.removeEventListener('pointermove', onPointerMove);
-		canvas?.removeEventListener('pointerup', onPointerUp);
-		canvas?.removeEventListener('pointercancel', onPointerUp);
-		canvas?.removeEventListener('keydown', onCanvasKeyDown);
+		unbindCanvasEvents(canvas);
 		lifecycle.destroy();
 	};
 }

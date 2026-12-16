@@ -52,6 +52,7 @@ export interface StageLifecycle {
 	readonly motion: MotionMode;
 	readonly theme: StageThemePalette;
 	readonly isPaused: boolean;
+	getCanvas: () => HTMLCanvasElement | null;
 	setPaused: (paused: boolean) => void;
 	togglePaused: () => boolean;
 	requestRender: () => void;
@@ -62,6 +63,8 @@ export interface StageHooks {
 	onInit?: (ctx: StageFrameContext) => boolean | void;
 	onResize?: (ctx: StageFrameContext) => void;
 	onThemeChange?: (ctx: StageFrameContext) => void;
+	onMotionChange?: (motion: MotionMode) => void;
+	onCanvasReplaced?: (newCanvas: HTMLCanvasElement, oldCanvas: HTMLCanvasElement) => void;
 	onRender: (ctx: StageFrameContext) => void;
 	onDestroy?: () => void;
 }
@@ -261,14 +264,15 @@ export function initStageRuntime(
 	if (!root.dataset['3dStage']) {
 		root.dataset['3dStage'] = sceneName;
 	}
-	const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-3d-canvas]');
-	if (!canvas) {
+	const initialCanvas = root.querySelector<HTMLCanvasElement>('canvas[data-3d-canvas]');
+	if (!initialCanvas) {
 		const fallbackTheme = readStageThemePalette();
 		return {
 			mode: 'canvas2d-fallback',
 			motion: 'reduced',
 			theme: fallbackTheme,
 			isPaused: true,
+			getCanvas: () => null,
 			setPaused: () => {},
 			togglePaused: () => true,
 			requestRender: () => {},
@@ -276,6 +280,7 @@ export function initStageRuntime(
 		};
 	}
 
+	let canvas: HTMLCanvasElement = initialCanvas;
 	let destroyed = false;
 	let gl = probeWebGL2Silent(canvas);
 	let mode: RenderMode = gl ? 'webgl2' : 'canvas2d-fallback';
@@ -336,10 +341,35 @@ export function initStageRuntime(
 		dtSec,
 	});
 
+	let resizeObserver: ResizeObserver | null = null;
+
+	const replaceBoundCanvas = (): HTMLCanvasElement => {
+		const prevCanvas = canvas;
+		const replacement = document.createElement('canvas');
+		for (const attr of Array.from(prevCanvas.attributes)) {
+			replacement.setAttribute(attr.name, attr.value);
+		}
+		replacement.width = prevCanvas.width;
+		replacement.height = prevCanvas.height;
+		prevCanvas.removeEventListener('webglcontextlost', onContextLost);
+		prevCanvas.replaceWith(replacement);
+		if (resizeObserver) {
+			resizeObserver.unobserve(prevCanvas);
+			resizeObserver.observe(replacement);
+		}
+		canvas = replacement;
+		hooks.onCanvasReplaced?.(replacement, prevCanvas);
+		return replacement;
+	};
+
 	const switchToCanvas2dFallback = () => {
 		if (mode === 'canvas2d-fallback' && ctx2d) return;
+		const hadWebglBound = gl !== null || mode === 'webgl2';
 		gl = null;
 		mode = 'canvas2d-fallback';
+		if (hadWebglBound) {
+			replaceBoundCanvas();
+		}
 		ctx2d = canvas.getContext('2d');
 		syncDatasetAttrs();
 		if (hooks.onInit) {
@@ -347,6 +377,16 @@ export function initStageRuntime(
 		}
 		needsRender = true;
 	};
+
+	function onContextLost(ev: Event) {
+		ev.preventDefault();
+		if (rafId) {
+			window.cancelAnimationFrame(rafId);
+			rafId = 0;
+		}
+		switchToCanvas2dFallback();
+		renderSingleFrame();
+	}
 
 	syncCanvasSize();
 	syncDatasetAttrs();
@@ -358,16 +398,9 @@ export function initStageRuntime(
 		}
 	}
 
-	const onContextLost = (ev: Event) => {
-		ev.preventDefault();
-		if (rafId) {
-			window.cancelAnimationFrame(rafId);
-			rafId = 0;
-		}
-		switchToCanvas2dFallback();
-		renderSingleFrame();
-	};
-	canvas.addEventListener('webglcontextlost', onContextLost);
+	if (mode === 'webgl2') {
+		canvas.addEventListener('webglcontextlost', onContextLost);
+	}
 
 	function renderSingleFrame(dtSec = 0) {
 		if (destroyed) return;
@@ -438,11 +471,11 @@ export function initStageRuntime(
 
 	const onReducedMotionChange = () => {
 		syncDatasetAttrs();
+		hooks.onMotionChange?.(getMotionMode());
 		scheduleFrame(true);
 	};
 	reducedMq.addEventListener('change', onReducedMotionChange);
 
-	let resizeObserver: ResizeObserver | null = null;
 	if (typeof ResizeObserver !== 'undefined') {
 		resizeObserver = new ResizeObserver(() => {
 			if (syncCanvasSize() && hooks.onResize) {
@@ -493,13 +526,18 @@ export function initStageRuntime(
 		get isPaused() {
 			return userPaused;
 		},
+		getCanvas() {
+			return canvas;
+		},
 		setPaused(paused: boolean) {
 			userPaused = paused;
 			scheduleFrame(true);
+			hooks.onMotionChange?.(getMotionMode());
 		},
 		togglePaused() {
 			userPaused = !userPaused;
 			scheduleFrame(true);
+			hooks.onMotionChange?.(getMotionMode());
 			return userPaused;
 		},
 		requestRender() {

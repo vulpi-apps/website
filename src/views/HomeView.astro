@@ -35,15 +35,15 @@ const description = isEs
 const quickstartModes = [
 	{
 		id: 'npm',
-		label: 'npm (@vulpi-apps/cli)',
+		label: 'npm',
 		code: `npm install --save-dev @vulpi-apps/cli\nnpm install @vulpi-apps/api\nnpx vulpi doctor && npx vulpi check .`,
 		caption: isEs
-			? `npm (${SITE_CONFIG.npmVersion} · ${SITE_CONFIG.latestTag}): CLI nativo precompilado sin postinstall.`
-			: `npm (${SITE_CONFIG.npmVersion} · ${SITE_CONFIG.latestTag}): prebuilt native CLI with zero postinstall.`,
+			? `npm (${SITE_CONFIG.latestTag}): CLI nativo precompilado sin postinstall.`
+			: `npm (${SITE_CONFIG.latestTag}): prebuilt native CLI with zero postinstall.`,
 	},
 	{
 		id: 'cna',
-		label: 'Create Node App',
+		label: 'Node App',
 		code: `npx create-awesome-node-app my-app --template vulpi-vite-starter\ncd my-app && npm install && npx vulpi doctor && npx vulpi dev`,
 		caption: isEs
 			? 'Vite + TS + @vulpi-apps/* (React, Vue, Svelte, Solid, Preact, Astro) sin instalar V antes.'
@@ -51,7 +51,7 @@ const quickstartModes = [
 	},
 	{
 		id: 'cva',
-		label: 'Create Vlang App',
+		label: 'Vlang App',
 		code: `create-vlang-app my-app --template vulpi\ncd my-app && npx vulpi check .`,
 		caption: isEs
 			? 'Plantilla V-first (create-vlang-app@0.2.4) con MockBackend y esquemas JSON.'
@@ -59,7 +59,7 @@ const quickstartModes = [
 	},
 	{
 		id: 'cli',
-		label: 'Homebrew / AUR',
+		label: 'Brew / AUR',
 		code: `brew install vulpi-apps/tap/vulpi   # macOS & Linux\nyay -S vulpi-bin                   # Arch Linux AUR`,
 		caption: isEs
 			? 'Canales globales junto a GitHub Releases y vulpi-apps/action@v1.'
@@ -174,15 +174,15 @@ const telemetrySlots = [
 				</div>
 
 				<div class="hero-trust-strip" aria-label={isEs ? 'Verificación y postura de seguridad' : 'Live security and verification proof'}>
-					<ScorecardBadge locale={locale} />
+					<ScorecardBadge locale={locale} compact />
 					<a class="trust-chip" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
 						SLSA v1 + Cosign
 					</a>
 					<a class="trust-chip" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
-						CodeQL + ClusterFuzzLite
+						CodeQL + Fuzzing
 					</a>
 					<a class="trust-chip" href={localizedHref(locale, 'docs/security/')}>
-						{isEs ? 'Seguridad por defecto →' : 'Deny-by-default security →'}
+						{isEs ? 'Seguridad por defecto →' : 'Deny-by-default →'}
 					</a>
 				</div>
 			</div>
@@ -749,7 +749,10 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					<SectionHeading id="next-migrate" level="h3" locale={locale}>
 						{isEs ? 'Migración' : 'Migration'}
 					</SectionHeading>
-					<p>{isEs ? '`npx vulpi migrate` desde Electron, Tauri y Wails.' : '`npx vulpi migrate` from Electron, Tauri, and Wails.'}</p>
+					<p>
+						<code>npx vulpi migrate</code>{' '}
+						{isEs ? 'desde Electron, Tauri y Wails.' : 'from Electron, Tauri, and Wails.'}
+					</p>
 					<a href={localizedHref(locale, 'migrate/')}>{isEs ? 'Comparar conceptos →' : 'Compare concepts →'}</a>
 				</article>
 				<article class="studio-panel">
@@ -839,3 +842,59 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 		});
 	});
 </script>
+
+<style>
+	.qs-bar {
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	.qs-tabs {
+		display: flex;
+		flex-wrap: nowrap;
+		gap: 0.22rem;
+		min-width: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.qs-tabs::-webkit-scrollbar {
+		display: none;
+	}
+
+	.qs-tab {
+		white-space: nowrap;
+		flex-shrink: 0;
+		padding: 0.2rem 0.5rem;
+		font-size: 0.72rem;
+	}
+
+	@media (max-width: 480px) {
+		.qs-tab {
+			padding: 0.18rem 0.42rem;
+			font-size: 0.67rem;
+		}
+		.qs-copy {
+			padding: 0.18rem 0.5rem;
+			font-size: 0.68rem;
+		}
+	}
+
+	@media (min-width: 961px) {
+		.hero-trust-strip {
+			flex-wrap: nowrap;
+			gap: 0.38rem;
+		}
+		.hero-trust-strip .trust-chip {
+			min-height: 30px;
+			padding: 0.18rem 0.5rem;
+			font-size: 0.71rem;
+			white-space: nowrap;
+		}
+	}
+
+	.telemetry-delta {
+		white-space: nowrap;
+		font-size: 0.73rem;
+	}
+</style>

@@ -130,6 +130,28 @@ async function launchChromiumWithWebgl(executablePath) {
 	}
 }
 
+async function captureFullPageClean(page, outPath) {
+	await page.evaluate(async () => {
+		const style = document.createElement('style');
+		style.id = 'vulpi-fullpage-capture-override';
+		style.textContent =
+			'html { scroll-behavior: auto !important; } .site-header { position: relative !important; }';
+		document.head.appendChild(style);
+		window.scrollTo(0, 0);
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+	});
+	try {
+		await page.screenshot({
+			path: outPath,
+			fullPage: true,
+		});
+	} finally {
+		await page.evaluate(() => {
+			document.getElementById('vulpi-fullpage-capture-override')?.remove();
+		});
+	}
+}
+
 function parseArgs(argv) {
 	let distDir = path.resolve(REPO_ROOT, 'dist');
 	let screenshotDir = path.join(os.tmpdir(), 'vulpi-website-screenshots');
@@ -372,6 +394,19 @@ async function main() {
 								motion: canvas.dataset.motion || '',
 							};
 						});
+						const clippedTables = Array.from(document.querySelectorAll('.table-scroll'))
+							.filter((el) => {
+								if (!el.querySelector('table') || el.closest('[hidden]')) return false;
+								const s = window.getComputedStyle(el);
+								return s.display !== 'none' && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 2;
+							})
+							.map((el) => {
+								const label =
+									el.getAttribute('aria-label') ||
+									el.querySelector('caption')?.textContent?.trim() ||
+									'table';
+								return `${label}(${el.scrollWidth}>${el.clientWidth})`;
+							});
 
 						return {
 							scrollWidth: docEl.scrollWidth,
@@ -392,6 +427,7 @@ async function main() {
 							headerGithubHref,
 							reducedMotionApplied,
 							stageCanvases,
+							clippedTables,
 						};
 					});
 
@@ -415,10 +451,10 @@ async function main() {
 
 					// Capture QA screenshots for visual review across EN/ES routes
 					if (SCREENSHOT_FULL_PATHS.has(route.path)) {
-						await page.screenshot({
-							path: path.join(screenshotDir, `${route.name}-full-${vp.name}-${theme}.png`),
-							fullPage: true,
-						});
+						await captureFullPageClean(
+							page,
+							path.join(screenshotDir, `${route.name}-full-${vp.name}-${theme}.png`),
+						);
 					}
 
 					// Keyboard navigation & interactive controls on desktop light
@@ -661,6 +697,11 @@ async function main() {
 						}
 					}
 					if (!metrics.reducedMotionApplied) failures.push(`${route.path} [${vp.name}/${theme}] reduced-motion emulation inactive`);
+					if (vp.name === 'desktop' && metrics.clippedTables.length > 0) {
+						failures.push(
+							`${route.path} [${vp.name}/${theme}] desktop .table-scroll clips table: ${metrics.clippedTables.join(', ')}`,
+						);
+					}
 					if (EXPECT_3D_STAGE_PATHS.has(route.path) && metrics.stageCanvases.length === 0) {
 						failures.push(`${route.path} [${vp.name}/${theme}] expected [data-3d-stage] [data-3d-canvas], found 0`);
 					}
@@ -840,10 +881,10 @@ async function main() {
 								path: path.join(screenshotDir, `${route.name}-hero-${vp.name}-${theme}.png`),
 							});
 						}
-						await activePage.screenshot({
-							path: path.join(screenshotDir, `${route.name}-full-${vp.name}-${theme}.png`),
-							fullPage: true,
-						});
+						await captureFullPageClean(
+							activePage,
+							path.join(screenshotDir, `${route.name}-full-${vp.name}-${theme}.png`),
+						);
 
 						// Interactive 3D stage controls & non-docs deep-link verification on desktop light
 						if (vp.name === 'desktop' && theme === 'light') {

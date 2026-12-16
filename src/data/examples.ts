@@ -116,9 +116,9 @@ export const EXAMPLES: ExampleApp[] = [
 		repo: 'vulpi-apps/vulpi',
 		url: 'https://github.com/vulpi-apps/vulpi/tree/main/examples/mobile-probe',
 		modeEn: 'Mobile & Desktop WebView Probe (Android / iOS Simulator / Desktop)',
-		modeEs: 'Sonda WebView Móvil y Escritorio (Android / iOS Simulator / Escritorio)',
+		modeEs: 'Sonda WebView Móvil y Escritorio (Android / Simulador iOS / Escritorio)',
 		descEn: 'Verifies real WebviewBackend bridge dispatch on Android APK, iOS Simulator, and desktop: serves vulpi://app/index.html, allows granted os.info, and denies ungranted fs.read.',
-		descEs: 'Verifica el despacho real WebviewBackend en APK Android, iOS Simulator y escritorio: sirve vulpi://app/index.html, autoriza os.info y deniega fs.read.',
+		descEs: 'Verifica el despacho real WebviewBackend en APK Android, Simulador iOS y escritorio: sirve vulpi://app/index.html, autoriza os.info y deniega fs.read.',
 		testCmd: 'vulpi build examples/mobile-probe --target ios-sim',
 	},
 	{

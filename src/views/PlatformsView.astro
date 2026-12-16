@@ -49,16 +49,16 @@ const isEs = locale === 'es';
 			<SectionHeading id="maturity-scale" locale={locale}>
 				{isEs ? 'Escala de madurez (1–10)' : 'Maturity Scale (1–10)'}
 			</SectionHeading>
-			<div class="grid-2" style="margin-bottom: 1.75rem;">
+			<ol class="maturity-rail" aria-label={isEs ? 'Escala de madurez de 1 a 10' : '1 to 10 maturity scale'}>
 				{
 					MATURITY_SCALE.map((item) => (
-						<div class="studio-panel" style="padding: 0.75rem 1rem; flex-direction: row; align-items: center;">
-							<span class="pill pill-info">{item.level}</span>
-							<strong>{isEs ? item.es : item.en}</strong>
-						</div>
+						<li class="maturity-rail-step" data-tier={item.level >= 7 ? 'high' : item.level >= 4 ? 'mid' : 'base'}>
+							<span class="maturity-rail-num tabular-nums">{String(item.level).padStart(2, '0')}</span>
+							<span class="maturity-rail-label">{isEs ? item.es : item.en}</span>
+						</li>
 					))
 				}
-			</div>
+			</ol>
 
 			<SectionHeading id="maturity-matrix" locale={locale}>
 				{isEs ? 'Matriz completa de madurez' : 'Complete Maturity Matrix'}
@@ -119,3 +119,91 @@ const isEs = locale === 'es';
 		</div>
 	</section>
 </BaseLayout>
+
+<style>
+	.maturity-rail {
+		list-style: none;
+		margin: 0 0 2rem;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(10, minmax(0, 1fr));
+		border: 1px solid var(--border-hairline);
+		border-radius: var(--radius-md);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-sm);
+		overflow: hidden;
+	}
+
+	.maturity-rail-step {
+		display: flex;
+		flex-direction: column;
+		gap: 0.28rem;
+		padding: 0.65rem 0.6rem;
+		border-right: 1px solid var(--border-hairline);
+		border-top: 2px solid var(--border-strong);
+		min-width: 0;
+	}
+
+	.maturity-rail-step:last-child {
+		border-right: 0;
+	}
+
+	.maturity-rail-step[data-tier='mid'] {
+		border-top-color: var(--accent-v);
+	}
+
+	.maturity-rail-step[data-tier='high'] {
+		border-top-color: var(--status-ok-ink);
+	}
+
+	.maturity-rail-num {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
+		color: var(--accent-fox-text);
+	}
+
+	.maturity-rail-step[data-tier='mid'] .maturity-rail-num {
+		color: var(--accent-v);
+	}
+
+	.maturity-rail-step[data-tier='high'] .maturity-rail-num {
+		color: var(--status-ok-ink);
+	}
+
+	.maturity-rail-label {
+		font-size: 0.78rem;
+		font-weight: 600;
+		line-height: 1.25;
+		color: var(--ink-primary);
+		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 1080px) {
+		.maturity-rail {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
+		}
+		.maturity-rail-step:nth-child(-n + 5) {
+			border-bottom: 1px solid var(--border-hairline);
+		}
+		.maturity-rail-step:nth-child(5n) {
+			border-right: 0;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.maturity-rail {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.maturity-rail-step {
+			border-right: 1px solid var(--border-hairline);
+			border-bottom: 1px solid var(--border-hairline);
+		}
+		.maturity-rail-step:nth-child(2n) {
+			border-right: 0;
+		}
+		.maturity-rail-step:nth-last-child(-n + 2) {
+			border-bottom: 0;
+		}
+	}
+</style>

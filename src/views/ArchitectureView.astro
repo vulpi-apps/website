@@ -131,9 +131,15 @@ const description = isEs
 						{isEs ? 'Esquemas JSON Draft 2020-12' : 'Draft 2020-12 JSON Schemas'}
 					</SectionHeading>
 					<p>
-						{isEs
-							? 'Manifiestos vulpi.config.json, capabilities/*.json, updater y resource-manifest validados por el CLI (`vulpi check`) y en tu IDE vía /schemas/v1/.'
-							: 'Manifests for vulpi.config.json, capabilities/*.json, updater, and resource-manifest validated by `vulpi check` and in-editor via /schemas/v1/.'}
+						{isEs ? (
+							<>
+								Manifiestos <code>vulpi.config.json</code>, <code>capabilities/*.json</code>, updater y resource-manifest validados por el CLI (<code>vulpi check</code>) y en tu IDE vía <code>/schemas/v1/</code>.
+							</>
+						) : (
+							<>
+								Manifests for <code>vulpi.config.json</code>, <code>capabilities/*.json</code>, updater, and resource-manifest validated by <code>vulpi check</code> and in-editor via <code>/schemas/v1/</code>.
+							</>
+						)}
 					</p>
 				</article>
 			</div>

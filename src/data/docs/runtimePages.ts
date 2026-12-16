@@ -34,7 +34,7 @@ export const ARCHITECTURE_DOC: DocPageSpec = {
 				{
 					type: 'code',
 					lang: 'v',
-					filename: 'main.v — Wiring runtime.App with a pluggable Backend',
+					filename: 'main.v | Wiring runtime.App with a pluggable Backend',
 					code: `import vulpi.capabilities
 import vulpi.ipc
 import vulpi.runtime

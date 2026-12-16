@@ -111,7 +111,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 						aria-selected="true"
 						data-bench-tab="desktop"
 					>
-						{isEs ? 'Escritorio (5-Way + Dez)' : 'Desktop (5-Way + Dez)'}
+						{isEs ? 'Escritorio (5 frameworks + Dez)' : 'Desktop (5-Way + Dez)'}
 					</button>
 					<button
 						type="button"
@@ -464,7 +464,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 									<strong>{isEs ? 'Nota metodológica transparente sobre Dez:' : 'Transparent Dez Methodology Note:'}</strong>{' '}
 									{isEs
 										? `Ambas compilaciones incluyen exactamente ${toMib(dez.vulpi.sharedSidecarsAndResourcesBytes).toFixed(2)} MiB (${dez.vulpi.sharedSidecarsAndResourcesBytes.toLocaleString()} B) de sidecars, fuentes y librerías compartidos (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). El paquete .deb de Tauri (${toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB) empaqueta esos recursos comprimidos dentro del .deb, mientras que vulpi package --format deb (${toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB) empaqueta actualmente el binario nativo y metadatos; por eso destacamos la comparativa directa del binario nativo sin símbolos (${toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB vs ${toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB, ${(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×).`
-										: `Both builds contain the exact same ${toMib(dez.vulpi.sharedSidecarsAndResourcesBytes).toFixed(2)} MiB (${dez.vulpi.sharedSidecarsAndResourcesBytes.toLocaleString()} B) of shared sidecars, fonts, and libraries (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). Tauri’s .deb (${toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB) compresses those shared resources inside the .deb, whereas vulpi package --format deb (${toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB) currently packages only the native binary and desktop metadata, so we headline the apples-to-apples stripped native binary comparison (${toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB vs ${toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB, ${(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×).`}
+										: `Both builds contain the exact same ${toMib(dez.vulpi.sharedSidecarsAndResourcesBytes).toFixed(2)} MiB (${dez.vulpi.sharedSidecarsAndResourcesBytes.toLocaleString()} B) of shared sidecars, fonts, and libraries (deno, ffmpeg, ffprobe, skia-canvas, builtin-apps). Tauri's .deb (${toMib(dez.tauri.bundleSizeBytes).toFixed(2)} MiB) compresses those shared resources inside the .deb, whereas vulpi package --format deb (${toMib(dez.vulpi.bundleSizeBytes).toFixed(2)} MiB) currently packages only the native binary and desktop metadata, so we headline the apples-to-apples stripped native binary comparison (${toMib(dez.vulpi.binarySizeBytes).toFixed(2)} MiB vs ${toMib(dez.tauri.binarySizeBytes).toFixed(2)} MiB, ${(dez.tauri.binarySizeBytes / dez.vulpi.binarySizeBytes).toFixed(2)}×).`}
 								</p>
 							</div>
 						</>
@@ -661,7 +661,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 						<figcaption class="chart-caption">
 							{isEs
 								? `Con v -prod self en CI, Vulpi compila examples/minimal en ${(vulpi.cleanBuildS ?? 0).toFixed(2)} s en limpio (${((tauriFw.cleanBuildS ?? 0) / (vulpi.cleanBuildS ?? 1)).toFixed(2)}× más rápido que Tauri con ${(tauriFw.cleanBuildS ?? 0).toFixed(2)} s) y ${(vulpi.incrementalRebuildS ?? 0).toFixed(2)} s incremental (${((tauriFw.incrementalRebuildS ?? 0) / (vulpi.incrementalRebuildS ?? 1)).toFixed(2)}× más rápido que Tauri con ${(tauriFw.incrementalRebuildS ?? 0).toFixed(2)} s). En Dez completo, Vulpi compila en ${dez.vulpi.cleanBuildS.toFixed(2)} s frente a ${dez.tauri.cleanBuildS.toFixed(2)} s de Tauri (${(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}×). Electron (${(electronFw.cleanBuildS ?? 0).toFixed(2)} s) y Neutralinojs (${(neuFw.cleanBuildS ?? 0).toFixed(2)} s) descargan binarios precompilados.`
-								: `With production-built V (v -prod self), Vulpi completes a clean examples/minimal release build in ${(vulpi.cleanBuildS ?? 0).toFixed(2)} s (${((tauriFw.cleanBuildS ?? 0) / (vulpi.cleanBuildS ?? 1)).toFixed(2)}× faster than Tauri’s ${(tauriFw.cleanBuildS ?? 0).toFixed(2)} s) and incremental rebuild in ${(vulpi.incrementalRebuildS ?? 0).toFixed(2)} s (${((tauriFw.incrementalRebuildS ?? 0) / (vulpi.incrementalRebuildS ?? 1)).toFixed(2)}× faster than Tauri’s ${(tauriFw.incrementalRebuildS ?? 0).toFixed(2)} s). On full Dez, Vulpi builds in ${dez.vulpi.cleanBuildS.toFixed(2)} s vs Tauri’s ${dez.tauri.cleanBuildS.toFixed(2)} s (${(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}×). Electron (${(electronFw.cleanBuildS ?? 0).toFixed(2)} s) and Neutralinojs (${(neuFw.cleanBuildS ?? 0).toFixed(2)} s) fetch prebuilt runtimes.`}
+								: `With production-built V (v -prod self), Vulpi completes a clean examples/minimal release build in ${(vulpi.cleanBuildS ?? 0).toFixed(2)} s (${((tauriFw.cleanBuildS ?? 0) / (vulpi.cleanBuildS ?? 1)).toFixed(2)}× faster than Tauri's ${(tauriFw.cleanBuildS ?? 0).toFixed(2)} s) and incremental rebuild in ${(vulpi.incrementalRebuildS ?? 0).toFixed(2)} s (${((tauriFw.incrementalRebuildS ?? 0) / (vulpi.incrementalRebuildS ?? 1)).toFixed(2)}× faster than Tauri's ${(tauriFw.incrementalRebuildS ?? 0).toFixed(2)} s). On full Dez, Vulpi builds in ${dez.vulpi.cleanBuildS.toFixed(2)} s vs Tauri's ${dez.tauri.cleanBuildS.toFixed(2)} s (${(dez.tauri.cleanBuildS / dez.vulpi.cleanBuildS).toFixed(2)}×). Electron (${(electronFw.cleanBuildS ?? 0).toFixed(2)} s) and Neutralinojs (${(neuFw.cleanBuildS ?? 0).toFixed(2)} s) fetch prebuilt runtimes.`}
 						</figcaption>
 					</figure>
 
@@ -820,7 +820,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 						<figcaption class="chart-caption">
 							{isEs
 								? `En IPC E2E real sobre WebKitGTK 4.1 (${HEAD_TO_HEAD_METRICS.frameworks.length}-way CI), Vulpi logra ${(vulpi.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(vulpi.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s, el más rápido) frente a ${(tauriFw.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(tauriFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s) de Tauri (${((vulpi.e2eIpcOpsPerSec ?? 0) / (tauriFw.e2eIpcOpsPerSec ?? 1)).toFixed(2)}× mayor rendimiento) y ${(electronFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s en Electron.`
-								: `On live WebKitGTK 4.1 E2E IPC (${HEAD_TO_HEAD_METRICS.frameworks.length}-way CI), Vulpi achieves ${(vulpi.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(vulpi.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s, fastest) vs Tauri’s ${(tauriFw.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(tauriFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s, ${((vulpi.e2eIpcOpsPerSec ?? 0) / (tauriFw.e2eIpcOpsPerSec ?? 1)).toFixed(2)}× throughput) and Electron’s ${(electronFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s.`}
+								: `On live WebKitGTK 4.1 E2E IPC (${HEAD_TO_HEAD_METRICS.frameworks.length}-way CI), Vulpi achieves ${(vulpi.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(vulpi.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s, fastest) vs Tauri's ${(tauriFw.e2eIpcRttP50Us ?? 0).toFixed(1)} µs p50 (${(tauriFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s, ${((vulpi.e2eIpcOpsPerSec ?? 0) / (tauriFw.e2eIpcOpsPerSec ?? 1)).toFixed(2)}× throughput) and Electron's ${(electronFw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s.`}
 						</figcaption>
 					</figure>
 				</>
@@ -834,7 +834,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 		<figure class="chart-card" id="chart-mobile-android" aria-labelledby="chart-mobile-android-title">
 			<div class="chart-head">
 				<div>
-					<span class="pill pill-fox">{isEs ? 'Móvil Android · CI Ubuntu 24.04' : 'Mobile Android · Ubuntu 24.04 CI'}</span>
+					<span class="pill pill-fox">{isEs ? 'Gráfico 5 · Móvil Android (CI Ubuntu 24.04)' : 'Chart 5 · Mobile Android (Ubuntu 24.04 CI)'}</span>
 					<SectionHeading id="chart-mobile-android-title" level="h3" locale={locale}>
 						{isEs
 							? 'Android: APK release, compilación limpia y espacio en disco (5 frameworks)'
@@ -1004,7 +1004,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 			<figcaption class="chart-caption">
 				{isEs
 					? `Android (${androidMob.runnerOs}): Vulpi genera un APK de ${toMib(androidVulpi.artifactSizeBytes ?? 0).toFixed(2)} MiB en ${(androidVulpi.cleanBuildS ?? 0).toFixed(2)} s usando ${toMib(androidVulpi.devWorkspaceBytes ?? 0).toFixed(2)} MiB de disco (vs ${formatBytesMibOrGib(androidTauri.devWorkspaceBytes ?? 0)} y ${(androidTauri.cleanBuildS ?? 0).toFixed(2)} s en Tauri). Arranque/RAM en emulador: ${androidVulpi.runtimeShortSkipReasonEs}.`
-					: `Android (${androidMob.runnerOs}): Vulpi outputs a ${toMib(androidVulpi.artifactSizeBytes ?? 0).toFixed(2)} MiB APK in ${(androidVulpi.cleanBuildS ?? 0).toFixed(2)} s using ${toMib(androidVulpi.devWorkspaceBytes ?? 0).toFixed(2)} MiB workspace (vs Tauri’s ${formatBytesMibOrGib(androidTauri.devWorkspaceBytes ?? 0)} and ${(androidTauri.cleanBuildS ?? 0).toFixed(2)} s). Emulator runtime probe: ${androidVulpi.runtimeShortSkipReasonEn}.`}
+					: `Android (${androidMob.runnerOs}): Vulpi outputs a ${toMib(androidVulpi.artifactSizeBytes ?? 0).toFixed(2)} MiB APK in ${(androidVulpi.cleanBuildS ?? 0).toFixed(2)} s using ${toMib(androidVulpi.devWorkspaceBytes ?? 0).toFixed(2)} MiB workspace (vs Tauri's ${formatBytesMibOrGib(androidTauri.devWorkspaceBytes ?? 0)} and ${(androidTauri.cleanBuildS ?? 0).toFixed(2)} s). Emulator runtime probe: ${androidVulpi.runtimeShortSkipReasonEn}.`}
 			</figcaption>
 		</figure>
 
@@ -1012,7 +1012,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 		<figure class="chart-card" id="chart-mobile-ios" aria-labelledby="chart-mobile-ios-title">
 			<div class="chart-head">
 				<div>
-					<span class="pill pill-info">{isEs ? `Móvil iOS · CI ${iosMob.runnerOs}` : `Mobile iOS · ${iosMob.runnerOs} CI`}</span>
+					<span class="pill pill-info">{isEs ? `Gráfico 6 · Móvil iOS (CI ${iosMob.runnerOs})` : `Chart 6 · Mobile iOS (${iosMob.runnerOs} CI)`}</span>
 					<SectionHeading id="chart-mobile-ios-title" level="h3" locale={locale}>
 						{isEs
 							? 'iOS: paquete .app / .ipa, compilación y Simulator en vivo (5 frameworks)'

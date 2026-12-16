@@ -348,7 +348,7 @@ v version   # Expect V 0.5.3 or newer`,
 				{
 					type: 'code',
 					lang: 'bash',
-					filename: 'Linux — Debian / Ubuntu 24.04 (WebKitGTK 4.1 + GTK 3)',
+					filename: 'Linux | Debian / Ubuntu 24.04 (WebKitGTK 4.1 + GTK 3)',
 					code: `sudo apt-get update
 sudo apt-get install -y \\
   build-essential pkg-config \\
@@ -357,7 +357,7 @@ sudo apt-get install -y \\
 				{
 					type: 'code',
 					lang: 'bash',
-					filename: 'Linux — Arch Linux / Fedora',
+					filename: 'Linux | Arch Linux / Fedora',
 					code: `# Arch Linux
 sudo pacman -S --needed base-devel pkgconf gtk3 webkit2gtk-4.1
 

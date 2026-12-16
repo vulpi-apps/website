@@ -116,6 +116,11 @@
 	display: none !important;
 }
 
+html,
+body {
+	overflow-x: clip;
+}
+
 html {
 	font-size: 16px;
 	scroll-behavior: smooth;
@@ -129,7 +134,6 @@ body {
 	font-size: 1rem;
 	line-height: 1.62;
 	-webkit-font-smoothing: antialiased;
-	overflow-x: clip;
 }
 
 img,
@@ -179,6 +183,7 @@ video {
 .wrap {
 	width: 100%;
 	max-width: var(--container-max);
+	min-width: 0;
 	margin: 0 auto;
 	padding-inline: clamp(1rem, 3vw, 1.75rem);
 }
@@ -252,6 +257,7 @@ pre {
 	border-radius: var(--radius-md);
 	overflow-x: auto;
 	max-width: 100%;
+	min-width: 0;
 	border: 1px solid var(--border-hairline);
 	line-height: 1.56;
 	font-size: 0.85rem;
@@ -311,14 +317,18 @@ h4[id],
 
 main h2 a:not(.heading-anchor),
 main h3 a:not(.heading-anchor) {
-	display: inline-block;
-	min-height: 24px;
-	padding-block: 1px;
-	line-height: 1.35;
+	display: inline;
+	padding-block: 2px;
+	line-height: 1.48;
 }
 
 .section-anchor-heading {
+	display: block;
 	max-width: 100%;
+}
+
+.section-heading-text {
+	display: inline;
 }
 
 .heading-anchor {
@@ -326,7 +336,7 @@ main h3 a:not(.heading-anchor) {
 	align-items: center;
 	justify-content: center;
 	vertical-align: middle;
-	margin-inline-start: 0.36rem;
+	margin-inline-start: 0.4rem;
 	min-width: 1.65rem;
 	min-height: 1.65rem;
 	padding: 0.12rem 0.32rem;
@@ -388,10 +398,9 @@ h3:focus-within .heading-anchor,
 @media (max-width: 640px), (pointer: coarse) {
 	main h2 a:not(.heading-anchor),
 	main h3 a:not(.heading-anchor) {
-		display: inline-block;
-		min-height: 24px;
-		padding-block: 1px;
-		line-height: 1.35;
+		display: inline;
+		padding-block: 2px;
+		line-height: 1.48;
 	}
 
 	.heading-anchor {
@@ -723,7 +732,7 @@ h3:focus-within .heading-anchor,
 .studio-hero,
 .hero {
 	position: relative;
-	overflow: hidden;
+	overflow: clip;
 	padding-block: clamp(2.4rem, 5vw, 4.4rem);
 	background-color: var(--bg-canvas);
 	background-image:
@@ -764,7 +773,7 @@ h3:focus-within .heading-anchor,
 .studio-page-head,
 .page-hero {
 	position: relative;
-	overflow: hidden;
+	overflow: clip;
 	padding-block: clamp(1.85rem, 4vw, 3rem);
 	background-color: var(--bg-muted);
 	background-image:
@@ -780,8 +789,8 @@ h3:focus-within .heading-anchor,
 	z-index: 1;
 }
 
-.studio-page-head p,
-.page-hero p {
+.studio-page-head p:not(.eyebrow):not(.studio-eyebrow),
+.page-hero p:not(.eyebrow):not(.studio-eyebrow) {
 	max-width: 68ch;
 	margin-bottom: 0;
 }
@@ -841,7 +850,6 @@ h3:focus-within .heading-anchor,
 
 .viewport-frame,
 .window-stage,
-.kawaii-window,
 .studio-stage {
 	position: relative;
 	background: var(--bg-surface);
@@ -849,6 +857,8 @@ h3:focus-within .heading-anchor,
 	border-radius: var(--radius-lg);
 	box-shadow: var(--shadow-window);
 	overflow: hidden;
+	min-width: 0;
+	max-width: 100%;
 }
 
 .viewport-frame-bar,
@@ -1203,22 +1213,22 @@ a.btn-github-hero:hover {
 
 :root[data-theme='dark'] .btn-github-hero,
 :root[data-theme='dark'] a.btn-github-hero {
-	background: #f1f4f9;
-	color: #080b10;
-	border-color: #f1f4f9;
+	background: var(--bg-elevated);
+	color: var(--ink-primary);
+	border-color: var(--border-strong);
 	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
 }
 
 :root[data-theme='dark'] .btn-github-hero:hover,
 :root[data-theme='dark'] a.btn-github-hero:hover {
-	background: #ffffff;
+	background: #202c3e;
 	border-color: var(--accent-fox);
-	color: #080b10;
+	color: var(--ink-primary);
 }
 
 :root[data-theme='dark'] .btn-github-repo {
-	background: rgba(8, 11, 16, 0.14);
-	color: #080b10;
+	background: rgba(241, 244, 249, 0.12);
+	color: var(--ink-primary);
 }
 
 .header-github-btn,
@@ -1561,7 +1571,7 @@ a.header-github-btn:hover {
 	background: var(--bg-surface);
 	border: 1px solid var(--border-hairline);
 	border-radius: var(--radius-md);
-	overflow: hidden;
+	overflow: clip;
 	min-width: 0;
 }
 
@@ -1710,6 +1720,8 @@ a.header-github-btn:hover {
 	border: 1px solid var(--border-hairline);
 	border-radius: var(--radius-md);
 	overflow: hidden;
+	min-width: 0;
+	max-width: 100%;
 	box-shadow: var(--shadow-sm);
 }
 
@@ -1820,6 +1832,10 @@ a.header-github-btn:hover {
 	font-size: 0.72rem;
 	font-weight: 600;
 	width: fit-content;
+	white-space: nowrap;
+	flex-shrink: 0;
+	word-break: normal;
+	overflow-wrap: normal;
 }
 
 .pill-ok {
@@ -1847,9 +1863,15 @@ a.header-github-btn:hover {
    ========================================================================== */
 
 .studio-table,
-.table-scroll {
-	overflow-x: auto;
+.table-scroll,
+.table-wrap,
+.docs-table {
+	display: block;
+	width: 100%;
 	max-width: 100%;
+	min-width: 0;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
 	border: 1px solid var(--border-hairline);
 	border-radius: var(--radius-md);
 	background: var(--bg-surface);
@@ -1880,6 +1902,33 @@ td {
 	padding: 0.72rem 0.95rem;
 	border-bottom: 1px solid var(--border-hairline);
 	vertical-align: top;
+	min-width: 0;
+}
+
+.studio-table th,
+.studio-table td,
+.table-scroll th,
+.table-scroll td,
+.table-wrap th,
+.table-wrap td,
+.docs-table th,
+.docs-table td {
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+.docs-article .studio-table th,
+.docs-article .studio-table td,
+.docs-article .docs-table th,
+.docs-article .docs-table td {
+	padding: 0.62rem 0.72rem;
+	font-size: 0.86rem;
+}
+
+td code,
+th code {
+	overflow-wrap: anywhere;
+	word-break: break-word;
 }
 
 thead th {
@@ -2449,6 +2498,12 @@ tbody tr:last-child td {
 	gap: 2.1rem;
 	align-items: start;
 	padding-block: 1.6rem 3rem;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.docs-shell > * {
+	min-width: 0;
 }
 
 .docs-shell.is-sidebar-collapsed {
@@ -2695,11 +2750,19 @@ tbody tr:last-child td {
 
 .docs-main-col {
 	min-width: 0;
+	max-width: 100%;
 }
 
 .docs-article {
 	min-width: 0;
 	max-width: 78ch;
+	width: 100%;
+}
+
+.docs-sections,
+.docs-section {
+	min-width: 0;
+	max-width: 100%;
 }
 
 .docs-breadcrumb ol {
@@ -2755,19 +2818,12 @@ tbody tr:last-child td {
 }
 
 .docs-h2 {
-	display: flex;
-	align-items: baseline;
-	gap: 0.42rem;
-	flex-wrap: wrap;
+	display: block;
 	font-size: clamp(1.28rem, 2.1vw, 1.6rem);
 	scroll-margin-top: 5.5rem;
 	margin-bottom: 0.8rem;
 	padding-top: 0.25rem;
-}
-
-.docs-h2 .heading-anchor,
-.docs-h2 .heading-copy-feedback {
-	margin-inline-start: 0;
+	max-width: 100%;
 }
 
 .docs-anchor {
@@ -2803,7 +2859,35 @@ tbody tr:last-child td {
 	border-radius: var(--radius-md);
 	border: 1px solid var(--border-hairline);
 	overflow: hidden;
+	max-width: 100%;
+	min-width: 0;
 	background: var(--bg-code);
+}
+
+.docs-code-block pre,
+.studio-code-block pre {
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	overflow-x: auto;
+}
+
+.docs-code-block.is-prompt pre,
+.studio-code-block.is-prompt pre,
+[data-lang='prompt'] pre {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+.docs-code-block.is-prompt pre code,
+.studio-code-block.is-prompt pre code,
+[data-lang='prompt'] pre code {
+	white-space: inherit;
+	overflow-wrap: anywhere;
 }
 
 .docs-code-header {
@@ -2896,6 +2980,9 @@ tbody tr:last-child td {
 	border: 1px solid var(--border-hairline);
 	background: var(--bg-surface);
 	box-shadow: var(--shadow-sm);
+	min-width: 0;
+	max-width: 100%;
+	overflow-wrap: anywhere;
 	transition: border-color var(--ease-studio), box-shadow var(--ease-studio), transform var(--ease-studio);
 }
 
@@ -3400,13 +3487,11 @@ tbody tr:last-child td {
    Narrative Pillars Studio & Outliner
    ========================================================================== */
 
-.pillars-studio,
-.cozy-pillars-section {
+.pillars-studio {
 	background: var(--bg-canvas);
 }
 
-.pillars-studio-head,
-.cozy-pillars-head {
+.pillars-studio-head {
 	display: flex;
 	align-items: flex-end;
 	justify-content: space-between;
@@ -3495,8 +3580,7 @@ tbody tr:last-child td {
 	margin-right: 0.18rem;
 }
 
-.pillar-studio-badge,
-.pillar-kawaii-badge {
+.pillar-studio-badge {
 	width: 34px;
 	height: 34px;
 	border-radius: var(--radius-sm);
@@ -3582,7 +3666,6 @@ tbody tr:last-child td {
 	gap: 0.42rem;
 }
 
-.kawaii-inline-svg,
 .studio-inline-svg {
 	flex-shrink: 0;
 }

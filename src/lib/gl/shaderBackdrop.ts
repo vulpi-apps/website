@@ -96,9 +96,22 @@ export function mountShaderBackdrop(root: HTMLElement): () => void {
 	const variant = root.dataset.variant === 'subpage' ? 'subpage' : 'hero';
 	const intensity = variant === 'hero' ? 1.0 : 0.62;
 
+	let activeGl: WebGL2RenderingContext | null = null;
 	let program: WebGLProgram | null = null;
 	let vao: WebGLVertexArrayObject | null = null;
 	let vbo: WebGLBuffer | null = null;
+
+	const cleanupGl = () => {
+		if (activeGl && !activeGl.isContextLost()) {
+			if (vao) activeGl.deleteVertexArray(vao);
+			if (vbo) activeGl.deleteBuffer(vbo);
+			if (program) activeGl.deleteProgram(program);
+		}
+		vao = null;
+		vbo = null;
+		program = null;
+		activeGl = null;
+	};
 
 	let uResolution: WebGLUniformLocation | null = null;
 	let uTime: WebGLUniformLocation | null = null;
@@ -118,12 +131,19 @@ export function mountShaderBackdrop(root: HTMLElement): () => void {
 		onInit(ctx: StageFrameContext) {
 			if (ctx.mode !== 'webgl2' || !ctx.gl) return;
 			const gl = ctx.gl;
+			activeGl = gl;
 			program = createProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
-			if (!program) return false;
+			if (!program) {
+				cleanupGl();
+				return false;
+			}
 
 			vao = gl.createVertexArray();
 			vbo = gl.createBuffer();
-			if (!vao || !vbo) return false;
+			if (!vao || !vbo) {
+				cleanupGl();
+				return false;
+			}
 
 			gl.bindVertexArray(vao);
 			gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
@@ -185,9 +205,7 @@ export function mountShaderBackdrop(root: HTMLElement): () => void {
 		},
 
 		onDestroy() {
-			if (lifecycle && lifecycle.mode === 'webgl2') {
-				// WebGL resources cleaned via canvas GC if context lost; explicit delete when gl is alive
-			}
+			cleanupGl();
 		},
 	});
 

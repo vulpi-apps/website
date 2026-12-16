@@ -13,6 +13,8 @@ interface Props {
 const { locale } = Astro.props;
 const isEs = locale === 'es';
 const [primaryShowcase, ...secondaryShowcases] = PRODUCTION_SHOWCASE;
+const featuredExamples = EXAMPLES.filter((ex) => ex.featured);
+const probeExamples = EXAMPLES.filter((ex) => !ex.featured);
 ---
 
 <BaseLayout
@@ -30,12 +32,13 @@ const [primaryShowcase, ...secondaryShowcases] = PRODUCTION_SHOWCASE;
 			<h1>{isEs ? 'Aplicaciones reales y ejemplos verificados' : 'Production Showcase & Reference Apps'}</h1>
 			<p>
 				{isEs
-					? 'Proyectos reales migrados a Vulpi junto con la suite completa de aplicaciones de referencia en vulpi-apps/examples.'
-					: 'Production desktop applications running on Vulpi alongside the verified reference suite in vulpi-apps/examples.'}
+					? 'Proyectos reales migrados a Vulpi junto con las aplicaciones de referencia y sondas verificadas en vulpi-apps/examples.'
+					: 'Production desktop applications running on Vulpi alongside the featured reference apps and probe suite in vulpi-apps/examples.'}
 			</p>
 			<nav class="studio-jump-nav" aria-label={isEs ? 'Saltar a sección' : 'Jump to section'}>
 				<a href="#production-applications">{isEs ? 'Apps en producción' : 'Production Apps'}</a>
-				<a href="#reference-applications">{isEs ? 'Apps de referencia' : 'Reference Apps'}</a>
+				<a href="#reference-applications">{isEs ? 'Apps destacadas' : 'Featured Apps'}</a>
+				<a href="#probe-index">{isEs ? 'Índice de sondas CLI/IPC' : 'CLI & IPC Probe Index'}</a>
 			</nav>
 		</div>
 	</section>
@@ -94,7 +97,7 @@ const [primaryShowcase, ...secondaryShowcases] = PRODUCTION_SHOWCASE;
 						</div>
 						<p>
 							{isEs
-								? 'Port completo de producción con lado a lado en CI: caché dev+release, binario nativo y tiempos de compilación.'
+								? 'Port completo de producción con comparativa en CI: caché dev+release, binario nativo y tiempos de compilación.'
 								: 'Full production port benchmarked side by side in CI across compiler cache, native binary size, and build speed.'}
 						</p>
 					</article>
@@ -102,17 +105,17 @@ const [primaryShowcase, ...secondaryShowcases] = PRODUCTION_SHOWCASE;
 			</div>
 
 			<SectionHeading id="reference-applications" locale={locale}>
-				{isEs ? 'Aplicaciones de referencia (vulpi-apps/examples)' : 'Reference Applications (vulpi-apps/examples)'}
+				{isEs ? 'Aplicaciones de referencia destacadas (vulpi-apps/examples)' : 'Featured Studio Reference Apps (vulpi-apps/examples)'}
 			</SectionHeading>
-			<div class="grid-2">
+			<div class="grid-2" style="margin-bottom: 2.5rem;">
 				{
-					EXAMPLES.map((ex) => (
-						<article class={`studio-panel ${ex.featured ? 'studio-panel-fox' : 'studio-panel-v'}`} id={`example-${ex.slug}`}>
+					featuredExamples.map((ex) => (
+						<article class="studio-panel studio-panel-fox" id={`example-${ex.slug}`}>
 							<div class="card-header-row">
 								<SectionHeading id={`example-${ex.slug}-heading`} level="h3" locale={locale}>
 									<a href={ex.url}>{ex.slug}</a>
 								</SectionHeading>
-								<span class={ex.featured ? 'pill pill-fox' : 'pill pill-info'}>{ex.repo}</span>
+								<span class="pill pill-fox">{ex.repo}</span>
 							</div>
 							<p><strong>{isEs ? 'Enfoque:' : 'Focus:'}</strong> {isEs ? ex.modeEs : ex.modeEn}</p>
 							<p>{isEs ? ex.descEs : ex.descEn}</p>
@@ -121,6 +124,128 @@ const [primaryShowcase, ...secondaryShowcases] = PRODUCTION_SHOWCASE;
 					))
 				}
 			</div>
+
+			<SectionHeading id="probe-index" locale={locale}>
+				{isEs ? 'Índice de sondas CLI e IPC' : 'CLI & IPC Probe Index'}
+			</SectionHeading>
+			<div class="probe-ledger" role="region" aria-label={isEs ? 'Índice de sondas y ejemplos CLI/IPC' : 'CLI and IPC probe index'}>
+				{
+					probeExamples.map((ex) => (
+						<article class="probe-ledger-row" id={`example-${ex.slug}`}>
+							<div class="probe-ledger-main">
+								<div class="probe-ledger-head">
+									<SectionHeading id={`example-${ex.slug}-heading`} level="h3" locale={locale}>
+										<a href={ex.url}>{ex.slug}</a>
+									</SectionHeading>
+									<span class="pill pill-info">{ex.repo}</span>
+									<span class="probe-ledger-mode">{isEs ? ex.modeEs : ex.modeEn}</span>
+								</div>
+								<p class="probe-ledger-desc">{isEs ? ex.descEs : ex.descEn}</p>
+							</div>
+							<div class="probe-ledger-cmd">
+								<span class="probe-cmd-label">{isEs ? 'Comando' : 'Command'}</span>
+								<code>{ex.testCmd}</code>
+							</div>
+						</article>
+					))
+				}
+			</div>
 		</div>
 	</section>
 </BaseLayout>
+
+<style>
+	.probe-ledger {
+		display: grid;
+		border: 1px solid var(--border-hairline);
+		border-radius: var(--radius-md);
+		background: var(--bg-surface);
+		box-shadow: var(--shadow-sm);
+		overflow: hidden;
+	}
+
+	.probe-ledger-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1.55fr) minmax(220px, 0.85fr);
+		gap: 0.75rem 1.25rem;
+		align-items: center;
+		padding: 0.95rem 1.1rem;
+		border-bottom: 1px solid var(--border-hairline);
+		min-width: 0;
+	}
+
+	.probe-ledger-row:last-child {
+		border-bottom: 0;
+	}
+
+	.probe-ledger-row:hover {
+		background: var(--bg-canvas);
+	}
+
+	.probe-ledger-main {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		min-width: 0;
+	}
+
+	.probe-ledger-head {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.45rem 0.65rem;
+	}
+
+	.probe-ledger-head :global(h3) {
+		margin: 0;
+		font-size: 1.05rem;
+	}
+
+	.probe-ledger-mode {
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 600;
+		color: var(--accent-fox-text);
+	}
+
+	.probe-ledger-desc {
+		margin: 0;
+		font-size: 0.89rem;
+		color: var(--ink-secondary);
+	}
+
+	.probe-ledger-cmd {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 0.55rem 0.75rem;
+		border-radius: var(--radius-sm);
+		background: var(--bg-muted);
+		border: 1px solid var(--border-hairline);
+		min-width: 0;
+	}
+
+	.probe-cmd-label {
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--ink-muted);
+	}
+
+	.probe-ledger-cmd code {
+		background: transparent;
+		border: 0;
+		padding: 0;
+		font-size: 0.8rem;
+		color: var(--ink-primary);
+		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 820px) {
+		.probe-ledger-row {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

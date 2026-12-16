@@ -17,34 +17,20 @@ const anchorTitle = isEs ? 'Copiar enlace a esta sección' : 'Copy link to this 
 
 {
 	level === 'h3' ? (
-		<h3 id={id} class={classes}>
-			<span class="section-heading-text">
-				<slot />
-			</span>
-			<a
+		<h3 id={id} class={classes}><span class="section-heading-text"><slot /></span><a
 				class="heading-anchor"
 				href={`#${id}`}
 				data-copy-anchor
 				aria-label={anchorLabel}
 				title={anchorTitle}
-			>
-				<span class="heading-anchor-glyph" aria-hidden="true">#</span>
-			</a>
-		</h3>
+			><span class="heading-anchor-glyph" aria-hidden="true">#</span></a></h3>
 	) : (
-		<h2 id={id} class={classes}>
-			<span class="section-heading-text">
-				<slot />
-			</span>
-			<a
+		<h2 id={id} class={classes}><span class="section-heading-text"><slot /></span><a
 				class="heading-anchor"
 				href={`#${id}`}
 				data-copy-anchor
 				aria-label={anchorLabel}
 				title={anchorTitle}
-			>
-				<span class="heading-anchor-glyph" aria-hidden="true">#</span>
-			</a>
-		</h2>
+			><span class="heading-anchor-glyph" aria-hidden="true">#</span></a></h2>
 	)
 }

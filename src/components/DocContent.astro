@@ -131,7 +131,7 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 							const caption = isEs ? block.captionEs : block.captionEn;
 							const headers = isEs ? block.headersEs : block.headersEn;
 							return (
-								<div class="studio-table table-scroll" tabindex="0" role="region" aria-label={caption}>
+								<div class="studio-table table-scroll docs-table" tabindex="0" role="region" aria-label={caption}>
 									<table>
 										<caption>{caption}</caption>
 										<thead>

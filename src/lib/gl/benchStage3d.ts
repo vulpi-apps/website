@@ -129,7 +129,7 @@ export function mountBenchStage3d(root: HTMLElement): () => void {
 	const readoutTitle = root.querySelector<HTMLElement>('[data-readout-title]');
 	const readoutValue = root.querySelector<HTMLElement>('[data-readout-value]');
 	const readoutNote = root.querySelector<HTMLElement>('[data-readout-note]');
-	const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-3d-canvas]');
+	let canvas = root.querySelector<HTMLCanvasElement>('canvas[data-3d-canvas]');
 
 	let activeMetric: BenchMetricKey = payload.metrics[0]?.key ?? 'devWorkspace';
 	let activeFwIdx = 0;
@@ -145,12 +145,29 @@ export function mountBenchStage3d(root: HTMLElement): () => void {
 	const currentHeights = payload.frameworks.map(() => 0.4);
 	const targetHeights = payload.frameworks.map(() => 0.4);
 
+	let activeGl: WebGL2RenderingContext | null = null;
 	let towerProg: WebGLProgram | null = null;
 	let gridProg: WebGLProgram | null = null;
 	let boxVao: ReturnType<typeof createVaoFromMesh> = null;
 	let gridVao: WebGLVertexArrayObject | null = null;
 	let gridVbo: WebGLBuffer | null = null;
 	let gridVertCount = 0;
+
+	const cleanupGl = () => {
+		if (activeGl && !activeGl.isContextLost()) {
+			boxVao?.cleanup();
+			if (gridVao) activeGl.deleteVertexArray(gridVao);
+			if (gridVbo) activeGl.deleteBuffer(gridVbo);
+			if (towerProg) activeGl.deleteProgram(towerProg);
+			if (gridProg) activeGl.deleteProgram(gridProg);
+		}
+		boxVao = null;
+		gridVao = null;
+		gridVbo = null;
+		towerProg = null;
+		gridProg = null;
+		activeGl = null;
+	};
 
 	const uTower: Record<string, WebGLUniformLocation | null> = {};
 	const uGrid: Record<string, WebGLUniformLocation | null> = {};
@@ -203,18 +220,102 @@ export function mountBenchStage3d(root: HTMLElement): () => void {
 		return (i - mid) * spacing;
 	};
 
+	const selectMetric = (key: BenchMetricKey) => {
+		activeMetric = key;
+		computeTargetHeights(key);
+		if (lifecycle.motion === 'reduced') {
+			for (let i = 0; i < currentHeights.length; i += 1) {
+				currentHeights[i] = targetHeights[i];
+			}
+		}
+		updateReadout();
+		lifecycle.requestRender();
+	};
+
+	const selectFramework = (idx: number) => {
+		if (payload.frameworks.length === 0) return;
+		activeFwIdx = ((idx % payload.frameworks.length) + payload.frameworks.length) % payload.frameworks.length;
+		updateReadout();
+		lifecycle.requestRender();
+	};
+
+	const syncToggleLabel = () => {
+		if (!toggleBtn) return;
+		const paused = lifecycle.isPaused || lifecycle.motion === 'reduced';
+		toggleBtn.textContent = paused
+			? toggleBtn.dataset.labelPlay || 'Play 3D'
+			: toggleBtn.dataset.labelPause || 'Pause 3D';
+		toggleBtn.setAttribute('aria-pressed', String(paused));
+	};
+
+	const onPointerDown = (ev: PointerEvent) => {
+		if (!canvas) return;
+		isDragging = true;
+		lastX = ev.clientX;
+		lastY = ev.clientY;
+		canvas.setPointerCapture?.(ev.pointerId);
+	};
+	const onPointerMove = (ev: PointerEvent) => {
+		if (!isDragging) return;
+		const dx = ev.clientX - lastX;
+		const dy = ev.clientY - lastY;
+		lastX = ev.clientX;
+		lastY = ev.clientY;
+		targetYaw -= dx * 0.011;
+		targetPitch = Math.max(0.05, Math.min(1.05, targetPitch + dy * 0.008));
+		lifecycle.requestRender();
+	};
+	const onPointerUp = (ev: PointerEvent) => {
+		if (!isDragging) return;
+		isDragging = false;
+		canvas?.releasePointerCapture?.(ev.pointerId);
+	};
+	const onCanvasKeyDown = (e: KeyboardEvent) => {
+		if (e.key === 'ArrowRight') {
+			e.preventDefault();
+			selectFramework(activeFwIdx + 1);
+		} else if (e.key === 'ArrowLeft') {
+			e.preventDefault();
+			selectFramework(activeFwIdx - 1);
+		}
+	};
+
+	const bindCanvasEvents = (el: HTMLCanvasElement | null) => {
+		if (!el) return;
+		el.addEventListener('pointerdown', onPointerDown);
+		el.addEventListener('pointermove', onPointerMove);
+		el.addEventListener('pointerup', onPointerUp);
+		el.addEventListener('pointercancel', onPointerUp);
+		el.addEventListener('keydown', onCanvasKeyDown);
+	};
+	const unbindCanvasEvents = (el: HTMLCanvasElement | null) => {
+		if (!el) return;
+		el.removeEventListener('pointerdown', onPointerDown);
+		el.removeEventListener('pointermove', onPointerMove);
+		el.removeEventListener('pointerup', onPointerUp);
+		el.removeEventListener('pointercancel', onPointerUp);
+		el.removeEventListener('keydown', onCanvasKeyDown);
+	};
+
 	const lifecycle = initStageRuntime(root, 'bench-stage', {
 		onInit(ctx: StageFrameContext) {
 			if (ctx.mode !== 'webgl2' || !ctx.gl) return;
 			const gl = ctx.gl;
+			activeGl = gl;
 			towerProg = createProgram(gl, TOWER_VS, TOWER_FS);
 			gridProg = createProgram(gl, GRID_VS, GRID_FS);
-			if (!towerProg || !gridProg) return false;
+			if (!towerProg || !gridProg) {
+				cleanupGl();
+				return false;
+			}
 
 			boxVao = createVaoFromMesh(gl, createBoxGeometry());
 			gridVao = gl.createVertexArray();
 			gridVbo = gl.createBuffer();
-			if (!boxVao || !gridVao || !gridVbo) return false;
+			if (!boxVao || !gridVao || !gridVbo) {
+				cleanupGl();
+				return false;
+			}
 
 			const gridLines: number[] = [];
 			const extentX = 3.2;
@@ -326,39 +427,22 @@ export function mountBenchStage3d(root: HTMLElement): () => void {
 			}
 		},
 
+		onMotionChange() {
+			syncToggleLabel();
+		},
+
+		onCanvasReplaced(nextCanvas, prevCanvas) {
+			unbindCanvasEvents(prevCanvas);
+			canvas = nextCanvas;
+			bindCanvasEvents(nextCanvas);
+		},
+
 		onDestroy() {
-			boxVao?.cleanup();
+			cleanupGl();
 		},
 	});
 
-	const selectMetric = (key: BenchMetricKey) => {
-		activeMetric = key;
-		computeTargetHeights(key);
-		if (lifecycle.motion === 'reduced') {
-			for (let i = 0; i < currentHeights.length; i += 1) {
-				currentHeights[i] = targetHeights[i];
-			}
-		}
-		updateReadout();
-		lifecycle.requestRender();
-	};
-
-	const selectFramework = (idx: number) => {
-		if (payload.frameworks.length === 0) return;
-		activeFwIdx = ((idx % payload.frameworks.length) + payload.frameworks.length) % payload.frameworks.length;
-		updateReadout();
-		lifecycle.requestRender();
-	};
-
-	const syncToggleLabel = () => {
-		if (!toggleBtn) return;
-		const paused = lifecycle.isPaused || lifecycle.motion === 'reduced';
-		toggleBtn.textContent = paused
-			? toggleBtn.dataset.labelPlay || 'Play 3D'
-			: toggleBtn.dataset.labelPause || 'Pause 3D';
-		toggleBtn.setAttribute('aria-pressed', String(paused));
-	};
-
+	canvas = lifecycle.getCanvas();
 	updateReadout();
 	syncToggleLabel();
 
@@ -399,43 +483,7 @@ export function mountBenchStage3d(root: HTMLElement): () => void {
 		fwHandlers.push({ btn, onClick, onKeyDown });
 	});
 
-	const onPointerDown = (ev: PointerEvent) => {
-		if (!canvas) return;
-		isDragging = true;
-		lastX = ev.clientX;
-		lastY = ev.clientY;
-		canvas.setPointerCapture?.(ev.pointerId);
-	};
-	const onPointerMove = (ev: PointerEvent) => {
-		if (!isDragging) return;
-		const dx = ev.clientX - lastX;
-		const dy = ev.clientY - lastY;
-		lastX = ev.clientX;
-		lastY = ev.clientY;
-		targetYaw -= dx * 0.011;
-		targetPitch = Math.max(0.05, Math.min(1.05, targetPitch + dy * 0.008));
-		lifecycle.requestRender();
-	};
-	const onPointerUp = (ev: PointerEvent) => {
-		if (!isDragging) return;
-		isDragging = false;
-		canvas?.releasePointerCapture?.(ev.pointerId);
-	};
-	const onCanvasKeyDown = (e: KeyboardEvent) => {
-		if (e.key === 'ArrowRight') {
-			e.preventDefault();
-			selectFramework(activeFwIdx + 1);
-		} else if (e.key === 'ArrowLeft') {
-			e.preventDefault();
-			selectFramework(activeFwIdx - 1);
-		}
-	};
-
-	canvas?.addEventListener('pointerdown', onPointerDown);
-	canvas?.addEventListener('pointermove', onPointerMove);
-	canvas?.addEventListener('pointerup', onPointerUp);
-	canvas?.addEventListener('pointercancel', onPointerUp);
-	canvas?.addEventListener('keydown', onCanvasKeyDown);
+	bindCanvasEvents(canvas);
 
 	return () => {
 		toggleBtn?.removeEventListener('click', onToggleClick);
@@ -444,11 +492,7 @@ export function mountBenchStage3d(root: HTMLElement): () => void {
 			btn.removeEventListener('click', onClick);
 			btn.removeEventListener('keydown', onKeyDown);
 		});
-		canvas?.removeEventListener('pointerdown', onPointerDown);
-		canvas?.removeEventListener('pointermove', onPointerMove);
-		canvas?.removeEventListener('pointerup', onPointerUp);
-		canvas?.removeEventListener('pointercancel', onPointerUp);
-		canvas?.removeEventListener('keydown', onCanvasKeyDown);
+		unbindCanvasEvents(canvas);
 		lifecycle.destroy();
 	};
 }
