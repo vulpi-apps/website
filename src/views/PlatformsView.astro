@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
 import { SITE_CONFIG, type Locale } from '../data/site';
 import { MATURITY_SCALE, MATURITY_ROWS, PLATFORM_DETAILS } from '../data/maturity';
 
@@ -33,6 +34,10 @@ const isEs = locale === 'es';
 
 	<section class="section">
 		<div class="wrap">
+			<div style="margin-bottom: 2rem;">
+				<PlatformsBannerFrame locale={locale} />
+			</div>
+
 			<h2>{isEs ? 'Escala de madurez (1–10)' : 'Maturity Scale (1–10)'}</h2>
 			<div class="grid-2" style="margin-bottom: 1.75rem;">
 				{

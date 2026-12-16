@@ -1,0 +1,51 @@
+---
+import { localizedHref, type Locale } from '../data/site';
+
+interface Props {
+	locale: Locale;
+	compact?: boolean;
+	captionOverride?: string;
+}
+
+const { locale, compact = false, captionOverride } = Astro.props;
+const isEs = locale === 'es';
+
+const altText = isEs
+	? 'Veasel, la mascota de V con una acogedora capucha de zorro naranja sosteniendo un cristal azul brillante de V frente a una ventana de escritorio, rodeado de cinco plataformas nativas: Linux, macOS, Windows, Android e iOS'
+	: 'Veasel, the V mascot in a cozy orange fox hoodie holding a glowing blue V crystal in front of a desktop window, surrounded by five native platform tiles for Linux, macOS, Windows, Android, and iOS';
+
+const defaultCaption = isEs
+	? 'Un mismo núcleo en V sobre WebViews nativos del sistema operativo: Linux, macOS, Windows, Android e iOS sin Chromium empaquetado.'
+	: 'One V core running on each OS-native WebView: Linux, macOS, Windows, Android, and iOS with zero bundled Chromium.';
+---
+
+<figure class={`platforms-banner-frame${compact ? ' is-compact' : ''}`}>
+	<div class="platforms-banner-stage">
+		<img
+			class="platforms-banner-img"
+			src="/brand/vulpi-platforms-banner.jpg"
+			alt={altText}
+			width="1344"
+			height="756"
+			decoding="async"
+		/>
+	</div>
+	<figcaption class="platforms-banner-caption">
+		<span class="platforms-banner-caption-text">
+			<span class="pill pill-fox">{isEs ? '5 plataformas · 1 núcleo en V' : '5 platforms · 1 V core'}</span>
+			<span>{captionOverride || defaultCaption}</span>
+		</span>
+		{
+			!compact && (
+				<span class="platforms-banner-caption-links">
+					<a href={localizedHref(locale, 'docs/installation/')}>
+						{isEs ? 'Instalación Desktop →' : 'Desktop Setup →'}
+					</a>
+					<a href={localizedHref(locale, 'docs/mobile/')}>
+						{isEs ? 'Guía Móvil + QR →' : 'Mobile + QR Guide →'}
+					</a>
+				</span>
+			)
+		}
+	</figcaption>
+</figure>

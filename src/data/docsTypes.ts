@@ -82,6 +82,11 @@ export type DocBlock =
 			summaryEs: string;
 			chipsEn: string[];
 			chipsEs: string[];
+	  }
+	| {
+			type: 'banner';
+			captionEn?: string;
+			captionEs?: string;
 	  };
 
 export interface DocSection {

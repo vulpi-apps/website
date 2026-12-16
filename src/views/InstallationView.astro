@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CodeBlock from '../components/CodeBlock.astro';
+import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
@@ -106,6 +107,16 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					? 'Todos los módulos se importan directamente como vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities y vulpi.plugins.*.'
 					: 'All modules live at the root v.mod and import cleanly as vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities, and vulpi.plugins.*.'}
 			</p>
+
+			<div style="margin-block: 1.75rem 2rem;">
+				<PlatformsBannerFrame
+					locale={locale}
+					compact
+					captionOverride={isEs
+						? 'Un mismo flujo CLI y binario nativo para Linux, macOS, Windows, Android e iOS.'
+						: 'One unified CLI workflow targeting Linux, macOS, Windows, Android, and iOS.'}
+				/>
+			</div>
 
 			<h2>{isEs ? 'Requisitos nativos por sistema operativo (solo al compilar código V)' : 'Native OS Prerequisites (Only When Compiling Custom V Code)'}</h2>
 			<p>

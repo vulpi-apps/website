@@ -59,6 +59,7 @@ const REQUIRED_BRAND_ASSETS = [
 	'brand/vulpi-icon.svg',
 	'brand/vulpi-icon.png',
 	'brand/vulpi-banner.svg',
+	'brand/vulpi-platforms-banner.jpg',
 	'favicon.svg',
 	'.nojekyll',
 ];

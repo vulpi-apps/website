@@ -2,6 +2,7 @@
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import type { DocSection } from '../data/docsTypes';
 import CodeBlock from './CodeBlock.astro';
+import PlatformsBannerFrame from './PlatformsBannerFrame.astro';
 import ScorecardBadge from './ScorecardBadge.astro';
 
 interface Props {
@@ -242,6 +243,18 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 											docs/SECURITY_POSTURE.md ↗
 										</a>
 									</div>
+								</div>
+							);
+						}
+
+						if (block.type === 'banner') {
+							return (
+								<div style="margin-block: 1.15rem 1.35rem;">
+									<PlatformsBannerFrame
+										locale={locale}
+										compact
+										captionOverride={isEs ? block.captionEs : block.captionEn}
+									/>
 								</div>
 							);
 						}

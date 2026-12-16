@@ -170,6 +170,11 @@ export const MOBILE_DOC: DocPageSpec = {
 					es: 'Vulpi extiende exactamente los mismos contratos `runtime.App`, `capabilities.PermissionSet` e `ipc.Router` a Android e iOS sin empaquetar Chromium, Node.js ni `sokol` `NativeActivity`. Tu `main.v` se mantiene idéntico entre Linux, macOS, Windows, Android e iOS.',
 				},
 				{
+					type: 'banner',
+					captionEn: 'Desktop & Mobile from one V core: Android WebView (JNI) and iOS WKWebView share the exact same IPC and capability contracts as Linux, macOS, and Windows.',
+					captionEs: 'Escritorio y móvil desde un núcleo en V: Android WebView (JNI) e iOS WKWebView comparten exactamente los mismos contratos IPC y de capacidades que Linux, macOS y Windows.',
+				},
+				{
 					type: 'table',
 					captionEn: 'Mobile WebView implementations and security boundaries',
 					captionEs: 'Implementaciones WebView móviles y límites de seguridad',
