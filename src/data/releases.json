@@ -1,13 +1,27 @@
 {
-  "latest": "v0.17.1",
-  "latestVersion": "0.17.1",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.17.1",
+  "latest": "v0.19.0",
+  "latestVersion": "0.19.0",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.19.0",
   "latestDate": "2026-12-16",
-  "npmVersion": "0.17.1",
-  "jsLatestTag": "v0.17.1",
+  "npmVersion": "0.19.0",
+  "jsLatestTag": "v0.19.0",
   "status": "pre-release",
-  "syncedAt": "2026-12-16T07:09:29Z",
+  "syncedAt": "2026-12-16T23:58:26Z",
   "releases": [
+    {
+      "tag": "v0.19.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.19.0",
+      "date": "2026-12-16",
+      "summaryEn": "feat(m4): P1 mobile plugins, live reload, capture_snapshot, resource_dirs, crash hook, v2 updater E2E & README.",
+      "summaryEs": "Lanzamiento v0.19.0 (2026-12-16): feat(m4): P1 mobile plugins, live reload, capture_snapshot, resource_dirs, crash hook, v2 updater E2E & README."
+    },
+    {
+      "tag": "v0.18.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.18.0",
+      "date": "2026-12-16",
+      "summaryEn": "chore(danger): sync VULPI_KNOWN_TOP_LEVEL_DIRS with fuzz, schemas, and skills; feat(webview): modernize default engine floors and add hardened release security profile; perf(sidecar): cache verified manifest hashes and avoid redundant spawn re-hash.",
+      "summaryEs": "Lanzamiento v0.18.0 (2026-12-16): chore(danger): sync VULPI_KNOWN_TOP_LEVEL_DIRS with fuzz, schemas, and skills; feat(webview): modernize default engine floors and add hardened release security profile; perf(sidecar): cache verified manifest hashes and avoid redundant spawn re-hash."
+    },
     {
       "tag": "v0.17.1",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.17.1",
