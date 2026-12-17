@@ -8,25 +8,47 @@ interface Props {
 
 const { locale, compact = false } = Astro.props;
 const isEs = locale === 'es';
-const altText = isEs
+const scorecardAltText = isEs
 	? 'Puntuación en vivo de OpenSSF Scorecard para vulpi-apps/vulpi'
 	: 'Live OpenSSF Scorecard rating for vulpi-apps/vulpi';
-const titleText = isEs
+const scorecardTitleText = isEs
 	? 'Ver informe de OpenSSF Scorecard para vulpi-apps/vulpi'
 	: 'Inspect OpenSSF Scorecard report for vulpi-apps/vulpi';
+const bestPracticesAltText = isEs
+	? 'Insignia en vivo de OpenSSF Best Practices para vulpi-apps/vulpi'
+	: 'Live OpenSSF Best Practices badge for vulpi-apps/vulpi';
+const bestPracticesTitleText = isEs
+	? 'Ver certificación OpenSSF Best Practices para vulpi-apps/vulpi'
+	: 'Inspect OpenSSF Best Practices certification for vulpi-apps/vulpi';
 ---
 
-<a
-	class={`scorecard-badge-link${compact ? ' is-compact' : ''}`}
-	href={SITE_CONFIG.openssfScorecardViewerUrl}
-	rel="noopener noreferrer"
-	title={titleText}
->
-	<img
-		src={SITE_CONFIG.openssfScorecardBadgeUrl}
-		alt={altText}
-		width="126"
-		height="20"
-		decoding="async"
-	/>
-</a>
+<span class={`scorecard-badge-group${compact ? ' is-compact' : ''}`}>
+	<a
+		class={`scorecard-badge-link${compact ? ' is-compact' : ''}`}
+		href={SITE_CONFIG.openssfScorecardViewerUrl}
+		rel="noopener noreferrer"
+		title={scorecardTitleText}
+	>
+		<img
+			src={SITE_CONFIG.openssfScorecardBadgeUrl}
+			alt={scorecardAltText}
+			width="126"
+			height="20"
+			decoding="async"
+		/>
+	</a>
+	<a
+		class={`scorecard-badge-link${compact ? ' is-compact' : ''}`}
+		href={SITE_CONFIG.openssfBestPracticesProjectUrl}
+		rel="noopener noreferrer"
+		title={bestPracticesTitleText}
+	>
+		<img
+			src={SITE_CONFIG.openssfBestPracticesBadgeUrl}
+			alt={bestPracticesAltText}
+			width="184"
+			height="20"
+			decoding="async"
+		/>
+	</a>
+</span>
