@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+import VulpiStoryFrame from '../components/VulpiStoryFrame.astro';
 import { localizedHref, type Locale } from '../data/site';
 import { BLOG_POSTS, DEZ_BLOG_STATS } from '../data/blog';
 
@@ -66,6 +67,10 @@ const s = DEZ_BLOG_STATS;
 					<strong data-count-value>{s.ipcVulpi}</strong>
 					<p>{isEs ? `IPC E2E WebDriver vs ${s.ipcTauri} · Arranque ${s.startupVulpi}` : `WebDriver E2E IPC vs ${s.ipcTauri} · Startup ${s.startupVulpi}`}</p>
 				</div>
+			</div>
+
+			<div style="margin-bottom: 1.5rem;">
+				<VulpiStoryFrame scene="migrate" locale={locale} variant="wide" />
 			</div>
 
 			<div class="studio-callout callout-v">

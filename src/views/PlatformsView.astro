@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import CodeBlock from '../components/CodeBlock.astro';
+import VulpiStoryFrame from '../components/VulpiStoryFrame.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import { MATURITY_SCALE, MATURITY_ROWS, PLATFORM_DETAILS } from '../data/maturity';
 
@@ -108,7 +109,7 @@ const isEs = locale === 'es';
 				}
 			</div>
 
-			<div class="dispatch-split" style="margin-top: 2rem;">
+			<div class="story-split" style="margin-top: 2rem;">
 				<article class="studio-panel studio-panel-fox reticle-box" data-spotlight-card>
 					<div class="card-header-row">
 						<span class="pill pill-fox">{isEs ? 'Móvil · QR Dev LAN' : 'Mobile · LAN QR Dev'}</span>
@@ -122,7 +123,14 @@ const isEs = locale === 'es';
 							? 'El CLI nativo incluye un codificador QR ISO/IEC 18004 y servidor LAN para probar Android (NDK) e iOS (Simulator / .ipa) en segundos desde la misma base en V'
 							: 'The native CLI embeds an ISO/IEC 18004 QR encoder and LAN dev server to iterate on Android (NDK) and iOS (Simulator / .ipa) from the same V codebase'}
 					</p>
-					<div class="actions" style="margin-top: auto;">
+					<CodeBlock
+						code={`npx vulpi dev --target android   # LAN QR + live reload\nnpx vulpi dev --target ios       # Simulator + LAN QR\nnpx vulpi build --target android --profile release`}
+						lang="bash"
+						filename="vulpi mobile"
+						locale={locale}
+						marginless
+					/>
+					<div class="actions" style="margin-top: 0.35rem;">
 						<a class="btn btn-primary" href={localizedHref(locale, 'docs/mobile/')}>
 							{isEs ? 'Guía móvil y QR →' : 'Mobile & QR Guide →'}
 						</a>
@@ -131,18 +139,7 @@ const isEs = locale === 'es';
 						</a>
 					</div>
 				</article>
-				<article class="studio-panel studio-panel-v" data-spotlight-card>
-					<SectionHeading id="mobile-qr-commands" level="h3" locale={locale}>
-						{isEs ? 'Comandos de destino móvil' : 'Mobile Target Commands'}
-					</SectionHeading>
-					<CodeBlock
-						code={`npx vulpi dev --target android   # LAN QR + live reload\nnpx vulpi dev --target ios       # Simulator + LAN QR\nnpx vulpi build --target android --profile release`}
-						lang="bash"
-						filename="vulpi mobile"
-						locale={locale}
-						marginless
-					/>
-				</article>
+				<VulpiStoryFrame scene="mobile" locale={locale} variant="compact" />
 			</div>
 
 			<p style="margin-top: 1.5rem;">

@@ -5,6 +5,7 @@ import CodeBlock from './CodeBlock.astro';
 import PlatformsBannerFrame from './PlatformsBannerFrame.astro';
 import ScorecardBadge from './ScorecardBadge.astro';
 import SectionHeading from './SectionHeading.astro';
+import VulpiStoryFrame from './VulpiStoryFrame.astro';
 
 interface Props {
 	locale: Locale;
@@ -258,6 +259,18 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 										locale={locale}
 										compact
 										captionOverride={isEs ? block.captionEs : block.captionEn}
+									/>
+								</div>
+							);
+						}
+
+						if (block.type === 'story') {
+							return (
+								<div style="margin-block: 1.15rem 1.35rem;">
+									<VulpiStoryFrame
+										scene={block.scene}
+										locale={locale}
+										variant={block.variant || 'wide'}
 									/>
 								</div>
 							);

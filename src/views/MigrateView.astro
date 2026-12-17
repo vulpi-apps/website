@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+import VulpiStoryFrame from '../components/VulpiStoryFrame.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
@@ -199,6 +200,31 @@ const migrationPrompt = isEs
 					</p>
 				</div>
 			</section>
+
+			<div class="story-split" style="margin-top: 2rem;">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
+					<span class="pill pill-info">
+						{isEs ? 'De Electron, Tauri o Wails a V' : 'From Electron, Tauri, or Wails to V'}
+					</span>
+					<SectionHeading id="migration-journey" level="h2" locale={locale}>
+						{isEs ? 'Deja atrás las dependencias pesadas' : 'Leave heavy runtime bloat behind'}
+					</SectionHeading>
+					<p>
+						{isEs
+							? 'Reemplaza cadenas de compilación de gigabytes y runtimes empaquetados por un núcleo nativo en V de 1 MiB sobre el WebView del sistema operativo'
+							: 'Replace multi-gigabyte toolchains and bundled runtimes with a 1 MiB native V core over the host OS WebView'}
+					</p>
+					<div class="actions" style="margin-top: auto;">
+						<a class="btn btn-primary" href={localizedHref(locale, 'blog/migrating-dez-from-tauri-to-vulpi/')}>
+							{isEs ? 'Caso real Dez →' : 'Dez Case Study →'}
+						</a>
+						<a class="btn btn-secondary" href={localizedHref(locale, 'oss-program/')}>
+							{isEs ? 'Programa OSS' : 'OSS Program'}
+						</a>
+					</div>
+				</article>
+				<VulpiStoryFrame scene="migrate" locale={locale} variant="compact" />
+			</div>
 
 			<div style="margin-top: 2.5rem;">
 				<SectionHeading id="api-comparison" level="h2" locale={locale}>

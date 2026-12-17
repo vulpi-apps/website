@@ -87,6 +87,11 @@ export type DocBlock =
 			type: 'banner';
 			captionEn?: string;
 			captionEs?: string;
+	  }
+	| {
+			type: 'story';
+			scene: 'benchmarks' | 'security' | 'mobile' | 'migrate';
+			variant?: 'compact' | 'wide';
 	  };
 
 export interface DocSection {
