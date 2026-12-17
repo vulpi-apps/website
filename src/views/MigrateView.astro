@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
@@ -35,6 +36,7 @@ const migrationPrompt = isEs
 	currentSlug="migrate/"
 >
 	<section class="studio-page-head" aria-labelledby="migrate-title">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
 			<p class="eyebrow studio-eyebrow">{isEs ? 'Guías de migración' : 'Migration Guides'}</p>
 			<h1 id="migrate-title">{isEs ? 'Migrar a Vulpi' : 'Migrating to Vulpi'}</h1>
@@ -57,7 +59,7 @@ const migrationPrompt = isEs
 	<section class="section">
 		<div class="wrap">
 			<div class="dispatch-split">
-				<article class="studio-panel studio-panel-fox">
+				<article class="studio-panel studio-panel-fox" data-spotlight-card>
 					<p class="eyebrow" style="margin: 0;">
 						{isEs ? 'Programa de Migración Open Source' : 'Open-Source Migration Program'}
 					</p>
@@ -81,7 +83,7 @@ const migrationPrompt = isEs
 					</div>
 				</article>
 
-				<article class="studio-panel studio-panel-v">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<SectionHeading id="cli-migrate" level="h2" locale={locale}>
 						<code>npx vulpi migrate</code>
 					</SectionHeading>
@@ -94,7 +96,7 @@ const migrationPrompt = isEs
 				</article>
 			</div>
 
-			<section id="ai-agent-skills" class="studio-panel studio-panel-fox reticle-box" style="margin-top: 2rem; scroll-margin-top: 5.5rem;" aria-labelledby="ai-agent-skills-heading">
+			<section id="ai-agent-skills" class="studio-panel studio-panel-fox reticle-box" data-spotlight-card style="margin-top: 2rem; scroll-margin-top: 5.5rem;" aria-labelledby="ai-agent-skills-heading">
 				<p class="eyebrow" style="margin: 0;">
 					{isEs ? 'Skills Oficiales para Agentes IA' : 'Official AI Agent Skills'}
 				</p>
@@ -260,7 +262,7 @@ const migrationPrompt = isEs
 			</div>
 
 			<div class="grid-2" style="margin-top: 2rem;">
-				<article class="studio-panel studio-panel-fox">
+				<article class="studio-panel studio-panel-fox" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="from-electron" level="h2" locale={locale}>
 							{isEs ? 'Desde Electron' : 'From Electron'}
@@ -280,7 +282,7 @@ const migrationPrompt = isEs
 					</ul>
 				</article>
 
-				<article class="studio-panel studio-panel-v">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="from-tauri" level="h2" locale={locale}>
 							{isEs ? 'Desde Tauri' : 'From Tauri'}
@@ -300,7 +302,7 @@ const migrationPrompt = isEs
 					</ul>
 				</article>
 
-				<article class="studio-panel studio-panel-ok">
+				<article class="studio-panel studio-panel-ok" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="from-wails" level="h2" locale={locale}>
 							{isEs ? 'Desde Wails' : 'From Wails'}
@@ -319,7 +321,7 @@ const migrationPrompt = isEs
 					</ul>
 				</article>
 
-				<article class="studio-panel studio-panel-warn">
+				<article class="studio-panel studio-panel-warn" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="from-neutralinojs" level="h2" locale={locale}>
 							{isEs ? 'Desde Neutralinojs' : 'From Neutralinojs'}

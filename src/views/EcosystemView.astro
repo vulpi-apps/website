@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { type Locale } from '../data/site';
 import { REPOS, EXTERNAL_SCAFFOLDING } from '../data/repos';
@@ -21,6 +22,7 @@ const isEs = locale === 'es';
 	currentSlug="ecosystem/"
 >
 	<section class="studio-page-head" aria-labelledby="ecosystem-title">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
 			<p class="eyebrow studio-eyebrow">{isEs ? 'Mapa de repositorios' : 'Ecosystem Directory'}</p>
 			<h1 id="ecosystem-title">{isEs ? 'Ecosistema vulpi-apps' : 'The vulpi-apps Ecosystem'}</h1>
@@ -94,7 +96,7 @@ const isEs = locale === 'es';
 			<div class="dispatch-split">
 				{
 					EXTERNAL_SCAFFOLDING.map((ext, idx) => (
-						<article class={`studio-panel ${idx === 0 ? 'studio-panel-v' : 'studio-panel-fox'}`}>
+						<article class={`studio-panel ${idx === 0 ? 'studio-panel-v' : 'studio-panel-fox'}`} data-spotlight-card>
 							<div class="card-header-row">
 								<SectionHeading id={`scaffolding-${ext.org.toLowerCase()}`} level="h3" locale={locale}>
 									<a href={ext.url} rel="noopener noreferrer">{ext.org}</a>

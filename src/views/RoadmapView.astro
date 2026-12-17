@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, type Locale } from '../data/site';
 
@@ -97,6 +98,7 @@ const planned = milestones.filter((m) => m.status === 'planned');
 	currentSlug="roadmap/"
 >
 	<section class="studio-page-head" aria-labelledby="roadmap-title">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
 			<p class="eyebrow studio-eyebrow">{isEs ? 'Plan del producto' : 'Product Roadmap'}</p>
 			<h1 id="roadmap-title">{isEs ? 'Hoja de ruta' : 'Roadmap'}</h1>
@@ -116,7 +118,7 @@ const planned = milestones.filter((m) => m.status === 'planned');
 	<section class="section">
 		<div class="wrap">
 			<div class="roadmap-board">
-				<section class="roadmap-col" aria-labelledby="phase-shipped">
+				<section class="roadmap-col" data-spotlight-card aria-labelledby="phase-shipped">
 					<div class="roadmap-col-head">
 						<SectionHeading id="phase-shipped" level="h2" locale={locale}>
 							{isEs ? 'Disponible' : 'Shipped'}
@@ -126,7 +128,7 @@ const planned = milestones.filter((m) => m.status === 'planned');
 					<ul class="roadmap-items">
 						{
 							shipped.map((m) => (
-								<li class="roadmap-item">
+								<li class="roadmap-item" data-spotlight-card>
 									<span class="pill pill-ok" style="margin-bottom:0.4rem;">{isEs ? m.phaseEs : m.phaseEn}</span>
 									<SectionHeading id={m.id} level="h3" locale={locale}>
 										{isEs ? m.titleEs : m.titleEn}
@@ -138,7 +140,7 @@ const planned = milestones.filter((m) => m.status === 'planned');
 					</ul>
 				</section>
 
-				<section class="roadmap-col" aria-labelledby="phase-in-progress">
+				<section class="roadmap-col" data-spotlight-card aria-labelledby="phase-in-progress">
 					<div class="roadmap-col-head">
 						<SectionHeading id="phase-in-progress" level="h2" locale={locale}>
 							{isEs ? 'En progreso' : 'In Progress'}
@@ -148,7 +150,7 @@ const planned = milestones.filter((m) => m.status === 'planned');
 					<ul class="roadmap-items">
 						{
 							inProgress.map((m) => (
-								<li class="roadmap-item">
+								<li class="roadmap-item" data-spotlight-card>
 									<span class="pill pill-warn" style="margin-bottom:0.4rem;">{isEs ? m.phaseEs : m.phaseEn}</span>
 									<SectionHeading id={m.id} level="h3" locale={locale}>
 										{isEs ? m.titleEs : m.titleEn}
@@ -160,7 +162,7 @@ const planned = milestones.filter((m) => m.status === 'planned');
 					</ul>
 				</section>
 
-				<section class="roadmap-col" aria-labelledby="phase-planned">
+				<section class="roadmap-col" data-spotlight-card aria-labelledby="phase-planned">
 					<div class="roadmap-col-head">
 						<SectionHeading id="phase-planned" level="h2" locale={locale}>
 							{isEs ? 'Planificado' : 'Planned'}
@@ -170,7 +172,7 @@ const planned = milestones.filter((m) => m.status === 'planned');
 					<ul class="roadmap-items">
 						{
 							planned.map((m) => (
-								<li class="roadmap-item">
+								<li class="roadmap-item" data-spotlight-card>
 									<span class="pill pill-info" style="margin-bottom:0.4rem;">{isEs ? m.phaseEs : m.phaseEn}</span>
 									<SectionHeading id={m.id} level="h3" locale={locale}>
 										{isEs ? m.titleEs : m.titleEn}

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import ArchStackDiagram from '../components/ArchStackDiagram.astro';
+import CodeBlock from '../components/CodeBlock.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ScorecardBadge from '../components/ScorecardBadge.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
@@ -21,6 +22,13 @@ const minDistRatioVsTauri = (tauriMin.distributionSizeBytes / vulpiMin.distribut
 const minDistRatioVsElectron = (electronMin.distributionSizeBytes / vulpiMin.distributionSizeBytes).toFixed(2);
 const dezBinaryRatio = (DEZ_COMPARISON_METRICS.tauri.binarySizeBytes / DEZ_COMPARISON_METRICS.vulpi.binarySizeBytes).toFixed(2);
 const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DEZ_COMPARISON_METRICS.vulpi.combinedBuildCacheBytes).toFixed(2);
+
+const dagSnippet = `platform, capabilities, ipc, window, updater, bundler, confinement   (core leaves)
+   ├──▶ webview  (Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView JNI, iOS WKWebView)
+   ├──▶ runtime  (window + webview + ipc + GrantRegistry + AssetRegistry + SchemeGate)
+   ├──▶ plugins/{fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info}
+   ├──▶ plugins/adapters  (103 capability-gated IPC bridge commands + TS codegen)
+   └──▶ cmd/vulpi  (CLI: doctor, info, build --target, dev --target + QR, check, lint, bundle, package, schema, migrate, ...)`;
 
 const title = isEs ? 'Arquitectura y seguridad: Vulpi' : 'Architecture & Security: Vulpi';
 const description = isEs
@@ -57,12 +65,7 @@ const description = isEs
 				<ArchStackDiagram locale={locale} />
 			</div>
 
-			<pre><code>platform, capabilities, ipc, window, updater, bundler, confinement   (core leaves)
-   ├──▶ webview  (Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView JNI, iOS WKWebView)
-   ├──▶ runtime  (window + webview + ipc + GrantRegistry + AssetRegistry + SchemeGate)
-   ├──▶ plugins/{'{'}fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info{'}'}
-   ├──▶ plugins/adapters  (103 capability-gated IPC bridge commands + TS codegen)
-   └──▶ cmd/vulpi  (CLI: doctor, info, build --target, dev --target + QR, check, lint, bundle, package, schema, migrate, ...)</code></pre>
+			<CodeBlock code={dagSnippet} lang="text" filename="vulpi-module-dag" locale={locale} />
 
 			<div style="margin-top: 2.25rem;">
 				<SectionHeading id="security-pillars" locale={locale}>
@@ -70,7 +73,7 @@ const description = isEs
 				</SectionHeading>
 			</div>
 			<div class="grid-2">
-				<article class="studio-panel studio-panel-ok">
+				<article class="studio-panel studio-panel-ok" data-spotlight-card>
 					<span class="pill pill-ok">{isEs ? 'Permisos' : 'Permissions'}</span>
 					<SectionHeading id="pillar-permissions" level="h3" locale={locale}>
 						{isEs ? 'Capacidades denegadas por defecto y GrantRegistry' : 'Deny-by-Default & GrantRegistry'}
@@ -81,7 +84,7 @@ const description = isEs
 							: 'Applications receive zero native permissions unless explicitly granted per window, command, and origin. GrantRegistry manages scoped dynamic grants with optional expiry.'}
 					</p>
 				</article>
-				<article class="studio-panel studio-panel-v">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<span class="pill pill-info">{isEs ? 'Puente V ↔ TS' : 'V ↔ TS Bridge'}</span>
 					<SectionHeading id="pillar-ipc" level="h3" locale={locale}>
 						{isEs ? 'IPC tipado, ChannelFrame y BinaryStore' : 'Typed IPC, ChannelFrame & BinaryStore'}
@@ -92,7 +95,7 @@ const description = isEs
 							: 'Frontend invoke(), invokeBinary(), listen(), emit(), and createStreamChannel() calls route through ipc.Router with raw binary payloads via vulpi://ipc-bin/.'}
 					</p>
 				</article>
-				<article class="studio-panel studio-panel-ok">
+				<article class="studio-panel studio-panel-ok" data-spotlight-card>
 					<span class="pill pill-ok">{isEs ? 'Confinamiento y contención' : 'Confinement & Containment'}</span>
 					<SectionHeading id="pillar-confinement" level="h3" locale={locale}>
 						{isEs ? 'Confinamiento SO, rutas y SSRF' : 'OS Confinement, Paths & SSRF Guards'}
@@ -103,7 +106,7 @@ const description = isEs
 							: 'OS confinement (Landlock + Seccomp-BPF, Seatbelt, and Win32 Job Objects), multi-root fs rejecting symlink escapes, and HTTP SSRF/DNS-rebinding protection.'}
 					</p>
 				</article>
-				<article class="studio-panel studio-panel-warn">
+				<article class="studio-panel studio-panel-warn" data-spotlight-card>
 					<span class="pill pill-warn">{isEs ? 'Actualizaciones' : 'Updates'}</span>
 					<SectionHeading id="pillar-updater" level="h3" locale={locale}>
 						{isEs ? 'Actualizador firmado con Ed25519' : 'Ed25519 Signed Updater'}
@@ -114,7 +117,7 @@ const description = isEs
 							: 'Verifies Ed25519 signatures over HTTPS manifests prior to download, checks SHA-256 digests, enforces SemVer channel matching, and blocks downgrades.'}
 					</p>
 				</article>
-				<article class="studio-panel studio-panel-v">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<span class="pill pill-info">{isEs ? 'Renderizador y streaming' : 'Renderer & Streaming'}</span>
 					<SectionHeading id="pillar-renderer" level="h3" locale={locale}>
 						{isEs ? 'WebView nativo, asset:// Range y SchemeGate' : 'OS WebView, asset:// Range & SchemeGate'}
@@ -125,7 +128,7 @@ const description = isEs
 							: 'Uses WebKitGTK 4.1, WKWebView, WebView2, Android WebView, and iOS WKWebView with zero bundled Chromium. AssetRegistry serves HTTP 206 Range media with O(1) memory, alongside SchemeGate custom schemes.'}
 					</p>
 				</article>
-				<article class="studio-panel studio-panel-fox">
+				<article class="studio-panel studio-panel-fox" data-spotlight-card>
 					<span class="pill pill-fox">{isEs ? 'Validación estática' : 'Static Validation'}</span>
 					<SectionHeading id="pillar-schemas" level="h3" locale={locale}>
 						{isEs ? 'Esquemas JSON Draft 2020-12' : 'Draft 2020-12 JSON Schemas'}
@@ -157,7 +160,7 @@ const description = isEs
 			</p>
 
 			<div class="grid-2" style="margin-bottom: 1.5rem;">
-				<article class="studio-panel studio-panel-ok">
+				<article class="studio-panel studio-panel-ok" data-spotlight-card>
 					<span class="pill pill-ok">{isEs ? 'Por qué no se debilitan los controles' : 'Why Speed & Size Preserve Security'}</span>
 					<SectionHeading id="posture-prod-checks" level="h3" locale={locale}>
 						{isEs ? 'WebView del SO y compilación V en --prod' : 'OS WebViews & Full Checks in --prod'}
@@ -176,7 +179,7 @@ const description = isEs
 					</ul>
 				</article>
 
-				<article class="studio-panel studio-panel-v">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<span class="pill pill-info">{isEs ? 'Controles aplicados en CI' : 'Enforced & CI-Verified Controls'}</span>
 					<SectionHeading id="posture-hardening" level="h3" locale={locale}>
 						{isEs ? 'Aislamiento por ventana, rutas, sidecars y npm' : 'Bridge, Path, Sidecar & Supply-Chain Hardening'}

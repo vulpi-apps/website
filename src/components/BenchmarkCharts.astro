@@ -135,7 +135,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 
 	<div class="bench-panel" id="bench-desktop" data-bench-panel="desktop">
 		<!-- CHART 1: DESKTOP DISK USAGE (5-WAY + DEZ REAL APP) -->
-		<figure class="chart-card" id="chart-disk" aria-labelledby="chart-disk-title">
+		<figure class="chart-card" data-spotlight-card id="chart-disk" aria-labelledby="chart-disk-title">
 			<div class="chart-head">
 				<div>
 					<span class="pill pill-fox">{isEs ? 'Gráfico 1 · Huella de disco (Escritorio)' : 'Chart 1 · Desktop Disk Footprint'}</span>
@@ -477,7 +477,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 			isFull && (
 				<>
 					<!-- CHART 2: LIVE MEMORY (PROCESS-TREE PSS & RSS) -->
-					<figure class="chart-card" id="chart-memory" aria-labelledby="chart-memory-title">
+					<figure class="chart-card" data-spotlight-card id="chart-memory" aria-labelledby="chart-memory-title">
 						<div class="chart-head">
 							<div>
 								<span class="pill pill-info">{isEs ? 'Gráfico 2 · Memoria en vivo' : 'Chart 2 · Live Memory'}</span>
@@ -581,7 +581,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 					</figure>
 
 					<!-- CHART 3: BUILD TIME -->
-					<figure class="chart-card" id="chart-build-time" aria-labelledby="chart-build-title">
+					<figure class="chart-card" data-spotlight-card id="chart-build-time" aria-labelledby="chart-build-title">
 						<div class="chart-head">
 							<div>
 								<span class="pill pill-ok">{isEs ? 'Gráfico 3 · Tiempo de compilación' : 'Chart 3 · Build Time'}</span>
@@ -666,7 +666,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 					</figure>
 
 					<!-- CHART 4: BINARY SIZE, E2E IPC LATENCY & BINARYSTORE SPEEDUP -->
-					<figure class="chart-card" id="chart-binary-ipc" aria-labelledby="chart-binary-ipc-title">
+					<figure class="chart-card" data-spotlight-card id="chart-binary-ipc" aria-labelledby="chart-binary-ipc-title">
 						<div class="chart-head">
 							<div>
 								<span class="pill pill-warn">{isEs ? 'Gráfico 4 · Tamaño, IPC E2E y BinaryStore' : 'Chart 4 · Binary Size, E2E IPC & BinaryStore'}</span>
@@ -831,7 +831,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 	<div class="bench-panel" id="bench-mobile" data-bench-panel="mobile" data-mobile-benchmarks hidden={!isFull}>
 		<div id="mobile-benchmarks" class="bench-charts-stack">
 		<!-- CHART 5: MOBILE ANDROID (5-WAY CI) -->
-		<figure class="chart-card" id="chart-mobile-android" aria-labelledby="chart-mobile-android-title">
+		<figure class="chart-card" data-spotlight-card id="chart-mobile-android" aria-labelledby="chart-mobile-android-title">
 			<div class="chart-head">
 				<div>
 					<span class="pill pill-fox">{isEs ? 'Gráfico 5 · Móvil Android (CI Ubuntu 24.04)' : 'Chart 5 · Mobile Android (Ubuntu 24.04 CI)'}</span>
@@ -1009,7 +1009,7 @@ const iosMaxLaunchMs = Math.max(...iosRuntimeMeasured.map((f) => f.coldLaunchMed
 		</figure>
 
 		<!-- CHART 6: MOBILE IOS (5-WAY CI + SIMULATOR) -->
-		<figure class="chart-card" id="chart-mobile-ios" aria-labelledby="chart-mobile-ios-title">
+		<figure class="chart-card" data-spotlight-card id="chart-mobile-ios" aria-labelledby="chart-mobile-ios-title">
 			<div class="chart-head">
 				<div>
 					<span class="pill pill-info">{isEs ? `Gráfico 6 · Móvil iOS (CI ${iosMob.runnerOs})` : `Chart 6 · Mobile iOS (${iosMob.runnerOs} CI)`}</span>

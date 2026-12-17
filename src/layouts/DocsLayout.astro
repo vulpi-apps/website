@@ -168,7 +168,7 @@ const fullTitle = `${pageTitle} | ${isEs ? 'Documentación Vulpi' : 'Vulpi Docs'
 
 				<nav class="docs-prev-next" aria-label={isEs ? 'Navegación anterior y siguiente' : 'Previous and next pages'}>
 					{prev ? (
-						<a class="docs-pn-card docs-pn-prev" href={docPageHref(locale, prev.slug)}>
+						<a class="docs-pn-card docs-pn-prev" href={docPageHref(locale, prev.slug)} data-spotlight-card>
 							<span class="docs-pn-label">← {isEs ? 'Anterior' : 'Previous'}</span>
 							<strong class="docs-pn-title">{isEs ? prev.shortTitleEs : prev.shortTitleEn}</strong>
 						</a>
@@ -176,7 +176,7 @@ const fullTitle = `${pageTitle} | ${isEs ? 'Documentación Vulpi' : 'Vulpi Docs'
 						<div />
 					)}
 					{next ? (
-						<a class="docs-pn-card docs-pn-next" href={docPageHref(locale, next.slug)}>
+						<a class="docs-pn-card docs-pn-next" href={docPageHref(locale, next.slug)} data-spotlight-card>
 							<span class="docs-pn-label">{isEs ? 'Siguiente' : 'Next'} →</span>
 							<strong class="docs-pn-title">{isEs ? next.shortTitleEs : next.shortTitleEn}</strong>
 						</a>

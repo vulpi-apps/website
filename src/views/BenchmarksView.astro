@@ -103,7 +103,7 @@ const telemetrySlots = [
 					</a>
 				</div>
 			</div>
-			<div class="mascot-sticker-card">
+			<div class="mascot-sticker-card" data-spotlight-card>
 				<img
 					src="/brand/vulpi-mascot.svg"
 					alt={isEs ? 'Mascota oficial Vulpi Veasel' : 'Official Vulpi Veasel mascot'}
@@ -179,7 +179,7 @@ const telemetrySlots = [
 			<div class="grid-3">
 				{
 					BIG_FACTS.map((fact) => (
-						<article class="studio-panel fact-card">
+						<article class="studio-panel fact-card" data-spotlight-card>
 							<span class="pill pill-info">{isEs ? fact.pillEs : fact.pillEn}</span>
 							<SectionHeading id={`fact-${fact.id}`} level="h3" locale={locale}>
 								{isEs ? fact.titleEs : fact.titleEn}
@@ -200,7 +200,7 @@ const telemetrySlots = [
 			<div class="grid-2">
 				{
 					(isEs ? HEAD_TO_HEAD_METRICS.methodologyNotesEs : HEAD_TO_HEAD_METRICS.methodologyNotesEn).map((note, idx) => (
-						<article class="studio-panel">
+						<article class="studio-panel" data-spotlight-card>
 							<SectionHeading id={`methodology-desktop-${idx + 1}`} level="h3" locale={locale}>
 								{isEs ? `Escritorio · Regla ${idx + 1}` : `Desktop · Rule ${idx + 1}`}
 							</SectionHeading>
@@ -213,7 +213,7 @@ const telemetrySlots = [
 			<div class="grid-2" style="margin-top: 1.15rem;">
 				{
 					(isEs ? MOBILE_BENCHMARK_METRICS.methodologyNotesEs : MOBILE_BENCHMARK_METRICS.methodologyNotesEn).map((note, idx) => (
-						<article class="studio-panel">
+						<article class="studio-panel" data-spotlight-card>
 							<SectionHeading id={`methodology-mobile-${idx + 1}`} level="h3" locale={locale}>
 								{isEs ? `Móvil · Regla ${idx + 1}` : `Mobile · Rule ${idx + 1}`}
 							</SectionHeading>
@@ -348,19 +348,19 @@ const telemetrySlots = [
 			</div>
 			<p>{isEs ? RECORDED_BENCHMARKS.binaryAndStreaming.streaming.scopeEs : RECORDED_BENCHMARKS.binaryAndStreaming.streaming.scopeEn}</p>
 			<div class="grid-3" style="margin-bottom: 2rem;">
-				<article class="studio-panel studio-panel-v">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<span class="pill pill-info">{isEs ? 'Archivo de prueba' : 'Sparse Fixture'}</span>
-					<p class="stat-card-value">{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib}</p>
+					<p class="stat-card-value" data-count-value>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib}</p>
 					<p>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.chunks} × {RECORDED_BENCHMARKS.binaryAndStreaming.streaming.chunkSizeKib} {isEs ? 'segmentos Range' : 'Range slices'} ({RECORDED_BENCHMARKS.binaryAndStreaming.streaming.bytesStreamedMib} {isEs ? 'leídos' : 'read'})</p>
 				</article>
-				<article class="studio-panel studio-panel-ok">
+				<article class="studio-panel studio-panel-ok" data-spotlight-card>
 					<span class="pill pill-ok">{isEs ? 'Rendimiento' : 'Throughput'}</span>
-					<p class="stat-card-value">{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.throughputMibS}</p>
+					<p class="stat-card-value" data-count-value>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.throughputMibS}</p>
 					<p>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.elapsedMs} {isEs ? 'ms totales' : 'ms total elapsed'}</p>
 				</article>
-				<article class="studio-panel studio-panel-fox">
+				<article class="studio-panel studio-panel-fox" data-spotlight-card>
 					<span class="pill pill-fox">{isEs ? 'Pico RSS acotado O(1)' : 'Bounded O(1) Peak RSS'}</span>
-					<p class="stat-card-value">{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.peakRssMib}</p>
+					<p class="stat-card-value" data-count-value>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.peakRssMib}</p>
 					<p>VmHWM {RECORDED_BENCHMARKS.binaryAndStreaming.streaming.rssHwmKb.toLocaleString()} KiB</p>
 				</article>
 			</div>

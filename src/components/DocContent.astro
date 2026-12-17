@@ -188,7 +188,7 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 											? localizedHref(locale, card.slug)
 											: card.externalHref;
 										return (
-											<div class="studio-panel docs-card">
+											<div class="studio-panel docs-card" data-spotlight-card>
 												{pill && (
 													<span class={`pill pill-${card.pillTone || 'info'}`}>{pill}</span>
 												)}
@@ -219,7 +219,7 @@ function splitInlineCode(text: string): Array<{ text: string; isCode: boolean }>
 						if (block.type === 'scorecard') {
 							const chips = isEs ? block.chipsEs : block.chipsEn;
 							return (
-								<div class="studio-panel card security-trust-card reticle-box" role="region" aria-label={isEs ? block.titleEs : block.titleEn}>
+								<div class="studio-panel card security-trust-card reticle-box" data-spotlight-card role="region" aria-label={isEs ? block.titleEs : block.titleEn}>
 									<div class="card-header-row">
 										<span class="pill pill-ok">{isEs ? block.eyebrowEs : block.eyebrowEn}</span>
 										<ScorecardBadge locale={locale} />

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { type Locale } from '../data/site';
@@ -29,6 +30,7 @@ const layoutSnippet = `my-vulpi-app/
 	currentSlug="templates/"
 >
 	<section class="studio-page-head" aria-labelledby="templates-title">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
 			<p class="eyebrow studio-eyebrow">{isEs ? 'Plantillas oficiales' : 'Official Starters'}</p>
 			<h1 id="templates-title">{isEs ? 'Catálogo de plantillas: CVA y CNA' : 'Template Catalog: CVA & CNA'}</h1>
@@ -48,7 +50,7 @@ const layoutSnippet = `my-vulpi-app/
 	<section class="section">
 		<div class="wrap">
 			<div class="case-ledger">
-				<div class="studio-panel studio-panel-v">
+				<div class="studio-panel studio-panel-v" data-spotlight-card>
 					<SectionHeading id="generated-app-layout" level="h2" locale={locale}>
 						{isEs ? 'Estructura de proyecto generada' : 'Canonical generated app layout'}
 					</SectionHeading>
@@ -56,7 +58,7 @@ const layoutSnippet = `my-vulpi-app/
 				</div>
 
 				<div class="case-ledger-list">
-					<article class="studio-panel studio-panel-fox">
+					<article class="studio-panel studio-panel-fox" data-spotlight-card>
 						<div class="card-header-row">
 							<SectionHeading id="cna-template" level="h3" locale={locale}>
 								Create-Node-App (CNA)
@@ -72,7 +74,7 @@ const layoutSnippet = `my-vulpi-app/
 						<a href="https://github.com/Create-Node-App/cna-templates" rel="noopener noreferrer">Create-Node-App/cna-templates →</a>
 					</article>
 
-					<article class="studio-panel studio-panel-v">
+					<article class="studio-panel studio-panel-v" data-spotlight-card>
 						<div class="card-header-row">
 							<SectionHeading id="cva-template" level="h3" locale={locale}>
 								Create-Vlang-App (CVA)

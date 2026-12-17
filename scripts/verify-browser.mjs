@@ -83,6 +83,8 @@ const EXPECT_3D_STAGE_PATHS = new Set([
 const SCREENSHOT_FULL_PATHS = new Set([
 	'/',
 	'/es/',
+	'/getting-started/',
+	'/es/getting-started/',
 	'/benchmarks/',
 	'/es/benchmarks/',
 	'/architecture/',

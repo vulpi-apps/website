@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, RELEASE_HISTORY, type Locale } from '../data/site';
 
@@ -20,6 +21,7 @@ const isEs = locale === 'es';
 	currentSlug="releases/"
 >
 	<section class="studio-page-head" aria-labelledby="releases-title">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
 			<p class="eyebrow studio-eyebrow">{isEs ? 'Historial de versiones' : 'Release History'}</p>
 			<h1 id="releases-title">{isEs ? 'Notas de lanzamiento' : 'Release Notes'}</h1>
@@ -38,7 +40,7 @@ const isEs = locale === 'es';
 				{
 					RELEASE_HISTORY.map((rel, idx) => (
 						<li class="release-rail-item" id={rel.tag}>
-							<article class={`studio-panel ${idx === 0 ? 'studio-panel-fox reticle-box' : 'studio-panel-v'}`}>
+							<article class={`studio-panel ${idx === 0 ? 'studio-panel-fox reticle-box' : 'studio-panel-v'}`} data-spotlight-card>
 								<div class="card-header-row">
 									<SectionHeading id={`release-${rel.tag.replace(/\./g, '-')}`} level="h2" locale={locale}>
 										<a href={rel.url} rel="noopener noreferrer">{rel.tag}</a>

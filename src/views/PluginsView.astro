@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { type Locale } from '../data/site';
 import { CORE_PLUGINS, DESKTOP_FEATURES } from '../data/plugins';
@@ -21,6 +22,7 @@ const isEs = locale === 'es';
 	currentSlug="plugins/"
 >
 	<section class="studio-page-head" aria-labelledby="plugins-title">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
 			<p class="eyebrow studio-eyebrow">{isEs ? 'Ecosistema de plugins' : 'Plugin Ecosystem'}</p>
 			<h1 id="plugins-title">{isEs ? 'Plugins oficiales y capacidades de escritorio' : 'Official Plugins & Desktop Capabilities'}</h1>
@@ -38,6 +40,24 @@ const isEs = locale === 'es';
 
 	<section class="section">
 		<div class="wrap">
+			<div class="telemetry-strip telemetry-strip-3" data-spotlight-card style="margin-bottom: 2rem;">
+				<div class="telemetry-cell">
+					<span class="telemetry-label">{isEs ? 'Módulos oficiales' : 'Official modules'}</span>
+					<strong class="telemetry-value" data-count-value>{CORE_PLUGINS.length}</strong>
+					<span class="telemetry-delta">{isEs ? 'V puro + @vulpi-apps/plugin-*' : 'Pure V + @vulpi-apps/plugin-*'}</span>
+				</div>
+				<div class="telemetry-cell">
+					<span class="telemetry-label">{isEs ? 'Puente IPC tipado' : 'Typed IPC bridge'}</span>
+					<strong class="telemetry-value" data-count-value>103</strong>
+					<span class="telemetry-delta">{isEs ? 'CommandSpecs con permisos' : 'Capability-gated CommandSpecs'}</span>
+				</div>
+				<div class="telemetry-cell">
+					<span class="telemetry-label">{isEs ? 'Escritorio nativo' : 'Native desktop'}</span>
+					<strong class="telemetry-value" data-count-value>{DESKTOP_FEATURES.length}</strong>
+					<span class="telemetry-delta">Linux · macOS · Windows</span>
+				</div>
+			</div>
+
 			<div class="section-head">
 				<SectionHeading id="official-plugins" level="h2" locale={locale}>
 					{isEs ? 'Plugins oficiales (103 CommandSpecs)' : 'Official Plugins (103 CommandSpecs)'}

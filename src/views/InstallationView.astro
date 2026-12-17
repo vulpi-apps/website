@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
 import SectionHeading from '../components/SectionHeading.astro';
@@ -41,6 +42,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 	currentSlug="installation/"
 >
 	<section class="studio-page-head" aria-labelledby="installation-title">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
 			<p class="eyebrow studio-eyebrow">{isEs ? `Instalación y canales · ${SITE_CONFIG.latestTag}` : `Setup & Distribution · ${SITE_CONFIG.latestTag}`}</p>
 			<h1 id="installation-title">{isEs ? 'Instalación de Vulpi' : 'Installing Vulpi'}</h1>
@@ -60,7 +62,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 	<section class="section">
 		<div class="wrap">
 			<ol class="step-rail" style="list-style:none;margin:0 0 2.25rem;padding:0;">
-				<li class="step-rail-item">
+				<li class="step-rail-item" data-spotlight-card>
 					<div class="step-rail-head">
 						<span class="step-rail-index">01</span>
 						<span class="pill pill-ok">npm</span>
@@ -74,7 +76,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 							: `@vulpi-apps/cli (${SITE_CONFIG.npmVersion}) ships the native binary with zero postinstall scripts; doctor and check run without V.`}
 					</p>
 				</li>
-				<li class="step-rail-item">
+				<li class="step-rail-item" data-spotlight-card>
 					<div class="step-rail-head">
 						<span class="step-rail-index">02</span>
 						<span class="pill pill-info">doctor</span>
@@ -88,7 +90,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 							: 'npx vulpi doctor inspects V 0.5.3+, C/C++ toolchains, WebView headers, and optional mobile SDKs.'}
 					</p>
 				</li>
-				<li class="step-rail-item">
+				<li class="step-rail-item" data-spotlight-card>
 					<div class="step-rail-head">
 						<span class="step-rail-index">03</span>
 						<span class="pill pill-fox">V 0.5.3+</span>
@@ -108,7 +110,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 				{isEs ? 'Canales de distribución del CLI' : 'CLI Distribution Channels'}
 			</SectionHeading>
 			<div class="grid-2" style="margin-bottom: 2rem;">
-				<article class="studio-panel studio-panel-ok">
+				<article class="studio-panel studio-panel-ok" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="npm-channel" level="h3" locale={locale}>
 							<code>@vulpi-apps/cli</code> &amp; <code>@vulpi-apps/api</code>
@@ -123,7 +125,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					</p>
 				</article>
 
-				<article class="studio-panel studio-panel-v">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="homebrew-channel" level="h3" locale={locale}>
 							vulpi-apps/homebrew-tap
@@ -138,7 +140,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					</p>
 				</article>
 
-				<article class="studio-panel studio-panel-ok">
+				<article class="studio-panel studio-panel-ok" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="aur-channel" level="h3" locale={locale}>
 							<code>vulpi-bin</code> &amp; <code>vulpi</code>
@@ -153,7 +155,7 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					</p>
 				</article>
 
-				<article class="studio-panel studio-panel-fox">
+				<article class="studio-panel studio-panel-fox" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="github-actions-channel" level="h3" locale={locale}>
 							<code>vulpi-apps/action@v1</code>
