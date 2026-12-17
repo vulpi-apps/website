@@ -46,24 +46,24 @@ const s = DEZ_BLOG_STATS;
 	<article class="section">
 		<div class="wrap blog-article">
 			<div class="blog-kpi-strip" role="region" aria-label={isEs ? 'Métricas clave de la migración Dez' : 'Key Dez migration metrics'}>
-				<div class="blog-kpi">
+				<div class="blog-kpi" data-spotlight-card>
 					<span class="pill pill-fox">{s.combinedCacheRatio} {isEs ? 'menor' : 'smaller'}</span>
-					<strong>{s.combinedCacheVulpi}</strong>
+					<strong data-count-value>{s.combinedCacheVulpi}</strong>
 					<p>{isEs ? `Caché dev+release vs ${s.combinedCacheTauri} en Tauri v2` : `Dev+release cache vs ${s.combinedCacheTauri} in Tauri v2`}</p>
 				</div>
-				<div class="blog-kpi">
+				<div class="blog-kpi studio-panel-ok" data-spotlight-card>
 					<span class="pill pill-ok">{s.binaryRatio} {isEs ? 'menor' : 'smaller'}</span>
-					<strong>{s.binaryVulpi}</strong>
+					<strong data-count-value>{s.binaryVulpi}</strong>
 					<p>{isEs ? `Binario sin símbolos vs ${s.binaryTauri} en Tauri v2` : `Stripped binary vs ${s.binaryTauri} in Tauri v2`}</p>
 				</div>
-				<div class="blog-kpi">
+				<div class="blog-kpi studio-panel-v" data-spotlight-card>
 					<span class="pill pill-info">{s.cleanBuildRatio} {isEs ? 'más rápida' : 'faster'}</span>
-					<strong>{s.cleanBuildVulpi}</strong>
+					<strong data-count-value>{s.cleanBuildVulpi}</strong>
 					<p>{isEs ? `Compilación limpia vs ${s.cleanBuildTauri} en Tauri v2` : `Clean release build vs ${s.cleanBuildTauri} in Tauri v2`}</p>
 				</div>
-				<div class="blog-kpi">
+				<div class="blog-kpi studio-panel-ok" data-spotlight-card>
 					<span class="pill pill-ok">6 / 6 E2E</span>
-					<strong>{s.ipcVulpi}</strong>
+					<strong data-count-value>{s.ipcVulpi}</strong>
 					<p>{isEs ? `IPC E2E WebDriver vs ${s.ipcTauri} · Arranque ${s.startupVulpi}` : `WebDriver E2E IPC vs ${s.ipcTauri} · Startup ${s.startupVulpi}`}</p>
 				</div>
 			</div>

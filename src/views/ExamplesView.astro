@@ -52,7 +52,7 @@ const probeExamples = EXAMPLES.filter((ex) => !ex.featured);
 			<div class="case-ledger" style="margin-bottom: 2.5rem;">
 				{
 					primaryShowcase && (
-						<article class="studio-panel studio-panel-fox" id={`showcase-${primaryShowcase.id}`}>
+						<article class="studio-panel studio-panel-fox" data-spotlight-card id={`showcase-${primaryShowcase.id}`}>
 							<div class="card-header-row">
 								<SectionHeading id={`showcase-${primaryShowcase.id}-heading`} level="h3" locale={locale}>
 									<a href={primaryShowcase.url}>{primaryShowcase.name}</a>
@@ -72,7 +72,7 @@ const probeExamples = EXAMPLES.filter((ex) => !ex.featured);
 				<div class="case-ledger-list">
 					{
 						secondaryShowcases.map((item) => (
-							<article class="studio-panel studio-panel-v case-ledger-row" id={`showcase-${item.id}`}>
+							<article class="studio-panel studio-panel-v case-ledger-row" data-spotlight-card id={`showcase-${item.id}`}>
 								<div class="card-header-row">
 									<SectionHeading id={`showcase-${item.id}-heading`} level="h3" locale={locale}>
 										<a href={item.url}>{item.name}</a>
@@ -88,7 +88,7 @@ const probeExamples = EXAMPLES.filter((ex) => !ex.featured);
 							</article>
 						))
 					}
-					<article class="studio-panel dez-case-card case-ledger-row">
+					<article class="studio-panel dez-case-card case-ledger-row" data-spotlight-card>
 						<div class="card-header-row">
 							<SectionHeading id="showcase-dez-heading" level="h3" locale={locale}>
 								<a href={localizedHref(locale, 'blog/migrating-dez-from-tauri-to-vulpi/')}>Dez (Tauri v2 → Vulpi)</a>
@@ -110,7 +110,7 @@ const probeExamples = EXAMPLES.filter((ex) => !ex.featured);
 			<div class="grid-2" style="margin-bottom: 2.5rem;">
 				{
 					featuredExamples.map((ex) => (
-						<article class="studio-panel studio-panel-fox" id={`example-${ex.slug}`}>
+						<article class="studio-panel studio-panel-fox" data-spotlight-card id={`example-${ex.slug}`}>
 							<div class="card-header-row">
 								<SectionHeading id={`example-${ex.slug}-heading`} level="h3" locale={locale}>
 									<a href={ex.url}>{ex.slug}</a>
@@ -128,7 +128,7 @@ const probeExamples = EXAMPLES.filter((ex) => !ex.featured);
 			<SectionHeading id="probe-index" locale={locale}>
 				{isEs ? 'Índice de sondas CLI e IPC' : 'CLI & IPC Probe Index'}
 			</SectionHeading>
-			<div class="probe-ledger" role="region" aria-label={isEs ? 'Índice de sondas y ejemplos CLI/IPC' : 'CLI and IPC probe index'}>
+			<div class="probe-ledger" data-spotlight-card role="region" aria-label={isEs ? 'Índice de sondas y ejemplos CLI/IPC' : 'CLI and IPC probe index'}>
 				{
 					probeExamples.map((ex) => (
 						<article class="probe-ledger-row" id={`example-${ex.slug}`}>

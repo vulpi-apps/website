@@ -39,7 +39,7 @@ const isEs = locale === 'es';
 			<div class="blog-list">
 				{
 					BLOG_POSTS.map((post) => (
-						<article class="blog-card studio-panel studio-panel-fox" id={`post-${post.slug}`}>
+						<article class="blog-card studio-panel studio-panel-fox" data-spotlight-card id={`post-${post.slug}`}>
 							<div class="blog-card-meta">
 								<span class="pill pill-fox">{isEs ? post.categoryEs : post.categoryEn}</span>
 								<time datetime={post.date}>{post.date}</time>
@@ -54,15 +54,15 @@ const isEs = locale === 'es';
 							<p class="blog-card-summary">{isEs ? post.summaryEs : post.summaryEn}</p>
 							<div class="blog-card-metrics">
 								<div class="blog-mini-stat">
-									<strong>{DEZ_BLOG_STATS.combinedCacheVulpi}</strong>
+									<strong data-count-value>{DEZ_BLOG_STATS.combinedCacheVulpi}</strong>
 									<span>{isEs ? `vs ${DEZ_BLOG_STATS.combinedCacheTauri} caché` : `vs ${DEZ_BLOG_STATS.combinedCacheTauri} cache`}</span>
 								</div>
 								<div class="blog-mini-stat">
-									<strong>{DEZ_BLOG_STATS.binaryVulpi}</strong>
+									<strong data-count-value>{DEZ_BLOG_STATS.binaryVulpi}</strong>
 									<span>{isEs ? `vs ${DEZ_BLOG_STATS.binaryTauri} binario` : `vs ${DEZ_BLOG_STATS.binaryTauri} binary`}</span>
 								</div>
 								<div class="blog-mini-stat">
-									<strong>{DEZ_BLOG_STATS.cleanBuildVulpi}</strong>
+									<strong data-count-value>{DEZ_BLOG_STATS.cleanBuildVulpi}</strong>
 									<span>{isEs ? `vs ${DEZ_BLOG_STATS.cleanBuildTauri} build` : `vs ${DEZ_BLOG_STATS.cleanBuildTauri} build`}</span>
 								</div>
 								<div class="blog-mini-stat">

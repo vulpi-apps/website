@@ -231,7 +231,7 @@ const telemetrySlots = [
 			<PlatformsBannerFrame locale={locale} compact />
 
 			<div class="platforms-showcase-grid">
-				<article class="studio-panel platform-card platform-card--desktop">
+				<article class="studio-panel platform-card platform-card--desktop" data-spotlight-card>
 					<div class="platform-card-top">
 						<div class="platform-card-id">
 							<span class="platform-icon-badge platform-icon-desktop" aria-hidden="true">
@@ -253,7 +253,7 @@ const telemetrySlots = [
 					</a>
 				</article>
 
-				<article class="studio-panel platform-card platform-card--desktop">
+				<article class="studio-panel platform-card platform-card--desktop" data-spotlight-card>
 					<div class="platform-card-top">
 						<div class="platform-card-id">
 							<span class="platform-icon-badge platform-icon-desktop" aria-hidden="true">
@@ -273,7 +273,7 @@ const telemetrySlots = [
 					</a>
 				</article>
 
-				<article class="studio-panel platform-card platform-card--desktop">
+				<article class="studio-panel platform-card platform-card--desktop" data-spotlight-card>
 					<div class="platform-card-top">
 						<div class="platform-card-id">
 							<span class="platform-icon-badge platform-icon-desktop" aria-hidden="true">
@@ -295,7 +295,7 @@ const telemetrySlots = [
 					</a>
 				</article>
 
-				<article class="studio-panel platform-card platform-card--mobile">
+				<article class="studio-panel platform-card platform-card--mobile" data-spotlight-card>
 					<div class="platform-card-top">
 						<div class="platform-card-id">
 							<span class="platform-icon-badge platform-icon-mobile" aria-hidden="true">
@@ -318,7 +318,7 @@ const telemetrySlots = [
 					</a>
 				</article>
 
-				<article class="studio-panel platform-card platform-card--mobile">
+				<article class="studio-panel platform-card platform-card--mobile" data-spotlight-card>
 					<div class="platform-card-top">
 						<div class="platform-card-id">
 							<span class="platform-icon-badge platform-icon-mobile" aria-hidden="true">
@@ -736,21 +736,21 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 
 			<div class="grid-4" aria-labelledby="next-heading">
 				<h2 id="next-heading" class="sr-only">{isEs ? 'Siguientes pasos' : 'Where to Next'}</h2>
-				<article class="studio-panel">
+				<article class="studio-panel" data-spotlight-card>
 					<SectionHeading id="next-install" level="h3" locale={locale}>
 						{isEs ? 'Instalación' : 'Install'}
 					</SectionHeading>
 					<p>{isEs ? `npm, Homebrew, AUR y Releases ${SITE_CONFIG.latestTag}.` : `npm, Homebrew, AUR, and ${SITE_CONFIG.latestTag} releases.`}</p>
 					<a href={localizedHref(locale, 'installation/')}>{isEs ? 'Instalar Vulpi →' : 'Install Vulpi →'}</a>
 				</article>
-				<article class="studio-panel">
+				<article class="studio-panel" data-spotlight-card>
 					<SectionHeading id="next-schemas" level="h3" locale={locale}>
 						{isEs ? 'Esquemas JSON' : 'JSON Schemas'}
 					</SectionHeading>
 					<p>{isEs ? 'Draft 2020-12 en VS Code, Zed y Neovim.' : 'Draft 2020-12 in VS Code, Zed, and Neovim.'}</p>
 					<a href={localizedHref(locale, 'schemas/')}>{isEs ? 'Ver esquemas →' : 'Browse schemas →'}</a>
 				</article>
-				<article class="studio-panel">
+				<article class="studio-panel" data-spotlight-card>
 					<SectionHeading id="next-migrate" level="h3" locale={locale}>
 						{isEs ? 'Migración' : 'Migration'}
 					</SectionHeading>
@@ -760,7 +760,7 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					</p>
 					<a href={localizedHref(locale, 'migrate/')}>{isEs ? 'Comparar conceptos →' : 'Compare concepts →'}</a>
 				</article>
-				<article class="studio-panel">
+				<article class="studio-panel" data-spotlight-card>
 					<SectionHeading id="next-platforms" level="h3" locale={locale}>
 						{isEs ? 'Madurez y plantillas' : 'Readiness & Starters'}
 					</SectionHeading>

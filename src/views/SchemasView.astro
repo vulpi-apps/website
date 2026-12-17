@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { localizedHref, type Locale } from '../data/site';
@@ -152,6 +153,7 @@ const schemas = [
 	currentSlug="schemas/"
 >
 	<section class="studio-page-head" aria-labelledby="schemas-title">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
 			<p class="eyebrow studio-eyebrow">JSON Schema Draft 2020-12</p>
 			<h1 id="schemas-title">{isEs ? 'Esquemas JSON públicos e integración IDE' : 'Public JSON Schemas & IDE Integration'}</h1>
@@ -247,7 +249,7 @@ const schemas = [
 				</SectionHeading>
 			</div>
 			<div class="grid-2">
-				<article class="studio-panel studio-panel-ok">
+				<article class="studio-panel studio-panel-ok" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="editor-vscode" level="h3" locale={locale}>
 							<code>.vscode/settings.json</code>
@@ -262,7 +264,7 @@ const schemas = [
 					<CodeBlock code={vscodeSnippet} lang="json" filename=".vscode/settings.json" locale={locale} marginless />
 				</article>
 
-				<article class="studio-panel studio-panel-v">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="editor-zed" level="h3" locale={locale}>
 							<code>.zed/settings.json</code>
@@ -277,7 +279,7 @@ const schemas = [
 					<CodeBlock code={zedSnippet} lang="json" filename=".zed/settings.json" locale={locale} marginless />
 				</article>
 
-				<article class="studio-panel studio-panel-warn">
+				<article class="studio-panel studio-panel-warn" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="editor-jetbrains" level="h3" locale={locale}>
 							{isEs ? 'Mapeos de esquema JSON' : 'JSON Schema Mappings'}
@@ -291,7 +293,7 @@ const schemas = [
 					</p>
 				</article>
 
-				<article class="studio-panel studio-panel-fox">
+				<article class="studio-panel studio-panel-fox" data-spotlight-card>
 					<div class="card-header-row">
 						<SectionHeading id="editor-neovim" level="h3" locale={locale}>
 							<code>nvim-lspconfig</code> (<code>jsonls</code>)

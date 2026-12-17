@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
@@ -54,6 +55,7 @@ v run examples/bridge-probe/`;
 	currentSlug="getting-started/"
 >
 	<section class="studio-page-head" aria-labelledby="getting-started-title">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
 			<p class="eyebrow studio-eyebrow">{isEs ? 'Inicio rápido · npm-First' : 'Quick Start · npm-First'}</p>
 			<h1 id="getting-started-title">{isEs ? 'Primeros pasos con Vulpi' : 'Getting Started with Vulpi'}</h1>
@@ -74,7 +76,7 @@ v run examples/bridge-probe/`;
 	<section class="section">
 		<div class="wrap">
 			<ol class="step-rail" style="list-style:none;margin:0 0 2.25rem;padding:0;">
-				<li class="step-rail-item">
+				<li class="step-rail-item" data-spotlight-card>
 					<div class="step-rail-head">
 						<span class="step-rail-index">01</span>
 						<span class="pill pill-fox">{isEs ? 'Plantilla' : 'Scaffold'}</span>
@@ -88,7 +90,7 @@ v run examples/bridge-probe/`;
 							: 'Run create-awesome-node-app or add @vulpi-apps/cli and @vulpi-apps/api to an existing Vite app.'}
 					</p>
 				</li>
-				<li class="step-rail-item">
+				<li class="step-rail-item" data-spotlight-card>
 					<div class="step-rail-head">
 						<span class="step-rail-index">02</span>
 						<span class="pill pill-info">{isEs ? 'Verificar' : 'Verify'}</span>
@@ -102,7 +104,7 @@ v run examples/bridge-probe/`;
 							: 'npx vulpi doctor and npx vulpi check . verify native headers, capabilities, and manifests.'}
 					</p>
 				</li>
-				<li class="step-rail-item">
+				<li class="step-rail-item" data-spotlight-card>
 					<div class="step-rail-head">
 						<span class="step-rail-index">03</span>
 						<span class="pill pill-ok">{isEs ? 'Compilar' : 'Ship'}</span>
@@ -144,7 +146,7 @@ v run examples/bridge-probe/`;
 			</div>
 
 			<div class="dispatch-split" style="margin-top: 2rem;">
-				<article class="studio-panel studio-panel-v">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<SectionHeading id="secondary-options" level="h2" locale={locale}>
 						{isEs ? '3. Opciones V-first y globales' : '3. V-first & global CLI'}
 					</SectionHeading>
@@ -156,7 +158,7 @@ v run examples/bridge-probe/`;
 					</p>
 				</article>
 
-				<article class="studio-panel studio-panel-fox">
+				<article class="studio-panel studio-panel-fox" data-spotlight-card>
 					<SectionHeading id="live-bridge-probe" level="h2" locale={locale}>
 						{isEs ? '4. Sonda en vivo del núcleo' : '4. Live core bridge probe'}
 					</SectionHeading>

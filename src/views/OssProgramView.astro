@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import { DEZ_COMPARISON_METRICS } from '../data/benchmarks';
@@ -67,6 +68,7 @@ const description = isEs
 	currentSlug="oss-program/"
 >
 	<section class="studio-page-head" aria-labelledby="oss-program-heading">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
 			<p class="eyebrow studio-eyebrow">
 				{isEs ? 'Programa de Migración Open Source' : 'Open-Source Migration Program'}
@@ -113,7 +115,7 @@ const description = isEs
 			</div>
 
 			<div class="grid-3">
-				<article class="studio-panel studio-panel-fox">
+				<article class="studio-panel studio-panel-fox" data-spotlight-card>
 					<span class="pill pill-fox">{isEs ? 'PR de Migración' : 'Migration PR'}</span>
 					<SectionHeading id="benefit-pr" level="h3" locale={locale}>
 						{isEs ? 'PR inicial o completo' : 'Starter or full migration PR'}
@@ -125,7 +127,7 @@ const description = isEs
 					</p>
 				</article>
 
-				<article class="studio-panel studio-panel-ok">
+				<article class="studio-panel studio-panel-ok" data-spotlight-card>
 					<span class="pill pill-ok">{isEs ? 'Acompañamiento' : 'Follow-Up Support'}</span>
 					<SectionHeading id="benefit-support" level="h3" locale={locale}>
 						{isEs ? 'Ventana de soporte post-migración' : 'Post-migration support window'}
@@ -137,7 +139,7 @@ const description = isEs
 					</p>
 				</article>
 
-				<article class="studio-panel studio-panel-v">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<span class="pill pill-info">{isEs ? 'Hoja de Ruta' : 'Roadmap Priority'}</span>
 					<SectionHeading id="benefit-roadmap" level="h3" locale={locale}>
 						{isEs ? 'Solicitudes priorizadas' : 'Prioritized framework requests'}
@@ -162,7 +164,7 @@ const description = isEs
 			</div>
 
 			<ol class="step-rail step-rail-4" style="list-style:none;margin:0;padding:0;">
-				<li class="step-rail-item">
+				<li class="step-rail-item" data-spotlight-card>
 					<div class="step-rail-head">
 						<span class="step-rail-index">01</span>
 						<span class="pill pill-fox">{isEs ? 'Solicitud' : 'Apply'}</span>
@@ -177,7 +179,7 @@ const description = isEs
 					</p>
 				</li>
 
-				<li class="step-rail-item">
+				<li class="step-rail-item" data-spotlight-card>
 					<div class="step-rail-head">
 						<span class="step-rail-index">02</span>
 						<span class="pill pill-info">{isEs ? 'Alcance' : 'Scope'}</span>
@@ -192,7 +194,7 @@ const description = isEs
 					</p>
 				</li>
 
-				<li class="step-rail-item">
+				<li class="step-rail-item" data-spotlight-card>
 					<div class="step-rail-head">
 						<span class="step-rail-index">03</span>
 						<span class="pill pill-ok">{isEs ? 'PR en abierto' : 'Open PR'}</span>
@@ -207,7 +209,7 @@ const description = isEs
 					</p>
 				</li>
 
-				<li class="step-rail-item">
+				<li class="step-rail-item" data-spotlight-card>
 					<div class="step-rail-head">
 						<span class="step-rail-index">04</span>
 						<span class="pill pill-warn">{isEs ? 'Soporte' : 'Support'}</span>
@@ -251,24 +253,24 @@ const description = isEs
 				</div>
 			</div>
 
-			<div class="telemetry-strip telemetry-strip-3">
+			<div class="telemetry-strip telemetry-strip-3" data-spotlight-card>
 				<div class="telemetry-cell">
 					<span class="telemetry-label">{isEs ? 'Caché dev+release' : 'Combined dev+release cache'}</span>
-					<strong class="telemetry-value">{dezCacheVulpi}</strong>
+					<strong class="telemetry-value" data-count-value>{dezCacheVulpi}</strong>
 					<span class="telemetry-delta">
 						{isEs ? `${dezCacheRatio} menor (${dezCacheTauri} Tauri)` : `${dezCacheRatio} smaller (${dezCacheTauri} Tauri)`}
 					</span>
 				</div>
 				<div class="telemetry-cell">
 					<span class="telemetry-label">{isEs ? 'Binario Dez sin símbolos' : 'Dez stripped binary'}</span>
-					<strong class="telemetry-value">{dezBinaryVulpi}</strong>
+					<strong class="telemetry-value" data-count-value>{dezBinaryVulpi}</strong>
 					<span class="telemetry-delta">
 						{isEs ? `${dezBinaryRatio} menor (${dezBinaryTauri} Tauri)` : `${dezBinaryRatio} smaller (${dezBinaryTauri} Tauri)`}
 					</span>
 				</div>
 				<div class="telemetry-cell">
 					<span class="telemetry-label">{isEs ? 'Compilación limpia CI' : 'Clean CI build time'}</span>
-					<strong class="telemetry-value">{dezCleanBuildVulpi}</strong>
+					<strong class="telemetry-value" data-count-value>{dezCleanBuildVulpi}</strong>
 					<span class="telemetry-delta">
 						{isEs ? `${dezCleanBuildRatio} más rápido (${dezCleanBuildTauri} Tauri)` : `${dezCleanBuildRatio} faster (${dezCleanBuildTauri} Tauri)`}
 					</span>
@@ -287,7 +289,7 @@ const description = isEs
 			</div>
 
 			<div class="dispatch-split">
-				<article class="studio-panel studio-panel-ok">
+				<article class="studio-panel studio-panel-ok" data-spotlight-card>
 					<SectionHeading id="eligibility-who" level="h3" locale={locale}>
 						{isEs ? 'Quién puede postularse' : 'Who can apply'}
 					</SectionHeading>
@@ -298,7 +300,7 @@ const description = isEs
 					</p>
 				</article>
 
-				<article class="studio-panel studio-panel-v">
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<SectionHeading id="eligibility-bandwidth" level="h3" locale={locale}>
 						{isEs ? 'Capacidad y cero PRs no solicitados' : 'Bandwidth & zero unsolicited PRs'}
 					</SectionHeading>
@@ -314,7 +316,7 @@ const description = isEs
 
 	<section class="section" aria-labelledby="apply-cta-heading">
 		<div class="wrap">
-			<div class="studio-panel studio-panel-fox reticle-box" style="padding: clamp(1.35rem, 3vw, 2rem);">
+			<div class="studio-panel studio-panel-fox reticle-box" data-spotlight-card style="padding: clamp(1.35rem, 3vw, 2rem);">
 				<p class="eyebrow" style="margin-bottom: 0.35rem;">
 					{isEs ? 'Postulaciones abiertas' : 'Applications Open'}
 				</p>

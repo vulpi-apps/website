@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import { type Locale } from '../data/site';
 import { buildSearchIndex } from '../data/searchIndex';
 
@@ -22,6 +23,7 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 	currentSlug="search/"
 >
 	<section class="studio-page-head" aria-labelledby="search-title">
+		<ShaderBackdrop variant="subpage" />
 		<div class="wrap">
 			<p class="eyebrow studio-eyebrow">{isEs ? 'Búsqueda local' : 'Client-Side Search'}</p>
 			<h1 id="search-title">{isEs ? 'Buscar en el portal Vulpi' : 'Search Vulpi Documentation'}</h1>
@@ -73,7 +75,7 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 			<div id="vulpi-search-results" class="grid-2">
 				{
 					docs.map((item, idx) => (
-						<article class="studio-panel" data-search-item data-category={item.category} data-haystack={`${item.title} ${item.category} ${item.summary} ${item.keywords}`.toLowerCase()}>
+						<article class="studio-panel" data-spotlight-card data-search-item data-category={item.category} data-haystack={`${item.title} ${item.category} ${item.summary} ${item.keywords}`.toLowerCase()}>
 							<span class="pill pill-info">{item.category}</span>
 							<h2 id={`search-item-${idx}`} style="font-size:1.12rem;margin:0;"><a href={item.url}>{item.title}</a></h2>
 							<p>{item.summary}</p>
