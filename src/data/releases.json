@@ -1,13 +1,20 @@
 {
-  "latest": "v0.20.0",
-  "latestVersion": "0.20.0",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.0",
+  "latest": "v0.20.1",
+  "latestVersion": "0.20.1",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.1",
   "latestDate": "2026-12-17",
-  "npmVersion": "0.20.0",
-  "jsLatestTag": "v0.20.0",
+  "npmVersion": "0.20.1",
+  "jsLatestTag": "v0.20.1",
   "status": "pre-release",
-  "syncedAt": "2026-12-17T20:25:00Z",
+  "syncedAt": "2026-12-17T21:42:50Z",
   "releases": [
+    {
+      "tag": "v0.20.1",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.1",
+      "date": "2026-12-17",
+      "summaryEn": "Restores Linux inner_size and set_size menubar symmetry (#183) and aligns @vulpi-apps/*@0.20.1 npm packages.",
+      "summaryEs": "Restaura la simetría entre inner_size y set_size en Linux cuando hay barra de menú (#183) y alinea los paquetes npm @vulpi-apps/*@0.20.1."
+    },
     {
       "tag": "v0.20.0",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.0",
