@@ -767,10 +767,12 @@ h3:focus-within .heading-anchor,
 }
 
 .hero-headline {
+	font-size: clamp(1.75rem, 3.9vw, 3.15rem);
 	margin-bottom: 0.9rem;
 }
 
 .hero-headline-accent {
+	display: block;
 	color: var(--accent-fox-text);
 }
 
@@ -2389,13 +2391,15 @@ tbody tr:last-child td {
 
 .scorecard-badge-group {
 	display: inline-flex;
+	flex-direction: row;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.45rem 0.55rem;
+	gap: 0.5rem;
+	max-width: 100%;
 }
 
 .scorecard-badge-group.is-compact {
-	gap: 0.4rem 0.5rem;
+	gap: 0.5rem;
 }
 
 .scorecard-badge-link {
