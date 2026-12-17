@@ -345,9 +345,9 @@ const ogImageAlt =
 					}
 					if (copyAnnouncer) {
 						copyAnnouncer.textContent = '';
-						window.requestAnimationFrame(() => {
+						window.setTimeout(() => {
 							copyAnnouncer.textContent = copiedSectionLabel;
-						});
+						}, 0);
 					}
 
 					const prev = anchorFeedbackTimers.get(anchor);
