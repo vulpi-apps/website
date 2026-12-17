@@ -44,8 +44,8 @@ const description = isEs
 			<h1>{isEs ? 'Arquitectura y modelo de seguridad' : 'Architecture & Security Model'}</h1>
 			<p>
 				{isEs
-					? 'Superficie nativa mínima en V puro, sin puertos localhost abiertos por defecto, con permisos verificados por origen y confinamiento a nivel de sistema operativo.'
-					: 'Minimal pure-V native surface with deny-by-default permissions, per-window origin isolation, and OS-level confinement.'}
+					? 'Huella nativa mínima en V puro, sin puertos localhost abiertos por defecto, con permisos verificados por origen y confinamiento a nivel de sistema operativo'
+					: 'Minimal pure-V native footprint with deny-by-default permissions, per-window origin isolation, and OS-level confinement'}
 			</p>
 			<nav class="studio-jump-nav" aria-label={isEs ? 'Saltar a sección' : 'Jump to section'}>
 				<a href="#module-dag">{isEs ? 'DAG modular y sandbox' : 'Module DAG & Sandbox'}</a>
@@ -91,8 +91,8 @@ const description = isEs
 					</SectionHeading>
 					<p>
 						{isEs
-							? 'Las llamadas invoke(), invokeBinary(), listen(), emit() y createStreamChannel() operan sobre ipc.Router con cargas binarias sin copia vía vulpi://ipc-bin/.'
-							: 'Frontend invoke(), invokeBinary(), listen(), emit(), and createStreamChannel() calls route through ipc.Router with raw binary payloads via vulpi://ipc-bin/.'}
+							? 'Las llamadas invoke(), invokeBinary(), listen(), emit() y createStreamChannel() operan sobre ipc.Router con cargas binarias sin copia vía vulpi://ipc-bin/'
+							: 'Frontend invoke(), invokeBinary(), listen(), emit(), and createStreamChannel() calls route through ipc.Router with raw binary payloads via vulpi://ipc-bin/'}
 					</p>
 				</article>
 				<article class="studio-panel studio-panel-ok" data-spotlight-card>
@@ -102,8 +102,8 @@ const description = isEs
 					</SectionHeading>
 					<p>
 						{isEs
-							? 'Confinamiento nativo (Landlock + Seccomp-BPF, Seatbelt y Win32 Job Objects), fs multiraíz contra escapes por symlink y cliente HTTP con protección SSRF/DNS-rebinding.'
-							: 'OS confinement (Landlock + Seccomp-BPF, Seatbelt, and Win32 Job Objects), multi-root fs rejecting symlink escapes, and HTTP SSRF/DNS-rebinding protection.'}
+							? 'Confinamiento nativo (Landlock + Seccomp-BPF, Seatbelt y Win32 Job Objects), fs multiraíz contra escapes por symlink y cliente HTTP con protección SSRF/DNS-rebinding'
+							: 'OS confinement (Landlock + Seccomp-BPF, Seatbelt, and Win32 Job Objects), multi-root fs rejecting symlink escapes, and HTTP SSRF/DNS-rebinding protection'}
 					</p>
 				</article>
 				<article class="studio-panel studio-panel-warn" data-spotlight-card>
@@ -113,8 +113,8 @@ const description = isEs
 					</SectionHeading>
 					<p>
 						{isEs
-							? 'Valida firmas Ed25519 sobre manifiestos HTTPS antes de descargar, comprueba resúmenes SHA-256, ordenamiento SemVer y protección contra retrocesos.'
-							: 'Verifies Ed25519 signatures over HTTPS manifests prior to download, checks SHA-256 digests, enforces SemVer channel matching, and blocks downgrades.'}
+							? 'Valida firmas Ed25519 sobre manifiestos HTTPS antes de descargar, comprueba resúmenes SHA-256, ordenamiento SemVer y protección contra retrocesos'
+							: 'Verifies Ed25519 signatures over HTTPS manifests prior to download, checks SHA-256 digests, enforces SemVer channel matching, and blocks downgrades'}
 					</p>
 				</article>
 				<article class="studio-panel studio-panel-v" data-spotlight-card>
@@ -136,11 +136,11 @@ const description = isEs
 					<p>
 						{isEs ? (
 							<>
-								Manifiestos <code>vulpi.config.json</code>, <code>capabilities/*.json</code>, updater y resource-manifest validados por el CLI (<code>vulpi check</code>) y en tu IDE vía <code>/schemas/v1/</code>.
+								Manifiestos <code>vulpi.config.json</code>, <code>capabilities/*.json</code>, updater y resource-manifest validados por el CLI (<code>vulpi check</code>) y en tu IDE vía <code>/schemas/v1/</code>
 							</>
 						) : (
 							<>
-								Manifests for <code>vulpi.config.json</code>, <code>capabilities/*.json</code>, updater, and resource-manifest validated by <code>vulpi check</code> and in-editor via <code>/schemas/v1/</code>.
+								Manifests for <code>vulpi.config.json</code>, <code>capabilities/*.json</code>, updater, and resource-manifest validated by <code>vulpi check</code> and in-editor via <code>/schemas/v1/</code>
 							</>
 						)}
 					</p>

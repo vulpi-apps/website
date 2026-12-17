@@ -4,7 +4,6 @@ import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import VulpiLiveStage from '../components/VulpiLiveStage.astro';
 import ArchStackDiagram from '../components/ArchStackDiagram.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
 import BenchmarkCharts from '../components/BenchmarkCharts.astro';
 import NarrativePillars from '../components/NarrativePillars.astro';
 import CodeBlock from '../components/CodeBlock.astro';
@@ -27,8 +26,8 @@ const copyLabel = isEs ? 'Copiar' : 'Copy';
 const copiedLabel = isEs ? '¡Copiado!' : 'Copied!';
 
 const title = isEs
-	? 'Vulpi: Interfaces web. Potencia nativa en V.'
-	: 'Vulpi: Web interfaces. Native V power.';
+	? 'Vulpi: Interfaces web, potencia nativa en V'
+	: 'Vulpi: Web interfaces, native V power';
 const description = isEs
 	? 'Framework multiplataforma de escritorio y móvil en V sobre WebViews nativos del sistema operativo, IPC tipado V↔TS, permisos denegados por defecto, BinaryStore, streaming Range y desarrollo QR.'
 	: 'Cross-platform desktop and mobile framework in V using OS-native WebViews, typed V↔TS IPC, deny-by-default capabilities, BinaryStore, Range streaming, and QR mobile dev.';
@@ -39,32 +38,32 @@ const quickstartModes = [
 		label: 'npm',
 		code: `npm install --save-dev @vulpi-apps/cli\nnpm install @vulpi-apps/api\nnpx vulpi doctor && npx vulpi check .`,
 		caption: isEs
-			? `npm (${SITE_CONFIG.latestTag}): CLI nativo precompilado sin postinstall.`
-			: `npm (${SITE_CONFIG.latestTag}): prebuilt native CLI with zero postinstall.`,
+			? `npm (${SITE_CONFIG.latestTag}): CLI nativo precompilado sin postinstall`
+			: `npm (${SITE_CONFIG.latestTag}): prebuilt native CLI with zero postinstall`,
 	},
 	{
 		id: 'cna',
 		label: 'Node App',
 		code: `npx create-awesome-node-app my-app --template vulpi-vite-starter\ncd my-app && npm install && npx vulpi doctor && npx vulpi dev`,
 		caption: isEs
-			? 'Vite + TS + @vulpi-apps/* (React, Vue, Svelte, Solid, Preact, Astro) sin instalar V antes.'
-			: 'Vite + TS + @vulpi-apps/* (React, Vue, Svelte, Solid, Preact, Astro) with zero global setup.',
+			? 'Vite + TS + @vulpi-apps/* (React, Vue, Svelte, Solid, Preact, Astro) sin instalar V antes'
+			: 'Vite + TS + @vulpi-apps/* (React, Vue, Svelte, Solid, Preact, Astro) with zero global setup',
 	},
 	{
 		id: 'cva',
 		label: 'Vlang App',
 		code: `create-vlang-app my-app --template vulpi\ncd my-app && npx vulpi check .`,
 		caption: isEs
-			? 'Plantilla V-first (create-vlang-app@0.2.4) con MockBackend y esquemas JSON.'
-			: 'V-first starter (create-vlang-app@0.2.4) with MockBackend tests and JSON Schemas.',
+			? 'Plantilla V-first (create-vlang-app@0.2.4) con MockBackend y esquemas JSON'
+			: 'V-first starter (create-vlang-app@0.2.4) with MockBackend tests and JSON Schemas',
 	},
 	{
 		id: 'cli',
 		label: 'Brew / AUR',
 		code: `brew install vulpi-apps/tap/vulpi   # macOS & Linux\nyay -S vulpi-bin                   # Arch Linux AUR`,
 		caption: isEs
-			? 'Canales globales junto a GitHub Releases y vulpi-apps/action@v1.'
-			: 'Global channels alongside GitHub Releases and vulpi-apps/action@v1.',
+			? 'Canales globales junto a GitHub Releases y vulpi-apps/action@v1'
+			: 'Global channels alongside GitHub Releases and vulpi-apps/action@v1',
 	},
 ];
 
@@ -111,13 +110,13 @@ const telemetrySlots = [
 						: `${SITE_CONFIG.latestTag} · MIT · 5 Platforms · V 0.5.3+`}
 				</p>
 				<h1 id="hero-heading" class="hero-headline">
-					{isEs ? 'Interfaces web.' : 'Web interfaces.'}{' '}
-					<span class="hero-headline-accent">{isEs ? 'Potencia nativa en V.' : 'Native V power.'}</span>
+					{isEs ? 'Interfaces web,' : 'Web interfaces,'}{' '}
+					<span class="hero-headline-accent">{isEs ? 'potencia nativa en V' : 'native V power'}</span>
 				</h1>
 				<p class="lede">
 					{isEs
-						? 'Apps en V sobre WebViews del sistema operativo, con IPC tipado V↔TS, permisos denegados por defecto y cero Chromium.'
-						: 'V apps on OS-native WebViews with typed V↔TS IPC, deny-by-default permissions, and zero bundled Chromium.'}
+						? 'Apps en V sobre WebViews del sistema operativo, con IPC tipado V↔TS, permisos denegados por defecto y cero Chromium'
+						: 'V apps on OS-native WebViews with typed V↔TS IPC, deny-by-default permissions, and zero bundled Chromium'}
 				</p>
 
 				<div class="qs-box" data-qs-root>
@@ -227,8 +226,6 @@ const telemetrySlots = [
 					{isEs ? 'Matriz completa de plataformas →' : 'Full platform matrix →'}
 				</a>
 			</div>
-
-			<PlatformsBannerFrame locale={locale} compact />
 
 			<div class="platforms-showcase-grid">
 				<article class="studio-panel platform-card platform-card--desktop" data-spotlight-card>
@@ -522,8 +519,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 						</SectionHeading>
 						<p>
 							{isEs
-								? 'SARIF, Action SHAs de 40 chars, SHA256SUMS y CycloneDX 1.5.'
-								: 'SARIF, 40-char Action SHAs, SHA256SUMS, and CycloneDX 1.5.'}
+								? 'SARIF, Action SHAs de 40 chars, SHA256SUMS y CycloneDX 1.5'
+								: 'SARIF, 40-char Action SHAs, SHA256SUMS, and CycloneDX 1.5'}
 						</p>
 					</div>
 					<div class="security-pillar">
@@ -532,8 +529,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 						</SectionHeading>
 						<p>
 							{isEs
-								? 'Atestaciones verificables y @vulpi-apps/* OIDC sin postinstall.'
-								: 'Verifiable attestations and zero-postinstall OIDC @vulpi-apps/*.'}
+								? 'Atestaciones verificables y @vulpi-apps/* OIDC sin postinstall'
+								: 'Verifiable attestations and zero-postinstall OIDC @vulpi-apps/*'}
 						</p>
 					</div>
 					<div class="security-pillar">
@@ -542,8 +539,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 						</SectionHeading>
 						<p>
 							{isEs
-								? 'SAST en FFI/TS/Actions y fuzzing de capacidades, IPC y HTTP.'
-								: 'FFI/TS/Actions SAST and fuzzing over capabilities, IPC, and HTTP.'}
+								? 'SAST en FFI/TS/Actions y fuzzing de capacidades, IPC y HTTP'
+								: 'FFI/TS/Actions SAST and fuzzing over capabilities, IPC, and HTTP'}
 						</p>
 					</div>
 					<div class="security-pillar">
@@ -552,8 +549,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 						</SectionHeading>
 						<p>
 							{isEs
-								? 'Landlock, Seccomp, Seatbelt, Job Objects y actualizador Ed25519.'
-								: 'Landlock, Seccomp, Seatbelt, Job Objects, and Ed25519 updater.'}
+								? 'Landlock, Seccomp, Seatbelt, Job Objects y actualizador Ed25519'
+								: 'Landlock, Seccomp, Seatbelt, Job Objects, and Ed25519 updater'}
 						</p>
 					</div>
 				</div>
@@ -695,8 +692,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					</SectionHeading>
 					<p style="margin: 0;">
 						{isEs
-							? 'Preparamos el PR de migración para apps open source en Electron, Tauri, Wails o Neutralinojs.'
-							: 'Free migration PRs for open-source Electron, Tauri, Wails, or Neutralinojs apps.'}
+							? 'Preparamos el PR de migración para apps open source en Electron, Tauri, Wails o Neutralinojs'
+							: 'Free migration PRs for open-source Electron, Tauri, Wails, or Neutralinojs apps'}
 					</p>
 					<div class="actions" style="margin-top: auto;">
 						<a class="btn btn-primary" href={localizedHref(locale, 'oss-program/')}>
@@ -740,14 +737,14 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					<SectionHeading id="next-install" level="h3" locale={locale}>
 						{isEs ? 'Instalación' : 'Install'}
 					</SectionHeading>
-					<p>{isEs ? `npm, Homebrew, AUR y Releases ${SITE_CONFIG.latestTag}.` : `npm, Homebrew, AUR, and ${SITE_CONFIG.latestTag} releases.`}</p>
+					<p>{isEs ? `npm, Homebrew, AUR y Releases ${SITE_CONFIG.latestTag}` : `npm, Homebrew, AUR, and ${SITE_CONFIG.latestTag} releases`}</p>
 					<a href={localizedHref(locale, 'installation/')}>{isEs ? 'Instalar Vulpi →' : 'Install Vulpi →'}</a>
 				</article>
 				<article class="studio-panel" data-spotlight-card>
 					<SectionHeading id="next-schemas" level="h3" locale={locale}>
 						{isEs ? 'Esquemas JSON' : 'JSON Schemas'}
 					</SectionHeading>
-					<p>{isEs ? 'Draft 2020-12 en VS Code, Zed y Neovim.' : 'Draft 2020-12 in VS Code, Zed, and Neovim.'}</p>
+					<p>{isEs ? 'Draft 2020-12 en VS Code, Zed y Neovim' : 'Draft 2020-12 in VS Code, Zed, and Neovim'}</p>
 					<a href={localizedHref(locale, 'schemas/')}>{isEs ? 'Ver esquemas →' : 'Browse schemas →'}</a>
 				</article>
 				<article class="studio-panel" data-spotlight-card>
@@ -756,7 +753,7 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					</SectionHeading>
 					<p>
 						<code>npx vulpi migrate</code>{' '}
-						{isEs ? 'desde Electron, Tauri y Wails.' : 'from Electron, Tauri, and Wails.'}
+						{isEs ? 'desde Electron, Tauri y Wails' : 'from Electron, Tauri, and Wails'}
 					</p>
 					<a href={localizedHref(locale, 'migrate/')}>{isEs ? 'Comparar conceptos →' : 'Compare concepts →'}</a>
 				</article>
@@ -764,7 +761,7 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					<SectionHeading id="next-platforms" level="h3" locale={locale}>
 						{isEs ? 'Madurez y plantillas' : 'Readiness & Starters'}
 					</SectionHeading>
-					<p>{isEs ? 'Matriz 1–10 por plataforma y plantillas CVA/CNA.' : 'Verified 1–10 matrix plus CVA and CNA starters.'}</p>
+					<p>{isEs ? 'Matriz 1-10 por plataforma y plantillas CVA/CNA' : 'Verified 1-10 matrix plus CVA and CNA starters'}</p>
 					<a href={localizedHref(locale, 'platforms/')}>{isEs ? 'Matriz de madurez →' : 'Platform matrix →'}</a>
 				</article>
 			</div>

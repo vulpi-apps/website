@@ -200,8 +200,8 @@ export const SECURITY_DOC: DocPageSpec = {
 						{
 							leadEn: 'Immutable Releases, Pinned SHAs & GITHUB_TOKEN:',
 							leadEs: 'Releases inmutables, SHAs fijados y GITHUB_TOKEN:',
-							textEn: 'Workflows default to `permissions: contents: read` with `persist-credentials: false`, elevating write scopes per job. Actions pin 40-char SHAs linted by Zizmor, and releases enforce `--verify-tag` with Immutable Releases.',
-							textEs: 'Los workflows arrancan con `permissions: contents: read` y `persist-credentials: false`, elevando permisos por job. Cada Action fija un SHA de 40 caracteres auditado por Zizmor y los releases exigen `--verify-tag`.',
+							textEn: 'Workflows default to `permissions: contents: read` with `persist-credentials: false`, granting write scopes only per job. Actions pin 40-char SHAs linted by Zizmor, and releases enforce `--verify-tag` with Immutable Releases.',
+							textEs: 'Los workflows arrancan con `permissions: contents: read` y `persist-credentials: false`, otorgando permisos de escritura solo por job. Cada Action fija un SHA de 40 caracteres auditado por Zizmor y los releases exigen `--verify-tag`.',
 						},
 						{
 							leadEn: 'CodeQL SAST & ClusterFuzzLite:',

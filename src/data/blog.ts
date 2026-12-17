@@ -30,7 +30,7 @@ export function fmtKibAsMib(kib: number): string {
 }
 
 export function fmtRatio(a: number, b: number): string {
-	if (!b) return '—';
+	if (!b) return '-';
 	return `${(a / b).toFixed(2)}×`;
 }
 

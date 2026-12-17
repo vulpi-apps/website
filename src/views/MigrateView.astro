@@ -42,8 +42,8 @@ const migrationPrompt = isEs
 			<h1 id="migrate-title">{isEs ? 'Migrar a Vulpi' : 'Migrating to Vulpi'}</h1>
 			<p>
 				{isEs
-					? 'Equivalencias de IPC y empaquetado, AI Agent Skills y el comando npx vulpi migrate (sin instalar V antes).'
-					: 'IPC and packaging mappings, AI Agent Skills, and npx vulpi migrate (no global V setup required).'}
+					? 'Equivalencias de IPC y empaquetado, AI Agent Skills y el comando npx vulpi migrate (sin instalar V antes)'
+					: 'IPC and packaging mappings, AI Agent Skills, and npx vulpi migrate (no global V setup required)'}
 			</p>
 			<nav class="studio-jump-nav" aria-label={isEs ? 'Rutas de migración' : 'Migration sections'}>
 				<a href="#ai-agent-skills">AI Agent Skills</a>
@@ -65,13 +65,13 @@ const migrationPrompt = isEs
 					</p>
 					<SectionHeading id="oss-migration-callout" level="h2" locale={locale}>
 						{isEs
-							? '¿Mantienes una app Open Source? Te ayudamos a migrarla.'
-							: 'Maintaining an Open-Source app? Apply for migration support.'}
+							? '¿Mantienes una app Open Source? Te ayudamos a migrarla'
+							: 'Maintaining an Open-Source app? Apply for migration support'}
 					</SectionHeading>
 					<p>
 						{isEs
-							? 'Los proyectos seleccionados reciben un PR de migración (inicial o completo), soporte post-migración y prioridad en el framework.'
-							: 'Selected projects receive a starter or full migration PR, post-migration support, and prioritized framework work.'}
+							? 'Los proyectos seleccionados reciben un PR de migración (inicial o completo), soporte post-migración y prioridad en el framework'
+							: 'Selected projects receive a starter or full migration PR, post-migration support, and prioritized framework work'}
 					</p>
 					<div class="actions" style="margin-top: auto;">
 						<a class="btn btn-primary" href={localizedHref(locale, 'oss-program/')}>
@@ -89,8 +89,8 @@ const migrationPrompt = isEs
 					</SectionHeading>
 					<p>
 						{isEs
-							? 'Analiza proyectos existentes y escribe vulpi.config.json y vulpi.capabilities.json con "$schema" al instante vía @vulpi-apps/cli.'
-							: 'Analyzes existing apps and writes schema-validated vulpi.config.json and vulpi.capabilities.json immediately via @vulpi-apps/cli.'}
+							? 'Analiza proyectos existentes y escribe vulpi.config.json y vulpi.capabilities.json con "$schema" al instante vía @vulpi-apps/cli'
+							: 'Analyzes existing apps and writes schema-validated vulpi.config.json and vulpi.capabilities.json immediately via @vulpi-apps/cli'}
 					</p>
 					<CodeBlock code={migrateCliSnippet} lang="bash" filename="npx vulpi migrate" locale={locale} marginless />
 				</article>
@@ -105,8 +105,8 @@ const migrationPrompt = isEs
 				</SectionHeading>
 				<p>
 					{isEs
-						? 'Playbooks verificados para Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf y agent-toolkit.'
-						: 'Verified playbooks for Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf, and agent-toolkit.'}
+						? 'Playbooks verificados para Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf y agent-toolkit'
+						: 'Verified playbooks for Claude Code, Cursor, Antigravity, OpenCode, Codex, Windsurf, and agent-toolkit'}
 				</p>
 
 				<div class="grid-2">
@@ -144,8 +144,8 @@ const migrationPrompt = isEs
 								<th scope="row"><span class="pill pill-fox">vulpi-migrate</span></th>
 								<td>
 									{isEs
-										? 'Migración paso a paso desde Tauri, Electron, Wails y Neutralinojs con tablas de API y checklist de paridad.'
-										: 'Step-by-step playbook from Tauri, Electron, Wails, and Neutralinojs with API mappings and parity checklists.'}
+										? 'Migración paso a paso desde Tauri, Electron, Wails y Neutralinojs con tablas de API y checklist de paridad'
+										: 'Step-by-step playbook from Tauri, Electron, Wails, and Neutralinojs with API mappings and parity checklists'}
 								</td>
 								<td>
 									<a href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-migrate" rel="noopener noreferrer">
@@ -157,8 +157,8 @@ const migrationPrompt = isEs
 								<th scope="row"><span class="pill pill-info">vulpi-build</span></th>
 								<td>
 									{isEs
-										? 'IPC tipado, capacidades denegadas por defecto, tests MockBackend, empaquetado y actualizador Ed25519.'
-										: 'Typed IPC, deny-by-default capabilities, MockBackend tests, bundling, and Ed25519 updates.'}
+										? 'IPC tipado, capacidades denegadas por defecto, tests MockBackend, empaquetado y actualizador Ed25519'
+										: 'Typed IPC, deny-by-default capabilities, MockBackend tests, bundling, and Ed25519 updates'}
 								</td>
 								<td>
 									<a href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-build" rel="noopener noreferrer">
@@ -170,8 +170,8 @@ const migrationPrompt = isEs
 								<th scope="row"><span class="pill pill-ok">vulpi-security</span></th>
 								<td>
 									{isEs
-										? 'Auditoría de permisos, orígenes IPC, navigation_filter, CSP, FS contra symlinks, sidecars y open_with.'
-										: 'Audit checklist for permissions, IPC origins, navigation_filter, CSP, symlink-safe FS, sidecars, and open_with.'}
+										? 'Auditoría de permisos, orígenes IPC, navigation_filter, CSP, FS contra symlinks, sidecars y open_with'
+										: 'Audit checklist for permissions, IPC origins, navigation_filter, CSP, symlink-safe FS, sidecars, and open_with'}
 								</td>
 								<td>
 									<a href="https://github.com/vulpi-apps/vulpi/tree/main/skills/vulpi-security" rel="noopener noreferrer">
@@ -271,8 +271,8 @@ const migrationPrompt = isEs
 					</div>
 					<p>
 						{isEs
-							? 'Elimina Chromium y Node.js empaquetados por defecto, moviendo la lógica del host a V compilado con capacidades denegadas por defecto.'
-							: 'Drops bundled Chromium and Node.js by default, moving host logic into compiled V behind deny-by-default capabilities.'}
+							? 'Elimina Chromium y Node.js empaquetados por defecto, moviendo la lógica del host a V compilado con capacidades denegadas por defecto'
+							: 'Drops bundled Chromium and Node.js by default, moving host logic into compiled V behind deny-by-default capabilities'}
 					</p>
 					<ul>
 						<li><code>ipcMain.handle</code> → <code>ipc.Router</code></li>
@@ -291,8 +291,8 @@ const migrationPrompt = isEs
 					</div>
 					<p>
 						{isEs
-							? 'Comparte WebView del sistema y capacidades explícitas, reemplazando Rust/Cargo por módulos V de compilación rápida y shims mínimos.'
-							: 'Shares OS webviews and explicit capabilities while replacing Rust/Cargo with fast-compiling V modules and minimal shims.'}
+							? 'Comparte WebView del sistema y capacidades explícitas, reemplazando Rust/Cargo por módulos V de compilación rápida y shims mínimos'
+							: 'Shares OS webviews and explicit capabilities while replacing Rust/Cargo with fast-compiling V modules and minimal shims'}
 					</p>
 					<ul>
 						<li><code>#[tauri::command]</code> → <code>app.router.register(...)</code></li>
@@ -311,8 +311,8 @@ const migrationPrompt = isEs
 					</div>
 					<p>
 						{isEs
-							? 'Reemplaza el enlace Go por reflexión con comandos tipados en V acotados por ventana, comando y origen.'
-							: 'Replaces Go reflection binding with explicit typed V commands scoped per window, command, and origin.'}
+							? 'Reemplaza el enlace Go por reflexión con comandos tipados en V acotados por ventana, comando y origen'
+							: 'Replaces Go reflection binding with explicit typed V commands scoped per window, command, and origin'}
 					</p>
 					<ul>
 						<li><code>wails dev / build</code> → <code>npx vulpi dev / build</code></li>
@@ -330,8 +330,8 @@ const migrationPrompt = isEs
 					</div>
 					<p>
 						{isEs
-							? 'Compila extensiones nativas directo en el binario V junto a los plugins oficiales, sin depender de un daemon WebSocket local.'
-							: 'Compiles native extensions straight into the V binary alongside official plugins without a local WebSocket daemon.'}
+							? 'Compila extensiones nativas directo en el binario V junto a los plugins oficiales, sin depender de un daemon WebSocket local'
+							: 'Compiles native extensions straight into the V binary alongside official plugins without a local WebSocket daemon'}
 					</p>
 					<ul>
 						<li><code>Neutralino.filesystem</code> → <code>vulpi.plugins.fs</code> + {isEs ? 'contención de rutas' : 'path containment'}</li>

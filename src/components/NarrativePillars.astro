@@ -82,7 +82,7 @@ const pillars = [
 			},
 		],
 		bodyEn: `Compile to native machine code without Rust proc-macro bottlenecks, callback lifetime friction, or multi-GB target/ caches (${m.androidTauriBuildRatio} faster on Android). You also avoid C++ CMake sprawl and manual memory hazards.`,
-		bodyEs: `Compila a código máquina nativo sin cuellos de proc-macros, fricción de lifetimes en callbacks ni cachés target/ de gigabytes (${m.androidTauriBuildRatio} más rápido en Android), evitando además el mantenimiento de CMake y errores de memoria en C++.`,
+		bodyEs: `Compila a código máquina nativo sin cuellos de proc-macros, fricción de lifetimes en callbacks ni cachés target/ de gigabytes (${m.androidTauriBuildRatio} más rápido en Android), sin lidiar con CMake ni errores manuales de memoria en C++.`,
 		icon: 'bolt',
 	},
 	{
@@ -131,8 +131,8 @@ const initialPillar = pillars[0];
 				</SectionHeading>
 				<p class="lede">
 					{isEs
-						? 'Medido en runners de GitHub Actions y co-desarrollado junto al compilador V.'
-						: 'Measured on GitHub Actions runners and co-developed with the V compiler.'}
+						? 'Medido en runners de GitHub Actions y co-desarrollado junto al compilador V'
+						: 'Measured on GitHub Actions runners and co-developed with the V compiler'}
 				</p>
 			</div>
 
@@ -145,7 +145,7 @@ const initialPillar = pillars[0];
 				/>
 				<div class="mascot-sticker-copy">
 					<span class="pill pill-fox">{SITE_CONFIG.latestTag} · MIT</span>
-					<strong>{isEs ? 'Ligero como un zorro.' : 'Quick like a fox.'}</strong>
+					<strong>{isEs ? 'Ligero como un zorro' : 'Quick like a fox'}</strong>
 					<span class="tabular-nums">
 						{isEs
 							? `${d.vulpiBinaryMib} escritorio · ${m.androidApkMib} APK · ${m.iosIpaMib} .ipa`

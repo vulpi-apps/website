@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import CodeBlock from '../components/CodeBlock.astro';
-import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
@@ -48,8 +47,8 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 			<h1 id="installation-title">{isEs ? 'Instalación de Vulpi' : 'Installing Vulpi'}</h1>
 			<p>
 				{isEs
-					? `Canales oficiales para el binario ${SITE_CONFIG.latestTag}: npm, Homebrew, Arch Linux AUR, GitHub Action y módulo raíz en V.`
-					: `Official distribution channels for ${SITE_CONFIG.latestTag}: npm, Homebrew, Arch Linux AUR, GitHub Action, and the root V module.`}
+					? `Canales oficiales para el binario ${SITE_CONFIG.latestTag}: npm, Homebrew, Arch Linux AUR, GitHub Action y módulo raíz en V`
+					: `Official distribution channels for ${SITE_CONFIG.latestTag}: npm, Homebrew, Arch Linux AUR, GitHub Action, and the root V module`}
 			</p>
 			<nav class="studio-jump-nav" aria-label={isEs ? 'Secciones de instalación' : 'Installation sections'}>
 				<a href="#cli-channels">{isEs ? 'Canales CLI' : 'CLI channels'}</a>
@@ -72,8 +71,8 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					</SectionHeading>
 					<p>
 						{isEs
-							? `@vulpi-apps/cli (${SITE_CONFIG.npmVersion}) incluye el binario nativo sin scripts postinstall; doctor y check funcionan sin V instalado.`
-							: `@vulpi-apps/cli (${SITE_CONFIG.npmVersion}) ships the native binary with zero postinstall scripts; doctor and check run without V.`}
+							? `@vulpi-apps/cli (${SITE_CONFIG.npmVersion}) incluye el binario nativo sin scripts postinstall; doctor y check funcionan sin V instalado`
+							: `@vulpi-apps/cli (${SITE_CONFIG.npmVersion}) ships the native binary with zero postinstall scripts; doctor and check run without V`}
 					</p>
 				</li>
 				<li class="step-rail-item" data-spotlight-card>
@@ -86,8 +85,8 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					</SectionHeading>
 					<p>
 						{isEs
-							? 'npx vulpi doctor verifica compilador V 0.5.3+, C/C++, cabeceras WebView y SDKs móviles opcionales.'
-							: 'npx vulpi doctor inspects V 0.5.3+, C/C++ toolchains, WebView headers, and optional mobile SDKs.'}
+							? 'npx vulpi doctor verifica compilador V 0.5.3+, C/C++, cabeceras WebView y SDKs móviles opcionales'
+							: 'npx vulpi doctor inspects V 0.5.3+, C/C++ toolchains, WebView headers, and optional mobile SDKs'}
 					</p>
 				</li>
 				<li class="step-rail-item" data-spotlight-card>
@@ -100,8 +99,8 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					</SectionHeading>
 					<p>
 						{isEs
-							? 'Agrega V 0.5.3+ y las cabeceras WebView del SO cuando ejecutes dev o build sobre código nativo.'
-							: 'Add V 0.5.3+ and OS WebView headers when running dev or build against custom native V code.'}
+							? 'Agrega V 0.5.3+ y las cabeceras WebView del SO cuando ejecutes dev o build sobre código nativo'
+							: 'Add V 0.5.3+ and OS WebView headers when running dev or build against custom native V code'}
 					</p>
 				</li>
 			</ol>
@@ -120,8 +119,8 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					<CodeBlock code={npmSnippet} lang="bash" filename="npm" locale={locale} marginless />
 					<p>
 						{isEs
-							? `Publicación OIDC Trusted con procedencia SLSA y binarios ${SITE_CONFIG.latestTag}, probada bajo --ignore-scripts.`
-							: `OIDC Trusted Publishing with SLSA provenance and ${SITE_CONFIG.latestTag} binaries, tested under --ignore-scripts.`}
+							? `Publicación OIDC Trusted con procedencia SLSA y binarios ${SITE_CONFIG.latestTag}, probada bajo --ignore-scripts`
+							: `OIDC Trusted Publishing with SLSA provenance and ${SITE_CONFIG.latestTag} binaries, tested under --ignore-scripts`}
 					</p>
 				</article>
 
@@ -135,8 +134,8 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					<CodeBlock code={brewSnippet} lang="bash" filename="Homebrew" locale={locale} marginless />
 					<p>
 						{isEs
-							? `Fórmula oficial sincronizada con sumas SHA-256 de ${SITE_CONFIG.latestTag} para macOS (arm64/Intel) y Linux (x86_64/arm64).`
-							: `Official formula synced to ${SITE_CONFIG.latestTag} SHA-256 digests for macOS (arm64/Intel) and Linux (x86_64/arm64).`}
+							? `Fórmula oficial sincronizada con sumas SHA-256 de ${SITE_CONFIG.latestTag} para macOS (arm64/Intel) y Linux (x86_64/arm64)`
+							: `Official formula synced to ${SITE_CONFIG.latestTag} SHA-256 digests for macOS (arm64/Intel) and Linux (x86_64/arm64)`}
 					</p>
 				</article>
 
@@ -150,8 +149,8 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					<CodeBlock code={aurSnippet} lang="bash" filename="AUR" locale={locale} marginless />
 					<p>
 						{isEs
-							? 'Activo en aur.archlinux.org para instalación precompilada o compilación desde fuente.'
-							: 'Live on aur.archlinux.org for prebuilt binary install or source builds.'}
+							? 'Activo en aur.archlinux.org para instalación precompilada o compilación desde fuente'
+							: 'Live on aur.archlinux.org for prebuilt binary install or source builds'}
 					</p>
 				</article>
 
@@ -165,8 +164,8 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 					<CodeBlock code={actionSnippet} lang="yaml" filename=".github/workflows/release.yml" locale={locale} marginless />
 					<p>
 						{isEs
-							? 'Valida esquemas, compila binarios, empaqueta instaladores, genera SHA256SUMS y firma manifiestos Ed25519 en CI.'
-							: 'Validates schemas, builds binaries, packages installers, writes SHA256SUMS, and signs Ed25519 manifests in CI.'}
+							? 'Valida esquemas, compila binarios, empaqueta instaladores, genera SHA256SUMS y firma manifiestos Ed25519 en CI'
+							: 'Validates schemas, builds binaries, packages installers, writes SHA256SUMS, and signs Ed25519 manifests in CI'}
 					</p>
 				</article>
 			</div>
@@ -177,27 +176,17 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 			<CodeBlock code="v install --git https://github.com/vulpi-apps/vulpi" lang="bash" filename="vpm" locale={locale} />
 			<p>
 				{isEs
-					? 'Todos los módulos viven en v.mod raíz y se importan como vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities y vulpi.plugins.*.'
-					: 'All modules live in the root v.mod and import as vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities, and vulpi.plugins.*.'}
+					? 'Todos los módulos viven en v.mod raíz y se importan como vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities y vulpi.plugins.*'
+					: 'All modules live in the root v.mod and import as vulpi.runtime, vulpi.webview, vulpi.ipc, vulpi.capabilities, and vulpi.plugins.*'}
 			</p>
-
-			<div style="margin-block: 1.75rem 2rem;">
-				<PlatformsBannerFrame
-					locale={locale}
-					compact
-					captionOverride={isEs
-						? 'Un mismo flujo CLI y binario nativo para Linux, macOS, Windows, Android e iOS.'
-						: 'One CLI workflow targeting Linux, macOS, Windows, Android, and iOS.'}
-				/>
-			</div>
 
 			<SectionHeading id="os-prerequisites" level="h2" locale={locale}>
 				{isEs ? 'Matriz de requisitos nativos por SO (solo para código V)' : 'OS Prerequisite Matrix (Custom V Builds Only)'}
 			</SectionHeading>
 			<p>
 				{isEs
-					? 'Instala V 0.5.3+ y las cabeceras WebView del SO solo cuando compiles código nativo en V (npx vulpi dev o build).'
-					: 'Install V 0.5.3+ and host WebView headers only when compiling custom V backend code (npx vulpi dev or build).'}
+					? 'Instala V 0.5.3+ y las cabeceras WebView del SO solo cuando compiles código nativo en V (npx vulpi dev o build)'
+					: 'Install V 0.5.3+ and host WebView headers only when compiling custom V backend code (npx vulpi dev or build)'}
 			</p>
 
 			<div
