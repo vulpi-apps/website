@@ -32,7 +32,7 @@ function fmtInt(val: number): string {
 }
 
 function fmtRatio(a: number, b: number, digits = 2): string {
-	if (!b) return '—';
+	if (!b) return '-';
 	return `${(a / b).toFixed(digits)}×`;
 }
 
@@ -115,7 +115,7 @@ function translateWebviewEngineEs(en: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// 1. RECORDED_BENCHMARKS — derived 100% from src/data/benchmarks-raw/latest.json
+// 1. RECORDED_BENCHMARKS: derived 100% from src/data/benchmarks-raw/latest.json
 // ---------------------------------------------------------------------------
 
 const cliArtifact = latestRaw.artifacts.find((a) => a.name === 'vulpi-cli')!;
@@ -236,7 +236,7 @@ export const RECORDED_BENCHMARKS = {
 } as const;
 
 // ---------------------------------------------------------------------------
-// 2. HEAD_TO_HEAD_METRICS — derived 100% from benchmarks-raw/head_to_head.json
+// 2. HEAD_TO_HEAD_METRICS: derived 100% from benchmarks-raw/head_to_head.json
 // ---------------------------------------------------------------------------
 
 export interface HeadToHeadFramework {
@@ -350,7 +350,7 @@ export const HEAD_TO_HEAD_METRICS = {
 } as const;
 
 // ---------------------------------------------------------------------------
-// 3. DEZ_COMPARISON_METRICS — derived 100% from benchmarks-raw/dez_comparison.json
+// 3. DEZ_COMPARISON_METRICS: derived 100% from benchmarks-raw/dez_comparison.json
 // ---------------------------------------------------------------------------
 
 export interface DezComparisonSide {
@@ -719,7 +719,7 @@ export const COMPETITOR_BASELINES = [
 ] as const;
 
 // ---------------------------------------------------------------------------
-// 5. MOBILE_BENCHMARK_METRICS — derived 100% from benchmarks-raw/mobile_head_to_head.json
+// 5. MOBILE_BENCHMARK_METRICS: derived 100% from benchmarks-raw/mobile_head_to_head.json
 // ---------------------------------------------------------------------------
 
 export type MobileFrameworkId = 'vulpi' | 'tauri' | 'capacitor' | 'react-native' | 'flutter';

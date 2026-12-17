@@ -99,39 +99,39 @@ const s = DEZ_BLOG_STATS;
 			</SectionHeading>
 			<p>
 				{isEs
-					? 'Portar el 100% de src-tauri/ a src-vulpi/ (vulpi-apps/dez #1–#4) y pasar los 6/6 shards E2E expuso casos borde reales que entraron directo en vulpi-apps/vulpi:'
-					: 'Porting 100% of src-tauri/ to src-vulpi/ (vulpi-apps/dez #1–#4) and passing all 6/6 E2E shards surfaced real edge cases that landed directly in vulpi-apps/vulpi:'}
+					? 'Portar el 100% de src-tauri/ a src-vulpi/ (vulpi-apps/dez #1-#4) y pasar los 6/6 shards E2E expuso casos borde reales que entraron directo en vulpi-apps/vulpi:'
+					: 'Porting 100% of src-tauri/ to src-vulpi/ (vulpi-apps/dez #1-#4) and passing all 6/6 E2E shards surfaced real edge cases that landed directly in vulpi-apps/vulpi:'}
 			</p>
 			<ul class="docs-list">
 				<li>
 					<strong>{isEs ? 'WebKitWebDriver:' : 'WebKitWebDriver:'}</strong>{' '}
 					{isEs
-						? 'Sesiones WebKitGTK 4.1 (is-controlled-by-automation y WebKitAutomationSession) con invoke/emit en @vulpi-apps/automation.'
-						: 'Linux WebKitGTK 4.1 automation (is-controlled-by-automation, WebKitAutomationSession) with async invoke/emit in @vulpi-apps/automation.'}
+						? 'Sesiones WebKitGTK 4.1 (is-controlled-by-automation y WebKitAutomationSession) con invoke/emit en @vulpi-apps/automation'
+						: 'Linux WebKitGTK 4.1 automation (is-controlled-by-automation, WebKitAutomationSession) with async invoke/emit in @vulpi-apps/automation'}
 				</li>
 				<li>
 					<strong>{isEs ? 'Sidecars confinados:' : 'Confined sidecars:'}</strong>{' '}
 					{isEs
-						? 'SidecarRunOptions (confinement_override, env_override, close_stdin_on_spawn) en Landlock+Seccomp, Seatbelt y Job Objects, más read_sidecar_pipe (#69).'
-						: 'SidecarRunOptions (confinement_override, env_override, close_stdin_on_spawn) across Landlock+Seccomp, Seatbelt, and Job Objects, plus read_sidecar_pipe (#69).'}
+						? 'SidecarRunOptions (confinement_override, env_override, close_stdin_on_spawn) en Landlock+Seccomp, Seatbelt y Job Objects, más read_sidecar_pipe (#69)'
+						: 'SidecarRunOptions (confinement_override, env_override, close_stdin_on_spawn) across Landlock+Seccomp, Seatbelt, and Job Objects, plus read_sidecar_pipe (#69)'}
 				</li>
 				<li>
 					<strong>{isEs ? 'navigation_filter por marco:' : 'Per-frame navigation_filter:'}</strong>{' '}
 					{isEs
-						? 'Aislamiento de app-frames en Linux, macOS y Windows, desactivando LinkPreconnect, WebRTC y DNS prefetch.'
-						: 'App-frame isolation across Linux, macOS, and Windows policy handlers, disabling LinkPreconnect, WebRTC, and DNS prefetch.'}
+						? 'Aislamiento de app-frames en Linux, macOS y Windows, desactivando LinkPreconnect, WebRTC y DNS prefetch'
+						: 'App-frame isolation across Linux, macOS, and Windows policy handlers, disabling LinkPreconnect, WebRTC, and DNS prefetch'}
 				</li>
 				<li>
 					<strong>{isEs ? 'Memoria y cierre nativo:' : 'Memory and lifecycle:'}</strong>{' '}
 					{isEs
-						? 'Corrección de GtkAccelGroup UAF, deadlock DispatchQueue en window.close y anclaje GC de webkit.messageHandlers.vulpi.'
-						: 'Fixed GtkAccelGroup UAF, DispatchQueue window.close deadlock, and JSC GC hang via webkit.messageHandlers.vulpi rooting.'}
+						? 'Corrección de GtkAccelGroup UAF, deadlock DispatchQueue en window.close y anclaje GC de webkit.messageHandlers.vulpi'
+						: 'Fixed GtkAccelGroup UAF, DispatchQueue window.close deadlock, and JSC GC hang via webkit.messageHandlers.vulpi rooting'}
 				</li>
 				<li>
 					<strong>{isEs ? 'Seguridad y huella (#63, js#24):' : 'Hardening and footprint (#63, js#24):'}</strong>{' '}
 					{isEs
-						? 'Remediación de C-1, H-1..H-5 y M-6 junto a -Wl,--gc-sections, vulpi.plugins.hosts desacoplado y mejoras de @medvednikov.'
-						: 'Remediated C-1, H-1..H-5, and M-6 alongside -Wl,--gc-sections, decoupled vulpi.plugins.hosts, and @medvednikov size optimizations.'}
+						? 'Remediación de C-1, H-1..H-5 y M-6 junto a -Wl,--gc-sections, vulpi.plugins.hosts desacoplado y mejoras de @medvednikov'
+						: 'Remediated C-1, H-1..H-5, and M-6 alongside -Wl,--gc-sections, decoupled vulpi.plugins.hosts, and @medvednikov size optimizations'}
 				</li>
 			</ul>
 
@@ -247,15 +247,15 @@ const s = DEZ_BLOG_STATS;
 			<ul class="docs-list">
 				<li>
 					<a href="https://github.com/vulpi-apps/benchmarks" rel="noopener noreferrer">vulpi-apps/benchmarks</a>:{' '}
-					{isEs ? 'Scripts 5-way y Dez.' : '5-way and Dez benchmark harness.'}
+					{isEs ? 'Scripts 5-way y Dez' : '5-way and Dez benchmark harness'}
 				</li>
 				<li>
 					<a href={s.runUrl} rel="noopener noreferrer">GitHub Actions Run #{s.runId}</a>:{' '}
-					{isEs ? 'Ejecución CI de dez_comparison.json.' : 'CI run for dez_comparison.json.'}
+					{isEs ? 'Ejecución CI de dez_comparison.json' : 'CI run for dez_comparison.json'}
 				</li>
 				<li>
 					<a href="https://github.com/vulpi-apps/dez/releases/tag/baseline-tauri-v0.61.0" rel="noopener noreferrer">vulpi-apps/dez ({s.tauriRef})</a>:{' '}
-					{isEs ? 'Base Tauri v2 vs main (src-vulpi/).' : 'Frozen Tauri v2 tag vs main (src-vulpi/).'}
+					{isEs ? 'Base Tauri v2 vs main (src-vulpi/)' : 'Frozen Tauri v2 tag vs main (src-vulpi/)'}
 				</li>
 			</ul>
 

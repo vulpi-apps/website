@@ -18,8 +18,8 @@ const canonicalUrl = locale === 'es' ? esUrl : enUrl;
 const ogImage = new URL('/brand/vulpi-og-card.png', SITE_CONFIG.canonicalOrigin).toString();
 const ogImageAlt =
 	locale === 'es'
-		? 'Vulpi: Interfaces web con potencia nativa en V.'
-		: 'Vulpi: Web interfaces with native V power.';
+		? 'Vulpi: Interfaces web, potencia nativa en V'
+		: 'Vulpi: Web interfaces, native V power';
 ---
 
 <!doctype html>
@@ -345,9 +345,9 @@ const ogImageAlt =
 					}
 					if (copyAnnouncer) {
 						copyAnnouncer.textContent = '';
-						window.requestAnimationFrame(() => {
+						window.setTimeout(() => {
 							copyAnnouncer.textContent = copiedSectionLabel;
-						});
+						}, 0);
 					}
 
 					const prev = anchorFeedbackTimers.get(anchor);

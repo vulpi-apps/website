@@ -28,8 +28,8 @@ const layers: ArchLayerSpec[] = [
 		contract: isEs ? 'Orquestación + QR Dev' : 'Orchestration + QR Dev',
 		modules: 'doctor · check · dev --target + QR · build --target · bundle · package · schema',
 		summary: isEs
-			? 'Orquesta compilación multiplataforma, validación de esquemas Draft 2020-12, servidor QR móvil y empaquetadores.'
-			: 'Drives cross-platform builds, Draft 2020-12 schema validation, mobile QR dev server, and native packaging.',
+			? 'Orquesta compilación multiplataforma, validación de esquemas Draft 2020-12, servidor QR móvil y empaquetadores'
+			: 'Drives cross-platform builds, Draft 2020-12 schema validation, mobile QR dev server, and native packaging',
 	},
 	{
 		id: 'plugins',
@@ -39,8 +39,8 @@ const layers: ArchLayerSpec[] = [
 		contract: isEs ? '103 Comandos · Sandboxed' : '103 Commands · Sandboxed',
 		modules: '103 commands · Landlock + Seccomp-BPF · Seatbelt SBPL · Win32 Job Objects',
 		summary: isEs
-			? '15 plugins oficiales y adaptadores con validación de rutas multiraíz, protección SSRF y confinamiento de procesos.'
-			: '15 official plugins and typed TS adapters guarded by multi-root path checks, SSRF blocks, and OS confinement.',
+			? '15 plugins oficiales y adaptadores con validación de rutas multiraíz, protección SSRF y confinamiento de procesos'
+			: '15 official plugins and typed TS adapters guarded by multi-root path checks, SSRF blocks, and OS confinement',
 	},
 	{
 		id: 'runtime',
@@ -50,8 +50,8 @@ const layers: ArchLayerSpec[] = [
 		contract: isEs ? 'Token + Origen Verificado' : 'Origin + Token Gated',
 		modules: 'ipc.Router · GrantRegistry · AssetRegistry (206 Range) · SchemeGate · BinaryStore',
 		summary: isEs
-			? 'Verifica origen y token de puente por ventana, emite permisos dinámicos temporales y transmite carga binaria sin copia.'
-			: 'Enforces per-window origin and bridge tokens, scoped dynamic grants, O(1) Range assets, and zero-copy BinaryStore.',
+			? 'Verifica origen y token de puente por ventana, emite permisos dinámicos temporales y transmite carga binaria sin copia'
+			: 'Enforces per-window origin and bridge tokens, scoped dynamic grants, O(1) Range assets, and zero-copy BinaryStore',
 	},
 	{
 		id: 'webview',
@@ -61,8 +61,8 @@ const layers: ArchLayerSpec[] = [
 		contract: isEs ? 'Cero Chromium Empaquetado' : 'Zero Bundled Chromium',
 		modules: 'WebKitGTK 4.1 · WKWebView (macOS/iOS) · WebView2 (Win32) · Android JNI',
 		summary: isEs
-			? 'Adaptadores C, Objective-C y C++17 hacia el motor web del sistema operativo, sin empaquetar Chromium.'
-			: 'Thin C, Objective-C, and C++17 shims targeting the host OS WebView engine with zero bundled Chromium.',
+			? 'Adaptadores C, Objective-C y C++17 hacia el motor web del sistema operativo, sin empaquetar Chromium'
+			: 'Thin C, Objective-C, and C++17 shims targeting the host OS WebView engine with zero bundled Chromium',
 	},
 	{
 		id: 'core',
@@ -72,8 +72,8 @@ const layers: ArchLayerSpec[] = [
 		contract: isEs ? 'Sin Ciclos · Deny-by-Default' : 'Zero-Cycle · Deny-by-Default',
 		modules: 'platform · capabilities · ipc · window · updater · bundler · confinement',
 		summary: isEs
-			? 'Primitivas base sin ciclos de dependencia ni runtime JS. Define permisos por defecto denegados y confinamiento SO.'
-			: 'Zero-cycle foundation primitives with deny-by-default permissions, binary IPC framing, and OS confinement.',
+			? 'Primitivas base sin ciclos de dependencia ni runtime JS. Define permisos por defecto denegados y confinamiento SO'
+			: 'Zero-cycle foundation primitives with deny-by-default permissions, binary IPC framing, and OS confinement',
 	},
 ];
 
@@ -81,20 +81,20 @@ const defaultLayer = layers[layers.length - 1];
 
 const labels = isEs
 	? {
-			stageLabel: 'Diorama 3D interactivo de arquitectura V, WebView nativo y sandbox de capacidades SO',
-			eyebrow: 'Diorama de Arquitectura · V ↔ WebView ↔ Sandbox SO',
+			stageLabel: 'Ilustración 3D de arquitectura V, WebView nativo y sandbox de capacidades SO',
+			eyebrow: 'Arquitectura · V ↔ WebView ↔ Sandbox SO',
 			hint: 'Inspecciona las 5 capas acíclicas',
-			dioramaAlt: 'Diorama isométrico 3D de hardware con microprocesador de titanio, cristal V luminoso, trazas naranjas y cinco puentes ópticos hacia Linux, macOS, Windows, Android e iOS',
-			dioramaBadge: '1 Núcleo V · 5 Puentes Nativos · 0 Chromium',
+			dioramaAlt: 'Renderizado 3D del Veasel azul pizarra de V ajustándose la capucha y capa naranja de zorro Vulpi frente a un espejo luminoso en un taller nocturno con portátil, monitor, tableta y teléfono',
+			dioramaBadge: 'Veasel en V puro por debajo · traje de zorro Vulpi por encima · 5 plataformas nativas',
 			selectorGroup: 'Capas de la arquitectura Vulpi',
 			modulesLabel: 'Módulos y contratos',
 	  }
 	: {
-			stageLabel: 'Interactive 3D hardware diorama of Vulpi V core, native WebViews, and OS capability sandbox',
-			eyebrow: 'Architecture Diorama · V ↔ WebView ↔ OS Sandbox',
+			stageLabel: '3D studio scene of Vulpi V core, native WebViews, and OS capability sandbox',
+			eyebrow: 'Architecture · V ↔ WebView ↔ OS Sandbox',
 			hint: 'Inspect all 5 acyclic layers',
-			dioramaAlt: '3D isometric titanium and glass hardware diorama showing a luminous V microprocessor core connected by five optical light bridges to Linux, macOS, Windows, Android, and iOS devices',
-			dioramaBadge: '1 V Core · 5 Native Bridges · 0 Chromium',
+			dioramaAlt: 'Stylized 3D render of the blue-slate V-lang Veasel looking in a glowing midnight home-office mirror while adjusting its orange Vulpi fox hood and cape alongside a laptop, monitor, tablet, and smartphone',
+			dioramaBadge: 'Pure V Veasel underneath · Vulpi fox suit on top · 5 native targets',
 			selectorGroup: 'Vulpi architecture layers',
 			modulesLabel: 'Modules & boundaries',
 	  };
@@ -118,8 +118,8 @@ const labels = isEs
 				<img
 					src="/brand/vulpi-3d-architecture.jpg"
 					alt={labels.dioramaAlt}
-					width="1408"
-					height="768"
+					width="1344"
+					height="756"
 					decoding="sync"
 				/>
 				<figcaption class="arch-diorama-caption">

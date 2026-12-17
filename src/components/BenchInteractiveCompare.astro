@@ -64,72 +64,72 @@ const fwEntries: BenchFrameworkEntry[] = h2h.map((fw) => {
 	const devNote =
 		fw.id === 'vulpi'
 			? isEs
-				? 'Referencia mínima en el mismo host CI.'
-				: 'Baseline minimal workspace on same CI host.'
+				? 'Referencia mínima en el mismo host CI'
+				: 'Baseline minimal workspace on same CI host'
 			: isEs
-				? `${fmtRatio(fw.devWorkspaceBytes, vulpiH2H.devWorkspaceBytes)} mayor que Vulpi (${fmtBytes(vulpiH2H.devWorkspaceBytes)}).`
-				: `${fmtRatio(fw.devWorkspaceBytes, vulpiH2H.devWorkspaceBytes)} larger than Vulpi (${fmtBytes(vulpiH2H.devWorkspaceBytes)}).`;
+				? `${fmtRatio(fw.devWorkspaceBytes, vulpiH2H.devWorkspaceBytes)} mayor que Vulpi (${fmtBytes(vulpiH2H.devWorkspaceBytes)})`
+				: `${fmtRatio(fw.devWorkspaceBytes, vulpiH2H.devWorkspaceBytes)} larger than Vulpi (${fmtBytes(vulpiH2H.devWorkspaceBytes)})`;
 
 	const binNote =
 		fw.id === 'vulpi'
 			? isEs
-				? 'Binario sin símbolos con WebView del sistema.'
-				: 'Stripped binary over OS-native WebView.'
+				? 'Binario sin símbolos con WebView del sistema'
+				: 'Stripped binary over OS-native WebView'
 			: isEs
-				? `${fmtRatio(fw.binarySizeBytes, vulpiH2H.binarySizeBytes)} mayor que Vulpi (${fmtBytes(vulpiH2H.binarySizeBytes)}).`
-				: `${fmtRatio(fw.binarySizeBytes, vulpiH2H.binarySizeBytes)} larger than Vulpi (${fmtBytes(vulpiH2H.binarySizeBytes)}).`;
+				? `${fmtRatio(fw.binarySizeBytes, vulpiH2H.binarySizeBytes)} mayor que Vulpi (${fmtBytes(vulpiH2H.binarySizeBytes)})`
+				: `${fmtRatio(fw.binarySizeBytes, vulpiH2H.binarySizeBytes)} larger than Vulpi (${fmtBytes(vulpiH2H.binarySizeBytes)})`;
 
 	const cleanNote =
 		cleanS === null
 			? isEs
-				? 'Omitido en sonda headless (solo plantilla CLI).'
-				: 'Skipped in headless CI probe (CLI template only).'
+				? 'Omitido en sonda headless (solo plantilla CLI)'
+				: 'Skipped in headless CI probe (CLI template only)'
 			: fw.id === 'vulpi'
 				? isEs
-					? 'Compilación release con v -prod self.'
-					: 'Release compile using v -prod self.'
+					? 'Compilación release con v -prod self'
+					: 'Release compile using v -prod self'
 				: isEs
-					? `${fmtRatio(cleanS, vulpiH2H.cleanBuildS ?? 1)} más lento que Vulpi (${(vulpiH2H.cleanBuildS ?? 0).toFixed(2)} s).`
-					: `${fmtRatio(cleanS, vulpiH2H.cleanBuildS ?? 1)} slower than Vulpi (${(vulpiH2H.cleanBuildS ?? 0).toFixed(2)} s).`;
+					? `${fmtRatio(cleanS, vulpiH2H.cleanBuildS ?? 1)} más lento que Vulpi (${(vulpiH2H.cleanBuildS ?? 0).toFixed(2)} s)`
+					: `${fmtRatio(cleanS, vulpiH2H.cleanBuildS ?? 1)} slower than Vulpi (${(vulpiH2H.cleanBuildS ?? 0).toFixed(2)} s)`;
 
 	const dezNote =
 		dezBytes === null
 			? isEs
-				? 'Comparativa Dez aplica a Tauri v2 vs Vulpi.'
-				: 'Dez migration benchmark compares Tauri v2 vs Vulpi.'
+				? 'Comparativa Dez aplica a Tauri v2 vs Vulpi'
+				: 'Dez migration benchmark compares Tauri v2 vs Vulpi'
 			: fw.id === 'vulpi'
 				? isEs
-					? `Caché combinado dev+release en Dez (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} menor que Tauri).`
-					: `Dez combined dev+release cache (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} smaller than Tauri).`
+					? `Caché combinado dev+release en Dez (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} menor que Tauri)`
+					: `Dez combined dev+release cache (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} smaller than Tauri)`
 				: isEs
-					? `Caché combinado dev+release en Dez (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} mayor que Vulpi).`
-					: `Dez combined dev+release cache (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} larger than Vulpi).`;
+					? `Caché combinado dev+release en Dez (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} mayor que Vulpi)`
+					: `Dez combined dev+release cache (${fmtRatio(dez.tauri.combinedBuildCacheBytes, dez.vulpi.combinedBuildCacheBytes)} larger than Vulpi)`;
 
 	const andNote =
 		andBytes === null
 			? isEs
-				? 'Sin objetivo Android nativo en este framework de escritorio.'
-				: 'No native Android mobile target in this desktop framework.'
+				? 'Sin objetivo Android nativo en este framework de escritorio'
+				: 'No native Android mobile target in this desktop framework'
 			: fw.id === 'vulpi'
 				? isEs
-					? `APK arm64 mínimo en CI (${fmtBytes(andBytes)}).`
-					: `Minimal arm64 CI release APK (${fmtBytes(andBytes)}).`
+					? `APK arm64 mínimo en CI (${fmtBytes(andBytes)})`
+					: `Minimal arm64 CI release APK (${fmtBytes(andBytes)})`
 				: isEs
-					? `${fmtRatio(andBytes, vulpiAnd.artifactSizeBytes ?? 1)} mayor que el APK de Vulpi (${fmtBytes(vulpiAnd.artifactSizeBytes ?? 0)}).`
-					: `${fmtRatio(andBytes, vulpiAnd.artifactSizeBytes ?? 1)} larger than Vulpi APK (${fmtBytes(vulpiAnd.artifactSizeBytes ?? 0)}).`;
+					? `${fmtRatio(andBytes, vulpiAnd.artifactSizeBytes ?? 1)} mayor que el APK de Vulpi (${fmtBytes(vulpiAnd.artifactSizeBytes ?? 0)})`
+					: `${fmtRatio(andBytes, vulpiAnd.artifactSizeBytes ?? 1)} larger than Vulpi APK (${fmtBytes(vulpiAnd.artifactSizeBytes ?? 0)})`;
 
 	const iosNote =
 		iosBytes === null
 			? isEs
-				? 'Sin objetivo iOS .ipa en este framework de escritorio (ver tabla móvil abajo).'
-				: 'No iOS .ipa target in this desktop framework (see full mobile charts below).'
+				? 'Sin objetivo iOS .ipa en este framework de escritorio (ver tabla móvil abajo)'
+				: 'No iOS .ipa target in this desktop framework (see full mobile charts below)'
 			: fw.id === 'vulpi'
 				? isEs
-					? `Empaquetado .ipa en V puro (${fmtBytes(iosBytes)}).`
-					: `Pure-V .ipa archive (${fmtBytes(iosBytes)}).`
+					? `Empaquetado .ipa en V puro (${fmtBytes(iosBytes)})`
+					: `Pure-V .ipa archive (${fmtBytes(iosBytes)})`
 				: isEs
-					? `${fmtRatio(iosBytes, vulpiIos.artifactSizeBytes ?? 1)} mayor que el .ipa de Vulpi (${fmtBytes(vulpiIos.artifactSizeBytes ?? 0)}).`
-					: `${fmtRatio(iosBytes, vulpiIos.artifactSizeBytes ?? 1)} larger than Vulpi .ipa (${fmtBytes(vulpiIos.artifactSizeBytes ?? 0)}).`;
+					? `${fmtRatio(iosBytes, vulpiIos.artifactSizeBytes ?? 1)} mayor que el .ipa de Vulpi (${fmtBytes(vulpiIos.artifactSizeBytes ?? 0)})`
+					: `${fmtRatio(iosBytes, vulpiIos.artifactSizeBytes ?? 1)} larger than Vulpi .ipa (${fmtBytes(vulpiIos.artifactSizeBytes ?? 0)})`;
 
 	return {
 		id: fw.id,
@@ -165,32 +165,32 @@ const metrics: { key: BenchMetricKey; label: string; unitNote: string }[] = [
 	{
 		key: 'devWorkspace',
 		label: isEs ? 'Disco Dev (MiB)' : 'Dev Workspace (MiB)',
-		unitNote: isEs ? 'Menor es mejor · app mínima tras build release.' : 'Lower is better · minimal app after clean release build.',
+		unitNote: isEs ? 'Menor es mejor · app mínima tras build release' : 'Lower is better · minimal app after clean release build',
 	},
 	{
 		key: 'binarySize',
 		label: isEs ? 'Binario (MiB)' : 'Binary Size (MiB)',
-		unitNote: isEs ? 'Menor es mejor · binario nativo sin símbolos.' : 'Lower is better · stripped native executable.',
+		unitNote: isEs ? 'Menor es mejor · binario nativo sin símbolos' : 'Lower is better · stripped native executable',
 	},
 	{
 		key: 'cleanBuild',
 		label: isEs ? 'Build Limpio (s)' : 'Clean Build (s)',
-		unitNote: isEs ? 'Menor es mejor · compilación secuencial en el mismo host.' : 'Lower is better · sequential compile on same CI host.',
+		unitNote: isEs ? 'Menor es mejor · compilación secuencial en el mismo host' : 'Lower is better · sequential compile on same CI host',
 	},
 	{
 		key: 'dezCache',
 		label: isEs ? 'Caché Dez' : 'Dez Cache',
-		unitNote: isEs ? 'Menor es mejor · caché combinado dev+release en Dez.' : 'Lower is better · combined dev+release compiler cache in Dez.',
+		unitNote: isEs ? 'Menor es mejor · caché combinado dev+release en Dez' : 'Lower is better · combined dev+release compiler cache in Dez',
 	},
 	{
 		key: 'androidApk',
 		label: 'Android APK',
-		unitNote: isEs ? 'Menor es mejor · APK arm64 release en CI.' : 'Lower is better · release arm64 APK on CI.',
+		unitNote: isEs ? 'Menor es mejor · APK arm64 release en CI' : 'Lower is better · release arm64 APK on CI',
 	},
 	{
 		key: 'iosIpa',
 		label: 'iOS .ipa',
-		unitNote: isEs ? 'Menor es mejor · archivo .ipa release en CI.' : 'Lower is better · release .ipa archive on CI.',
+		unitNote: isEs ? 'Menor es mejor · archivo .ipa release en CI' : 'Lower is better · release .ipa archive on CI',
 	},
 ];
 

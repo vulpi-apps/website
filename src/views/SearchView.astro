@@ -18,7 +18,7 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 	title={isEs ? 'Buscar en Vulpi · Documentación' : 'Search Vulpi · Documentation'}
 	description={isEs
 		? 'Búsqueda instantánea en cliente por páginas, comandos CLI, plugins, capacidades de escritorio y ejemplos de Vulpi.'
-		: 'Instant client-side search across Vulpi pages, CLI commands, plugins, desktop features, examples, and repositories.'}
+		: 'Instant client-side search across Vulpi pages, CLI commands, plugins, desktop capabilities, examples, and repositories.'}
 	locale={locale}
 	currentSlug="search/"
 >
@@ -29,8 +29,8 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 			<h1 id="search-title">{isEs ? 'Buscar en el portal Vulpi' : 'Search Vulpi Documentation'}</h1>
 			<p>
 				{isEs
-					? 'Filtra al instante por comandos CLI, plugins oficiales, capacidades de escritorio, ejemplos o repositorios.'
-					: 'Filter across CLI commands, official plugins, desktop capabilities, examples, and repositories with zero tracking.'}
+					? 'Filtra al instante por comandos CLI, plugins oficiales, capacidades de escritorio, ejemplos o repositorios'
+					: 'Filter across CLI commands, official plugins, desktop capabilities, examples, and repositories with zero tracking'}
 			</p>
 		</div>
 	</section>
@@ -69,7 +69,7 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 			</div>
 
 			<p id="vulpi-search-status" role="status" aria-live="polite" style="font-weight:600;color:var(--ink-primary);font-variant-numeric:tabular-nums;">
-				{isEs ? `Mostrando ${docs.length} entradas.` : `Showing ${docs.length} entries.`}
+				{isEs ? `Mostrando ${docs.length} entradas` : `Showing ${docs.length} entries`}
 			</p>
 
 			<div id="vulpi-search-results" class="grid-2">
@@ -109,8 +109,8 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 			}
 			if (statusEl) {
 				statusEl.textContent = isEs
-					? `Mostrando ${visible} de ${totalCount} entradas.`
-					: `Showing ${visible} of ${totalCount} entries.`;
+					? `Mostrando ${visible} de ${totalCount} entradas`
+					: `Showing ${visible} of ${totalCount} entries`;
 			}
 		}
 

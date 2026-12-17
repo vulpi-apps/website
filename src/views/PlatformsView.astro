@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import PlatformsBannerFrame from '../components/PlatformsBannerFrame.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import { MATURITY_SCALE, MATURITY_ROWS, PLATFORM_DETAILS } from '../data/maturity';
@@ -18,8 +17,8 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Soporte de plataformas y madurez: Vulpi' : 'Platform Support & Maturity: Vulpi'}
 	description={isEs
-		? 'Tabla honesta de madurez (1–10) y soporte por plataforma para Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView, iOS WKWebView y CEF opcional.'
-		: 'Honest 1–10 maturity scale and platform support matrix across Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView, iOS WKWebView, and optional CEF.'}
+		? 'Tabla honesta de madurez (1-10) y soporte por plataforma para Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView, iOS WKWebView y CEF opcional'
+		: 'Honest 1-10 maturity scale and platform support matrix across Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView, iOS WKWebView, and optional CEF'}
 	locale={locale}
 	currentSlug="platforms/"
 >
@@ -30,11 +29,11 @@ const isEs = locale === 'es';
 			<h1>{isEs ? 'Soporte de plataformas y madurez' : 'Platform Support & Maturity'}</h1>
 			<p>
 				{isEs
-					? 'Vulpi reporta el nivel verificado en código y CI sin inflar etiquetas.'
-					: 'Vulpi reports exact verified code and CI evidence without inflating marketing claims.'}
+					? 'Vulpi reporta el nivel verificado en código y CI sin inflar etiquetas'
+					: 'Vulpi reports exact verified code and CI evidence without inflating marketing claims'}
 			</p>
 			<nav class="studio-jump-nav" aria-label={isEs ? 'Saltar a sección' : 'Jump to section'}>
-				<a href="#maturity-scale">{isEs ? 'Escala 1–10' : 'Maturity Scale'}</a>
+				<a href="#maturity-scale">{isEs ? 'Escala 1-10' : 'Maturity Scale'}</a>
 				<a href="#maturity-matrix">{isEs ? 'Matriz completa' : 'Maturity Matrix'}</a>
 				<a href="#webview-engines">{isEs ? 'Motores WebView' : 'WebView Engines'}</a>
 			</nav>
@@ -43,12 +42,8 @@ const isEs = locale === 'es';
 
 	<section class="section">
 		<div class="wrap">
-			<div style="margin-bottom: 2rem;">
-				<PlatformsBannerFrame locale={locale} />
-			</div>
-
 			<SectionHeading id="maturity-scale" locale={locale}>
-				{isEs ? 'Escala de madurez (1–10)' : 'Maturity Scale (1–10)'}
+				{isEs ? 'Escala de madurez (1-10)' : 'Maturity Scale (1-10)'}
 			</SectionHeading>
 			<ol class="maturity-rail" data-spotlight-card aria-label={isEs ? 'Escala de madurez de 1 a 10' : '1 to 10 maturity scale'}>
 				{
@@ -124,8 +119,8 @@ const isEs = locale === 'es';
 					</SectionHeading>
 					<p>
 						{isEs
-							? 'El CLI nativo incluye un codificador QR ISO/IEC 18004 y servidor LAN para probar Android (NDK) e iOS (Simulator / .ipa) en segundos desde la misma base en V.'
-							: 'The native CLI embeds an ISO/IEC 18004 QR encoder and LAN dev server to iterate on Android (NDK) and iOS (Simulator / .ipa) from the same V codebase.'}
+							? 'El CLI nativo incluye un codificador QR ISO/IEC 18004 y servidor LAN para probar Android (NDK) e iOS (Simulator / .ipa) en segundos desde la misma base en V'
+							: 'The native CLI embeds an ISO/IEC 18004 QR encoder and LAN dev server to iterate on Android (NDK) and iOS (Simulator / .ipa) from the same V codebase'}
 					</p>
 					<div class="actions" style="margin-top: auto;">
 						<a class="btn btn-primary" href={localizedHref(locale, 'docs/mobile/')}>

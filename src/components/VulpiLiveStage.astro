@@ -42,8 +42,8 @@ const platforms: LivePlatformSpec[] = [
 		mobileBadgeTitle: '',
 		mobileBadgeCmd: '',
 		summary: isEs
-			? `Compilación limpia en ${d.vulpiCleanBuildS} y espacio dev de ${d.vulpiDevDiskMib} con WebKitGTK del sistema.`
-			: `Clean build in ${d.vulpiCleanBuildS} and ${d.vulpiDevDiskMib} dev workspace over system WebKitGTK.`,
+			? `Compilación limpia en ${d.vulpiCleanBuildS} y espacio dev de ${d.vulpiDevDiskMib} con WebKitGTK del sistema`
+			: `Clean build in ${d.vulpiCleanBuildS} and ${d.vulpiDevDiskMib} dev workspace over system WebKitGTK`,
 	},
 	{
 		id: 'macos',
@@ -59,8 +59,8 @@ const platforms: LivePlatformSpec[] = [
 		mobileBadgeTitle: '',
 		mobileBadgeCmd: '',
 		summary: isEs
-			? 'Shim Objective-C Cocoa con WKWebView nativo, soporte NSStatusItem y empaquetado .app / .dmg / .pkg.'
-			: 'Objective-C Cocoa shim over native WKWebView, NSStatusItem tray support, and .app / .dmg / .pkg bundling.',
+			? 'Shim Objective-C Cocoa con WKWebView nativo, soporte NSStatusItem y empaquetado .app / .dmg / .pkg'
+			: 'Objective-C Cocoa shim over native WKWebView, NSStatusItem tray support, and .app / .dmg / .pkg bundling',
 	},
 	{
 		id: 'windows',
@@ -76,8 +76,8 @@ const platforms: LivePlatformSpec[] = [
 		mobileBadgeTitle: '',
 		mobileBadgeCmd: '',
 		summary: isEs
-			? 'Carga dinámica de WebView2Loader.dll, filtro de navegación por frame y confinamiento con Job Objects.'
-			: 'Dynamic WebView2Loader.dll loading, per-frame navigation filter, and Win32 Job Object confinement.',
+			? 'Carga dinámica de WebView2Loader.dll, filtro de navegación por frame y confinamiento con Job Objects'
+			: 'Dynamic WebView2Loader.dll loading, per-frame navigation filter, and Win32 Job Object confinement',
 	},
 	{
 		id: 'android',
@@ -93,8 +93,8 @@ const platforms: LivePlatformSpec[] = [
 		mobileBadgeTitle: 'QR Dev',
 		mobileBadgeCmd: 'vulpi dev --target android',
 		summary: isEs
-			? `APK arm64 de ${m.androidApkMib}, ${m.androidTauriBuildRatio} más rápido en build que Tauri y desarrollo en vivo por QR.`
-			: `${m.androidApkMib} arm64 APK, ${m.androidTauriBuildRatio} faster build than Tauri, with live QR device dev.`,
+			? `APK arm64 de ${m.androidApkMib}, ${m.androidTauriBuildRatio} más rápido en build que Tauri y desarrollo en vivo por QR`
+			: `${m.androidApkMib} arm64 APK, ${m.androidTauriBuildRatio} faster build than Tauri, with live QR device dev`,
 	},
 	{
 		id: 'ios',
@@ -110,8 +110,8 @@ const platforms: LivePlatformSpec[] = [
 		mobileBadgeTitle: 'Simulator / .ipa · QR Dev',
 		mobileBadgeCmd: 'vulpi dev --target ios',
 		summary: isEs
-			? `Build limpio en ${m.iosCleanBuildS}, empaquetado .ipa en V puro y arranque en frío de ${m.iosLaunchMs}.`
-			: `Clean build in ${m.iosCleanBuildS}, pure-V .ipa packaging, and ${m.iosLaunchMs} cold launch median.`,
+			? `Build limpio en ${m.iosCleanBuildS}, empaquetado .ipa en V puro y arranque en frío de ${m.iosLaunchMs}`
+			: `Clean build in ${m.iosCleanBuildS}, pure-V .ipa packaging, and ${m.iosLaunchMs} cold launch median`,
 	},
 ];
 
@@ -189,7 +189,7 @@ const labels = isEs
 					<span>vulpi://app</span>
 				</span>
 				<span class="vls-win-btns" aria-hidden="true">
-					<span>&#x2014;</span>
+					<span>&#x2500;</span>
 					<span>&#x25A1;</span>
 					<span class="vls-win-close">&times;</span>
 				</span>
