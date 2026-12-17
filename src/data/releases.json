@@ -1,13 +1,20 @@
 {
-  "latest": "v0.19.0",
-  "latestVersion": "0.19.0",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.19.0",
-  "latestDate": "2026-12-16",
-  "npmVersion": "0.19.0",
-  "jsLatestTag": "v0.19.0",
+  "latest": "v0.20.0",
+  "latestVersion": "0.20.0",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.0",
+  "latestDate": "2026-12-17",
+  "npmVersion": "0.20.0",
+  "jsLatestTag": "v0.20.0",
   "status": "pre-release",
-  "syncedAt": "2026-12-16T23:58:26Z",
+  "syncedAt": "2026-12-17T20:25:00Z",
   "releases": [
+    {
+      "tag": "v0.20.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.0",
+      "date": "2026-12-17",
+      "summaryEn": "Closes 86 Vulpi vs. Tauri parity gaps across CLI, IPC, URI schemes, native desktop, HTTP/1.1 transport, confinement, and JS SDK: preserves parent environment in vulpi dev with beforeDevCommand and devUrl support; adds configurable DispatchQueue workers/capacity, AsyncHandler late replies, maxPayloadBytes promise rejections, one-shot vulpi://ipc-bin/ transfers, raw POST vulpi://ipc-bin/__invoke/<cmd>, binary channel frames, and throw-stops-channel isolation; adds explicit csp_disabled, RFC 9110 206 byte ranges, POSIX backslash %5C asset encoding, GuardStatus probes, on_page_load, and on_close_requested veto callbacks; ships MonitorInfo.work_area, window.is_visible, native window/webview handles, expanded menu roles, AboutMetadata websiteLabel and iconRgba, coordinate menu.popup + menu:closed, and pure-V HTTP/1.1 transport with pooling, system proxy, redirects, gzip, and OS TLS trust stores; and aligns @vulpi-apps/*@0.20.0 npm packages.",
+      "summaryEs": "Cierra 86 brechas de paridad entre Vulpi y Tauri en CLI, IPC, esquemas URI, escritorio nativo, transporte HTTP/1.1, confinamiento y SDK JS: conserva el entorno del proceso padre en vulpi dev con soporte para beforeDevCommand y devUrl; incorpora capacidad y workers configurables en DispatchQueue, respuestas tardías AsyncHandler, rechazos de promesa ante maxPayloadBytes, transferencias vulpi://ipc-bin/ de un solo uso, POST binario en vulpi://ipc-bin/__invoke/<cmd>, tramas de canal binarias y cierre automático ante excepciones en listeners; añade csp_disabled explícito, rangos RFC 9110 206, codificación POSIX %5C para barras invertidas, sondas GuardStatus, callbacks on_page_load y veto on_close_requested; suma MonitorInfo.work_area, window.is_visible, manejadores nativos de ventana/webview, nuevos roles de menú, websiteLabel e iconRgba en AboutMetadata, menu.popup por coordenadas + menu:closed y transporte HTTP/1.1 puro en V con pooling, proxy del sistema, redirecciones, gzip y almacenes raíz TLS del SO; y alinea los paquetes npm @vulpi-apps/*@0.20.0."
+    },
     {
       "tag": "v0.19.0",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.19.0",
