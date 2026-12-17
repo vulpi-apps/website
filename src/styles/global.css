@@ -2387,6 +2387,17 @@ tbody tr:last-child td {
 	margin-top: 1.1rem;
 }
 
+.scorecard-badge-group {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.45rem 0.55rem;
+}
+
+.scorecard-badge-group.is-compact {
+	gap: 0.4rem 0.5rem;
+}
+
 .scorecard-badge-link {
 	display: inline-flex;
 	align-items: center;
@@ -2413,7 +2424,7 @@ tbody tr:last-child td {
 
 .scorecard-badge-link img {
 	display: block;
-	width: 126px;
+	width: auto;
 	height: 20px;
 	border-radius: var(--radius-xs);
 }

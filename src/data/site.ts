@@ -22,6 +22,8 @@ export const SITE_CONFIG = {
 	securityPostureUrl: 'https://github.com/vulpi-apps/vulpi/blob/main/docs/SECURITY_POSTURE.md',
 	openssfScorecardBadgeUrl: 'https://api.securityscorecards.dev/projects/github.com/vulpi-apps/vulpi/badge',
 	openssfScorecardViewerUrl: 'https://securityscorecards.dev/viewer/?uri=github.com/vulpi-apps/vulpi',
+	openssfBestPracticesBadgeUrl: 'https://www.bestpractices.dev/projects/18268/badge',
+	openssfBestPracticesProjectUrl: 'https://www.bestpractices.dev/projects/18268',
 	latestTag,
 	latestVersion,
 	latestReleaseUrl: releases.latestUrl,

@@ -263,12 +263,17 @@ function verify() {
 
 	const scorecardBadgeUrl = 'https://api.securityscorecards.dev/projects/github.com/vulpi-apps/vulpi/badge';
 	const scorecardViewerUrl = 'https://securityscorecards.dev/viewer/?uri=github.com/vulpi-apps/vulpi';
+	const bestPracticesBadgeUrl = 'https://www.bestpractices.dev/projects/18268/badge';
+	const bestPracticesProjectUrl = 'https://www.bestpractices.dev/projects/18268';
 	for (const secPage of ['index.html', 'es/index.html', 'docs/security/index.html', 'es/docs/security/index.html']) {
 		const secPath = path.join(distDir, secPage);
 		if (fs.existsSync(secPath)) {
 			const html = fs.readFileSync(secPath, 'utf8');
 			if (!html.includes(scorecardBadgeUrl) || !html.includes(scorecardViewerUrl)) {
 				errors.push(`${secPage}: missing OpenSSF Scorecard badge or viewer link`);
+			}
+			if (!html.includes(bestPracticesBadgeUrl) || !html.includes(bestPracticesProjectUrl)) {
+				errors.push(`${secPage}: missing OpenSSF Best Practices badge or project link`);
 			}
 			if (secPage.includes('docs/security/')) {
 				if (!html.includes('gh attestation verify') || !html.includes('cosign verify-blob')) {
