@@ -1,0 +1,141 @@
+---
+import { ECOSYSTEM_NUMBERS } from '../data/benchmarks';
+import { type Locale } from '../data/site';
+
+export type VulpiStoryScene = 'benchmarks' | 'security' | 'mobile' | 'migrate';
+
+interface Props {
+	scene: VulpiStoryScene;
+	locale: Locale;
+	variant?: 'compact' | 'wide';
+	captionOverride?: string;
+	class?: string;
+}
+
+const { scene, locale, variant = 'compact', captionOverride, class: extraClass = '' } = Astro.props;
+const isEs = locale === 'es';
+const d = ECOSYSTEM_NUMBERS.desktop;
+
+interface SceneMeta {
+	src: string;
+	altEn: string;
+	altEs: string;
+	captionEn: string;
+	captionEs: string;
+}
+
+const SCENES: Record<VulpiStoryScene, SceneMeta> = {
+	benchmarks: {
+		src: '/brand/vulpi-3d-benchmarks.jpg',
+		altEn: '3D render of Vulpi Veasel in an orange fox hood holding a brass stopwatch beside a glowing blue V crystal racing down a desk track past heavy blocks in the midnight studio',
+		altEs: 'Renderizado 3D de Vulpi Veasel con capucha de zorro naranja sosteniendo un cronómetro de latón junto a un cristal azul V que acelera por una pista brillante en el taller nocturno',
+		captionEn: `Speed lab · ${d.vulpiBinaryMib} binary and ${d.vulpiCleanBuildS} clean build measured on GitHub Actions CI`,
+		captionEs: `Laboratorio de velocidad · binario de ${d.vulpiBinaryMib} y build limpio en ${d.vulpiCleanBuildS} medidos en CI`,
+	},
+	security: {
+		src: '/brand/vulpi-3d-security.jpg',
+		altEn: '3D render of Vulpi Veasel standing beside a glowing cyan security dome shielding an application window and golden padlock key while deflecting sparks in the midnight atelier',
+		altEs: 'Renderizado 3D de Vulpi Veasel junto a un domo de seguridad cian que protege una ventana y una llave dorada con candado mientras desvía chispas en el taller nocturno',
+		captionEn: 'Deny-by-default dome · origin-gated IPC, WebKit sandbox, and signed SLSA releases',
+		captionEs: 'Domo deny-by-default · IPC por origen, sandbox WebKit y releases firmadas con SLSA',
+	},
+	mobile: {
+		src: '/brand/vulpi-3d-mobile.jpg',
+		altEn: '3D render of Vulpi Veasel sitting on a wooden desk scanning a glowing cyan QR code projected above a laptop with a smartphone alongside a tablet in the midnight studio',
+		altEs: 'Renderizado 3D de Vulpi Veasel sentado sobre un escritorio escaneando con un teléfono un código QR cian proyectado sobre una portátil junto a una tableta en el taller nocturno',
+		captionEn: 'QR dev flow · scan from your terminal to launch Android and iOS builds on device',
+		captionEs: 'Flujo QR dev · escaneá desde tu terminal para probar builds Android e iOS',
+	},
+	migrate: {
+		src: '/brand/vulpi-3d-migrate.jpg',
+		altEn: '3D render of Vulpi Veasel carrying a glowing blue V crystal lantern while stepping across a translucent glass bridge from heavy wooden crates and rusty gears toward a sunlit workshop',
+		altEs: 'Renderizado 3D de Vulpi Veasel sosteniendo una linterna de cristal azul V mientras cruza un puente de vidrio luminoso desde cajas pesadas y engranajes hacia un taller luminoso',
+		captionEn: 'Crossing the bridge · leave heavy runtime bloat behind for a 1 MiB native V core',
+		captionEs: 'Cruzando el puente · dejá atrás el bloat pesado por un núcleo nativo en V de 1 MiB',
+	},
+};
+
+const meta = SCENES[scene];
+const alt = isEs ? meta.altEs : meta.altEn;
+const caption = captionOverride || (isEs ? meta.captionEs : meta.captionEn);
+---
+
+<figure
+	class:list={['vulpi-story-frame', `is-${variant}`, extraClass]}
+	data-spotlight-card
+	data-story-scene={scene}
+>
+	<div class="vulpi-story-canvas">
+		<img
+			src={meta.src}
+			alt={alt}
+			width="1344"
+			height="756"
+			loading="lazy"
+			decoding="async"
+		/>
+	</div>
+	<figcaption class="vulpi-story-caption">
+		<span class="vulpi-story-dot" aria-hidden="true"></span>
+		<span>{caption}</span>
+	</figcaption>
+</figure>
+
+<style>
+	.vulpi-story-frame {
+		margin: 0;
+		width: 100%;
+		border-radius: 10px;
+		overflow: hidden;
+		background: #0a0f18;
+		border: 1px solid #243348;
+		box-shadow:
+			0 20px 44px rgba(8, 12, 20, 0.24),
+			0 0 0 1px rgba(110, 178, 255, 0.14);
+	}
+
+	.vulpi-story-frame.is-compact {
+		max-width: 100%;
+	}
+
+	.vulpi-story-frame.is-wide {
+		max-width: 720px;
+		margin-inline: auto;
+	}
+
+	.vulpi-story-canvas {
+		position: relative;
+		background: #0a0f18;
+		overflow: hidden;
+	}
+
+	.vulpi-story-frame img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+	}
+
+	.vulpi-story-caption {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.58rem 0.82rem;
+		background: #0e1522;
+		border-top: 1px solid #223044;
+		color: #e6eef8;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	.vulpi-story-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #ff7a45;
+		flex-shrink: 0;
+	}
+</style>

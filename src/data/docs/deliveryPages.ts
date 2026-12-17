@@ -283,6 +283,11 @@ npx vulpi bundle . --format ipa`,
 					es: '`vulpi dev --target <android|ios|ios-sim>` compila el artefacto móvil, levanta un servidor HTTP LAN con token (`MobileDevServer`) e imprime un código QR ISO/IEC 18004 desde `cmd/vulpi/qr.v`. Escanéalo en la misma red para abrir `/install?token=<t>`, descargar el APK o `.ipa` y seguir recompilaciones `build_seq`.',
 				},
 				{
+					type: 'story',
+					scene: 'mobile',
+					variant: 'wide',
+				},
+				{
 					type: 'code',
 					lang: 'bash',
 					filename: 'QR-code mobile development server & plan-only inspection',

@@ -4,6 +4,7 @@ import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import BenchInteractiveCompare from '../components/BenchInteractiveCompare.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import BenchmarkCharts from '../components/BenchmarkCharts.astro';
+import VulpiStoryFrame from '../components/VulpiStoryFrame.astro';
 import { type Locale } from '../data/site';
 import {
 	RECORDED_BENCHMARKS,
@@ -121,16 +122,25 @@ const telemetrySlots = [
 
 	<section class="section" aria-labelledby="big-numbers-heading">
 		<div class="wrap">
-			<div class="section-head">
-				<p class="eyebrow eyebrow-v">{isEs ? 'Comparativa interactiva y telemetría CI' : 'Interactive Compare & CI Telemetry'}</p>
-				<SectionHeading id="big-numbers-heading" locale={locale}>
-					{isEs ? 'Escritorio y móvil en el mismo host' : 'Desktop & Mobile on the Same CI Host'}
-				</SectionHeading>
-				<p>
-					{isEs
-						? `Escritorio: ${HEAD_TO_HEAD_METRICS.hostSummaryEs} · Android: ${MOBILE_BENCHMARK_METRICS.android.hostSummaryEs} · iOS: ${MOBILE_BENCHMARK_METRICS.ios.hostSummaryEs}`
-						: `Desktop: ${HEAD_TO_HEAD_METRICS.hostSummaryEn} · Android: ${MOBILE_BENCHMARK_METRICS.android.hostSummaryEn} · iOS: ${MOBILE_BENCHMARK_METRICS.ios.hostSummaryEn}`}
-				</p>
+			<div class="story-split" style="margin-bottom: 1.5rem;">
+				<div class="section-head" style="margin-bottom: 0;">
+					<p class="eyebrow eyebrow-v">{isEs ? 'Comparativa interactiva y telemetría CI' : 'Interactive Compare & CI Telemetry'}</p>
+					<SectionHeading id="big-numbers-heading" locale={locale}>
+						{isEs ? 'Escritorio y móvil en el mismo host' : 'Desktop & Mobile on the Same CI Host'}
+					</SectionHeading>
+					<p>
+						{isEs
+							? `Escritorio: ${HEAD_TO_HEAD_METRICS.hostSummaryEs} · Android: ${MOBILE_BENCHMARK_METRICS.android.hostSummaryEs} · iOS: ${MOBILE_BENCHMARK_METRICS.ios.hostSummaryEs}`
+							: `Desktop: ${HEAD_TO_HEAD_METRICS.hostSummaryEn} · Android: ${MOBILE_BENCHMARK_METRICS.android.hostSummaryEn} · iOS: ${MOBILE_BENCHMARK_METRICS.ios.hostSummaryEn}`}
+					</p>
+					<div class="os-target-row" style="justify-content: flex-start; margin-top: 0.75rem;">
+						<span class="os-chip">{d.vulpiBinaryMib} {isEs ? 'binario' : 'binary'}</span>
+						<span class="os-chip">{d.vulpiCleanBuildS} {isEs ? 'build limpio' : 'clean build'}</span>
+						<span class="os-chip">{d.vulpiIpcOps} IPC</span>
+						<span class="os-chip">{m.androidApkMib} APK</span>
+					</div>
+				</div>
+				<VulpiStoryFrame scene="benchmarks" locale={locale} variant="compact" />
 			</div>
 
 			<div class="telemetry-strip" data-spotlight-card style="margin-bottom: 1.5rem;">

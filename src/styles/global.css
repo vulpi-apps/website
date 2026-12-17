@@ -1714,6 +1714,24 @@ a.header-github-btn:hover {
 	}
 }
 
+/* 7. Story Split (Balanced Content + 16:9 Vulpi Story Frame) */
+.story-split {
+	display: grid;
+	grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+	gap: 1.2rem;
+	align-items: center;
+}
+
+.story-split > * {
+	min-width: 0;
+}
+
+@media (max-width: 880px) {
+	.story-split {
+		grid-template-columns: 1fr;
+	}
+}
+
 /* ==========================================================================
    Workbench Console & Split Code Showcase
    ========================================================================== */
@@ -2457,6 +2475,29 @@ tbody tr:last-child td {
 .security-trust-card {
 	border-top: 2px solid var(--status-ok-ink);
 	gap: 0.75rem;
+}
+
+.security-trust-split {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	gap: 1.15rem;
+	align-items: center;
+}
+
+.security-trust-split > * {
+	min-width: 0;
+}
+
+.security-trust-main {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+@media (max-width: 960px) {
+	.security-trust-split {
+		grid-template-columns: 1fr;
+	}
 }
 
 .security-pillars-grid {

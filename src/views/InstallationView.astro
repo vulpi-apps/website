@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+import VulpiStoryFrame from '../components/VulpiStoryFrame.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 
 interface Props {
@@ -228,12 +229,39 @@ const actionSnippet = `- uses: vulpi-apps/action@v1
 				</table>
 			</div>
 
+			<div class="story-split" style="margin-top: 2rem;">
+				<article class="studio-panel studio-panel-fox reticle-box" data-spotlight-card>
+					<div class="card-header-row">
+						<span class="pill pill-fox">{isEs ? 'Móvil · QR Dev LAN' : 'Mobile · LAN QR Dev'}</span>
+						<span class="pill pill-ok">Android &amp; iOS</span>
+					</div>
+					<SectionHeading id="mobile-qr-dev" level="h2" locale={locale}>
+						{isEs ? 'Desarrollo móvil con QR' : 'QR Mobile Dev Flow'}
+					</SectionHeading>
+					<p>
+						{isEs
+							? 'Compila Android (NDK) o iOS (Simulator e .ipa) desde tu terminal y escanea el código QR LAN en tu dispositivo'
+							: 'Launch Android (NDK) or iOS (Simulator and .ipa) builds straight from your terminal and scan the LAN QR code on device'}
+					</p>
+					<CodeBlock
+						code={`npx vulpi dev . --target android\nnpx vulpi dev . --target ios-sim`}
+						lang="bash"
+						filename="QR mobile dev"
+						locale={locale}
+						marginless
+					/>
+					<div class="actions" style="margin-top: 0.35rem;">
+						<a class="btn btn-primary" href={localizedHref(locale, 'docs/mobile/')}>
+							{isEs ? 'Guía móvil (Android / iOS + QR) →' : 'Mobile Guide (Android / iOS + QR) →'}
+						</a>
+					</div>
+				</article>
+				<VulpiStoryFrame scene="mobile" locale={locale} variant="compact" />
+			</div>
+
 			<div class="actions">
 				<a class="btn btn-primary" href={SITE_CONFIG.latestReleaseUrl}>
 					{isEs ? `Descargar ${SITE_CONFIG.latestTag} en GitHub →` : `Download ${SITE_CONFIG.latestTag} on GitHub →`}
-				</a>
-				<a class="btn btn-secondary" href={localizedHref(locale, 'docs/mobile/')}>
-					{isEs ? 'Guía móvil (Android / iOS + QR)' : 'Mobile Guide (Android / iOS + QR)'}
 				</a>
 				<a class="btn btn-secondary" href={localizedHref(locale, 'schemas/')}>
 					{isEs ? 'Configurar esquemas JSON en tu IDE' : 'Set up IDE JSON Schemas'}

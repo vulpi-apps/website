@@ -28,6 +28,11 @@ export const SECURITY_DOC: DocPageSpec = {
 					es: 'El uso de WebViews del SO y compilación anticipada en V mantiene los binarios compactos sin desactivar controles de seguridad. Cada control siguiente se ejecuta en compilaciones de desarrollo y `-prod`, y se verifica en cada PR y push a `main` mediante `bin/test` y GitHub Actions.',
 				},
 				{
+					type: 'story',
+					scene: 'security',
+					variant: 'wide',
+				},
+				{
 					type: 'table',
 					captionEn: 'Runtime & framework security controls (docs/SECURITY_POSTURE.md)',
 					captionEs: 'Controles de seguridad del runtime (docs/SECURITY_POSTURE.md)',

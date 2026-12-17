@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShaderBackdrop from '../components/ShaderBackdrop.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+import VulpiStoryFrame from '../components/VulpiStoryFrame.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import { DEZ_COMPARISON_METRICS } from '../data/benchmarks';
 
@@ -316,28 +317,31 @@ const description = isEs
 
 	<section class="section" aria-labelledby="apply-cta-heading">
 		<div class="wrap">
-			<div class="studio-panel studio-panel-fox reticle-box" data-spotlight-card style="padding: clamp(1.35rem, 3vw, 2rem);">
-				<p class="eyebrow" style="margin-bottom: 0.35rem;">
-					{isEs ? 'Postulaciones abiertas' : 'Applications Open'}
-				</p>
-				<SectionHeading id="apply-cta-heading" level="h2" locale={locale}>
-					{isEs
-						? '¿Listo para migrar tu app Open Source a Vulpi?'
-						: 'Ready to explore Vulpi for your Open-Source app?'}
-				</SectionHeading>
-				<p style="margin-top: 0.5rem;">
-					{isEs
-						? 'Comparte tu repositorio en nuestro formulario GitHub Issue y respondemos directo en el hilo'
-						: 'Share your repository details via our GitHub Issue form and we follow up directly in the thread'}
-				</p>
-				<div class="actions">
-					<a class="btn btn-primary" href={SITE_CONFIG.ossProgramFormUrl} rel="noopener noreferrer">
-						{isEs ? 'Postularse por GitHub Issue →' : 'Apply via GitHub Issue →'}
-					</a>
-					<a class="btn btn-secondary" href={localizedHref(locale, 'community/')}>
-						{isEs ? 'Comunidad y soporte' : 'Community & Support'}
-					</a>
+			<div class="story-split">
+				<div class="studio-panel studio-panel-fox reticle-box" data-spotlight-card style="padding: clamp(1.35rem, 3vw, 2rem);">
+					<p class="eyebrow" style="margin-bottom: 0.35rem;">
+						{isEs ? 'Postulaciones abiertas' : 'Applications Open'}
+					</p>
+					<SectionHeading id="apply-cta-heading" level="h2" locale={locale}>
+						{isEs
+							? '¿Listo para migrar tu app Open Source a Vulpi?'
+							: 'Ready to explore Vulpi for your Open-Source app?'}
+					</SectionHeading>
+					<p style="margin-top: 0.5rem;">
+						{isEs
+							? 'Comparte tu repositorio en nuestro formulario GitHub Issue y respondemos directo en el hilo'
+							: 'Share your repository details via our GitHub Issue form and we follow up directly in the thread'}
+					</p>
+					<div class="actions">
+						<a class="btn btn-primary" href={SITE_CONFIG.ossProgramFormUrl} rel="noopener noreferrer">
+							{isEs ? 'Postularse por GitHub Issue →' : 'Apply via GitHub Issue →'}
+						</a>
+						<a class="btn btn-secondary" href={localizedHref(locale, 'community/')}>
+							{isEs ? 'Comunidad y soporte' : 'Community & Support'}
+						</a>
+					</div>
 				</div>
+				<VulpiStoryFrame scene="migrate" locale={locale} variant="compact" />
 			</div>
 		</div>
 	</section>

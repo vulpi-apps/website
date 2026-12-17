@@ -8,6 +8,7 @@ import BenchmarkCharts from '../components/BenchmarkCharts.astro';
 import NarrativePillars from '../components/NarrativePillars.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import ScorecardBadge from '../components/ScorecardBadge.astro';
+import VulpiStoryFrame from '../components/VulpiStoryFrame.astro';
 import { SITE_CONFIG, localizedHref, type Locale } from '../data/site';
 import { ECOSYSTEM_NUMBERS } from '../data/benchmarks';
 import { PRODUCTION_SHOWCASE, EXAMPLES } from '../data/examples';
@@ -507,63 +508,68 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					</span>
 					<ScorecardBadge locale={locale} />
 				</div>
-				<SectionHeading id="security-trust-heading" locale={locale}>
-					{isEs
-						? 'Huella mínima con controles completos de seguridad'
-						: 'Small native binaries with full supply-chain and runtime security'}
-				</SectionHeading>
-				<div class="grid-4">
-					<div class="security-pillar">
-						<SectionHeading id="sec-pillar-scorecard" level="h3" locale={locale}>
-							OpenSSF Scorecard
-						</SectionHeading>
-						<p>
+				<div class="security-trust-split">
+					<div class="security-trust-main">
+						<SectionHeading id="security-trust-heading" locale={locale}>
 							{isEs
-								? 'SARIF, Action SHAs de 40 chars, SHA256SUMS y CycloneDX 1.5'
-								: 'SARIF, 40-char Action SHAs, SHA256SUMS, and CycloneDX 1.5'}
-						</p>
-					</div>
-					<div class="security-pillar">
-						<SectionHeading id="sec-pillar-slsa" level="h3" locale={locale}>
-							SLSA v1 + Cosign
+								? 'Huella mínima con controles completos de seguridad'
+								: 'Small native binaries with full supply-chain and runtime security'}
 						</SectionHeading>
-						<p>
-							{isEs
-								? 'Atestaciones verificables y @vulpi-apps/* OIDC sin postinstall'
-								: 'Verifiable attestations and zero-postinstall OIDC @vulpi-apps/*'}
-						</p>
+						<div class="security-pillars-grid">
+							<div class="security-pillar">
+								<SectionHeading id="sec-pillar-scorecard" level="h3" locale={locale}>
+									OpenSSF Scorecard
+								</SectionHeading>
+								<p>
+									{isEs
+										? 'SARIF, Action SHAs de 40 chars, SHA256SUMS y CycloneDX 1.5'
+										: 'SARIF, 40-char Action SHAs, SHA256SUMS, and CycloneDX 1.5'}
+								</p>
+							</div>
+							<div class="security-pillar">
+								<SectionHeading id="sec-pillar-slsa" level="h3" locale={locale}>
+									SLSA v1 + Cosign
+								</SectionHeading>
+								<p>
+									{isEs
+										? 'Atestaciones verificables y @vulpi-apps/* OIDC sin postinstall'
+										: 'Verifiable attestations and zero-postinstall OIDC @vulpi-apps/*'}
+								</p>
+							</div>
+							<div class="security-pillar">
+								<SectionHeading id="sec-pillar-codeql" level="h3" locale={locale}>
+									CodeQL + Fuzzing
+								</SectionHeading>
+								<p>
+									{isEs
+										? 'SAST en FFI/TS/Actions y fuzzing de capacidades, IPC y HTTP'
+										: 'FFI/TS/Actions SAST and fuzzing over capabilities, IPC, and HTTP'}
+								</p>
+							</div>
+							<div class="security-pillar">
+								<SectionHeading id="sec-pillar-confinement" level="h3" locale={locale}>
+									{isEs ? 'Confinamiento SO' : 'OS Confinement'}
+								</SectionHeading>
+								<p>
+									{isEs
+										? 'Landlock, Seccomp, Seatbelt, Job Objects y actualizador Ed25519'
+										: 'Landlock, Seccomp, Seatbelt, Job Objects, and Ed25519 updater'}
+								</p>
+							</div>
+						</div>
+						<div class="actions" style="margin-top: 0.2rem;">
+							<a class="btn btn-primary" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
+								{isEs ? 'Procedencia y Scorecard →' : 'OpenSSF Scorecard & Docs →'}
+							</a>
+							<a class="btn btn-secondary" href={SITE_CONFIG.openssfScorecardViewerUrl} rel="noopener noreferrer">
+								securityscorecards.dev ↗
+							</a>
+							<a class="btn btn-secondary" href={localizedHref(locale, 'plugins/')}>
+								{isEs ? '103 Comandos y Plugins →' : '103 Commands & Plugins →'}
+							</a>
+						</div>
 					</div>
-					<div class="security-pillar">
-						<SectionHeading id="sec-pillar-codeql" level="h3" locale={locale}>
-							CodeQL + Fuzzing
-						</SectionHeading>
-						<p>
-							{isEs
-								? 'SAST en FFI/TS/Actions y fuzzing de capacidades, IPC y HTTP'
-								: 'FFI/TS/Actions SAST and fuzzing over capabilities, IPC, and HTTP'}
-						</p>
-					</div>
-					<div class="security-pillar">
-						<SectionHeading id="sec-pillar-confinement" level="h3" locale={locale}>
-							{isEs ? 'Confinamiento SO' : 'OS Confinement'}
-						</SectionHeading>
-						<p>
-							{isEs
-								? 'Landlock, Seccomp, Seatbelt, Job Objects y actualizador Ed25519'
-								: 'Landlock, Seccomp, Seatbelt, Job Objects, and Ed25519 updater'}
-						</p>
-					</div>
-				</div>
-				<div class="actions" style="margin-top: 0.35rem;">
-					<a class="btn btn-primary" href={localizedHref(locale, 'docs/security/') + '#openssf-scorecard'}>
-						{isEs ? 'Procedencia y Scorecard →' : 'OpenSSF Scorecard & Docs →'}
-					</a>
-					<a class="btn btn-secondary" href={SITE_CONFIG.openssfScorecardViewerUrl} rel="noopener noreferrer">
-						securityscorecards.dev ↗
-					</a>
-					<a class="btn btn-secondary" href={localizedHref(locale, 'plugins/')}>
-						{isEs ? '103 Comandos y Plugins →' : '103 Commands & Plugins →'}
-					</a>
+					<VulpiStoryFrame scene="security" locale={locale} variant="compact" />
 				</div>
 			</article>
 		</div>
@@ -571,8 +577,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 
 	<section class="section section-muted" aria-labelledby="bench-heading">
 		<div class="wrap">
-			<div class="section-head-split">
-				<div class="section-head">
+			<div class="story-split" style="margin-bottom: clamp(1.35rem, 2.8vw, 2rem);">
+				<div class="section-head" style="margin-bottom: 0;">
 					<p class="eyebrow eyebrow-v">
 						{isEs
 							? 'Benchmarks en mismo host · Escritorio y Móvil'
@@ -583,10 +589,18 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 							? 'Comparativa directa en disco, build, IPC y móvil'
 							: 'Side-by-side disk, build, IPC, and mobile benchmarks'}
 					</SectionHeading>
+					<p style="margin-bottom: 0.85rem;">
+						{isEs
+							? `Mediciones reales en GitHub Actions (${d.vulpiBinaryMib} binario, ${d.vulpiCleanBuildS} build limpio, ${d.vulpiIpcOps} IPC)`
+							: `Measured live on GitHub Actions CI (${d.vulpiBinaryMib} binary, ${d.vulpiCleanBuildS} clean build, ${d.vulpiIpcOps} IPC)`}
+					</p>
+					<div class="actions" style="margin-top: 0;">
+						<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
+							{isEs ? 'Todos los gráficos y tablas →' : 'All charts & tables →'}
+						</a>
+					</div>
 				</div>
-				<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>
-					{isEs ? 'Todos los gráficos y tablas →' : 'All charts & tables →'}
-				</a>
+				<VulpiStoryFrame scene="benchmarks" locale={locale} variant="compact" />
 			</div>
 
 			<BenchmarkCharts locale={locale} mode="home" />

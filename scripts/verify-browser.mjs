@@ -132,6 +132,29 @@ async function launchChromiumWithWebgl(executablePath) {
 	}
 }
 
+async function triggerLazyImages(page) {
+	const lazyImgCount = await page.locator('img[loading="lazy"]').count();
+	if (lazyImgCount === 0) return;
+	await page.evaluate(async () => {
+		const lazyImgs = Array.from(document.querySelectorAll('img[loading="lazy"]'));
+		for (const img of lazyImgs) {
+			img.scrollIntoView({ behavior: 'instant', block: 'center' });
+		}
+		await Promise.all(
+			lazyImgs.map((img) => {
+				if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+				return new Promise((resolve) => {
+					const done = () => resolve();
+					img.addEventListener('load', done, { once: true });
+					img.addEventListener('error', done, { once: true });
+					setTimeout(done, 5000);
+				});
+			}),
+		);
+		window.scrollTo({ top: 0, behavior: 'instant' });
+	});
+}
+
 async function captureFullPageClean(page, outPath) {
 	const dims = await page.evaluate(async () => {
 		const style = document.createElement('style');
@@ -308,6 +331,7 @@ async function main() {
 
 					await page.goto(`${baseUrl}${route.path}`, { waitUntil: 'load', timeout: 30_000 });
 					await page.waitForTimeout(150);
+					await triggerLazyImages(page);
 
 					const metrics = await page.evaluate(() => {
 						const docEl = document.documentElement;
@@ -845,6 +869,7 @@ async function main() {
 
 						await activePage.goto(`${baseUrl}${route.path}`, { waitUntil: 'load', timeout: 30_000 });
 						await activePage.waitForTimeout(250);
+						await triggerLazyImages(activePage);
 
 						const activeMetrics = await activePage.evaluate(() => {
 							const docEl = document.documentElement;
