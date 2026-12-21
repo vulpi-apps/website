@@ -1,13 +1,20 @@
 {
-  "latest": "v0.20.1",
-  "latestVersion": "0.20.1",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.1",
-  "latestDate": "2026-12-17",
-  "npmVersion": "0.20.1",
-  "jsLatestTag": "v0.20.1",
+  "latest": "v0.20.2",
+  "latestVersion": "0.20.2",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.2",
+  "latestDate": "2026-12-21",
+  "npmVersion": "0.20.2",
+  "jsLatestTag": "v0.20.2",
   "status": "pre-release",
-  "syncedAt": "2026-12-17T21:42:50Z",
+  "syncedAt": "2026-12-21T08:01:27Z",
   "releases": [
+    {
+      "tag": "v0.20.2",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.2",
+      "date": "2026-12-21",
+      "summaryEn": "chore(deps): bump the github-actions group in /.github/workflows with 3 updates by @dependabot[bot] in https://github.com/vulpi-apps/vulpi/pull/185; feat(webview): Add dev-build page reload for embedded front ends; fix(android): launch crashes and silently dropped IPC.",
+      "summaryEs": "Lanzamiento v0.20.2 (2026-12-21): chore(deps): bump the github-actions group in /.github/workflows with 3 updates by @dependabot[bot] in https://github.com/vulpi-apps/vulpi/pull/185; feat(webview): Add dev-build page reload for embedded front ends; fix(android): launch crashes and silently dropped IPC."
+    },
     {
       "tag": "v0.20.1",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.1",
