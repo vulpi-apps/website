@@ -1,13 +1,20 @@
 {
-  "latest": "v0.20.2",
-  "latestVersion": "0.20.2",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.2",
+  "latest": "v0.21.0",
+  "latestVersion": "0.21.0",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.21.0",
   "latestDate": "2026-12-21",
-  "npmVersion": "0.20.2",
-  "jsLatestTag": "v0.20.2",
+  "npmVersion": "0.21.0",
+  "jsLatestTag": "v0.21.0",
   "status": "pre-release",
-  "syncedAt": "2026-12-21T08:01:27Z",
+  "syncedAt": "2026-12-21T09:00:00Z",
   "releases": [
+    {
+      "tag": "v0.21.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.21.0",
+      "date": "2026-12-21",
+      "summaryEn": "Adds capability-gated native remote push notifications (plugins/push with Android UnifiedPush, optional FCM hook, iOS/macOS APNs, and RFC 8291 encrypted payload passthrough; #189, #191), structured Android/iOS release signing with F-Droid reproducible ZIP timestamp normalization and physical-device verification matrix (#190, #192), and typed @vulpi-apps/api/push and @vulpi-apps/sdk/push bindings across all @vulpi-apps/*@0.21.0 packages.",
+      "summaryEs": "Incorpora notificaciones push remotas nativas controladas por capacidades (plugins/push con UnifiedPush en Android, gancho opcional FCM, APNs en iOS/macOS y sobres cifrados RFC 8291; #189, #191), firma estructurada de lanzamientos Android/iOS con normalizacion reproducible para F-Droid y matriz de dispositivos fisicos (#190, #192), junto a bindings tipados @vulpi-apps/api/push y @vulpi-apps/sdk/push en todos los paquetes @vulpi-apps/*@0.21.0."
+    },
     {
       "tag": "v0.20.2",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.20.2",

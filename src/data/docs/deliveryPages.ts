@@ -314,6 +314,75 @@ npx vulpi dev . --target android --json`,
 				},
 			],
 		},
+		{
+			id: 'remote-push',
+			headingEn: '5. Native Remote Push Notifications (UnifiedPush, APNs & FCM)',
+			headingEs: '5. Notificaciones Push Remotas Nativas (UnifiedPush, APNs y FCM)',
+			blocks: [
+				{
+					type: 'p',
+					en: '`vulpi.plugins.push` and `@vulpi-apps/api/push` provide deny-by-default remote push notifications gated by `push:register` and `push:receive` capabilities. Android defaults to FOSS UnifiedPush distributors with zero Google Play Services dependency (plus an optional reflection-based FCM hook), iOS and macOS wire native APNs via `UNUserNotificationCenter` and `UIApplicationDelegate`, and RFC 8291 (`aes128gcm` / `aesgcm`) encrypted envelopes pass through without relay plaintext.',
+					es: '`vulpi.plugins.push` y `@vulpi-apps/api/push` ofrecen notificaciones push remotas con denegacion por defecto mediante `push:register` y `push:receive`. Android usa distribuidores FOSS UnifiedPush sin depender de Google Play Services (con gancho opcional FCM), iOS y macOS conectan APNs nativo con `UNUserNotificationCenter` y `UIApplicationDelegate`, y los sobres cifrados RFC 8291 (`aes128gcm` / `aesgcm`) se validan sin exponer texto plano al relay.',
+				},
+				{
+					type: 'code',
+					lang: 'ts',
+					filename: 'src/push.ts | @vulpi-apps/api/push',
+					code: `import { push } from '@vulpi-apps/api/push';
+
+const perm = await push.requestPermission();
+if (perm.granted) {
+  const reg = await push.register({ transport: 'unifiedpush' });
+  console.log('Push endpoint:', reg.endpoint, reg.transport);
+}
+
+const offMsg = push.onReceived((msg) => {
+  if (msg.encrypted && msg.envelope) {
+    console.log('RFC 8291 ciphertext:', msg.envelope.content_encoding);
+  }
+});
+const offOpen = push.onOpened((msg) => console.log('Opened:', msg.id));
+const offToken = push.onTokenRefreshed((t) => console.log('Rotated:', t.endpoint));`,
+				},
+			],
+		},
+		{
+			id: 'store-signing',
+			headingEn: '6. Store Signing, F-Droid Reproducible Builds & Hardware Matrix',
+			headingEs: '6. Firma para Tiendas, Builds Reproducibles F-Droid y Matriz Fisica',
+			blocks: [
+				{
+					type: 'p',
+					en: 'Configure release signing in `vulpi.config.json` without committing keys: Android supports `keystore_path`, `keystore_env`, `key_alias`, `play_app_signing`, and `reproducible_foss: true` (forbidding proprietary Google/Firebase permissions and normalizing ZIP header timestamps to DOS epoch 1980-01-01 for F-Droid). iOS supports `team_id`, `signing_identity`, `provisioning_profile` (staged to `embedded.mobileprovision`), `export_method` (`ad-hoc`, `development`, `app-store`), `upload_testflight`, and `notarize`.',
+					es: 'Configura la firma de lanzamientos en `vulpi.config.json` sin guardar claves en el repositorio: Android soporta `keystore_path`, `keystore_env`, `key_alias`, `play_app_signing` y `reproducible_foss: true` (impidiendo permisos propietarios de Google/Firebase y normalizando marcas de tiempo ZIP a 1980-01-01 para F-Droid). iOS soporta `team_id`, `signing_identity`, `provisioning_profile` (empaquetado como `embedded.mobileprovision`), `export_method` (`ad-hoc`, `development`, `app-store`), `upload_testflight` y `notarize`.',
+				},
+				{
+					type: 'code',
+					lang: 'json',
+					filename: 'vulpi.config.json | Android F-Droid / Play & iOS App Store signing',
+					code: `{
+  "mobile": {
+    "android": {
+      "application_id": "dev.vulpi.myapp",
+      "abis": ["arm64-v8a", "x86_64"],
+      "keystore_env": "VULPI_ANDROID_KEYSTORE",
+      "key_alias": "upload",
+      "play_app_signing": true,
+      "reproducible_foss": true
+    },
+    "ios": {
+      "bundle_id": "dev.vulpi.myapp",
+      "team_id": "TEAM123456",
+      "signing_identity": "Apple Distribution",
+      "provisioning_profile": "profiles/appstore.mobileprovision",
+      "export_method": "app-store",
+      "upload_testflight": true
+    }
+  }
+}`,
+				},
+			],
+		},
 	],
 };
 
