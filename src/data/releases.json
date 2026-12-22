@@ -1,13 +1,27 @@
 {
-  "latest": "v0.21.0",
-  "latestVersion": "0.21.0",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.21.0",
-  "latestDate": "2026-12-21",
-  "npmVersion": "0.21.0",
-  "jsLatestTag": "v0.21.0",
+  "latest": "v0.22.1",
+  "latestVersion": "0.22.1",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.22.1",
+  "latestDate": "2026-12-22",
+  "npmVersion": "0.22.1",
+  "jsLatestTag": "v0.22.1",
   "status": "pre-release",
-  "syncedAt": "2026-12-21T09:00:00Z",
+  "syncedAt": "2026-12-22T21:37:06Z",
   "releases": [
+    {
+      "tag": "v0.22.1",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.22.1",
+      "date": "2026-12-22",
+      "summaryEn": "feat: SEC-6 exact-token grants, DESK-11 native menu updates, and v0.22.1 fixes; ci: move macOS workflow jobs from macos-26 to macos-15.",
+      "summaryEs": "Lanzamiento v0.22.1 (2026-12-22): feat: SEC-6 exact-token grants, DESK-11 native menu updates, and v0.22.1 fixes; ci: move macOS workflow jobs from macos-26 to macos-15."
+    },
+    {
+      "tag": "v0.22.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.22.0",
+      "date": "2026-12-22",
+      "summaryEn": "feat(v0.22.0): implement P1, P2, and P3 Vulpi improvements; ci(release): mount vulpi repo read-only in glibc/musl container builds.",
+      "summaryEs": "Lanzamiento v0.22.0 (2026-12-22): feat(v0.22.0): implement P1, P2, and P3 Vulpi improvements; ci(release): mount vulpi repo read-only in glibc/musl container builds."
+    },
     {
       "tag": "v0.21.0",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.21.0",
