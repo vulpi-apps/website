@@ -1,13 +1,20 @@
 {
-  "latest": "v0.22.1",
-  "latestVersion": "0.22.1",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.22.1",
-  "latestDate": "2026-12-22",
+  "latest": "v0.22.2",
+  "latestVersion": "0.22.2",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.22.2",
+  "latestDate": "2026-12-23",
   "npmVersion": "0.22.1",
   "jsLatestTag": "v0.22.1",
   "status": "pre-release",
-  "syncedAt": "2026-12-22T21:37:06Z",
+  "syncedAt": "2026-12-23T03:01:41Z",
   "releases": [
+    {
+      "tag": "v0.22.2",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.22.2",
+      "date": "2026-12-23",
+      "summaryEn": "fix(bundler): hide the Android action bar above the WebView; feat(android): back webview.CredentialStore with the Android Keystore.",
+      "summaryEs": "Lanzamiento v0.22.2 (2026-12-23): fix(bundler): hide the Android action bar above the WebView; feat(android): back webview.CredentialStore with the Android Keystore."
+    },
     {
       "tag": "v0.22.1",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.22.1",
