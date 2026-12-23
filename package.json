@@ -1,6 +1,6 @@
 {
   "name": "vulpi-website",
-  "version": "0.21.0",
+  "version": "0.22.2",
   "private": true,
   "type": "module",
   "description": "Official bilingual (EN/ES) documentation portal, architecture hub, and ecosystem showcase for Vulpi",
