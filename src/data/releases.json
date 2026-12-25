@@ -1,13 +1,48 @@
 {
-  "latest": "v0.22.2",
-  "latestVersion": "0.22.2",
-  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.22.2",
-  "latestDate": "2026-12-23",
-  "npmVersion": "0.22.1",
-  "jsLatestTag": "v0.22.1",
+  "latest": "v0.25.0",
+  "latestVersion": "0.25.0",
+  "latestUrl": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.25.0",
+  "latestDate": "2026-12-25",
+  "npmVersion": "0.25.0",
+  "jsLatestTag": "v0.25.0",
   "status": "pre-release",
-  "syncedAt": "2026-12-23T03:01:41Z",
+  "syncedAt": "2026-12-25T07:38:11Z",
   "releases": [
+    {
+      "tag": "v0.25.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.25.0",
+      "date": "2026-12-25",
+      "summaryEn": "feat(ipc,http,automation): streaming binary IPC, HTTP/2 ALPN, and cross-platform WebDriver; feat(mobile,notifications): NFC tag reading/writing, rich notifications, and mobile native deps/IDE projects; feat(webview,runtime,adapters): advanced webview options, cookies, downloads, window.open & multi-webview.",
+      "summaryEs": "Lanzamiento v0.25.0 (2026-12-25): feat(ipc,http,automation): streaming binary IPC, HTTP/2 ALPN, and cross-platform WebDriver; feat(mobile,notifications): NFC tag reading/writing, rich notifications, and mobile native deps/IDE projects; feat(webview,runtime,adapters): advanced webview options, cookies, downloads, window.open & multi-webview."
+    },
+    {
+      "tag": "v0.24.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.24.0",
+      "date": "2026-12-24",
+      "summaryEn": "fix(webview): lookup_bridge_context returned nil from a safe function; feat(capabilities,security,bundler,cli): per-platform sets, CSP hashes/headers, Windows installers, file associations, universal macOS & Windows arm64; feat(plugins,clipboard): typed SQL, native WebSocket, file uploads, FS watch/handles/lines, JSON store & rich clipboard.",
+      "summaryEs": "Lanzamiento v0.24.0 (2026-12-24): fix(webview): lookup_bridge_context returned nil from a safe function; feat(capabilities,security,bundler,cli): per-platform sets, CSP hashes/headers, Windows installers, file associations, universal macOS & Windows arm64; feat(plugins,clipboard): typed SQL, native WebSocket, file uploads, FS watch/handles/lines, JSON store & rich clipboard."
+    },
+    {
+      "tag": "v0.23.1",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.23.1",
+      "date": "2026-12-24",
+      "summaryEn": "fix(webview,ipc,runtime): macOS WebView fixes, media/fullscreen settings, channel backpressure, per-command limits, and IPC perf; fix(menu,dialogs,notifications,fs,idle,sidecar): desktop menus, save dialogs, grants, notifications, fs, idle & sidecar stdin; feat(cli,plugins,docs): toolchain check, icon gen, docs audit, process exit/relaunch & CLI args.",
+      "summaryEs": "Lanzamiento v0.23.1 (2026-12-24): fix(webview,ipc,runtime): macOS WebView fixes, media/fullscreen settings, channel backpressure, per-command limits, and IPC perf; fix(menu,dialogs,notifications,fs,idle,sidecar): desktop menus, save dialogs, grants, notifications, fs, idle & sidecar stdin; feat(cli,plugins,docs): toolchain check, icon gen, docs audit, process exit/relaunch & CLI args."
+    },
+    {
+      "tag": "v0.23.0",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.23.0",
+      "date": "2026-12-24",
+      "summaryEn": "feat(runtime,webview,window): multi-window identity, per-window capabilities, and native window options; feat(mobile): dialogs, clipboard and local notifications on Android and iOS; feat(tray,runtime,updater): custom tray, single-instance push deep links, and in-app updater.",
+      "summaryEs": "Lanzamiento v0.23.0 (2026-12-24): feat(runtime,webview,window): multi-window identity, per-window capabilities, and native window options; feat(mobile): dialogs, clipboard and local notifications on Android and iOS; feat(tray,runtime,updater): custom tray, single-instance push deep links, and in-app updater."
+    },
+    {
+      "tag": "v0.22.3",
+      "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.22.3",
+      "date": "2026-12-24",
+      "summaryEn": "fix(lint): resolve blocking devskim finding in MegaLinter; fix(lint): resolve remaining devskim findings in windows shim; fix(android): request camera/photos permission before capture, pick and scan.",
+      "summaryEs": "Lanzamiento v0.22.3 (2026-12-24): fix(lint): resolve blocking devskim finding in MegaLinter; fix(lint): resolve remaining devskim findings in windows shim; fix(android): request camera/photos permission before capture, pick and scan."
+    },
     {
       "tag": "v0.22.2",
       "url": "https://github.com/vulpi-apps/vulpi/releases/tag/v0.22.2",
