@@ -46,8 +46,8 @@ export const CORE_PLUGINS: CorePlugin[] = [
 		jsExport: '@vulpi-apps/plugin-log',
 		capability: 'log',
 		status: 'core',
-		descEn: 'Structured application logging from webview frontend to stdout and rotating file sinks with automatic secret redaction',
-		descEs: 'Registro estructurado desde la interfaz web hacia consola y archivos rotativos con redacción automática de secretos',
+		descEn: 'Structured application logging from webview frontend to stdout and rotating file sinks with vlib/x/secret redaction',
+		descEs: 'Registro estructurado desde la interfaz web hacia consola y archivos rotativos con redacción de secretos mediante vlib/x/secret',
 		commands: ['log.write'],
 	},
 	{
@@ -116,8 +116,8 @@ export const CORE_PLUGINS: CorePlugin[] = [
 		jsExport: '@vulpi-apps/plugin-oauth',
 		capability: 'oauth',
 		status: 'official',
-		descEn: 'PKCE loopback authorization flow coordination without embedding third-party login webviews',
-		descEs: 'Coordinación de autorización PKCE por loopback sin incrustar vistas web de inicio de sesión de terceros',
+		descEn: 'PKCE loopback authorization flow powered by vlib/x/oauth2 with vlib/x/secret token redaction and no third-party login webviews',
+		descEs: 'Autorización PKCE por loopback sobre vlib/x/oauth2 con redacción de tokens vía vlib/x/secret sin incrustar vistas web de terceros',
 		commands: ['oauth.start_pkce', 'oauth.await_callback', 'oauth.exchange_code'],
 	},
 	{
@@ -159,6 +159,16 @@ export const CORE_PLUGINS: CorePlugin[] = [
 		descEn: 'Self-process telemetry including current app PID, uptime, and RSS memory footprint',
 		descEs: 'Telemetría del proceso de la aplicación: PID actual, tiempo activo y consumo de memoria RSS',
 		commands: ['process.self'],
+	},
+	{
+		id: 'terminal',
+		vModule: 'vulpi.plugins.terminal',
+		jsExport: '@vulpi-apps/plugin-terminal',
+		capability: 'terminal',
+		status: 'official',
+		descEn: 'First-party PTY terminal sessions powered by libwitty-vt and a built-in V VT engine with capability-gated spawn, resize, snapshot, and kill',
+		descEs: 'Sesiones de terminal PTY nativas con libwitty-vt y motor VT en V, con spawn, resize, snapshot y kill controlados por capacidades',
+		commands: ['terminal.spawn', 'terminal.write', 'terminal.resize', 'terminal.snapshot', 'terminal.kill', 'terminal.list', 'terminal.engine_info'],
 	},
 ];
 

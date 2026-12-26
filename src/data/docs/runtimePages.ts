@@ -183,8 +183,8 @@ export const IPC_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Every call from JavaScript (`invoke("command", payload)`) passes through a sealed, per-webview bridge envelope verified with a CSPRNG bridge token and origin check before reaching `ipc.Router`. Unknown commands fail closed, and `PermissionSet` checks every call against the active window.',
-					es: 'Cada llamada desde JavaScript (`invoke("comando", payload)`) pasa por un sobre sellado por WebView verificado con token CSPRNG y origen antes de llegar a `ipc.Router`. Los comandos desconocidos fallan de forma cerrada y `PermissionSet` valida cada llamada por ventana.',
+					en: 'Every call from JavaScript (`invoke("command", payload)`) passes through a sealed, per-webview bridge envelope verified with a CSPRNG bridge token and origin check before reaching `ipc.Router`. On `main` (`vulpi#313`, V `0.5.3` `d339825c96`), IPC serialization uses `json2.decode_standard` and `json2.encode_append` paired with `@[noalloc]` parsers and `vlib/simd` HTTP header scanning. Unknown commands fail closed, and `PermissionSet` checks every call against the active window.',
+					es: 'Cada llamada desde JavaScript (`invoke("comando", payload)`) pasa por un sobre sellado por WebView verificado con token CSPRNG y origen antes de llegar a `ipc.Router`. En `main` (`vulpi#313`, V `0.5.3` `d339825c96`), la serialización IPC usa `json2.decode_standard` y `json2.encode_append` junto con parsers `@[noalloc]` y escaneo de cabeceras HTTP con `vlib/simd`. Los comandos desconocidos fallan de forma cerrada y `PermissionSet` valida cada llamada por ventana.',
 				},
 				{
 					type: 'code',
@@ -299,8 +299,8 @@ export const PLUGINS_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Vulpi ships 15 official V plugin modules paired with thin TypeScript clients under `@vulpi-apps/plugin-*` and `@vulpi-apps/api`. Every plugin is capability-checked by `PluginHost` and fails closed when ungranted.',
-					es: 'Vulpi incluye 15 módulos oficiales de plugins en V emparejados con clientes TypeScript bajo `@vulpi-apps/plugin-*` y `@vulpi-apps/api`. Cada plugin es verificado por `PluginHost` y falla cerrado si no tiene permiso.',
+					en: `Vulpi ships ${CORE_PLUGINS.length} official V plugin modules paired with thin TypeScript clients under \`@vulpi-apps/plugin-*\` (including \`@vulpi-apps/plugin-terminal\` backed by \`libwitty-vt\`) and \`@vulpi-apps/api\`. Every plugin is capability-checked by \`PluginHost\` and fails closed when ungranted.`,
+					es: `Vulpi incluye ${CORE_PLUGINS.length} módulos oficiales de plugins en V emparejados con clientes TypeScript bajo \`@vulpi-apps/plugin-*\` (incluido \`@vulpi-apps/plugin-terminal\` sobre \`libwitty-vt\`) y \`@vulpi-apps/api\`. Cada plugin es verificado por \`PluginHost\` y falla cerrado si no tiene permiso.`,
 				},
 				{
 					type: 'table',

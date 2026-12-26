@@ -409,8 +409,8 @@ export const TESTING_DOC: DocPageSpec = {
 			blocks: [
 				{
 					type: 'p',
-					en: 'Factor app wiring into `build_app(backend runtime.Backend)` to test capability grants, IPC handlers, storage persistence, and error paths in milliseconds via `runtime.MockBackend` with no display server.',
-					es: 'Extrae la inicialización en `build_app(backend runtime.Backend)` para probar permisos, manejadores IPC, persistencia y errores en milisegundos con `runtime.MockBackend` sin servidor gráfico.',
+					en: 'Factor app wiring into `build_app(backend runtime.Backend)` to test capability grants, IPC handlers, storage persistence, and error paths in milliseconds via `runtime.MockBackend` with no display server. On `main` (`vulpi#313`, V `0.5.3` `d339825c96`), Vulpi pairs unit tests with `vlib/x/verify` exhaustive finite model proofs (`96/96` capability states and multi-window lifecycle liveness) and `vlib/quick` randomized property tests.',
+					es: 'Extrae la inicialización en `build_app(backend runtime.Backend)` para probar permisos, manejadores IPC, persistencia y errores en milisegundos con `runtime.MockBackend` sin servidor gráfico. En `main` (`vulpi#313`, V `0.5.3` `d339825c96`), Vulpi complementa las pruebas unitarias con pruebas exhaustivas de modelos finitos `vlib/x/verify` (`96/96` estados de capacidades y vivacidad multiventana) y pruebas de propiedades `vlib/quick`.',
 				},
 				{
 					type: 'code',
@@ -474,8 +474,8 @@ xvfb-run -a npm run test:e2e`,
 						{
 							leadEn: 'Real-world validation:',
 							leadEs: 'Validación en aplicaciones reales:',
-							textEn: 'Dez (migrated from Tauri v2 with 37 IPC commands, sidecars, and confinement) and Veasel (migrated from Electron with 546/546 CI tests passing) continuously validate Vulpi against production desktop workloads.',
-							textEs: 'Dez (migrada desde Tauri v2 con 37 comandos IPC, sidecars y confinamiento) y Veasel (migrada desde Electron con 546/546 pruebas en CI) validan Vulpi continuamente en cargas reales.',
+							textEn: 'Dez (migrated from Tauri v2 with 37 IPC commands, sidecars, and confinement), Veasel (migrated from Electron with 546/546 CI tests passing), and Vlang Science Studio v0.3.0 (6-tab WCAG 2.2 AA scientific workbench with @vulpi-apps/plugin-terminal and in-process science-mcp) continuously validate Vulpi against real desktop workloads.',
+							textEs: 'Dez (migrada desde Tauri v2 con 37 comandos IPC, sidecars y confinamiento), Veasel (migrada desde Electron con 546/546 pruebas en CI) y Vlang Science Studio v0.3.0 (entorno científico de 6 pestañas WCAG 2.2 AA con @vulpi-apps/plugin-terminal y science-mcp en proceso) validan Vulpi continuamente en cargas reales.',
 						},
 					],
 				},

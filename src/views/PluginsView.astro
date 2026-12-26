@@ -16,8 +16,8 @@ const isEs = locale === 'es';
 <BaseLayout
 	title={isEs ? 'Plugins y capacidades de escritorio · Vulpi' : 'Plugins & Desktop Capabilities · Vulpi'}
 	description={isEs
-		? 'Catálogo oficial de plugins de Vulpi (fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info) y capacidades nativas.'
-		: 'Official Vulpi plugin catalog (fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info) and native desktop capabilities.'}
+		? 'Catálogo oficial de plugins de Vulpi (fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info, terminal) y capacidades nativas.'
+		: 'Official Vulpi plugin catalog (fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info, terminal) and native desktop capabilities.'}
 	locale={locale}
 	currentSlug="plugins/"
 >
@@ -28,12 +28,12 @@ const isEs = locale === 'es';
 			<h1 id="plugins-title">{isEs ? 'Plugins oficiales y capacidades de escritorio' : 'Official Plugins & Desktop Capabilities'}</h1>
 			<p>
 				{isEs
-					? '15 módulos nativos en V emparejados con clientes TypeScript (@vulpi-apps/plugin-*) y protegidos por permisos denegados por defecto'
-					: '15 native V plugin modules paired with typed TypeScript clients (@vulpi-apps/plugin-*) and deny-by-default permissions'}
+					? `${CORE_PLUGINS.length} módulos nativos en V emparejados con clientes TypeScript (@vulpi-apps/plugin-*, incluido @vulpi-apps/plugin-terminal con libwitty-vt) y protegidos por permisos denegados por defecto`
+					: `${CORE_PLUGINS.length} native V plugin modules paired with typed TypeScript clients (@vulpi-apps/plugin-*, including @vulpi-apps/plugin-terminal powered by libwitty-vt) and deny-by-default permissions`}
 			</p>
 			<nav class="studio-jump-nav" aria-label={isEs ? 'Secciones de plugins' : 'Plugin sections'}>
-				<a href="#official-plugins">{isEs ? 'Plugins oficiales (15)' : 'Official plugins (15)'}</a>
-				<a href="#desktop-features">{isEs ? 'Capacidades de escritorio (14)' : 'Desktop features (14)'}</a>
+				<a href="#official-plugins">{isEs ? `Plugins oficiales (${CORE_PLUGINS.length})` : `Official plugins (${CORE_PLUGINS.length})`}</a>
+				<a href="#desktop-features">{isEs ? `Capacidades de escritorio (${DESKTOP_FEATURES.length})` : `Desktop features (${DESKTOP_FEATURES.length})`}</a>
 			</nav>
 		</div>
 	</section>
