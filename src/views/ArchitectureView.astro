@@ -26,7 +26,7 @@ const dezCacheRatio = (DEZ_COMPARISON_METRICS.tauri.combinedBuildCacheBytes / DE
 const dagSnippet = `platform, capabilities, ipc, window, updater, bundler, confinement   (core leaves)
    ├──▶ webview  (Linux WebKitGTK, macOS WKWebView, Windows WebView2, Android WebView JNI, iOS WKWebView)
    ├──▶ runtime  (window + webview + ipc + GrantRegistry + AssetRegistry + SchemeGate)
-   ├──▶ plugins/{fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info}
+   ├──▶ plugins/{fs, storage, http, log, osinfo, i18n, opener, idle, paths, localhost, oauth, power, connectivity, printing, process_info, terminal}
    ├──▶ plugins/adapters  (103 capability-gated IPC bridge commands + TS codegen)
    └──▶ cmd/vulpi  (CLI: doctor, info, build --target, dev --target + QR, check, lint, bundle, package, schema, migrate, ...)`;
 
@@ -245,6 +245,17 @@ const description = isEs
 								<a href="https://github.com/vulpi-apps/vulpi/actions/runs/49244492501">vulpi #49244492501</a> &middot;{' '}
 								<a href="https://github.com/vulpi-apps/js/actions/runs/49241887815">js #49241887815</a> &middot;{' '}
 								<a href="https://github.com/vulpi-apps/vulpi/pull/61">vulpi#61</a>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">{isEs ? 'Endurecimiento stdlib V 0.5.3 y pruebas formales' : 'V 0.5.3 Stdlib Hardening & Formal Proofs'}</th>
+							<td>
+								{isEs
+									? 'Actualización a V 0.5.3 (d339825c96): IPC con json2.decode_standard/encode_append, escaneo HTTP con vlib/simd, parsers @[noalloc], redacción vlib/x/secret, crypto.subtle.secure_zero, PKCE vlib/x/oauth2, protección contra bombas zip/gzip/zlib (szip.untrusted_limits()), pruebas exhaustivas vlib/x/verify (96/96 estados de capacidades y vivacidad multiventana) y pruebas de propiedades vlib/quick.'
+									: 'V 0.5.3 (d339825c96) upgrade: json2.decode_standard/encode_append IPC, vlib/simd HTTP header scanning, @[noalloc] parsers, vlib/x/secret redaction, crypto.subtle.secure_zero, vlib/x/oauth2 PKCE, szip.untrusted_limits() zip/gzip/zlib bomb protection, vlib/x/verify exhaustive finite model proofs (96/96 capability states and multi-window lifecycle liveness), and vlib/quick property testing.'}
+							</td>
+							<td>
+								<a href="https://github.com/vulpi-apps/vulpi/pull/313">vulpi#313</a>
 							</td>
 						</tr>
 						<tr>

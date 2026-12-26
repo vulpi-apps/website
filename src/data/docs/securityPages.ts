@@ -119,6 +119,26 @@ export const SECURITY_DOC: DocPageSpec = {
 								{ en: 'updater/updater_test.v', code: true },
 							],
 						},
+						{
+							cells: [
+								{ en: 'V 0.5.3 stdlib hardening (vulpi#313)', es: 'Endurecimiento stdlib V 0.5.3 (vulpi#313)' },
+								{
+									en: 'vlib/x/secret log redaction, crypto.subtle.secure_zero buffer wiping, vlib/x/oauth2 PKCE, szip.untrusted_limits() bounded zip/gzip/zlib bomb protection, vlib/simd HTTP header scanning, json2.decode_standard/encode_append IPC, and @[noalloc] parsers.',
+									es: 'Redacción vlib/x/secret, borrado seguro crypto.subtle.secure_zero, PKCE con vlib/x/oauth2, protección contra bombas zip/gzip/zlib con szip.untrusted_limits(), escaneo HTTP vlib/simd, IPC json2.decode_standard/encode_append y parsers @[noalloc].',
+								},
+								{ en: 'vulpi#313 (V 0.5.3 d339825c96)', href: 'https://github.com/vulpi-apps/vulpi/pull/313', external: true, code: true },
+							],
+						},
+						{
+							cells: [
+								{ en: 'Formal & property verification', es: 'Verificación formal y por propiedades' },
+								{
+									en: 'vlib/x/verify exhaustive finite model proofs covering 96/96 capability states and multi-window lifecycle liveness, paired with vlib/quick randomized property tests.',
+									es: 'Pruebas exhaustivas de modelos finitos con vlib/x/verify sobre 96/96 estados de capacidades y vivacidad del ciclo de vida multiventana, junto con pruebas de propiedades vlib/quick.',
+								},
+								{ en: 'vlib/x/verify · vlib/quick (vulpi#313)', code: true },
+							],
+						},
 					],
 				},
 			],
@@ -550,8 +570,8 @@ export default defineConfig({
 			blocks: [
 				{
 					type: 'p',
-					en: 'Install only the plugin clients your frontend uses: `@vulpi-apps/plugin-fs`, `plugin-storage`, `plugin-http`, `plugin-log`, `plugin-os`, `plugin-i18n`, `plugin-opener`, `plugin-idle`, `plugin-dialog`, `plugin-menu`, `plugin-notification`, `plugin-sidecar`, `plugin-localhost`, `plugin-oauth`, `plugin-power`, `plugin-connectivity`, and `plugin-printing`.',
-					es: 'Instala solo los clientes de plugins que tu frontend necesita: `@vulpi-apps/plugin-fs`, `plugin-storage`, `plugin-http`, `plugin-log`, `plugin-os`, `plugin-i18n`, `plugin-opener`, `plugin-idle`, `plugin-dialog`, `plugin-menu`, `plugin-notification`, `plugin-sidecar`, `plugin-localhost`, `plugin-oauth`, `plugin-power`, `plugin-connectivity` y `plugin-printing`.',
+					en: 'Install only the plugin clients your frontend uses: `@vulpi-apps/plugin-fs`, `plugin-storage`, `plugin-http`, `plugin-log`, `plugin-os`, `plugin-i18n`, `plugin-opener`, `plugin-idle`, `plugin-dialog`, `plugin-menu`, `plugin-notification`, `plugin-sidecar`, `plugin-localhost`, `plugin-oauth`, `plugin-power`, `plugin-connectivity`, `plugin-printing`, and `plugin-terminal` (`libwitty-vt`).',
+					es: 'Instala solo los clientes de plugins que tu frontend necesita: `@vulpi-apps/plugin-fs`, `plugin-storage`, `plugin-http`, `plugin-log`, `plugin-os`, `plugin-i18n`, `plugin-opener`, `plugin-idle`, `plugin-dialog`, `plugin-menu`, `plugin-notification`, `plugin-sidecar`, `plugin-localhost`, `plugin-oauth`, `plugin-power`, `plugin-connectivity`, `plugin-printing` y `plugin-terminal` (`libwitty-vt`).',
 				},
 				{
 					type: 'code',

@@ -57,8 +57,8 @@ export const MATURITY_ROWS: MaturityRow[] = [
 		level: 4,
 		levelLabelEn: '4 · Unit tested',
 		levelLabelEs: '4 · Pruebas unitarias',
-		evidenceEn: 'Deny-by-default PermissionSet + GrantRegistry, multi-window origin checks, AssetRegistry (asset://), BinaryStore (vulpi://ipc-bin/), and OS confinement',
-		evidenceEs: 'PermissionSet denegado por defecto + GrantRegistry, control de origen multiventana, AssetRegistry (asset://), BinaryStore y confinamiento SO',
+		evidenceEn: 'Deny-by-default PermissionSet + GrantRegistry, vlib/x/verify exhaustive proofs (96/96 capability states and multi-window lifecycle liveness), vlib/quick property tests, json2.decode_standard/encode_append IPC, vlib/simd HTTP header scanning, @[noalloc] parsers, vlib/x/secret, crypto.subtle.secure_zero, and szip.untrusted_limits()',
+		evidenceEs: 'PermissionSet denegado por defecto + GrantRegistry, pruebas exhaustivas vlib/x/verify (96/96 estados de capacidades y vivacidad multiventana), pruebas de propiedades vlib/quick, IPC con json2.decode_standard/encode_append, escaneo HTTP con vlib/simd, parsers @[noalloc], vlib/x/secret, crypto.subtle.secure_zero y szip.untrusted_limits()',
 	},
 	{
 		areaEn: 'Native CLI (cmd/vulpi), QR Dev Server & Linux .deb Smoke',
