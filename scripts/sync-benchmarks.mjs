@@ -29,6 +29,10 @@ const ARTIFACTS = [
 		name: 'latest.json',
 		validate: validateLatest,
 	},
+	{
+		name: 'vulpi-ipc.json',
+		validate: validateVulpiIpc,
+	},
 ];
 
 function parseArgs(argv) {
@@ -116,6 +120,21 @@ function validateLatest(data) {
 		!b.ipc_binary_and_streaming
 	) {
 		throw new Error('latest.json is missing required benchmark sections');
+	}
+}
+
+function validateVulpiIpc(data) {
+	if (!data || typeof data !== 'object') {
+		throw new Error('vulpi-ipc.json must be a JSON object');
+	}
+	if (!Array.isArray(data.scenarios) || data.scenarios.length === 0) {
+		throw new Error('vulpi-ipc.json is missing non-empty scenarios[]');
+	}
+	const names = new Set(data.scenarios.map((s) => s && s.name));
+	for (const required of ['ipc_router_dispatch', 'runtime_dispatch_command']) {
+		if (!names.has(required)) {
+			throw new Error(`vulpi-ipc.json is missing required scenario "${required}"`);
+		}
 	}
 }
 

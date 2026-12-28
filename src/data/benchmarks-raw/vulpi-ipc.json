@@ -1,0 +1,25 @@
+{
+  "schema_version": "3.0.0",
+  "label": "vulpi-ipc-dispatch",
+  "benchmark": "vulpi ipc router / runtime command dispatch (in-process, headless)",
+  "iterations": 2000000,
+  "iterations_per_scenario": 1000000,
+  "warmup_iterations_per_scenario": 50000,
+  "elapsed_ms": 77.177,
+  "ops_per_sec": 25914467.1,
+  "scenarios": [
+    {"name": "ipc_router_dispatch", "iterations": 1000000, "elapsed_ms": 52.312, "ops_per_sec": 19116116.3, "ns_per_op": 52.3, "checksum": 903000000},
+    {"name": "runtime_dispatch_command", "iterations": 1000000, "elapsed_ms": 24.865, "ops_per_sec": 40217032.0, "ns_per_op": 24.9, "checksum": 903000000}
+  ],
+  "environment": {
+    "os": "Linux",
+    "os_release": "7.3.9-arch1-1",
+    "arch": "x86_64",
+    "hostname": "colibri",
+    "v_version": "V 0.5.3 65b0966"
+  },
+  "notes": [
+    "In-process dispatch only: no webview bridge, process boundary, or serialisation is crossed.",
+    "Single-machine baseline; not a comparison with any other framework."
+  ]
+}

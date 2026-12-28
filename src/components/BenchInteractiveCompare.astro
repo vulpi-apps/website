@@ -23,7 +23,7 @@ function fmtRatio(val: number, base: number): string {
 	return `${(val / base).toFixed(2)}×`;
 }
 
-type BenchMetricKey = 'devWorkspace' | 'binarySize' | 'cleanBuild' | 'dezCache' | 'androidApk' | 'iosIpa';
+type BenchMetricKey = 'devWorkspace' | 'binarySize' | 'cleanBuild' | 'e2eIpcP50' | 'dezCache' | 'androidApk' | 'iosIpa';
 
 interface BenchFrameworkEntry {
 	id: string;
@@ -45,6 +45,7 @@ const fwEntries: BenchFrameworkEntry[] = h2h.map((fw) => {
 	const devMib = Number((fw.devWorkspaceBytes / MiB).toFixed(2));
 	const binMib = Number((fw.binarySizeBytes / MiB).toFixed(2));
 	const cleanS = fw.cleanBuildS !== null ? Number(fw.cleanBuildS.toFixed(2)) : null;
+	const ipcP50 = fw.e2eIpcStatus === 'ok' && fw.e2eIpcRttP50Us !== null ? Number(fw.e2eIpcRttP50Us.toFixed(1)) : null;
 
 	const dezBytes =
 		fw.id === 'vulpi'
@@ -92,6 +93,19 @@ const fwEntries: BenchFrameworkEntry[] = h2h.map((fw) => {
 					? `${fmtRatio(cleanS, vulpiH2H.cleanBuildS ?? 1)} más lento que Vulpi (${(vulpiH2H.cleanBuildS ?? 0).toFixed(2)} s)`
 					: `${fmtRatio(cleanS, vulpiH2H.cleanBuildS ?? 1)} slower than Vulpi (${(vulpiH2H.cleanBuildS ?? 0).toFixed(2)} s)`;
 
+	const ipcNote =
+		ipcP50 === null
+			? isEs
+				? 'Sonda IPC E2E omitida en objetivo minimal'
+				: 'E2E IPC probe skipped in minimal target'
+			: fw.id === 'vulpi'
+				? isEs
+					? `Menor latencia p50 medida (${(fw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s en WebKitGTK 4.1 vivo)`
+					: `Lowest measured p50 latency (${(fw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s on live WebKitGTK 4.1)`
+				: isEs
+					? `${fmtRatio(ipcP50, vulpiH2H.e2eIpcRttP50Us ?? 1)} mayor p50 que Vulpi (${(vulpiH2H.e2eIpcRttP50Us ?? 0).toFixed(1)} µs · ${(fw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s)`
+					: `${fmtRatio(ipcP50, vulpiH2H.e2eIpcRttP50Us ?? 1)} higher p50 than Vulpi (${(vulpiH2H.e2eIpcRttP50Us ?? 0).toFixed(1)} µs · ${(fw.e2eIpcOpsPerSec ?? 0).toLocaleString()} ops/s)`;
+
 	const dezNote =
 		dezBytes === null
 			? isEs
@@ -138,6 +152,7 @@ const fwEntries: BenchFrameworkEntry[] = h2h.map((fw) => {
 			devWorkspace: devMib,
 			binarySize: binMib,
 			cleanBuild: cleanS,
+			e2eIpcP50: ipcP50,
 			dezCache: dezMib,
 			androidApk: andMib,
 			iosIpa: iosMib,
@@ -146,6 +161,7 @@ const fwEntries: BenchFrameworkEntry[] = h2h.map((fw) => {
 			devWorkspace: fmtBytes(fw.devWorkspaceBytes),
 			binarySize: fmtBytes(fw.binarySizeBytes),
 			cleanBuild: cleanS !== null ? `${cleanS.toFixed(2)} s` : isEs ? 'Omitido' : 'Skipped',
+			e2eIpcP50: ipcP50 !== null ? `${ipcP50.toFixed(1)} µs` : isEs ? 'Omitido' : 'Skipped',
 			dezCache: dezBytes !== null ? fmtBytes(dezBytes) : 'N/A (Dez)',
 			androidApk: andBytes !== null ? fmtBytes(andBytes) : isEs ? 'Solo Desktop' : 'Desktop-only',
 			iosIpa: iosBytes !== null ? fmtBytes(iosBytes) : isEs ? 'Solo Desktop' : 'Desktop-only',
@@ -154,6 +170,7 @@ const fwEntries: BenchFrameworkEntry[] = h2h.map((fw) => {
 			devWorkspace: devNote,
 			binarySize: binNote,
 			cleanBuild: cleanNote,
+			e2eIpcP50: ipcNote,
 			dezCache: dezNote,
 			androidApk: andNote,
 			iosIpa: iosNote,
@@ -176,6 +193,11 @@ const metrics: { key: BenchMetricKey; label: string; unitNote: string }[] = [
 		key: 'cleanBuild',
 		label: isEs ? 'Build Limpio (s)' : 'Clean Build (s)',
 		unitNote: isEs ? 'Menor es mejor · compilación secuencial en el mismo host' : 'Lower is better · sequential compile on same CI host',
+	},
+	{
+		key: 'e2eIpcP50',
+		label: isEs ? 'IPC E2E p50 (µs)' : 'E2E IPC p50 (µs)',
+		unitNote: isEs ? 'Menor es mejor · ida y vuelta WebView en vivo' : 'Lower is better · live WebView round-trip',
 	},
 	{
 		key: 'dezCache',
@@ -275,7 +297,7 @@ const labels = isEs
 </section>
 
 <script>
-	type BenchMetricKey = 'devWorkspace' | 'binarySize' | 'cleanBuild' | 'dezCache' | 'androidApk' | 'iosIpa';
+	type BenchMetricKey = 'devWorkspace' | 'binarySize' | 'cleanBuild' | 'e2eIpcP50' | 'dezCache' | 'androidApk' | 'iosIpa';
 
 	interface BenchFrameworkEntry {
 		id: string;

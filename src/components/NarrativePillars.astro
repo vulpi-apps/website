@@ -47,18 +47,18 @@ const pillars = [
 		titleEs: 'Por qué elegir Vulpi',
 		stats: [
 			{
-				value: d.ipcRatioVsTauri,
-				labelEn: `faster E2E IPC than Tauri (${d.vulpiIpcP50Us} p50)`,
-				labelEs: `IPC E2E más rápido que Tauri (${d.vulpiIpcP50Us} p50)`,
+				value: `${d.vulpiIpcP50Us} p50`,
+				labelEn: `${d.ipcP50LowerVsElectronPct} lower p50 than Electron · ${d.ipcP50RatioVsTauri} vs Tauri`,
+				labelEs: `${d.ipcP50LowerVsElectronPct} menos p50 que Electron · ${d.ipcP50RatioVsTauri} vs Tauri`,
 			},
 			{
-				value: m.androidApkMib,
-				labelEn: `Android APK · ${m.iosIpaMib} iOS .ipa`,
-				labelEs: `APK Android · ${m.iosIpaMib} iOS .ipa`,
+				value: d.runtimeDispatchOpsM,
+				labelEn: `in-process dispatch (${d.runtimeDispatchNs}) · ${m.androidApkMib} APK`,
+				labelEs: `despacho en proceso (${d.runtimeDispatchNs}) · ${m.androidApkMib} APK`,
 			},
 		],
-		bodyEn: `One V codebase targets Linux, macOS, Windows, Android, and iOS with ${d.binaryStoreMaxSpeedup} BinaryStore transfers, 103 capability-gated commands, QR mobile dev, and a zero-postinstall npm CLI.`,
-		bodyEs: `Un código en V compila para Linux, macOS, Windows, Android e iOS con transferencias BinaryStore de ${d.binaryStoreMaxSpeedup}, 103 comandos con permisos, desarrollo QR móvil y CLI npm sin postinstall.`,
+		bodyEn: `One V codebase targets Linux, macOS, Windows, Android, and iOS with ${d.binary64kMibS} 64 KiB BinaryStore transfers, ${d.range1gMibS} 1 GiB Range streaming (${d.range1gRssDelta} RSS), 103 capability-gated commands, QR mobile dev, and a zero-postinstall npm CLI.`,
+		bodyEs: `Un código en V compila para Linux, macOS, Windows, Android e iOS con transferencias BinaryStore de ${d.binary64kMibS} en 64 KiB, streaming Range de 1 GiB a ${d.range1gMibS} (${d.range1gRssDelta} RSS), 103 comandos con permisos, desarrollo QR móvil y CLI npm sin postinstall.`,
 		icon: 'paw',
 	},
 	{

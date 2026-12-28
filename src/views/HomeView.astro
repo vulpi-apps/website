@@ -72,27 +72,27 @@ const telemetrySlots = [
 	{
 		label: isEs ? 'Binario mínimo' : 'Minimal binary',
 		value: d.vulpiBinaryMib,
-		delta: `${d.distRatioVsElectronRounded} vs Electron`,
+		delta: `${d.binRatioVsTauri} vs Tauri · ${d.distRatioVsElectronRounded}`,
 	},
 	{
 		label: isEs ? 'Build limpio' : 'Clean build',
 		value: d.vulpiCleanBuildS,
-		delta: `${d.cleanBuildRatioVsTauri} vs Tauri`,
+		delta: `${d.cleanBuildRatioVsTauri} vs Tauri · ${d.cleanBuildRatioVsWails}`,
 	},
 	{
-		label: isEs ? 'IPC E2E vivo' : 'Live E2E IPC',
-		value: d.vulpiIpcOps,
-		delta: `${d.vulpiIpcP50Us} p50 · ${d.ipcRatioVsTauri}`,
+		label: isEs ? 'IPC E2E p50' : 'Live E2E IPC p50',
+		value: d.vulpiIpcP50Us,
+		delta: `${d.vulpiIpcOps} · -${d.ipcP50LowerVsElectronPct}`,
 	},
 	{
 		label: isEs ? 'Disco dev' : 'Dev workspace',
 		value: d.vulpiDevDiskMib,
-		delta: `${d.devDiskRatioVsTauri} vs Tauri`,
+		delta: `${d.devDiskRatioVsTauriRounded} vs Tauri`,
 	},
 	{
-		label: isEs ? 'Móvil APK / .ipa' : 'Mobile APK / .ipa',
-		value: `${m.androidApkMib} / ${m.iosIpaMib}`,
-		delta: `Android ${m.androidCleanBuildS} · iOS ${m.iosCleanBuildS}`,
+		label: isEs ? 'IPC en proceso' : 'In-process IPC',
+		value: d.runtimeDispatchNs,
+		delta: `${d.runtimeDispatchOpsM} · ${d.runtimeDispatchSpeedup}`,
 	},
 ];
 ---
@@ -594,8 +594,8 @@ await invokeBinary('fs.write_bytes', new Uint8Array([1, 2, 3]), 'application/oct
 					</SectionHeading>
 					<p style="margin-bottom: 0.85rem;">
 						{isEs
-							? `Mediciones reales en GitHub Actions (${d.vulpiBinaryMib} binario, ${d.vulpiCleanBuildS} build limpio, ${d.vulpiIpcOps} IPC)`
-							: `Measured live on GitHub Actions CI (${d.vulpiBinaryMib} binary, ${d.vulpiCleanBuildS} clean build, ${d.vulpiIpcOps} IPC)`}
+							? `Medido en GitHub Actions (${d.vulpiBinaryMib} binario, ${d.minimalHeadlessMib} headless, ${d.vulpiCleanBuildS} build limpio, ${d.vulpiDevDiskMib} disco dev, ${d.vulpiIpcP50Us} p50 IPC E2E y ${d.runtimeDispatchNs} en proceso; BinaryStore ${d.binary64kMibS} en 64 KiB y Range 1 GiB a ${d.range1gMibS})`
+							: `Measured live on GitHub Actions CI (${d.vulpiBinaryMib} binary, ${d.minimalHeadlessMib} headless, ${d.vulpiCleanBuildS} clean build, ${d.vulpiDevDiskMib} dev disk, ${d.vulpiIpcP50Us} p50 E2E IPC, ${d.runtimeDispatchNs} in-process; BinaryStore ${d.binary64kMibS} at 64 KiB and ${d.range1gMibS} 1 GiB Range streaming)`}
 					</p>
 					<div class="actions" style="margin-top: 0;">
 						<a class="btn btn-secondary" href={localizedHref(locale, 'benchmarks/')}>

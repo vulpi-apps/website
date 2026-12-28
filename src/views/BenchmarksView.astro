@@ -8,6 +8,7 @@ import VulpiStoryFrame from '../components/VulpiStoryFrame.astro';
 import { type Locale } from '../data/site';
 import {
 	RECORDED_BENCHMARKS,
+	HOT_PATH_BENCHMARKS,
 	COMPETITOR_BASELINES,
 	HEAD_TO_HEAD_METRICS,
 	DEZ_COMPARISON_METRICS,
@@ -24,6 +25,8 @@ const { locale } = Astro.props;
 const isEs = locale === 'es';
 const d = ECOSYSTEM_NUMBERS.desktop;
 const m = ECOSYSTEM_NUMBERS.mobile;
+const vulpiH2h = HEAD_TO_HEAD_METRICS.frameworks.find((f) => f.id === 'vulpi')!;
+const vulpiE2eP95Label = vulpiH2h.e2eIpcRttP95Us !== null ? `${vulpiH2h.e2eIpcRttP95Us.toFixed(1)} µs` : 'N/A';
 
 const frameworkVersionsLabel = HEAD_TO_HEAD_METRICS.frameworks
 	.map((f) => `${f.name} (${f.version})`)
@@ -36,22 +39,22 @@ const telemetrySlots = [
 	{
 		label: isEs ? 'Binario mínimo' : 'Minimal binary',
 		value: d.vulpiBinaryMib,
-		delta: isEs ? `${d.distRatioVsElectronRounded} menor vs Electron` : `${d.distRatioVsElectronRounded} smaller vs Electron`,
+		delta: `${d.binRatioVsTauri} vs Tauri · ${d.distRatioVsElectronRounded}`,
 	},
 	{
 		label: isEs ? 'Build limpio' : 'Clean build',
 		value: d.vulpiCleanBuildS,
-		delta: isEs ? `${d.cleanBuildRatioVsTauri} más rápido vs Tauri` : `${d.cleanBuildRatioVsTauri} faster vs Tauri`,
+		delta: `${d.cleanBuildRatioVsTauri} vs Tauri · ${d.cleanBuildRatioVsWails}`,
 	},
 	{
-		label: isEs ? 'IPC E2E vivo' : 'Live E2E IPC',
-		value: d.vulpiIpcOps,
-		delta: `${d.vulpiIpcP50Us} p50 · ${d.ipcRatioVsTauri} vs Tauri`,
+		label: isEs ? 'IPC E2E p50' : 'Live E2E IPC p50',
+		value: d.vulpiIpcP50Us,
+		delta: `${d.vulpiIpcOps} · -${d.ipcP50LowerVsElectronPct}`,
 	},
 	{
-		label: isEs ? 'Caché Dez' : 'Dez cache',
-		value: d.dezCombinedCacheVulpi,
-		delta: isEs ? `${d.dezCombinedCacheRatio} menor vs ${d.dezCombinedCacheTauri}` : `${d.dezCombinedCacheRatio} smaller vs ${d.dezCombinedCacheTauri}`,
+		label: isEs ? 'IPC en proceso' : 'In-process IPC',
+		value: d.runtimeDispatchNs,
+		delta: `${d.runtimeDispatchOpsM} · ${d.runtimeDispatchSpeedup}`,
 	},
 	{
 		label: isEs ? 'Móvil APK / .ipa' : 'Mobile APK / .ipa',
@@ -83,8 +86,8 @@ const telemetrySlots = [
 				<h1>{isEs ? 'Benchmarks honestos: Escritorio y Móvil' : 'Honest Benchmarks: Desktop & Mobile'}</h1>
 				<p>
 					{isEs
-						? 'Cada cifra proviene de head_to_head.json, dez_comparison.json, mobile_head_to_head.json y latest.json en vulpi-apps/benchmarks. Cero cifras inventadas; cualquier sonda sin ejecutar muestra su motivo exacto.'
-						: 'Every figure comes verbatim from head_to_head.json, dez_comparison.json, mobile_head_to_head.json, and latest.json in vulpi-apps/benchmarks. Zero fabricated numbers; unrun probes stay marked skipped.'}
+						? 'Cada cifra proviene de head_to_head.json, vulpi-ipc.json, dez_comparison.json, mobile_head_to_head.json y latest.json en vulpi-apps/benchmarks, junto con las mediciones de vulpi#314 (dc9006d). Cero cifras inventadas; cualquier sonda sin ejecutar muestra su motivo exacto.'
+						: 'Every figure comes from head_to_head.json, vulpi-ipc.json, dez_comparison.json, mobile_head_to_head.json, and latest.json in vulpi-apps/benchmarks, plus the vulpi#314 (dc9006d) hot-path runs. Zero fabricated numbers; unrun probes stay marked skipped.'}
 				</p>
 				<div class="actions">
 					<a class="btn btn-primary" href="#bench-mobile">
@@ -93,11 +96,11 @@ const telemetrySlots = [
 					<a class="btn btn-secondary" href={HEAD_TO_HEAD_METRICS.runUrl}>
 						{isEs ? `CI 5-Way #${HEAD_TO_HEAD_METRICS.runId} →` : `5-Way CI #${HEAD_TO_HEAD_METRICS.runId} →`}
 					</a>
-					<a class="btn btn-secondary" href={MOBILE_BENCHMARK_METRICS.android.runUrl}>
-						{isEs ? `CI Android #${MOBILE_BENCHMARK_METRICS.android.runId} →` : `Android CI #${MOBILE_BENCHMARK_METRICS.android.runId} →`}
+					<a class="btn btn-secondary" href={HOT_PATH_BENCHMARKS.vulpiPrUrl}>
+						{isEs ? `vulpi#314 (${HOT_PATH_BENCHMARKS.vulpiCommit}) →` : `vulpi#314 (${HOT_PATH_BENCHMARKS.vulpiCommit}) →`}
 					</a>
-					<a class="btn btn-secondary" href={MOBILE_BENCHMARK_METRICS.ios.runUrl}>
-						{isEs ? `CI iOS #${MOBILE_BENCHMARK_METRICS.ios.runId} →` : `iOS CI #${MOBILE_BENCHMARK_METRICS.ios.runId} →`}
+					<a class="btn btn-secondary" href={HOT_PATH_BENCHMARKS.benchmarksPrUrl}>
+						{isEs ? `benchmarks#35 (${HOT_PATH_BENCHMARKS.benchmarksCommit}) →` : `benchmarks#35 (${HOT_PATH_BENCHMARKS.benchmarksCommit}) →`}
 					</a>
 					<a class="btn btn-secondary" href={DEZ_COMPARISON_METRICS.runUrl}>
 						{isEs ? `CI Dez #${DEZ_COMPARISON_METRICS.runId} →` : `Dez CI #${DEZ_COMPARISON_METRICS.runId} →`}
@@ -134,10 +137,10 @@ const telemetrySlots = [
 							: `Desktop: ${HEAD_TO_HEAD_METRICS.hostSummaryEn} · Android: ${MOBILE_BENCHMARK_METRICS.android.hostSummaryEn} · iOS: ${MOBILE_BENCHMARK_METRICS.ios.hostSummaryEn}`}
 					</p>
 					<div class="os-target-row" style="justify-content: flex-start; margin-top: 0.75rem;">
-						<span class="os-chip">{d.vulpiBinaryMib} {isEs ? 'binario' : 'binary'}</span>
+						<span class="os-chip">{d.vulpiBinaryMib} {isEs ? 'binario' : 'binary'} ({d.minimalHeadlessMib} headless)</span>
 						<span class="os-chip">{d.vulpiCleanBuildS} {isEs ? 'build limpio' : 'clean build'}</span>
-						<span class="os-chip">{d.vulpiIpcOps} IPC</span>
-						<span class="os-chip">{m.androidApkMib} APK</span>
+						<span class="os-chip">{d.vulpiIpcP50Us} p50 IPC ({d.vulpiIpcOps})</span>
+						<span class="os-chip">{d.runtimeDispatchNs} ({d.runtimeDispatchOpsM})</span>
 					</div>
 				</div>
 				<VulpiStoryFrame scene="benchmarks" locale={locale} variant="compact" />
@@ -278,16 +281,22 @@ const telemetrySlots = [
 
 			<div style="margin-top: 2.5rem;">
 				<SectionHeading id="in-process-ipc" locale={locale}>
-					{isEs ? '2. Despacho IPC en proceso y RTT E2E en WebKitGTK vivo' : '2. In-Process IPC & Live WebKitGTK E2E RTT'}
+					{isEs
+						? `2. Despacho IPC en proceso (${HOT_PATH_BENCHMARKS.vulpiCommit}) y RTT E2E en WebKitGTK vivo`
+						: `2. In-Process IPC Floor (${HOT_PATH_BENCHMARKS.vulpiCommit}) & Live WebKitGTK E2E RTT`}
 				</SectionHeading>
 			</div>
-			<p>{isEs ? RECORDED_BENCHMARKS.ipcE2eWebview.scopeEs : RECORDED_BENCHMARKS.ipcE2eWebview.scopeEn}</p>
-			<div class="studio-table" tabindex="0" role="region" aria-label={isEs ? 'Resultados de IPC' : 'IPC benchmark results'}>
+			<p>
+				{isEs
+					? `Mediciones actualizadas en vulpi:main (${HOT_PATH_BENCHMARKS.vulpiCommit}, vulpi#314 y benchmarks#35) con 1,000,000 de iteraciones por escenario en proceso (vulpi-ipc.json) y 5,000 llamadas E2E secuenciales sobre WebKitGTK 4.1 vivo en CI (#${HEAD_TO_HEAD_METRICS.runId}), comparadas con el baseline ${HOT_PATH_BENCHMARKS.inProcess.baselineVersion}.`
+					: `Refreshed measurements on vulpi:main (${HOT_PATH_BENCHMARKS.vulpiCommit}, vulpi#314 and benchmarks#35) across 1,000,000 timed in-process iterations per scenario (vulpi-ipc.json) and 5,000 live WebKitGTK 4.1 E2E round-trips on CI (#${HEAD_TO_HEAD_METRICS.runId}), compared against the ${HOT_PATH_BENCHMARKS.inProcess.baselineVersion} baseline.`}
+			</p>
+			<div class="studio-table" tabindex="0" role="region" aria-label={isEs ? 'Resultados de IPC en vulpi:main' : 'IPC benchmark results on vulpi:main'}>
 				<table>
 					<caption>
 						{isEs
-							? `Piso en proceso vs puente WebView real (${RECORDED_BENCHMARKS.ipcE2eWebview.iterations.toLocaleString()} viajes)`
-							: `In-process floor vs live WebView round-trip (${RECORDED_BENCHMARKS.ipcE2eWebview.iterations.toLocaleString()} calls)`}
+							? `Despacho en proceso (${HOT_PATH_BENCHMARKS.inProcess.host}) y puente WebKitGTK vivo (CI #${HEAD_TO_HEAD_METRICS.runId})`
+							: `In-process dispatch floor (${HOT_PATH_BENCHMARKS.inProcess.host}) and live WebKitGTK bridge (CI #${HEAD_TO_HEAD_METRICS.runId})`}
 					</caption>
 					<thead>
 						<tr>
@@ -295,24 +304,37 @@ const telemetrySlots = [
 							<th scope="col">{isEs ? 'Iteraciones' : 'Iterations'}</th>
 							<th scope="col">{isEs ? 'Rendimiento' : 'Throughput'}</th>
 							<th scope="col">{isEs ? 'Latencia' : 'Latency'}</th>
+							<th scope="col">{isEs ? 'Mejora / Referencia' : 'Delta / Reference'}</th>
 						</tr>
 					</thead>
 					<tbody>
-						{
-							RECORDED_BENCHMARKS.ipcInProcess.scenarios.map((s) => (
-								<tr>
-									<th scope="row"><code>{s.name}</code> ({isEs ? 'en proceso' : 'in-process'})</th>
-									<td>{s.iterations.toLocaleString()}</td>
-									<td>{s.opsPerSec} ops/s</td>
-									<td>{s.nsPerOp} ns/op</td>
-								</tr>
-							))
-						}
 						<tr>
-							<th scope="row"><code>window.__vulpi__.invoke</code> ({isEs ? 'WebKitGTK E2E en vivo' : 'live WebKitGTK E2E'})</th>
+							<th scope="row"><code>{HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.name}</code> ({isEs ? 'en proceso' : 'in-process'})</th>
+							<td>{HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.iterations.toLocaleString()}</td>
+							<td><strong>{HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.opsPerSecM}</strong> ({HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.opsPerSec} ops/s)</td>
+							<td><strong>{HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.nsPerOp} ns/op</strong></td>
+							<td><strong>{HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.speedupVsBaseline}</strong> {isEs ? `vs ${HOT_PATH_BENCHMARKS.inProcess.baselineVersion} (${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.baselineNsPerOp} ns/op)` : `vs ${HOT_PATH_BENCHMARKS.inProcess.baselineVersion} (${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.baselineNsPerOp} ns/op)`}</td>
+						</tr>
+						<tr>
+							<th scope="row"><code>{HOT_PATH_BENCHMARKS.inProcess.ipcRouter.name}</code> ({isEs ? 'en proceso' : 'in-process'})</th>
+							<td>{HOT_PATH_BENCHMARKS.inProcess.ipcRouter.iterations.toLocaleString()}</td>
+							<td><strong>{HOT_PATH_BENCHMARKS.inProcess.ipcRouter.opsPerSecM}</strong> ({HOT_PATH_BENCHMARKS.inProcess.ipcRouter.opsPerSec} ops/s)</td>
+							<td><strong>{HOT_PATH_BENCHMARKS.inProcess.ipcRouter.nsPerOp} ns/op</strong></td>
+							<td><strong>{HOT_PATH_BENCHMARKS.inProcess.ipcRouter.speedupVsBaseline}</strong> {isEs ? `vs ${HOT_PATH_BENCHMARKS.inProcess.baselineVersion} (${HOT_PATH_BENCHMARKS.inProcess.ipcRouter.baselineNsPerOp} ns/op)` : `vs ${HOT_PATH_BENCHMARKS.inProcess.baselineVersion} (${HOT_PATH_BENCHMARKS.inProcess.ipcRouter.baselineNsPerOp} ns/op)`}</td>
+						</tr>
+						<tr>
+							<th scope="row"><code>window.__vulpi__.invoke</code> ({isEs ? 'WebKitGTK E2E CI' : 'live WebKitGTK E2E CI'})</th>
+							<td>5,000 (50 × 100)</td>
+							<td><strong>{d.vulpiIpcOps}</strong></td>
+							<td><strong>p50 = {d.vulpiIpcP50Us}</strong> · p95 = {vulpiE2eP95Label}</td>
+							<td>{isEs ? `${d.ipcP50LowerVsElectronPct} menos p50 vs Electron (${d.electronIpcP50Us}) · ${d.ipcP50RatioVsTauri} vs Tauri (${d.tauriIpcP50Us})` : `${d.ipcP50LowerVsElectronPct} lower p50 vs Electron (${d.electronIpcP50Us}) · ${d.ipcP50RatioVsTauri} vs Tauri (${d.tauriIpcP50Us})`}</td>
+						</tr>
+						<tr>
+							<th scope="row"><code>window.__vulpi__.invoke</code> ({isEs ? `baseline ${RECORDED_BENCHMARKS.version}` : `${RECORDED_BENCHMARKS.version} workstation`})</th>
 							<td>{RECORDED_BENCHMARKS.ipcE2eWebview.iterations.toLocaleString()} ({RECORDED_BENCHMARKS.ipcE2eWebview.batches} × {RECORDED_BENCHMARKS.ipcE2eWebview.batchSize})</td>
 							<td>{RECORDED_BENCHMARKS.ipcE2eWebview.opsPerSec} ops/s</td>
-							<td>p50 = {RECORDED_BENCHMARKS.ipcE2eWebview.p50Us} µs · p95 = {RECORDED_BENCHMARKS.ipcE2eWebview.p95Us} µs · p99 = {RECORDED_BENCHMARKS.ipcE2eWebview.p99Us} µs</td>
+							<td>p50 = {RECORDED_BENCHMARKS.ipcE2eWebview.p50Us} µs · p95 = {RECORDED_BENCHMARKS.ipcE2eWebview.p95Us} µs</td>
+							<td>{isEs ? 'Baseline histórico en estación de trabajo' : 'Historical workstation baseline'}</td>
 						</tr>
 					</tbody>
 				</table>
@@ -323,9 +345,26 @@ const telemetrySlots = [
 					3. BinaryStore (vulpi://ipc-bin/) vs JSON+Base64
 				</SectionHeading>
 			</div>
+			<div class="grid-3" style="margin-bottom: 1.25rem;">
+				<article class="studio-panel studio-panel-ok" data-spotlight-card>
+					<span class="pill pill-ok">{isEs ? `vulpi#314 (${HOT_PATH_BENCHMARKS.vulpiCommit}) · 64 KiB` : `vulpi#314 (${HOT_PATH_BENCHMARKS.vulpiCommit}) · 64 KiB`}</span>
+					<p class="stat-card-value" data-count-value>{HOT_PATH_BENCHMARKS.binaryAndStreaming.binary64kMibS}</p>
+					<p>{isEs ? 'IPC binario crudo en 64 KiB con entrada inline sin mapa en BinaryStore' : 'Raw binary IPC at 64 KiB using single-entry inline BinaryStore fast path'}</p>
+				</article>
+				<article class="studio-panel studio-panel-v" data-spotlight-card>
+					<span class="pill pill-info">{isEs ? `vulpi#314 (${HOT_PATH_BENCHMARKS.vulpiCommit}) · 1 MiB` : `vulpi#314 (${HOT_PATH_BENCHMARKS.vulpiCommit}) · 1 MiB`}</span>
+					<p class="stat-card-value" data-count-value>{HOT_PATH_BENCHMARKS.binaryAndStreaming.binary1mMibS}</p>
+					<p>{isEs ? 'Transferencia binaria cruda de 1 MiB sobre vulpi://ipc-bin/ con un solo lock' : 'Raw 1 MiB transfer over vulpi://ipc-bin/ with single-lock ProtocolRegistry lookup'}</p>
+				</article>
+				<article class="studio-panel studio-panel-fox" data-spotlight-card>
+					<span class="pill pill-fox">{isEs ? `vulpi#314 (${HOT_PATH_BENCHMARKS.vulpiCommit}) · Range 1 GiB` : `vulpi#314 (${HOT_PATH_BENCHMARKS.vulpiCommit}) · 1 GiB Range`}</span>
+					<p class="stat-card-value" data-count-value>{HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gMibS}</p>
+					<p>{isEs ? `Streaming 206 Range en disco de 1 GiB con ${HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gRssDelta} RSS acotado` : `Disk-backed 1 GiB 206 Range streaming with ${HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gRssDelta} bounded RSS`}</p>
+				</article>
+			</div>
 			<div class="studio-table" tabindex="0" role="region" aria-label={isEs ? 'Comparativa BinaryStore' : 'BinaryStore comparison'}>
 				<table>
-					<caption>{isEs ? 'Transferencia directa []u8 sin expansión Base64' : 'Raw []u8 transfer without Base64 expansion'}</caption>
+					<caption>{isEs ? `Baseline ${RECORDED_BENCHMARKS.version}: transferencia directa []u8 sin expansión Base64` : `${RECORDED_BENCHMARKS.version} baseline: raw []u8 transfer without Base64 expansion`}</caption>
 					<thead>
 						<tr>
 							<th scope="col">{isEs ? 'Tamaño' : 'Payload'}</th>
@@ -356,7 +395,11 @@ const telemetrySlots = [
 						: `4. Disk-Backed 206 Range Streaming (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib})`}
 				</SectionHeading>
 			</div>
-			<p>{isEs ? RECORDED_BENCHMARKS.binaryAndStreaming.streaming.scopeEs : RECORDED_BENCHMARKS.binaryAndStreaming.streaming.scopeEn}</p>
+			<p>
+				{isEs
+					? `${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.scopeEs} En vulpi#314 (${HOT_PATH_BENCHMARKS.vulpiCommit}), el streaming 206 Range de 1 GiB sostiene ${HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gMibS} con ${HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gRssDelta} de incremento RSS.`
+					: `${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.scopeEn} In vulpi#314 (${HOT_PATH_BENCHMARKS.vulpiCommit}), 1 GiB disk-backed 206 Range streaming sustains ${HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gMibS} with ${HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gRssDelta} bounded RSS delta.`}
+			</p>
 			<div class="grid-3" style="margin-bottom: 2rem;">
 				<article class="studio-panel studio-panel-v" data-spotlight-card>
 					<span class="pill pill-info">{isEs ? 'Archivo de prueba' : 'Sparse Fixture'}</span>
@@ -364,14 +407,14 @@ const telemetrySlots = [
 					<p>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.chunks} × {RECORDED_BENCHMARKS.binaryAndStreaming.streaming.chunkSizeKib} {isEs ? 'segmentos Range' : 'Range slices'} ({RECORDED_BENCHMARKS.binaryAndStreaming.streaming.bytesStreamedMib} {isEs ? 'leídos' : 'read'})</p>
 				</article>
 				<article class="studio-panel studio-panel-ok" data-spotlight-card>
-					<span class="pill pill-ok">{isEs ? 'Rendimiento' : 'Throughput'}</span>
-					<p class="stat-card-value" data-count-value>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.throughputMibS}</p>
-					<p>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.elapsedMs} {isEs ? 'ms totales' : 'ms total elapsed'}</p>
+					<span class="pill pill-ok">{isEs ? `Rendimiento (${HOT_PATH_BENCHMARKS.vulpiCommit} / ${RECORDED_BENCHMARKS.version})` : `Throughput (${HOT_PATH_BENCHMARKS.vulpiCommit} / ${RECORDED_BENCHMARKS.version})`}</span>
+					<p class="stat-card-value" data-count-value>{HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gMibS}</p>
+					<p>{isEs ? `Baseline ${RECORDED_BENCHMARKS.version}: ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.throughputMibS} (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.elapsedMs} ms)` : `${RECORDED_BENCHMARKS.version} baseline: ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.throughputMibS} (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.elapsedMs} ms)`}</p>
 				</article>
 				<article class="studio-panel studio-panel-fox" data-spotlight-card>
-					<span class="pill pill-fox">{isEs ? 'Pico RSS acotado O(1)' : 'Bounded O(1) Peak RSS'}</span>
-					<p class="stat-card-value" data-count-value>{RECORDED_BENCHMARKS.binaryAndStreaming.streaming.peakRssMib}</p>
-					<p>VmHWM {RECORDED_BENCHMARKS.binaryAndStreaming.streaming.rssHwmKb.toLocaleString()} KiB</p>
+					<span class="pill pill-fox">{isEs ? 'Delta RSS acotado O(1)' : 'Bounded O(1) RSS Delta'}</span>
+					<p class="stat-card-value" data-count-value>{HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gRssDelta}</p>
+					<p>{isEs ? `Pico VmHWM baseline: ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.peakRssMib} (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.rssHwmKb.toLocaleString()} KiB)` : `Baseline peak VmHWM: ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.peakRssMib} (${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.rssHwmKb.toLocaleString()} KiB)`}</p>
 				</article>
 			</div>
 
@@ -419,7 +462,6 @@ const telemetrySlots = [
 
 <style>
 	.telemetry-delta {
-		white-space: nowrap;
 		font-size: 0.73rem;
 	}
 </style>
