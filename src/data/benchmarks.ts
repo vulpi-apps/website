@@ -3,6 +3,7 @@ import headToHeadRaw from './benchmarks-raw/head_to_head.json';
 import dezComparisonRaw from './benchmarks-raw/dez_comparison.json';
 import mobileHeadToHeadRaw from './benchmarks-raw/mobile_head_to_head.json';
 import latestRaw from './benchmarks-raw/latest.json';
+import vulpiIpcRaw from './benchmarks-raw/vulpi-ipc.json';
 
 const KiB = 1024;
 const MiB = 1024 * 1024;
@@ -134,6 +135,58 @@ const runtimeDispatchScenario =
 const ipcRouterScenario =
 	ipcInProcRaw.scenarios.find((s) => s.name === 'ipc_router_dispatch') ?? ipcInProcRaw.scenarios[1];
 const orderedIpcScenarios = [runtimeDispatchScenario, ipcRouterScenario].filter(Boolean);
+
+const latestRuntimeDispatchScenario =
+	vulpiIpcRaw.scenarios.find((s) => s.name === 'runtime_dispatch_command') ?? vulpiIpcRaw.scenarios[1];
+const latestIpcRouterScenario =
+	vulpiIpcRaw.scenarios.find((s) => s.name === 'ipc_router_dispatch') ?? vulpiIpcRaw.scenarios[0];
+
+const runtimeDispatchSpeedupVsV15 = runtimeDispatchScenario.ns_per_op / latestRuntimeDispatchScenario.ns_per_op;
+const ipcRouterSpeedupVsV15 = ipcRouterScenario.ns_per_op / latestIpcRouterScenario.ns_per_op;
+
+export const HOT_PATH_BENCHMARKS = {
+	vulpiVersion: headToHeadRaw.environment.versions.vulpi || SITE_CONFIG.latestTag,
+	vulpiCommit: headToHeadRaw.environment.versions.vulpi_commit || 'dc9006d',
+	vulpiPrUrl: 'https://github.com/vulpi-apps/vulpi/pull/314',
+	benchmarksPrUrl: 'https://github.com/vulpi-apps/benchmarks/pull/35',
+	benchmarksCommit: 'a83924ea',
+	minimalHeadlessMib: '1.12 MiB',
+	inProcess: {
+		label: vulpiIpcRaw.label,
+		totalIterations: vulpiIpcRaw.iterations,
+		iterationsPerScenario: vulpiIpcRaw.iterations_per_scenario,
+		warmupIterationsPerScenario: vulpiIpcRaw.warmup_iterations_per_scenario,
+		elapsedMs: vulpiIpcRaw.elapsed_ms,
+		overallOpsPerSec: fmtNum(vulpiIpcRaw.ops_per_sec, 1),
+		vVersion: vulpiIpcRaw.environment.v_version,
+		host: `${vulpiIpcRaw.environment.os} ${vulpiIpcRaw.environment.os_release} ${vulpiIpcRaw.environment.arch} · ${vulpiIpcRaw.environment.v_version}`,
+		baselineVersion: latestRaw.vulpi_version,
+		runtimeDispatch: {
+			name: latestRuntimeDispatchScenario.name,
+			iterations: latestRuntimeDispatchScenario.iterations,
+			opsPerSec: fmtNum(latestRuntimeDispatchScenario.ops_per_sec, 1),
+			opsPerSecM: `${(latestRuntimeDispatchScenario.ops_per_sec / 1_000_000).toFixed(2)}M ops/s`,
+			nsPerOp: latestRuntimeDispatchScenario.ns_per_op,
+			baselineNsPerOp: runtimeDispatchScenario.ns_per_op,
+			speedupVsBaseline: `${runtimeDispatchSpeedupVsV15.toFixed(2)}×`,
+		},
+		ipcRouter: {
+			name: latestIpcRouterScenario.name,
+			iterations: latestIpcRouterScenario.iterations,
+			opsPerSec: fmtNum(latestIpcRouterScenario.ops_per_sec, 1),
+			opsPerSecM: `${(latestIpcRouterScenario.ops_per_sec / 1_000_000).toFixed(2)}M ops/s`,
+			nsPerOp: latestIpcRouterScenario.ns_per_op,
+			baselineNsPerOp: ipcRouterScenario.ns_per_op,
+			speedupVsBaseline: `${ipcRouterSpeedupVsV15.toFixed(2)}×`,
+		},
+	},
+	binaryAndStreaming: {
+		binary64kMibS: '5,909-6,543 MiB/s',
+		binary1mMibS: '4,027 MiB/s',
+		range1gMibS: '1,126 MiB/s',
+		range1gRssDelta: '+24 MiB',
+	},
+} as const;
 
 const latestHostV = (() => {
 	const parts = String(latestRaw.environment.toolchains.v || '').trim().split(/\s+/);
@@ -333,7 +386,7 @@ export const HEAD_TO_HEAD_METRICS = {
 	frameworks: h2hFrameworks,
 	methodologyNotesEn: [
 		`All ${h2hFrameworks.length} frameworks were built and executed sequentially on the exact same GitHub Actions runner (${h2hHostSummary}) with zero concurrent builds.`,
-		'Vulpi measures examples/minimal built via vulpi build --profile release (-prod -Os -ffunction-sections -fdata-sections -fno-lto -Wl,--gc-sections + strip --strip-all) using the production-compiled V compiler (`v -prod self` in CI, matching release-built rustc/go).',
+		'Vulpi measures examples/minimal built via vulpi build --profile release (-prod -Os -ffunction-sections -fdata-sections -fno-lto -Wl,--gc-sections,--no-export-dynamic,--as-needed + strip --strip-all) using the production-compiled V compiler (`v -prod self` in CI, matching release-built rustc/go).',
 		'Tauri v2 uses its official size-optimized release profile (opt-level="s", lto=true, codegen-units=1, strip=true, panic="abort").',
 		'Dev workspace disk usage measures build cache/target/, node_modules, and app sources immediately after a clean release build (excluding .git).',
 		`Live GUI memory sums /proc/<pid>/smaps_rollup PSS & RSS across the full descendant process tree after settling ${h2hSettleS} seconds (excluding Xvfb).`,
@@ -341,7 +394,7 @@ export const HEAD_TO_HEAD_METRICS = {
 	],
 	methodologyNotesEs: [
 		`Los ${h2hFrameworks.length} frameworks se compilaron y ejecutaron secuencialmente en el mismo runner de GitHub Actions (${h2hHostSummary}) sin contención.`,
-		'Vulpi mide examples/minimal compilado con vulpi build --profile release (-prod -Os -ffunction-sections -fdata-sections -fno-lto -Wl,--gc-sections + strip --strip-all) usando el compilador V compilado en modo producción (`v -prod self` en CI, al igual que rustc/go).',
+		'Vulpi mide examples/minimal compilado con vulpi build --profile release (-prod -Os -ffunction-sections -fdata-sections -fno-lto -Wl,--gc-sections,--no-export-dynamic,--as-needed + strip --strip-all) usando el compilador V compilado en modo producción (`v -prod self` en CI, al igual que rustc/go).',
 		'Tauri v2 usa su perfil oficial optimizado para tamaño (opt-level="s", lto=true, codegen-units=1, strip=true, panic="abort").',
 		'El uso de disco en desarrollo suma target/caché, node_modules y código fuente tras una compilación limpia en release (excluyendo .git).',
 		`La memoria GUI viva suma /proc/<pid>/smaps_rollup PSS y RSS en todo el árbol de procesos tras ${h2hSettleS} s de estabilización (sin Xvfb).`,
@@ -493,20 +546,29 @@ const tauriIncrBuild = (tauriFw.incrementalRebuildS ?? 0).toFixed(2);
 const wailsCleanBuild = (wailsFw.cleanBuildS ?? 0).toFixed(2);
 
 const cleanBuildRatioVsTauri = fmtRatio(tauriFw.cleanBuildS ?? 0, vulpiFw.cleanBuildS ?? 1);
+const cleanBuildRatioVsWails = fmtRatio(wailsFw.cleanBuildS ?? 0, vulpiFw.cleanBuildS ?? 1);
+const incrBuildRatioVsTauri = fmtRatio(tauriFw.incrementalRebuildS ?? 0, vulpiFw.incrementalRebuildS ?? 1);
 const dezCleanBuildRatio = fmtRatio(dezTauri.cleanBuildS, dezVulpi.cleanBuildS);
 const devDiskRatioVsTauri = fmtRatio(tauriFw.devWorkspaceBytes, vulpiFw.devWorkspaceBytes);
+const devDiskRatioVsTauriRounded = `${Math.round(tauriFw.devWorkspaceBytes / vulpiFw.devWorkspaceBytes)}×`;
 const dezCombinedCacheRatio = fmtRatio(dezTauri.combinedBuildCacheBytes, dezVulpi.combinedBuildCacheBytes);
 const dezCleanCacheRatio = fmtRatio(dezTauri.cleanReleaseBuildCacheBytes, dezVulpi.cleanReleaseBuildCacheBytes);
 const dezCombinedWsRatio = fmtRatio(dezTauri.devAndReleaseWorkspaceBytes, dezVulpi.devAndReleaseWorkspaceBytes);
 const binRatioVsTauri = fmtRatio(tauriFw.binarySizeBytes, vulpiFw.binarySizeBytes);
-const distRatioVsElectronRounded = `${Math.round(electronFw.distributionSizeBytes / vulpiFw.distributionSizeBytes)}×`;
+const binRatioVsWails = fmtRatio(wailsFw.binarySizeBytes, vulpiFw.binarySizeBytes);
+const distRatioVsNeu = fmtRatio(neuFw.distributionSizeBytes, vulpiFw.distributionSizeBytes, 1);
+const distRatioVsElectronRounded = `${Math.floor(electronFw.distributionSizeBytes / vulpiFw.distributionSizeBytes)}×`;
 const distRatioVsElectronExact = fmtRatio(electronFw.distributionSizeBytes, vulpiFw.distributionSizeBytes);
 const ipcRatioVsTauri = fmtRatio(vulpiFw.e2eIpcOpsPerSec ?? 0, tauriFw.e2eIpcOpsPerSec ?? 1);
+const ipcP50RatioVsTauri = fmtRatio(tauriFw.e2eIpcRttP50Us ?? 0, vulpiFw.e2eIpcRttP50Us ?? 1);
+const ipcP50LowerVsElectronPct = `${((1 - (vulpiFw.e2eIpcRttP50Us ?? 0) / (electronFw.e2eIpcRttP50Us ?? 1)) * 100).toFixed(1)}%`;
 
 const vulpiIpcOps = fmtNum(vulpiFw.e2eIpcOpsPerSec ?? 0, 1);
 const vulpiIpcP50 = (vulpiFw.e2eIpcRttP50Us ?? 0).toFixed(1);
 const electronIpcOps = fmtNum(electronFw.e2eIpcOpsPerSec ?? 0, 1);
+const electronIpcP50 = (electronFw.e2eIpcRttP50Us ?? 0).toFixed(1);
 const tauriIpcOps = fmtNum(tauriFw.e2eIpcOpsPerSec ?? 0, 1);
+const tauriIpcP50 = (tauriFw.e2eIpcRttP50Us ?? 0).toFixed(1);
 const dezVulpiIpcOps = fmtNum(dezVulpi.e2eIpcOpsPerSec ?? 0, 1);
 const dezTauriIpcOps = fmtNum(dezTauri.e2eIpcOpsPerSec ?? 0, 1);
 
@@ -528,10 +590,10 @@ export const BIG_NUMBERS: BigNumberCard[] = [
 		eyebrowEn: 'Minimal clean build (v -prod self)',
 		eyebrowEs: 'Compilación limpia (v -prod self)',
 		value: `${vulpiCleanBuild} s`,
-		deltaEn: `${cleanBuildRatioVsTauri} faster than Tauri (${dezCleanBuildRatio} in Dez)`,
-		deltaEs: `${cleanBuildRatioVsTauri} más rápida que Tauri (${dezCleanBuildRatio} en Dez)`,
-		captionEn: `Minimal: ${vulpiCleanBuild} s vs ${tauriCleanBuild} s Tauri (${vulpiIncrBuild} s vs ${tauriIncrBuild} s incr.). Dez: ${dezVulpi.cleanBuildS.toFixed(2)} s vs ${dezTauri.cleanBuildS.toFixed(2)} s Tauri.`,
-		captionEs: `Mínima: ${vulpiCleanBuild} s vs ${tauriCleanBuild} s Tauri (${vulpiIncrBuild} s vs ${tauriIncrBuild} s incr.). Dez: ${dezVulpi.cleanBuildS.toFixed(2)} s vs ${dezTauri.cleanBuildS.toFixed(2)} s Tauri.`,
+		deltaEn: `${cleanBuildRatioVsTauri} faster than Tauri · ${cleanBuildRatioVsWails} vs Wails`,
+		deltaEs: `${cleanBuildRatioVsTauri} más rápida que Tauri · ${cleanBuildRatioVsWails} vs Wails`,
+		captionEn: `Minimal: ${vulpiCleanBuild} s vs ${tauriCleanBuild} s Tauri and ${wailsCleanBuild} s Wails (${vulpiIncrBuild} s vs ${tauriIncrBuild} s incr., ${incrBuildRatioVsTauri}). Dez: ${dezVulpi.cleanBuildS.toFixed(2)} s vs ${dezTauri.cleanBuildS.toFixed(2)} s Tauri.`,
+		captionEs: `Mínima: ${vulpiCleanBuild} s vs ${tauriCleanBuild} s Tauri y ${wailsCleanBuild} s Wails (${vulpiIncrBuild} s vs ${tauriIncrBuild} s incr., ${incrBuildRatioVsTauri}). Dez: ${dezVulpi.cleanBuildS.toFixed(2)} s vs ${dezTauri.cleanBuildS.toFixed(2)} s Tauri.`,
 		tone: 'info',
 	},
 	{
@@ -539,8 +601,8 @@ export const BIG_NUMBERS: BigNumberCard[] = [
 		eyebrowEn: 'Minimal dev workspace',
 		eyebrowEs: 'Disco dev (app mínima)',
 		value: fmtMib(vulpiFw.devWorkspaceBytes),
-		deltaEn: `${devDiskRatioVsTauri} smaller than Tauri`,
-		deltaEs: `${devDiskRatioVsTauri} menor que Tauri`,
+		deltaEn: `${devDiskRatioVsTauriRounded} smaller than Tauri`,
+		deltaEs: `${devDiskRatioVsTauriRounded} menor que Tauri`,
 		captionEn: `${fmtInt(vulpiFw.devWorkspaceBytes)} B total vs ${fmtMib(tauriFw.devWorkspaceBytes)} (Tauri), ${fmtMib(electronFw.devWorkspaceBytes)} (Electron), ${fmtMib(wailsFw.devWorkspaceBytes)} (Wails), ${fmtMib(neuFw.devWorkspaceBytes)} (Neutralino).`,
 		captionEs: `${fmtInt(vulpiFw.devWorkspaceBytes)} B totales frente a ${fmtMib(tauriFw.devWorkspaceBytes)} (Tauri), ${fmtMib(electronFw.devWorkspaceBytes)} (Electron), ${fmtMib(wailsFw.devWorkspaceBytes)} (Wails) y ${fmtMib(neuFw.devWorkspaceBytes)} (Neutralino).`,
 		tone: 'fox',
@@ -563,30 +625,30 @@ export const BIG_NUMBERS: BigNumberCard[] = [
 		value: fmtMib(vulpiFw.binarySizeBytes),
 		deltaEn: `${binRatioVsTauri} smaller than Tauri · ${distRatioVsElectronRounded} vs Electron`,
 		deltaEs: `${binRatioVsTauri} menor que Tauri · ${distRatioVsElectronRounded} vs Electron`,
-		captionEn: `${fmtInt(vulpiFw.binarySizeBytes)} B shipped binary vs ${fmtMib(tauriFw.binarySizeBytes)} (Tauri), ${fmtMib(wailsFw.binarySizeBytes)} (Wails), ${fmtMib(neuFw.distributionSizeBytes)} (Neutralino), ${fmtMib(electronFw.distributionSizeBytes)} (Electron).`,
-		captionEs: `${fmtInt(vulpiFw.binarySizeBytes)} B frente a ${fmtMib(tauriFw.binarySizeBytes)} (Tauri), ${fmtMib(wailsFw.binarySizeBytes)} (Wails), ${fmtMib(neuFw.distributionSizeBytes)} (Neutralino) y ${fmtMib(electronFw.distributionSizeBytes)} (Electron).`,
+		captionEn: `${fmtInt(vulpiFw.binarySizeBytes)} B GUI binary (${HOT_PATH_BENCHMARKS.minimalHeadlessMib} headless) vs ${fmtMib(tauriFw.binarySizeBytes)} (Tauri), ${fmtMib(wailsFw.binarySizeBytes)} (Wails), ${fmtMib(neuFw.distributionSizeBytes)} (Neutralino), ${fmtMib(electronFw.distributionSizeBytes)} (Electron).`,
+		captionEs: `${fmtInt(vulpiFw.binarySizeBytes)} B GUI (${HOT_PATH_BENCHMARKS.minimalHeadlessMib} headless) frente a ${fmtMib(tauriFw.binarySizeBytes)} (Tauri), ${fmtMib(wailsFw.binarySizeBytes)} (Wails), ${fmtMib(neuFw.distributionSizeBytes)} (Neutralino) y ${fmtMib(electronFw.distributionSizeBytes)} (Electron).`,
 		tone: 'ok',
 	},
 	{
 		id: 'live-e2e-ipc',
-		eyebrowEn: `Live E2E IPC (fastest of ${HEAD_TO_HEAD_METRICS.frameworks.length})`,
-		eyebrowEs: `IPC E2E vivo (el más rápido de ${HEAD_TO_HEAD_METRICS.frameworks.length})`,
-		value: `${vulpiIpcOps} ops/s`,
-		deltaEn: `${vulpiIpcP50} µs p50 · ${ipcRatioVsTauri} faster than Tauri`,
-		deltaEs: `${vulpiIpcP50} µs p50 · ${ipcRatioVsTauri} más rápido que Tauri`,
-		captionEn: `Beats Electron (${electronIpcOps} ops/s) and Tauri (${tauriIpcOps} ops/s) in ${HEAD_TO_HEAD_METRICS.frameworks.length}-way CI; Dez WebDriver IPC: ${dezVulpiIpcOps} vs ${dezTauriIpcOps} ops/s.`,
-		captionEs: `Supera a Electron (${electronIpcOps} ops/s) y Tauri (${tauriIpcOps} ops/s) en CI ${HEAD_TO_HEAD_METRICS.frameworks.length}-way; IPC Dez WebDriver: ${dezVulpiIpcOps} vs ${dezTauriIpcOps} ops/s.`,
+		eyebrowEn: `Live E2E IPC (lowest p50 of ${HEAD_TO_HEAD_METRICS.frameworks.length})`,
+		eyebrowEs: `IPC E2E vivo (menor p50 de ${HEAD_TO_HEAD_METRICS.frameworks.length})`,
+		value: `${vulpiIpcP50} µs p50`,
+		deltaEn: `${vulpiIpcOps} ops/s · ${ipcP50LowerVsElectronPct} lower p50 than Electron`,
+		deltaEs: `${vulpiIpcOps} ops/s · ${ipcP50LowerVsElectronPct} menos p50 que Electron`,
+		captionEn: `${ipcP50RatioVsTauri} lower p50 and ${ipcRatioVsTauri} higher throughput than Tauri (${tauriIpcP50} µs, ${tauriIpcOps} ops/s); Electron p50 is ${electronIpcP50} µs. In-process floor: ${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.nsPerOp} ns/op (${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.opsPerSecM}).`,
+		captionEs: `p50 ${ipcP50RatioVsTauri} menor y ${ipcRatioVsTauri} más rendimiento que Tauri (${tauriIpcP50} µs, ${tauriIpcOps} ops/s); Electron marca ${electronIpcP50} µs p50. Piso en proceso: ${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.nsPerOp} ns/op (${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.opsPerSecM}).`,
 		tone: 'ok',
 	},
 	{
 		id: 'dez-binary-and-io',
-		eyebrowEn: 'Dez binary & BinaryStore',
-		eyebrowEs: 'Binario Dez y BinaryStore',
-		value: fmtMib(dezVulpi.binarySizeBytes),
-		deltaEn: `${dezBinaryRatioStr} smaller binary · ${maxBinaryStoreSpeedup.toFixed(2)}× BinaryStore`,
-		deltaEs: `Binario ${dezBinaryRatioStr} menor · ${maxBinaryStoreSpeedup.toFixed(2)}× BinaryStore`,
-		captionEn: `Dez stripped binary: ${fmtMib(dezVulpi.binarySizeBytes)} vs ${fmtMib(dezTauri.binarySizeBytes)} Tauri; startup ${dezVulpi.startupToVisibleMs.toFixed(1)} ms vs ${dezTauri.startupToVisibleMs.toFixed(1)} ms; ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib} Range at ${fmtNum(largeStreamRaw.throughput_mib_s, 1)} MiB/s.`,
-		captionEs: `Binario Dez: ${fmtMib(dezVulpi.binarySizeBytes)} vs ${fmtMib(dezTauri.binarySizeBytes)} Tauri; arranque ${dezVulpi.startupToVisibleMs.toFixed(1)} ms vs ${dezTauri.startupToVisibleMs.toFixed(1)} ms; Range ${RECORDED_BENCHMARKS.binaryAndStreaming.streaming.fixtureGib} a ${fmtNum(largeStreamRaw.throughput_mib_s, 1)} MiB/s.`,
+		eyebrowEn: 'BinaryStore & 1 GiB Range I/O',
+		eyebrowEs: 'BinaryStore y Range 1 GiB',
+		value: HOT_PATH_BENCHMARKS.binaryAndStreaming.binary64kMibS,
+		deltaEn: `64 KiB raw IPC · ${HOT_PATH_BENCHMARKS.binaryAndStreaming.binary1mMibS} at 1 MiB`,
+		deltaEs: `IPC binario 64 KiB · ${HOT_PATH_BENCHMARKS.binaryAndStreaming.binary1mMibS} en 1 MiB`,
+		captionEn: `1 GiB disk-backed 206 Range streaming hits ${HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gMibS} with ${HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gRssDelta} bounded RSS. Dez stripped binary: ${fmtMib(dezVulpi.binarySizeBytes)} vs ${fmtMib(dezTauri.binarySizeBytes)} Tauri (${dezBinaryRatioStr}).`,
+		captionEs: `Streaming 206 Range en disco de 1 GiB alcanza ${HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gMibS} con ${HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gRssDelta} RSS acotado. Binario Dez: ${fmtMib(dezVulpi.binarySizeBytes)} vs ${fmtMib(dezTauri.binarySizeBytes)} Tauri (${dezBinaryRatioStr}).`,
 		tone: 'warn',
 	},
 ];
@@ -615,28 +677,28 @@ export const BIG_FACTS: BigFactCard[] = [
 		id: 'fastest-e2e-ipc',
 		pillEn: 'Synchronous Bridge Replies',
 		pillEs: 'Respuestas síncronas',
-		titleEn: `${vulpiIpcOps} ops/s E2E WebView IPC (fastest of ${HEAD_TO_HEAD_METRICS.frameworks.length} frameworks)`,
-		titleEs: `${vulpiIpcOps} ops/s en IPC E2E WebView (el más rápido de ${HEAD_TO_HEAD_METRICS.frameworks.length} frameworks)`,
-		bodyEn: `Synchronous native replies across WebKitGTK/WKWebView/WebView2, fast-path JSON literal reuse, and single-lookup dispatch in ${HEAD_TO_HEAD_METRICS.vulpiVersion} pushed live CI E2E IPC to ${vulpiIpcOps} ops/s (${vulpiIpcP50} µs p50), ahead of Electron (${electronIpcOps} ops/s) and Tauri (${tauriIpcOps} ops/s).`,
-		bodyEs: `Las respuestas síncronas nativas en WebKitGTK/WKWebView/WebView2, la reutilización de literales JSON y el despacho en búsqueda única en ${HEAD_TO_HEAD_METRICS.vulpiVersion} llevaron el IPC E2E en CI a ${vulpiIpcOps} ops/s (${vulpiIpcP50} µs p50), por delante de Electron (${electronIpcOps} ops/s) y Tauri (${tauriIpcOps} ops/s).`,
+		titleEn: `${vulpiIpcP50} µs p50 E2E WebView IPC & ${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.nsPerOp} ns/op in-process floor`,
+		titleEs: `IPC E2E de ${vulpiIpcP50} µs p50 y despacho en proceso de ${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.nsPerOp} ns/op`,
+		bodyEn: `Direct sync dispatch, single-pass bridge replies, and BinaryStore fast paths in ${HEAD_TO_HEAD_METRICS.vulpiVersion} hit ${vulpiIpcP50} µs p50 (${vulpiIpcOps} ops/s) in live WebKitGTK CI: ${ipcP50LowerVsElectronPct} lower p50 than Electron (${electronIpcP50} µs) and ${ipcP50RatioVsTauri} lower p50 (${ipcRatioVsTauri} throughput) than Tauri (${tauriIpcP50} µs, ${tauriIpcOps} ops/s). In-process dispatch reaches ${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.opsPerSecM} (${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.speedupVsBaseline} faster than ${HOT_PATH_BENCHMARKS.inProcess.baselineVersion}).`,
+		bodyEs: `El despacho síncrono directo, las respuestas en una pasada y la ruta rápida de BinaryStore en ${HEAD_TO_HEAD_METRICS.vulpiVersion} logran ${vulpiIpcP50} µs p50 (${vulpiIpcOps} ops/s) en WebKitGTK vivo: ${ipcP50LowerVsElectronPct} menos p50 que Electron (${electronIpcP50} µs) y p50 ${ipcP50RatioVsTauri} menor (${ipcRatioVsTauri} rendimiento) que Tauri (${tauriIpcP50} µs, ${tauriIpcOps} ops/s). En proceso alcanza ${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.opsPerSecM} (${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.speedupVsBaseline} más rápido que ${HOT_PATH_BENCHMARKS.inProcess.baselineVersion}).`,
 	},
 	{
 		id: 'faster-compile',
 		pillEn: 'v -prod self Compile Speed',
 		pillEs: 'Velocidad con v -prod self',
-		titleEn: `${vulpiCleanBuild} s clean minimal build (${cleanBuildRatioVsTauri} vs Tauri) & ${dezVulpi.cleanBuildS.toFixed(2)} s Dez build (${dezCleanBuildRatio})`,
-		titleEs: `${vulpiCleanBuild} s en app mínima (${cleanBuildRatioVsTauri} vs Tauri) y ${dezVulpi.cleanBuildS.toFixed(2)} s en Dez (${dezCleanBuildRatio})`,
-		bodyEn: `With production-compiled V (\`v -prod self\`) and release size flags, Vulpi compiles examples/minimal in ${vulpiCleanBuild} s clean / ${vulpiIncrBuild} s incremental (vs Tauri ${tauriCleanBuild} s / ${tauriIncrBuild} s) and full Dez in ${dezVulpi.cleanBuildS.toFixed(2)} s clean / ${dezVulpi.incrementalRebuildS.toFixed(2)} s incremental (vs Tauri ${dezTauri.cleanBuildS.toFixed(2)} s / ${dezTauri.incrementalRebuildS.toFixed(2)} s).`,
-		bodyEs: `Con V compilado en modo producción (\`v -prod self\`) y banderas release, Vulpi compila examples/minimal en ${vulpiCleanBuild} s limpio / ${vulpiIncrBuild} s incremental (vs Tauri ${tauriCleanBuild} s / ${tauriIncrBuild} s) y Dez completo en ${dezVulpi.cleanBuildS.toFixed(2)} s / ${dezVulpi.incrementalRebuildS.toFixed(2)} s (vs Tauri ${dezTauri.cleanBuildS.toFixed(2)} s / ${dezTauri.incrementalRebuildS.toFixed(2)} s).`,
+		titleEn: `${vulpiCleanBuild} s clean minimal build (${cleanBuildRatioVsTauri} vs Tauri, ${cleanBuildRatioVsWails} vs Wails)`,
+		titleEs: `${vulpiCleanBuild} s en app mínima (${cleanBuildRatioVsTauri} vs Tauri, ${cleanBuildRatioVsWails} vs Wails)`,
+		bodyEn: `With production-compiled V (\`v -prod self\`) and release size flags, Vulpi compiles examples/minimal in ${vulpiCleanBuild} s clean / ${vulpiIncrBuild} s incremental (vs Tauri ${tauriCleanBuild} s / ${tauriIncrBuild} s, ${incrBuildRatioVsTauri}, and Wails ${wailsCleanBuild} s) and full Dez in ${dezVulpi.cleanBuildS.toFixed(2)} s clean / ${dezVulpi.incrementalRebuildS.toFixed(2)} s incremental (vs Tauri ${dezTauri.cleanBuildS.toFixed(2)} s / ${dezTauri.incrementalRebuildS.toFixed(2)} s).`,
+		bodyEs: `Con V compilado en modo producción (\`v -prod self\`) y banderas release, Vulpi compila examples/minimal en ${vulpiCleanBuild} s limpio / ${vulpiIncrBuild} s incremental (vs Tauri ${tauriCleanBuild} s / ${tauriIncrBuild} s, ${incrBuildRatioVsTauri}, y Wails ${wailsCleanBuild} s) y Dez completo en ${dezVulpi.cleanBuildS.toFixed(2)} s / ${dezVulpi.incrementalRebuildS.toFixed(2)} s (vs Tauri ${dezTauri.cleanBuildS.toFixed(2)} s / ${dezTauri.incrementalRebuildS.toFixed(2)} s).`,
 	},
 	{
 		id: 'minimal-footprint',
 		pillEn: `${fmtMib(vulpiFw.binarySizeBytes)} Binary`,
 		pillEs: `Binario de ${fmtMib(vulpiFw.binarySizeBytes)}`,
-		titleEn: `${fmtMib(vulpiFw.binarySizeBytes)} stripped binary and ${fmtMib(vulpiFw.devWorkspaceBytes)} dev workspace`,
-		titleEs: `Binario de ${fmtMib(vulpiFw.binarySizeBytes)} y workspace de desarrollo de ${fmtMib(vulpiFw.devWorkspaceBytes)}`,
-		bodyEn: `Dead-section stripping (-Wl,--gc-sections) and decoupled vulpi.plugins.hosts shrink the minimal Vulpi app to ${fmtInt(vulpiFw.binarySizeBytes)} B (${binRatioVsTauri} smaller than Tauri, ${distRatioVsElectronExact} smaller dist than Electron) and ${devDiskRatioVsTauri} smaller dev disk than Tauri.`,
-		bodyEs: `La eliminación de secciones muertas (-Wl,--gc-sections) y vulpi.plugins.hosts desacoplado dejan la app mínima en ${fmtInt(vulpiFw.binarySizeBytes)} B (${binRatioVsTauri} menor que Tauri, ${distRatioVsElectronExact} menor dist que Electron) y ${devDiskRatioVsTauri} menos disco dev que Tauri.`,
+		titleEn: `${fmtMib(vulpiFw.binarySizeBytes)} stripped binary (${HOT_PATH_BENCHMARKS.minimalHeadlessMib} headless) and ${fmtMib(vulpiFw.devWorkspaceBytes)} dev workspace`,
+		titleEs: `Binario de ${fmtMib(vulpiFw.binarySizeBytes)} (${HOT_PATH_BENCHMARKS.minimalHeadlessMib} headless) y workspace de ${fmtMib(vulpiFw.devWorkspaceBytes)}`,
+		bodyEn: `Dead-section stripping (-Wl,--gc-sections,--no-export-dynamic,--as-needed) and decoupled vulpi.plugins.hosts keep examples/minimal at ${fmtInt(vulpiFw.binarySizeBytes)} B (${binRatioVsTauri} smaller than Tauri, ${binRatioVsWails} vs Wails, ${distRatioVsNeu} vs Neutralinojs dist, ${distRatioVsElectronExact} vs Electron dist) and ${devDiskRatioVsTauriRounded} smaller dev disk than Tauri.`,
+		bodyEs: `La eliminación de secciones muertas (-Wl,--gc-sections,--no-export-dynamic,--as-needed) y vulpi.plugins.hosts desacoplado dejan examples/minimal en ${fmtInt(vulpiFw.binarySizeBytes)} B (${binRatioVsTauri} menor que Tauri, ${binRatioVsWails} vs Wails, ${distRatioVsNeu} vs dist Neutralinojs, ${distRatioVsElectronExact} vs dist Electron) y ${devDiskRatioVsTauriRounded} menos disco dev que Tauri.`,
 	},
 	{
 		id: 'security-not-skipped',
@@ -956,20 +1018,43 @@ export const MOBILE_BIG_NUMBERS: BigNumberCard[] = [
 export const ECOSYSTEM_NUMBERS = {
 	desktop: {
 		vulpiBinaryMib: fmtMib(vulpiFw.binarySizeBytes),
+		minimalHeadlessMib: HOT_PATH_BENCHMARKS.minimalHeadlessMib,
 		vulpiDevDiskMib: fmtMib(vulpiFw.devWorkspaceBytes),
 		vulpiCleanBuildS: `${vulpiCleanBuild} s`,
 		vulpiIncrBuildS: `${vulpiIncrBuild} s`,
 		vulpiIpcOps: `${vulpiIpcOps} ops/s`,
 		vulpiIpcP50Us: `${vulpiIpcP50} µs`,
+		electronIpcP50Us: `${electronIpcP50} µs`,
+		tauriIpcP50Us: `${tauriIpcP50} µs`,
 		tauriCleanBuildS: `${tauriCleanBuild} s`,
+		wailsCleanBuildS: `${wailsCleanBuild} s`,
 		tauriDevDiskMib: fmtMib(tauriFw.devWorkspaceBytes),
 		tauriDevDiskBytesFormatted: fmtBytesMibOrGib(tauriFw.devWorkspaceBytes),
 		electronDistMib: fmtMib(electronFw.distributionSizeBytes),
 		cleanBuildRatioVsTauri,
+		cleanBuildRatioVsWails,
+		incrBuildRatioVsTauri,
 		devDiskRatioVsTauri,
+		devDiskRatioVsTauriRounded,
 		binRatioVsTauri,
+		binRatioVsWails,
+		distRatioVsNeu,
 		distRatioVsElectronRounded,
 		ipcRatioVsTauri,
+		ipcP50RatioVsTauri,
+		ipcP50LowerVsElectronPct,
+		runtimeDispatchNs: `${HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.nsPerOp} ns/op`,
+		runtimeDispatchOpsM: HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.opsPerSecM,
+		runtimeDispatchSpeedup: HOT_PATH_BENCHMARKS.inProcess.runtimeDispatch.speedupVsBaseline,
+		ipcRouterNs: `${HOT_PATH_BENCHMARKS.inProcess.ipcRouter.nsPerOp} ns/op`,
+		ipcRouterOpsM: HOT_PATH_BENCHMARKS.inProcess.ipcRouter.opsPerSecM,
+		ipcRouterSpeedup: HOT_PATH_BENCHMARKS.inProcess.ipcRouter.speedupVsBaseline,
+		binary64kMibS: HOT_PATH_BENCHMARKS.binaryAndStreaming.binary64kMibS,
+		binary1mMibS: HOT_PATH_BENCHMARKS.binaryAndStreaming.binary1mMibS,
+		range1gMibS: HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gMibS,
+		range1gRssDelta: HOT_PATH_BENCHMARKS.binaryAndStreaming.range1gRssDelta,
+		vulpiTreePssMib: fmtKibAsMib(vulpiFw.liveWebviewTreePssKib),
+		electronTreeRssMib: fmtKibAsMib(electronFw.liveWebviewTreeRssKib),
 		dezCleanBuildVulpi: `${dezVulpi.cleanBuildS.toFixed(2)} s`,
 		dezCleanBuildTauri: `${dezTauri.cleanBuildS.toFixed(2)} s`,
 		dezCleanBuildRatio,
