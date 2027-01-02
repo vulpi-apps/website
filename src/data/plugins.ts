@@ -166,9 +166,9 @@ export const CORE_PLUGINS: CorePlugin[] = [
 		jsExport: '@vulpi-apps/plugin-terminal',
 		capability: 'terminal',
 		status: 'official',
-		descEn: 'First-party PTY terminal sessions powered by libwitty-vt and a built-in V VT engine with capability-gated spawn, resize, snapshot, and kill',
-		descEs: 'Sesiones de terminal PTY nativas con libwitty-vt y motor VT en V, con spawn, resize, snapshot y kill controlados por capacidades',
-		commands: ['terminal.spawn', 'terminal.write', 'terminal.resize', 'terminal.snapshot', 'terminal.kill', 'terminal.list', 'terminal.engine_info'],
+		descEn: 'First-party PTY terminal sessions powered by libwitty-vt (0.0.17 C11 ABI) and a built-in V VT engine with capability-gated spawn, resize, snapshot, search, selection, formatting, memory telemetry, Kitty graphics, and kill',
+		descEs: 'Sesiones de terminal PTY nativas con libwitty-vt (ABI C11 0.0.17) y motor VT en V, con spawn, resize, snapshot, búsqueda, selección, formateo, telemetría de memoria, gráficos Kitty y kill controlados por capacidades',
+		commands: ['terminal.spawn', 'terminal.write', 'terminal.resize', 'terminal.snapshot', 'terminal.search', 'terminal.selection', 'terminal.memory_usage', 'terminal.format', 'terminal.kitty_graphics', 'terminal.kill', 'terminal.list', 'terminal.engine_info'],
 	},
 ];
 
